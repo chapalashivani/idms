@@ -1,0 +1,24 @@
+import { Module } from '@nestjs/common';
+import { LdapModule } from './ldap/ldap.module';
+import { OtpModule } from './otp/otp.module';
+import { JwtModule } from '@nestjs/jwt';
+import { FolderModule } from './folder/folder.module';
+import { FileModule } from './file/file.module';
+import { TeamModule } from './team/team.module';
+import { I18nIdmsModule } from './i18n/i18nIdms.module';
+import { AuditModule } from './audit/audit.module';
+
+@Module({
+  imports: [
+    LdapModule,
+    OtpModule,
+    JwtModule,
+    FolderModule,
+    FileModule,
+    TeamModule,
+    I18nIdmsModule,
+    AuditModule,
+  ],
+  providers: [],
+})
+export class ApiModule {}

@@ -1,0 +1,48 @@
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from './app.module';
+import { ConfigService } from '@nestjs/config';
+import { ValidationPipe } from '@nestjs/common';
+import * as express from 'express';
+import * as path from 'path';
+import * as cors from 'cors';
+
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+  const configService = app.get(ConfigService);
+
+  const port = configService.get<number>('BACKEND_PORT') || 3000;
+  const frontendUrl = configService.get<string>('REACT_APP_FRONTEND_URL');
+  app.setGlobalPrefix("api");
+
+
+  // Serve static files with CORS headers
+  app.use('/assets', cors({
+    origin: '*',
+    methods: ['GET', 'HEAD', 'OPTIONS'],
+    credentials: true,
+  }), express.static(path.join(__dirname, '..', 'assets')) );
+
+
+  // Enable CORS for all other routes
+  app.enableCors({
+    origin: configService.get<string>('FRONTEND_BASE_URL'),
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'Headers','api-secret-key'],
+    credentials: true,
+  });
+
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+      transformOptions: { enableImplicitConversion: false}
+    })
+  )
+
+  await app.listen(port);
+  console.log(`IDMS Backend application is running on : ${await app.getUrl()}`);
+
+}
+bootstrap();
