@@ -1,5 +1,5 @@
 import { AccountEntity } from 'src/api/account/entity/account.entity';
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, CreateDateColumn, UpdateDateColumn, JoinColumn, OneToMany } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, CreateDateColumn, UpdateDateColumn, JoinColumn, OneToMany, ManyToMany, JoinTable } from 'typeorm';
 
 @Entity('tbl_department')
 export class DepartmentEntity {
@@ -8,6 +8,12 @@ export class DepartmentEntity {
 
   @Column()
   department_name: string;
+
+  @Column()
+  code: string;
+
+  @Column()
+  department_description: string
 
   @ManyToOne(() => AccountEntity, { onDelete: 'SET NULL' })
   createdBy: AccountEntity;
@@ -21,30 +27,19 @@ export class DepartmentEntity {
   @UpdateDateColumn()
   updated_at: Date;
   
-  @OneToMany(() => UserDepartmentEntity, (userDepartment) => userDepartment.department)
-  userDepartments: UserDepartmentEntity[];
-}
+  @ManyToMany(() => AccountEntity, (account) => account.departments)
+  @JoinTable()
+  accounts: AccountEntity[];
 
-@Entity('tbl_user_department')
-export class UserDepartmentEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
+  public bind(obj) {
+    if (obj.id !== undefined) this.id = obj.id;
+    if (obj.department_name !== undefined) this.department_name = obj.department_name;
+    if (obj.code !== undefined) this.code = obj.code;
+    if (obj.department_description !== undefined) this.department_description = obj.department_description;
+    if (obj.createdBy !== undefined) this.createdBy = obj.createdBy;
+    if (obj.updatedBy !== undefined) this.updatedBy = obj.updatedBy;
+    // if (obj.userDepartments !== undefined) this.userDepartments = obj.userDepartments;
 
-  @ManyToOne(() => DepartmentEntity, (department) => department.userDepartments, { onDelete: 'CASCADE' })
-  department: DepartmentEntity;
-
-  @ManyToOne(() => AccountEntity, (account) => account.userDepartments, { onDelete: 'CASCADE' })
-  account: AccountEntity;
-
-  @CreateDateColumn()
-  created_at: Date;
-
-  @UpdateDateColumn()
-  updated_at: Date;
-
-  @ManyToOne(() => AccountEntity, { onDelete: 'SET NULL' })
-  createdBy: AccountEntity;
-
-  @ManyToOne(() => AccountEntity, { onDelete: 'SET NULL' })
-  updatedBy: AccountEntity;
+    return this;
+  }
 }

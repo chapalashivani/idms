@@ -5,7 +5,6 @@ import {
 } from 'src/api/audit/entity/audit.entity';
 import {
   DepartmentEntity,
-  UserDepartmentEntity,
 } from 'src/api/department/entity/department.entity';
 import { FolderAccessEntity } from 'src/api/file_access/entity/file_access.entity';
 import { UserGroupEntity } from 'src/api/group/entity/group.entity';
@@ -15,6 +14,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  ManyToMany,
   ManyToOne,
   OneToMany,
   PrimaryGeneratedColumn,
@@ -58,11 +58,8 @@ export class AccountEntity {
   @OneToMany(() => FileAuditEntity, (fileAudit) => fileAudit.account)
   fileAudits: FileAuditEntity;
 
-  @OneToMany(
-    () => UserDepartmentEntity,
-    (userDepartment) => userDepartment.account,
-  )
-  userDepartments: DepartmentEntity;
+  @ManyToMany(() => DepartmentEntity, (department) => department.accounts)
+  departments: DepartmentEntity[];
 
   @OneToMany(() => UserGroupEntity, (userGroup) => userGroup.user)
   userGroups: UserGroupEntity[];
@@ -86,8 +83,8 @@ export class AccountEntity {
     if (obj.folderAccesses !== undefined)
       this.folderAccesses = obj.folderAccesses;
     if (obj.fileAudits !== undefined) this.fileAudits = obj.fileAudits;
-    if (obj.userDepartments !== undefined)
-      this.userDepartments = obj.userDepartments;
+    if (obj.departments !== undefined)
+      this.departments = obj.departments;
     if (obj.userGroups !== undefined) this.userGroups = obj.userGroups;
     if (obj.userTeams !== undefined) this.userTeams = obj.userTeams;
     if (obj.leadTeams !== undefined) this.leadTeams = obj.leadTeams;
