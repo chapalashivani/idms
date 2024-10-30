@@ -1,5 +1,6 @@
 {
-	"teamCreation": "Team created successfully",
-	"teamNotFound": "Team not found",
-	"teamUpdate": "Team updated successfully"
+  "teamCreation": "Team created successfully",
+  "teamNotFound": "Team not found",
+  "teamUpdate": "Team updated successfully",
+  "accountCreation": "Account created successfully"
 }

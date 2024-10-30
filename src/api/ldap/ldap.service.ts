@@ -65,7 +65,6 @@ export class LdapService {
             await this.bindAdmin();
 
             const uidNumber = await this.getNextUidNumber();
-            console.log('uidNumber: ', uidNumber)
             const newUserDN = `uid=${uidNumber},cn=Admin Group,ou=admin,dc=atic,dc=idms,dc=com`;
             const entry = {
                 // o: 'admin',
