@@ -40,7 +40,6 @@ export class LdapController {
     @Post('addAdminUser')
     async addAdminUser( @Body() adminUserDetails: AdminUserDetailsDTO ){
         try{
-            // console.log(adminUserDetails)
             await this.ldapService.addAdminUserToLdap(adminUserDetails);
             return { message: 'Admin user created successfully', status: HttpStatus.OK };
         }catch(error){

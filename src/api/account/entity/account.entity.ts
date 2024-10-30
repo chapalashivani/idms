@@ -38,10 +38,10 @@ export class AccountEntity {
   status: 'active' | 'inactive';
 
   @CreateDateColumn()
-  dateCreated: Date;
+  created_at: Date;
 
   @UpdateDateColumn()
-  dateModified: Date;
+  updated_at: Date;
 
   @OneToMany(() => AuditLogEntity, (auditLog) => auditLog.account)
   auditLogs: AuditLogEntity[];
@@ -75,8 +75,8 @@ export class AccountEntity {
     if (obj.account_name !== undefined) this.account_name = obj.account_name;
     if (obj.email !== undefined) this.email = obj.email;
     if (obj.status !== undefined) this.status = obj.status;
-    if (obj.dateCreated !== undefined) this.dateCreated = obj.dateCreated;
-    if (obj.dateModified !== undefined) this.dateModified = obj.dateModified;
+    if (obj.created_at !== undefined) this.created_at = obj.created_at;
+    if (obj.updated_at !== undefined) this.updated_at = obj.updated_at;
     if (obj.auditLogs !== undefined) this.auditLogs = obj.auditLogs;
     if (obj.loginAudits !== undefined) this.loginAudits = obj.loginAudits;
     if (obj.role !== undefined) this.role = obj.role;

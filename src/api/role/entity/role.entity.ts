@@ -16,8 +16,8 @@ export class RoleEntity {
   @Column()
   role_name: string;
 
-  @Column('simple-array')
-  permission: string[];
+  // @Column('simple-array',{ default: [] })
+  // permission: string[];
 
   @CreateDateColumn()
   created_at: Date;
@@ -30,4 +30,13 @@ export class RoleEntity {
 
   @ManyToOne(() => AccountEntity)
   updatedBy: AccountEntity;
+
+  public bind(obj) {
+    if (obj.id !== undefined) this.id = obj.id;
+    if (obj.role_name !== undefined) this.role_name = obj.role_name;
+    if (obj.createdBy !== undefined) this.createdBy = obj.createdBy;
+    if (obj.updatedBy !== undefined) this.updatedBy = obj.updatedBy;
+
+    return this;
+  }
 }
