@@ -221,10 +221,6 @@ export class TeamService {
       (userTeam) => !userIds.includes(userTeam?.user?.id),
     );
 
-    const teamdata = await this.teamRepository.findOneOrFail({
-      where: { id: team?.id },
-    });
-
     for (const userId of usersToAdd) {
       const user = await this.accountRepository.findOne({
         where: { id: userId },
@@ -269,7 +265,6 @@ export class TeamService {
 
   async getTeam(team_id: number): Promise<any> {
     const team = await this.findTeamById(team_id);
-    console.log(team);
     return {
       message: this.i18n.getMessage('res.teamUpdate', 'en'),
       data: plainToInstance(TeamUpdatedResponseDto, team),
