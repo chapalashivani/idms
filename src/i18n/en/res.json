@@ -2,5 +2,6 @@
   "teamCreation": "Team created successfully",
   "teamNotFound": "Team not found",
   "teamUpdate": "Team updated successfully",
-  "accountCreation": "Account created successfully"
+  "accountCreation": "Account created successfully",
+  "roleCreation": "Role created successfully"
 }

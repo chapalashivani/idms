@@ -2,14 +2,12 @@ import {
   AuditLogEntity,
   FileAuditEntity,
   LoginAuditEntity,
-} from 'src/api/audit/entity/audit.entity';
-import {
-  DepartmentEntity,
-} from 'src/api/department/entity/department.entity';
-import { FolderAccessEntity } from 'src/api/file_access/entity/file_access.entity';
-import { UserGroupEntity } from 'src/api/group/entity/group.entity';
-import { RoleEntity } from 'src/api/role/entity/role.entity';
-import { TeamEntity, UserTeamEntity } from 'src/api/team/entity/team.entity';
+} from "src/api/audit/entity/audit.entity";
+import { DepartmentEntity } from "src/api/department/entity/department.entity";
+import { FolderAccessEntity } from "src/api/file_access/entity/file_access.entity";
+import { UserGroupEntity } from "src/api/group/entity/group.entity";
+import { RoleEntity } from "src/api/role/entity/role.entity";
+import { TeamEntity, UserTeamEntity } from "src/api/team/entity/team.entity";
 import {
   Column,
   CreateDateColumn,
@@ -20,10 +18,10 @@ import {
   PrimaryGeneratedColumn,
   Unique,
   UpdateDateColumn,
-} from 'typeorm';
+} from "typeorm";
 
-@Entity('tbl_account')
-@Unique(['email'])
+@Entity("tbl_account")
+@Unique(["email"])
 export class AccountEntity {
   @PrimaryGeneratedColumn()
   id: number;
@@ -32,10 +30,13 @@ export class AccountEntity {
   account_name: string;
 
   @Column()
+  user_name: string;
+
+  @Column()
   email: string;
 
-  @Column({ default: 'inactive' })
-  status: 'active' | 'inactive';
+  @Column({ default: "inactive" })
+  status: "active" | "inactive";
 
   @CreateDateColumn()
   created_at: Date;
@@ -49,7 +50,7 @@ export class AccountEntity {
   @OneToMany(() => LoginAuditEntity, (loginAudit) => loginAudit.account)
   loginAudits: LoginAuditEntity[];
 
-  @ManyToOne(() => RoleEntity, { onDelete: 'SET NULL' })
+  @ManyToOne(() => RoleEntity, { onDelete: "SET NULL" })
   role: RoleEntity;
 
   @OneToMany(() => FolderAccessEntity, (folderAccess) => folderAccess.account)
@@ -83,8 +84,7 @@ export class AccountEntity {
     if (obj.folderAccesses !== undefined)
       this.folderAccesses = obj.folderAccesses;
     if (obj.fileAudits !== undefined) this.fileAudits = obj.fileAudits;
-    if (obj.departments !== undefined)
-      this.departments = obj.departments;
+    if (obj.departments !== undefined) this.departments = obj.departments;
     if (obj.userGroups !== undefined) this.userGroups = obj.userGroups;
     if (obj.userTeams !== undefined) this.userTeams = obj.userTeams;
     if (obj.leadTeams !== undefined) this.leadTeams = obj.leadTeams;

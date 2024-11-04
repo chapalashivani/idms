@@ -17,6 +17,7 @@ import { PaginationDto } from "src/utility/pagination.dto";
 import { SearchInputDto } from "src/utility/search.input.dto";
 import { FilterMapper } from "src/utility/filter.mapper";
 import { PaginationResponse } from "src/utility/pagination.response";
+import { LdapService } from "../ldap/ldap.service";
 
 @Injectable()
 export class AccountService {
@@ -27,7 +28,8 @@ export class AccountService {
     private readonly roleRepository: Repository<RoleEntity>,
     @InjectRepository(DepartmentEntity)
     private readonly departmentRepository: Repository<DepartmentEntity>,
-    private readonly i18n: I18nIdmsService
+    private readonly i18n: I18nIdmsService,
+    private ldapService: LdapService
   ) {}
 
   async addAccount(accountDetailsDTO: AccountDetailsDTO): Promise<any> {
@@ -41,9 +43,11 @@ export class AccountService {
       const department = await this.departmentRepository.findOne({
         where: { id: accountDetailsDTO.departmentId },
       });
+      const user_name = await this.generateUniqueUsername(accountDetailsDTO.account_name);
       const newAccount = this.accountRepository.create({
         ...accountDetailsDTO,
         role,
+        user_name,
         status: accountDetailsDTO.status ? "active" : "inactive",
       });
       if (department) {
@@ -52,6 +56,12 @@ export class AccountService {
         throw new NotFoundException("Department not found");
       }
       const createdAccount = await this.accountRepository.save(newAccount);
+      await this.ldapService.createUserWithRole(
+        createdAccount.user_name,
+        role.role_name,
+        role.gid_number.toString(),
+        createdAccount.email
+      );
       return {
         message: this.i18n.getMessage("res.accountCreation", "en"),
         data: plainToInstance(AccountResponseDto, createdAccount),
@@ -88,11 +98,21 @@ export class AccountService {
         account.status = editAccountDTO.status ? "active" : "inactive";
       }
 
+      const previousRole = account.role;
+
       if (editAccountDTO.roleId) {
         const role = await this.roleRepository.findOne({
           where: { id: editAccountDTO.roleId },
         });
         account.role = role;
+  
+        if (role && previousRole && role.id !== previousRole.id) {
+          await this.ldapService.updateUserRoleInLdap(
+            account.user_name,
+            role.role_name,
+            role.gid_number.toString()
+          );
+        }
       }
 
       if (editAccountDTO.departmentIds) {
@@ -132,9 +152,9 @@ export class AccountService {
     }
   }
 
-	async listAccounts(
+  async listAccounts(
     paginationDto: PaginationDto,
-    searchInputDto: SearchInputDto,
+    searchInputDto: SearchInputDto
   ) {
     const pagination = paginationDto.paginationMapper();
     const { skip, take } = pagination;
@@ -149,12 +169,39 @@ export class AccountService {
       withDeleted: false,
     };
 
-    const [data, total] = await this.accountRepository.findAndCount(queryOptions);
+    const [data, total] =
+      await this.accountRepository.findAndCount(queryOptions);
 
     const transformedData = plainToInstance(AccountResponseDto, data, {
       excludeExtraneousValues: true,
     });
     const send_data = { data: transformedData, total, pagination };
     return PaginationResponse(send_data);
+  }
+
+  private async generateUniqueUsername(fullName: string): Promise<string> {
+    const nameParts = fullName.trim().split(" ");
+    const initials = nameParts
+      .map((part) => part.charAt(0).toUpperCase())
+      .join("");
+    const firstName = nameParts[0];
+
+    let baseUsername = `${initials}${firstName}`;
+    let uniqueUsername = baseUsername;
+    let counter = 1;
+
+    while (await this.usernameExists(uniqueUsername)) {
+      uniqueUsername = `${baseUsername}${counter}`;
+      counter++;
+    }
+
+    return uniqueUsername;
+  }
+
+  private async usernameExists(username: string): Promise<boolean> {
+    const account = await this.accountRepository.findOne({
+      where: { account_name: username },
+    });
+    return !!account;
   }
 }
