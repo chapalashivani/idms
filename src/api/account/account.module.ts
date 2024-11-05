@@ -6,6 +6,8 @@ import { AccountEntity } from "./entity/account.entity";
 import { I18nIdmsModule } from "../i18n/i18nIdms.module";
 import { RoleEntity } from "../role/entity/role.entity";
 import { DepartmentEntity } from "../department/entity/department.entity";
+import { LdapService } from "../ldap/ldap.service";
+import { OtpService } from "../otp/otp.service";
 
 @Module({
   imports: [
@@ -13,6 +15,6 @@ import { DepartmentEntity } from "../department/entity/department.entity";
     I18nIdmsModule,
   ],
   controllers: [AccountController],
-  providers: [AccountService],
+  providers: [AccountService, LdapService, OtpService],
 })
 export class AccountModule {}

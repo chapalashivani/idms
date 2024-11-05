@@ -9,6 +9,8 @@ import { I18nIdmsModule } from "./i18n/i18nIdms.module";
 import { AuditModule } from "./audit/audit.module";
 import { DepartmentModule } from "./department/department.module";
 import { AccountModule } from "./account/account.module";
+import { RoleModule } from "./role/role.module";
+import { PermissionModule } from "./permission/permission.module";
 
 @Module({
   imports: [
@@ -22,6 +24,8 @@ import { AccountModule } from "./account/account.module";
     AuditModule,
     DepartmentModule,
     AccountModule,
+    RoleModule,
+    PermissionModule,
   ],
   providers: [],
 })

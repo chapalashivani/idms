@@ -1,8 +1,11 @@
 import { AccountEntity } from 'src/api/account/entity/account.entity';
+import { RolePermissionEntity } from 'src/api/permission/entity/permission.entity';
 import {
   Column,
   CreateDateColumn,
   Entity,
+  JoinTable,
+  ManyToMany,
   ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
@@ -16,8 +19,16 @@ export class RoleEntity {
   @Column()
   role_name: string;
 
-  // @Column('simple-array',{ default: [] })
-  // permission: string[];
+  @Column()
+  gid_number: number;
+
+  @ManyToMany(() => RolePermissionEntity)
+  @JoinTable({
+    name: 'role_permissions',
+    joinColumn: { name: 'role_id', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'permission_id', referencedColumnName: 'id' },
+  })
+  permissions: RolePermissionEntity[];
 
   @CreateDateColumn()
   created_at: Date;
