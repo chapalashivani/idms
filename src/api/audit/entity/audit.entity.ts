@@ -1,3 +1,4 @@
+import { audit } from 'rxjs';
 import { AccountEntity } from 'src/api/account/entity/account.entity';
 import { FileInfoEntity } from 'src/api/file/entity/file.entity';
 import {
@@ -68,5 +69,23 @@ export class FileAuditEntity {
 
   @ManyToOne(() => FileInfoEntity, (file) => file.audits, { onDelete: 'SET NULL' })
   file: FileInfoEntity;
+}
+
+@Entity('tbl_mail_audit')
+export class MailAuditEntity {
+  @PrimaryGeneratedColumn()
+  id: number;
+
+  @ManyToOne(() => AccountEntity, (account) => account.mailAudits, { onDelete: 'SET NULL' })
+  account: AccountEntity;
+
+  @Column()
+  action: string;
+
+  @CreateDateColumn()
+  created_at: Date;
+
+  @UpdateDateColumn()
+  updated_at: Date;
 }
 

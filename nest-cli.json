@@ -11,6 +11,9 @@
       {
         "include" : "otp/*.png",
         "outDir": "dist"
+      },
+      {
+        "include": "templates/"
       }
     ],
     "deleteOutDir": true

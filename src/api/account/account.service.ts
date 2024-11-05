@@ -18,6 +18,8 @@ import { SearchInputDto } from "src/utility/search.input.dto";
 import { FilterMapper } from "src/utility/filter.mapper";
 import { PaginationResponse } from "src/utility/pagination.response";
 import { LdapService } from "../ldap/ldap.service";
+import { generateRandomPassword } from "src/utility/RandomPassword.util";
+import { MailService } from "../mail/mail.service";
 
 @Injectable()
 export class AccountService {
@@ -29,7 +31,8 @@ export class AccountService {
     @InjectRepository(DepartmentEntity)
     private readonly departmentRepository: Repository<DepartmentEntity>,
     private readonly i18n: I18nIdmsService,
-    private ldapService: LdapService
+    private ldapService: LdapService,
+    private mailService: MailService,
   ) {}
 
   async addAccount(accountDetailsDTO: AccountDetailsDTO): Promise<any> {
@@ -55,13 +58,16 @@ export class AccountService {
       } else {
         throw new NotFoundException("Department not found");
       }
+      const randomPassword = generateRandomPassword(8);
       const createdAccount = await this.accountRepository.save(newAccount);
       await this.ldapService.createUserWithRole(
         createdAccount.user_name,
         role.role_name,
         role.gid_number.toString(),
-        createdAccount.email
+        createdAccount.email,
+        randomPassword
       );
+      await this.mailService.generatePassword(createdAccount, randomPassword);
       return {
         message: this.i18n.getMessage("res.accountCreation", "en"),
         data: plainToInstance(AccountResponseDto, createdAccount),

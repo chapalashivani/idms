@@ -5,6 +5,9 @@ import { OtpService } from 'src/api/otp/otp.service';
 import { JwtModule, JwtService } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { MailService } from '../mail/mail.service';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { AccountEntity } from '../account/entity/account.entity';
 
 
 @Module({
@@ -17,9 +20,10 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
                 // signOptions: { expiresIn }
             })
         }),
+        TypeOrmModule.forFeature([AccountEntity])
         // PassportModule
     ],
-    providers: [ LdapService, OtpService ],
+    providers: [ LdapService, OtpService, MailService ],
     controllers: [ LdapController ],
     exports: [ LdapService ]
 })

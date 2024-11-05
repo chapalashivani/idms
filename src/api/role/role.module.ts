@@ -7,10 +7,12 @@ import { I18nIdmsModule } from "../i18n/i18nIdms.module";
 import { LdapService } from "../ldap/ldap.service";
 import { OtpService } from "../otp/otp.service";
 import { RolePermissionEntity } from "../permission/entity/permission.entity";
+import { MailService } from "../mail/mail.service";
+import { AccountEntity } from "../account/entity/account.entity";
 
 @Module({
-  imports: [TypeOrmModule.forFeature([RoleEntity, RolePermissionEntity]), I18nIdmsModule],
+  imports: [TypeOrmModule.forFeature([RoleEntity, RolePermissionEntity, AccountEntity]), I18nIdmsModule],
   controllers: [RoleController],
-  providers: [RoleService, LdapService, OtpService],
+  providers: [RoleService, LdapService, OtpService, MailService],
 })
 export class RoleModule {}

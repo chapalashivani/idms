@@ -3,6 +3,10 @@ import { Attribute, Change, Client, SearchOptions } from "ldapts";
 import { ConfigService } from "@nestjs/config";
 import { OtpService } from "src/api/otp/otp.service";
 import { generateRandomPassword } from "src/utility/RandomPassword.util";
+import { MailService } from "../mail/mail.service";
+import { InjectRepository } from "@nestjs/typeorm";
+import { AccountEntity } from "../account/entity/account.entity";
+import { Repository } from "typeorm";
 
 @Injectable()
 export class LdapService {
@@ -10,7 +14,10 @@ export class LdapService {
 
   constructor(
     private configService: ConfigService,
-    private otpService: OtpService
+    private otpService: OtpService,
+    private mailService: MailService,
+    @InjectRepository(AccountEntity)
+    private readonly accountRepository: Repository<AccountEntity>
   ) {
     // initialize LDAP Client
     this.client = new Client({
@@ -112,13 +119,13 @@ export class LdapService {
     username: string,
     roleName: string,
     gidNumber: string,
-    email: string
+    email: string,
+    password: string
   ): Promise<any> {
     const userDn = `uid=${username},ou=users,dc=atic,dc=idms,dc=com`;
     const roleDn = `cn=${roleName},ou=roles,dc=atic,dc=idms,dc=com`;
 
     try {
-      const randomPassword = generateRandomPassword(8);
       await this.bindAdmin();
       const uidNumber = await this.getNextUidNumber();
       const userData = {
@@ -128,7 +135,7 @@ export class LdapService {
         cn: username,
         sn: username,
         mail: email,
-        userPassword: randomPassword,
+        userPassword: password,
         uidNumber: uidNumber.toString(),
         homeDirectory: `/home/users/${uidNumber}`,
       };
@@ -157,8 +164,11 @@ export class LdapService {
     const user = await this.authenticateUser(email, password);
 
     if (user) {
+      const account = this.accountRepository.findOneOrFail({
+        where: { email: email },
+      });
       const otp = this.otpService.generateOtp(email);
-      await this.otpService.sendOtp(email, otp);
+      await this.mailService.sendOtp(account, otp);
 
       return { message: "OTP sent to your email", email };
     }
