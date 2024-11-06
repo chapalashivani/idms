@@ -1,5 +1,5 @@
-import { Body, Controller, Get, Param, Patch, Post, Query } from "@nestjs/common";
-import { AccountDetailsDTO, EditAccountDTO,  } from "./dto/account.dto";
+import { Body, Controller, Get, Param, Patch, Post, Put, Query } from "@nestjs/common";
+import { AccountDetailsDTO, EditAccountDTO, ForgotPasswordDto, SetPasswordDto, VerifyOtpDto,  } from "./dto/account.dto";
 import { AccountService } from "./account.service";
 import { PaginationDto } from "src/utility/pagination.dto";
 import { SearchInputDto } from "src/utility/search.input.dto";
@@ -35,4 +35,34 @@ export class AccountController {
   ) {
     return this.accountService.listAccounts(paginationDto, searchInputDto);
   }
+
+  @Post('forgot-password')
+  async forgotPassword(
+    @Body() forgotPasswordDto: ForgotPasswordDto
+  ) {
+    return this.accountService.forGotPassword(forgotPasswordDto)
+  }
+
+  @Post('verify-otp')
+  async verifyOtp (
+    @Body() verifyOtpDto: VerifyOtpDto
+  ): Promise<any> {
+    return this.accountService.verifyOtp(verifyOtpDto)
+  }
+
+  // @Put('/password/:id')
+  // async setPassword(
+  //   @Param('id') id: string,
+  //   @Body() setPasswordDto: SetPasswordDto,
+  // ): Promise<any> {
+    
+  //   const values =
+  //     JSON.parse(redisValue) ||
+  //     (await this.candidatesService.findCandidate(id));
+  //   await this.authService.verifyUserToken(
+  //     authorization,
+  //     values.Authorization || values.password,
+  //   );
+  //   return await this.candidatesService.setPassword(id, setPasswordDto);
+  // }
 }

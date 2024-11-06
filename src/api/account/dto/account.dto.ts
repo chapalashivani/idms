@@ -51,3 +51,24 @@ export class EditAccountDTO {
   @IsNumber({}, { each: true, message: "Each department ID must be a number" })
   departmentIds: number[];
 }
+
+export class ForgotPasswordDto {
+  @IsNotEmpty()
+  @IsEmail()
+  readonly email: string;
+}
+
+export class VerifyOtpDto {
+  @IsNotEmpty()
+  @IsEmail()
+  readonly email: string;
+
+  @IsNotEmpty()
+  @IsString()
+  otp: string;
+}
+
+export class SetPasswordDto {
+  @IsNotEmpty()
+  readonly password: string;
+}

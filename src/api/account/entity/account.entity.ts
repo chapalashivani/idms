@@ -2,6 +2,7 @@ import {
   AuditLogEntity,
   FileAuditEntity,
   LoginAuditEntity,
+  MailAuditEntity,
 } from "src/api/audit/entity/audit.entity";
 import { DepartmentEntity } from "src/api/department/entity/department.entity";
 import { FolderAccessEntity } from "src/api/file_access/entity/file_access.entity";
@@ -44,6 +45,9 @@ export class AccountEntity {
   @UpdateDateColumn()
   updated_at: Date;
 
+  @Column()
+  password: string;
+
   @OneToMany(() => AuditLogEntity, (auditLog) => auditLog.account)
   auditLogs: AuditLogEntity[];
 
@@ -58,6 +62,9 @@ export class AccountEntity {
 
   @OneToMany(() => FileAuditEntity, (fileAudit) => fileAudit.account)
   fileAudits: FileAuditEntity;
+
+  @OneToMany(() => MailAuditEntity, (mailAudit) => mailAudit.account)
+  mailAudits: MailAuditEntity;
 
   @ManyToMany(() => DepartmentEntity, (department) => department.accounts)
   departments: DepartmentEntity[];
@@ -84,6 +91,7 @@ export class AccountEntity {
     if (obj.folderAccesses !== undefined)
       this.folderAccesses = obj.folderAccesses;
     if (obj.fileAudits !== undefined) this.fileAudits = obj.fileAudits;
+    if (obj.mailAudits !== undefined) this.mailAudits = obj.mailAudits;
     if (obj.departments !== undefined) this.departments = obj.departments;
     if (obj.userGroups !== undefined) this.userGroups = obj.userGroups;
     if (obj.userTeams !== undefined) this.userTeams = obj.userTeams;

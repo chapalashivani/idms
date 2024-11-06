@@ -11,6 +11,7 @@ import { DepartmentModule } from "./department/department.module";
 import { AccountModule } from "./account/account.module";
 import { RoleModule } from "./role/role.module";
 import { PermissionModule } from "./permission/permission.module";
+import { MailModule } from "./mail/mail.module";
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { PermissionModule } from "./permission/permission.module";
     AccountModule,
     RoleModule,
     PermissionModule,
+    MailModule,
   ],
   providers: [],
 })

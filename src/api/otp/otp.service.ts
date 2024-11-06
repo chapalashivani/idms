@@ -31,28 +31,4 @@ export class OtpService {
         }
         return false;
     }
-
-    async sendOtp(email: string, otp: string): Promise<void> {
-
-        const transporter = nodemailer.createTransport({
-            service: 'gmail', // Use your email service provider
-            auth: {
-                user: this.configService.get<string>('IDMS_MAIL_ID'),
-                pass: this.configService.get<string>('IDMS_MAIL_APP_PASSWORD')
-            },
-        });
-
-        const templatePath = path.join(__dirname, 'otp.template.html');
-        let emailTemplate = fs.readFileSync(templatePath, 'utf-8');
-        // console.log('otp: ', otp)
-        emailTemplate = emailTemplate.replace('{{ otp }}', otp);
-
-        await transporter.sendMail({
-            from: this.configService.get<string>('IDMS_MAIL_ID'),
-            to: email,
-            subject: 'IDMS login OTP Code',
-            // text: `Your OTP code to login into IDMS website is ${otp}. It is valid for 5 minutes.`,
-            html: emailTemplate
-        });
-    }
 }

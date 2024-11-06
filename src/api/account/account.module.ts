@@ -8,6 +8,8 @@ import { RoleEntity } from "../role/entity/role.entity";
 import { DepartmentEntity } from "../department/entity/department.entity";
 import { LdapService } from "../ldap/ldap.service";
 import { OtpService } from "../otp/otp.service";
+import { MailService } from "../mail/mail.service";
+import { JwtService } from "@nestjs/jwt";
 
 @Module({
   imports: [
@@ -15,6 +17,6 @@ import { OtpService } from "../otp/otp.service";
     I18nIdmsModule,
   ],
   controllers: [AccountController],
-  providers: [AccountService, LdapService, OtpService],
+  providers: [AccountService, LdapService, OtpService, MailService, JwtService],
 })
 export class AccountModule {}
