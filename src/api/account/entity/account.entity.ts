@@ -45,6 +45,9 @@ export class AccountEntity {
   @UpdateDateColumn()
   updated_at: Date;
 
+  @Column()
+  password: string;
+
   @OneToMany(() => AuditLogEntity, (auditLog) => auditLog.account)
   auditLogs: AuditLogEntity[];
 

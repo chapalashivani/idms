@@ -7,7 +7,12 @@ import {
 import { AccountEntity } from "./entity/account.entity";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { AccountDetailsDTO, EditAccountDTO } from "./dto/account.dto";
+import {
+  AccountDetailsDTO,
+  EditAccountDTO,
+  ForgotPasswordDto,
+  VerifyOtpDto,
+} from "./dto/account.dto";
 import { I18nIdmsService } from "../i18n/i18nIdms.service";
 import { plainToInstance } from "class-transformer";
 import { AccountResponseDto } from "./types/accountResponse.type";
@@ -20,6 +25,8 @@ import { PaginationResponse } from "src/utility/pagination.response";
 import { LdapService } from "../ldap/ldap.service";
 import { generateRandomPassword } from "src/utility/RandomPassword.util";
 import { MailService } from "../mail/mail.service";
+import { OtpService } from "../otp/otp.service";
+import { JwtService } from "@nestjs/jwt";
 
 @Injectable()
 export class AccountService {
@@ -33,6 +40,8 @@ export class AccountService {
     private readonly i18n: I18nIdmsService,
     private ldapService: LdapService,
     private mailService: MailService,
+    private otpService: OtpService,
+    private readonly jwtService: JwtService
   ) {}
 
   async addAccount(accountDetailsDTO: AccountDetailsDTO): Promise<any> {
@@ -46,7 +55,9 @@ export class AccountService {
       const department = await this.departmentRepository.findOne({
         where: { id: accountDetailsDTO.departmentId },
       });
-      const user_name = await this.generateUniqueUsername(accountDetailsDTO.account_name);
+      const user_name = await this.generateUniqueUsername(
+        accountDetailsDTO.account_name
+      );
       const newAccount = this.accountRepository.create({
         ...accountDetailsDTO,
         role,
@@ -111,7 +122,7 @@ export class AccountService {
           where: { id: editAccountDTO.roleId },
         });
         account.role = role;
-  
+
         if (role && previousRole && role.id !== previousRole.id) {
           await this.ldapService.updateUserRoleInLdap(
             account.user_name,
@@ -184,6 +195,57 @@ export class AccountService {
     const send_data = { data: transformedData, total, pagination };
     return PaginationResponse(send_data);
   }
+
+  async forGotPassword(forgotPasswordDto: ForgotPasswordDto): Promise<any> {
+    try {
+      const account = this.accountRepository.findOne({
+        where: { email: forgotPasswordDto.email },
+      });
+      if (!account) {
+        throw new NotFoundException("Account not found");
+      }
+      const otp = this.otpService.generateOtp(forgotPasswordDto.email);
+      await this.mailService.sendOtp(account, otp);
+      return {
+        message: "OTP send successfully",
+        statusCode: HttpStatus.OK,
+      };
+    } catch (error) {
+      throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  async verifyOtp(verifyOtpDto: VerifyOtpDto): Promise<any> {
+    try {
+      const { email, otp } = verifyOtpDto;
+      const isValidOtp = await this.otpService.validateOtp(email, otp);
+      const account = await this.accountRepository.findOne({
+        where: { email: email },
+      });
+      const payload = {
+        name: account.account_name,
+        email: account.email,
+      };
+      if (isValidOtp) {
+        const token = await this.jwtService.signAsync(payload, {
+          secret: account.password,
+        });
+
+        return {
+          message: "OTP verified successfully",
+          data: plainToInstance(AccountResponseDto, account),
+          token: token,
+          statusCode: HttpStatus.OK,
+        };
+      } else {
+        throw new HttpException("Invalid OTP", HttpStatus.UNAUTHORIZED);
+      }
+    } catch (error) {
+      throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  async setPassword() {}
 
   private async generateUniqueUsername(fullName: string): Promise<string> {
     const nameParts = fullName.trim().split(" ");

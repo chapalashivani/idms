@@ -160,6 +160,28 @@ export class LdapService {
     }
   }
 
+  async updateUserPassword(dn: string, newPassword: string): Promise<void> {
+    try {
+      await this.bindAdmin();
+
+      const passwordBuffer = Buffer.from(newPassword);
+
+      const change = new Change({
+        operation: 'replace',
+        modification: {
+          userPassword: [passwordBuffer.toString()]
+        } as any
+      });
+
+      // Perform the password update
+      await this.client.modify(dn, [change]);
+      console.log('Password updated successfully');
+    } catch (error) {
+      console.error('Error in updateUserPassword:', error);
+      throw error;
+    }
+  }
+
   async authenticate(email: string, password: string): Promise<any> {
     const user = await this.authenticateUser(email, password);
 
