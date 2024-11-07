@@ -11,6 +11,7 @@ import {
   AccountDetailsDTO,
   EditAccountDTO,
   ForgotPasswordDto,
+  SetPasswordDto,
   VerifyOtpDto,
 } from "./dto/account.dto";
 import { I18nIdmsService } from "../i18n/i18nIdms.service";
@@ -27,6 +28,8 @@ import { generateRandomPassword } from "src/utility/RandomPassword.util";
 import { MailService } from "../mail/mail.service";
 import { OtpService } from "../otp/otp.service";
 import { JwtService } from "@nestjs/jwt";
+import * as bcrypt from "bcrypt";
+import { hash } from "bcrypt";
 
 @Injectable()
 export class AccountService {
@@ -245,7 +248,28 @@ export class AccountService {
     }
   }
 
-  async setPassword() {}
+  async setPassword(account_id: number, setPasswordDto: SetPasswordDto) {
+    try {
+      const account = await this.accountRepository.findOne({
+        where: { id: account_id },
+      });
+      if (account) {
+        await this.ldapService.updateUserPassword(account.user_name, setPasswordDto.password)
+        const password = await hash(setPasswordDto.password, 10);
+        account.password = password;
+        const saved_account = await this.accountRepository.save(account);
+        return {
+          message: "password updated successfully",
+          data: plainToInstance(AccountResponseDto, saved_account),
+          statusCode: HttpStatus.OK,
+        };
+      } else {
+        throw new NotFoundException("Account not found");
+      }
+    } catch (error) {
+      throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
+    }
+  }
 
   private async generateUniqueUsername(fullName: string): Promise<string> {
     const nameParts = fullName.trim().split(" ");

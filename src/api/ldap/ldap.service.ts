@@ -160,7 +160,8 @@ export class LdapService {
     }
   }
 
-  async updateUserPassword(dn: string, newPassword: string): Promise<void> {
+  async updateUserPassword(username: string, newPassword: string): Promise<void> {
+    const dn = `uid=${username},ou=users,dc=atic,dc=idms,dc=com`; 
     try {
       await this.bindAdmin();
 
