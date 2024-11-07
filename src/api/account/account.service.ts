@@ -61,9 +61,12 @@ export class AccountService {
       const user_name = await this.generateUniqueUsername(
         accountDetailsDTO.account_name
       );
+      const randomPassword = generateRandomPassword(8);
+      const password = await hash(randomPassword, 10);
       const newAccount = this.accountRepository.create({
         ...accountDetailsDTO,
         role,
+        password: password,
         user_name,
         status: accountDetailsDTO.status ? "active" : "inactive",
       });
@@ -72,7 +75,6 @@ export class AccountService {
       } else {
         throw new NotFoundException("Department not found");
       }
-      const randomPassword = generateRandomPassword(8);
       const createdAccount = await this.accountRepository.save(newAccount);
       await this.ldapService.createUserWithRole(
         createdAccount.user_name,
@@ -201,7 +203,7 @@ export class AccountService {
 
   async forGotPassword(forgotPasswordDto: ForgotPasswordDto): Promise<any> {
     try {
-      const account = this.accountRepository.findOne({
+      const account = await this.accountRepository.findOne({
         where: { email: forgotPasswordDto.email },
       });
       if (!account) {
@@ -254,7 +256,10 @@ export class AccountService {
         where: { id: account_id },
       });
       if (account) {
-        await this.ldapService.updateUserPassword(account.user_name, setPasswordDto.password)
+        await this.ldapService.updateUserPassword(
+          account.user_name,
+          setPasswordDto.password
+        );
         const password = await hash(setPasswordDto.password, 10);
         account.password = password;
         const saved_account = await this.accountRepository.save(account);
