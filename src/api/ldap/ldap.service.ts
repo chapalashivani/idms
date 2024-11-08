@@ -307,12 +307,35 @@ export class LdapService {
       });
 
       await this.modifyLdapEntry(userDn, [roleNameChange, gidNumberChange]);
-
     } catch (error) {
       console.error(
         `Failed to update role in LDAP for ${accountName}: ${error.message}`
       );
       throw new Error("LDAP role update failed");
+    }
+  }
+
+  async findAccount(email: string): Promise<any> {
+    try {
+      const account = await this.accountRepository.findOneOrFail({
+        where: { email: email },
+      });
+      return account;
+    } catch (error) {
+      console.error(error.message);
+    }
+  }
+
+  async blockUser(id: number): Promise<any> {
+    try {
+      const account = await this.accountRepository.findOne({
+        where: { id: id },
+      });
+      account.status = "inactive";
+      await this.accountRepository.save(account);
+      return account;
+    } catch (error) {
+      console.error(error.message);
     }
   }
 

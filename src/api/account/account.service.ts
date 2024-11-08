@@ -28,7 +28,6 @@ import { generateRandomPassword } from "src/utility/RandomPassword.util";
 import { MailService } from "../mail/mail.service";
 import { OtpService } from "../otp/otp.service";
 import { JwtService } from "@nestjs/jwt";
-import * as bcrypt from "bcrypt";
 import { hash } from "bcrypt";
 
 @Injectable()
@@ -105,7 +104,7 @@ export class AccountService {
       });
 
       if (!account) {
-        throw new NotFoundException("Account not found");
+        throw new NotFoundException(this.i18n.getMessage('res.accountNotFound', 'en'));
       }
 
       if (editAccountDTO.account_name) {
@@ -146,7 +145,7 @@ export class AccountService {
 
       await this.accountRepository.save(account);
       return {
-        message: this.i18n.getMessage("res.accountCreation", "en"),
+        message: this.i18n.getMessage("res.accountEdit", "en"),
         data: plainToInstance(AccountResponseDto, account),
         statusCode: HttpStatus.OK,
       };
@@ -162,10 +161,10 @@ export class AccountService {
         relations: ["role", "departments"],
       });
       if (!account) {
-        throw new NotFoundException("Account not found");
+        throw new NotFoundException(this.i18n.getMessage('res.accountNotFound', 'en'));
       }
       return {
-        message: this.i18n.getMessage("res.accountCreation", "en"),
+        message: this.i18n.getMessage("res.accountFound", "en"),
         data: plainToInstance(AccountResponseDto, account),
         statusCode: HttpStatus.OK,
       };
@@ -207,12 +206,12 @@ export class AccountService {
         where: { email: forgotPasswordDto.email },
       });
       if (!account) {
-        throw new NotFoundException("Account not found");
+        throw new NotFoundException(this.i18n.getMessage("res.accountFound", "en"));
       }
       const otp = this.otpService.generateOtp(forgotPasswordDto.email);
       await this.mailService.sendOtp(account, otp);
       return {
-        message: "OTP send successfully",
+        message: this.i18n.getMessage("res.otpSend", "en"),
         statusCode: HttpStatus.OK,
       };
     } catch (error) {
@@ -237,13 +236,13 @@ export class AccountService {
         });
 
         return {
-          message: "OTP verified successfully",
+          message: this.i18n.getMessage("res.otpVerified", "en"),
           data: plainToInstance(AccountResponseDto, account),
           token: token,
           statusCode: HttpStatus.OK,
         };
       } else {
-        throw new HttpException("Invalid OTP", HttpStatus.UNAUTHORIZED);
+        throw new HttpException(this.i18n.getMessage("res.otpFalied", "en"), HttpStatus.UNAUTHORIZED);
       }
     } catch (error) {
       throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
@@ -264,12 +263,12 @@ export class AccountService {
         account.password = password;
         const saved_account = await this.accountRepository.save(account);
         return {
-          message: "password updated successfully",
+          message: this.i18n.getMessage("res.passwordUpdate", "en"),
           data: plainToInstance(AccountResponseDto, saved_account),
           statusCode: HttpStatus.OK,
         };
       } else {
-        throw new NotFoundException("Account not found");
+        throw new NotFoundException(this.i18n.getMessage("res.accountFound", "en"));
       }
     } catch (error) {
       throw new HttpException(error.message, HttpStatus.BAD_REQUEST);

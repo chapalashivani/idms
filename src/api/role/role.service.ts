@@ -60,7 +60,9 @@ export class RoleService {
   async findOne(id: number): Promise<RoleEntity> {
     const role = await this.roleRepository.findOne({ where: { id: id } });
     if (!role) {
-      throw new NotFoundException(`Role with ID ${id} not found`);
+      throw new NotFoundException(
+        this.i18n.getMessage("res.roleNotFound", "en")
+      );
     }
     return role;
   }
@@ -73,7 +75,9 @@ export class RoleService {
         relations: ["permissions"],
       });
       if (!role) {
-        throw new NotFoundException("Role not found");
+        throw new NotFoundException(
+          this.i18n.getMessage("res.roleNotFound", "en")
+        );
       }
       if (role_name) role.role_name = role_name;
       if (permissionIds) {
@@ -81,7 +85,9 @@ export class RoleService {
           await this.rolePermissionRepository.findByIds(permissionIds);
 
         if (newPermissions.length !== permissionIds.length) {
-          throw new NotFoundException("One or more permissions not found");
+          throw new NotFoundException(
+            this.i18n.getMessage("res.permissionNotFound", "en")
+          );
         }
 
         role.permissions = newPermissions;
@@ -133,15 +139,12 @@ export class RoleService {
         .select("MAX(role.gid_number)", "max")
         .getRawOne();
 
-      console.log(maxGidNumber);
-
       const nextGidNumber = maxGidNumber.max ? maxGidNumber.max + 1 : 1000;
 
       return nextGidNumber;
     } catch (error) {
-      console.error("Error generating gidNumber:", error);
       throw new HttpException(
-        "Failed to generate gidNumber",
+        this.i18n.getMessage("res.faliedGidNumber", "en"),
         HttpStatus.BAD_REQUEST
       );
     }
@@ -154,7 +157,7 @@ export class RoleService {
         relations: ["permissions"],
       });
       return {
-        message: "role found successfully",
+        message: this.i18n.getMessage("res.roleFound", "en"),
         data: plainToInstance(RoleResponseDto, role, {
           excludeExtraneousValues: true,
         }),
