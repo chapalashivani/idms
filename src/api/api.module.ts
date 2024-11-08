@@ -12,6 +12,7 @@ import { AccountModule } from "./account/account.module";
 import { RoleModule } from "./role/role.module";
 import { PermissionModule } from "./permission/permission.module";
 import { MailModule } from "./mail/mail.module";
+import { RedisModule } from "./redis/redis.module";
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { MailModule } from "./mail/mail.module";
     RoleModule,
     PermissionModule,
     MailModule,
+    RedisModule,
   ],
   providers: [],
 })

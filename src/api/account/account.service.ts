@@ -11,6 +11,7 @@ import {
   AccountDetailsDTO,
   EditAccountDTO,
   ForgotPasswordDto,
+  SetPasswordDto,
   VerifyOtpDto,
 } from "./dto/account.dto";
 import { I18nIdmsService } from "../i18n/i18nIdms.service";
@@ -27,6 +28,7 @@ import { generateRandomPassword } from "src/utility/RandomPassword.util";
 import { MailService } from "../mail/mail.service";
 import { OtpService } from "../otp/otp.service";
 import { JwtService } from "@nestjs/jwt";
+import { hash } from "bcrypt";
 
 @Injectable()
 export class AccountService {
@@ -58,9 +60,12 @@ export class AccountService {
       const user_name = await this.generateUniqueUsername(
         accountDetailsDTO.account_name
       );
+      const randomPassword = generateRandomPassword(8);
+      const password = await hash(randomPassword, 10);
       const newAccount = this.accountRepository.create({
         ...accountDetailsDTO,
         role,
+        password: password,
         user_name,
         status: accountDetailsDTO.status ? "active" : "inactive",
       });
@@ -69,7 +74,6 @@ export class AccountService {
       } else {
         throw new NotFoundException("Department not found");
       }
-      const randomPassword = generateRandomPassword(8);
       const createdAccount = await this.accountRepository.save(newAccount);
       await this.ldapService.createUserWithRole(
         createdAccount.user_name,
@@ -100,7 +104,7 @@ export class AccountService {
       });
 
       if (!account) {
-        throw new NotFoundException("Account not found");
+        throw new NotFoundException(this.i18n.getMessage('res.accountNotFound', 'en'));
       }
 
       if (editAccountDTO.account_name) {
@@ -141,7 +145,7 @@ export class AccountService {
 
       await this.accountRepository.save(account);
       return {
-        message: this.i18n.getMessage("res.accountCreation", "en"),
+        message: this.i18n.getMessage("res.accountEdit", "en"),
         data: plainToInstance(AccountResponseDto, account),
         statusCode: HttpStatus.OK,
       };
@@ -157,10 +161,10 @@ export class AccountService {
         relations: ["role", "departments"],
       });
       if (!account) {
-        throw new NotFoundException("Account not found");
+        throw new NotFoundException(this.i18n.getMessage('res.accountNotFound', 'en'));
       }
       return {
-        message: this.i18n.getMessage("res.accountCreation", "en"),
+        message: this.i18n.getMessage("res.accountFound", "en"),
         data: plainToInstance(AccountResponseDto, account),
         statusCode: HttpStatus.OK,
       };
@@ -198,16 +202,16 @@ export class AccountService {
 
   async forGotPassword(forgotPasswordDto: ForgotPasswordDto): Promise<any> {
     try {
-      const account = this.accountRepository.findOne({
+      const account = await this.accountRepository.findOne({
         where: { email: forgotPasswordDto.email },
       });
       if (!account) {
-        throw new NotFoundException("Account not found");
+        throw new NotFoundException(this.i18n.getMessage("res.accountFound", "en"));
       }
       const otp = this.otpService.generateOtp(forgotPasswordDto.email);
       await this.mailService.sendOtp(account, otp);
       return {
-        message: "OTP send successfully",
+        message: this.i18n.getMessage("res.otpSend", "en"),
         statusCode: HttpStatus.OK,
       };
     } catch (error) {
@@ -232,20 +236,44 @@ export class AccountService {
         });
 
         return {
-          message: "OTP verified successfully",
+          message: this.i18n.getMessage("res.otpVerified", "en"),
           data: plainToInstance(AccountResponseDto, account),
           token: token,
           statusCode: HttpStatus.OK,
         };
       } else {
-        throw new HttpException("Invalid OTP", HttpStatus.UNAUTHORIZED);
+        throw new HttpException(this.i18n.getMessage("res.otpFalied", "en"), HttpStatus.UNAUTHORIZED);
       }
     } catch (error) {
       throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
     }
   }
 
-  async setPassword() {}
+  async setPassword(account_id: number, setPasswordDto: SetPasswordDto) {
+    try {
+      const account = await this.accountRepository.findOne({
+        where: { id: account_id },
+      });
+      if (account) {
+        await this.ldapService.updateUserPassword(
+          account.user_name,
+          setPasswordDto.password
+        );
+        const password = await hash(setPasswordDto.password, 10);
+        account.password = password;
+        const saved_account = await this.accountRepository.save(account);
+        return {
+          message: this.i18n.getMessage("res.passwordUpdate", "en"),
+          data: plainToInstance(AccountResponseDto, saved_account),
+          statusCode: HttpStatus.OK,
+        };
+      } else {
+        throw new NotFoundException(this.i18n.getMessage("res.accountFound", "en"));
+      }
+    } catch (error) {
+      throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
+    }
+  }
 
   private async generateUniqueUsername(fullName: string): Promise<string> {
     const nameParts = fullName.trim().split(" ");

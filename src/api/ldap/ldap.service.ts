@@ -73,14 +73,13 @@ export class LdapService {
       objectClass: "posixGroup",
       gidNumber: gidNumber,
     };
-    // try {
-    await this.bindAdmin();
-    const role = await this.client.add(roleDn, roleData);
-    console.log(role);
-    return role;
-    // } catch (error) {
-    // throw new Error(`Failed to create role: ${error.message}`);
-    // }
+    try {
+      await this.bindAdmin();
+      const role = await this.client.add(roleDn, roleData);
+      return role;
+    } catch (error) {
+      throw new Error(`Failed to create role: ${error.message}`);
+    }
   }
 
   async addAdminUserToLdap(userDetails: any) {
@@ -141,7 +140,6 @@ export class LdapService {
       };
 
       await this.client.add(userDn, userData);
-      console.log(`User ${username} created successfully.`);
 
       const modification = new Attribute({
         type: "memberUid",
@@ -154,30 +152,32 @@ export class LdapService {
       });
 
       await this.client.modify(roleDn, [change]);
-      console.log(`User ${username} added to role ${roleName} successfully.`);
     } catch (error) {
       throw new Error(`Failed to create user with role: ${error.message}`);
     }
   }
 
-  async updateUserPassword(dn: string, newPassword: string): Promise<void> {
+  async updateUserPassword(
+    username: string,
+    newPassword: string
+  ): Promise<void> {
+    const dn = `uid=${username},ou=users,dc=atic,dc=idms,dc=com`;
     try {
       await this.bindAdmin();
 
-      const passwordBuffer = Buffer.from(newPassword);
-
-      const change = new Change({
-        operation: 'replace',
-        modification: {
-          userPassword: [passwordBuffer.toString()]
-        } as any
+      const modification = new Attribute({
+        type: "userPassword",
+        values: [newPassword],
       });
 
-      // Perform the password update
+      const change = new Change({
+        operation: "replace",
+        modification: modification,
+      });
+
       await this.client.modify(dn, [change]);
-      console.log('Password updated successfully');
     } catch (error) {
-      console.error('Error in updateUserPassword:', error);
+      console.error("Error in updateUserPassword:", error);
       throw error;
     }
   }
@@ -186,7 +186,7 @@ export class LdapService {
     const user = await this.authenticateUser(email, password);
 
     if (user) {
-      const account = this.accountRepository.findOneOrFail({
+      const account = await this.accountRepository.findOneOrFail({
         where: { email: email },
       });
       const otp = this.otpService.generateOtp(email);
@@ -253,7 +253,6 @@ export class LdapService {
       }
 
       const userDN = searchEntries[0].dn;
-      console.log(searchEntries);
 
       // Bind (authenticate) the user using the provided password
       try {
@@ -284,10 +283,11 @@ export class LdapService {
     gidNumber: string
   ): Promise<void> {
     try {
-      const userDn = `cn=${accountName},ou=users,dc=example,dc=com`;
+      await this.bindAdmin();
+      const userDn = `uid=${accountName},ou=users,dc=atic,dc=idms,dc=com`;
 
-      const roleNameAttribute = new Attribute({
-        type: "roleName",
+      const roleAttribute = new Attribute({
+        type: "description",
         values: [roleName],
       });
 
@@ -298,7 +298,7 @@ export class LdapService {
 
       const roleNameChange = new Change({
         operation: "replace",
-        modification: roleNameAttribute,
+        modification: roleAttribute,
       });
 
       const gidNumberChange = new Change({
@@ -307,13 +307,35 @@ export class LdapService {
       });
 
       await this.modifyLdapEntry(userDn, [roleNameChange, gidNumberChange]);
-
-      console.log(`LDAP role updated successfully for ${accountName}`);
     } catch (error) {
       console.error(
         `Failed to update role in LDAP for ${accountName}: ${error.message}`
       );
       throw new Error("LDAP role update failed");
+    }
+  }
+
+  async findAccount(email: string): Promise<any> {
+    try {
+      const account = await this.accountRepository.findOneOrFail({
+        where: { email: email },
+      });
+      return account;
+    } catch (error) {
+      console.error(error.message);
+    }
+  }
+
+  async blockUser(id: number): Promise<any> {
+    try {
+      const account = await this.accountRepository.findOne({
+        where: { id: id },
+      });
+      account.status = "inactive";
+      await this.accountRepository.save(account);
+      return account;
+    } catch (error) {
+      console.error(error.message);
     }
   }
 

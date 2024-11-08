@@ -85,7 +85,9 @@ export class DepartmentService {
       relations: ["accounts", "createdBy"],
     });
     if (!department) {
-      throw new NotFoundException("Department not found");
+      throw new NotFoundException(
+        this.i18n.getMessage("res.departmentNotFound", "en")
+      );
     }
     return department;
   }

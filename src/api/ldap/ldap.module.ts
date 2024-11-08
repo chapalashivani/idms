@@ -8,6 +8,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MailService } from '../mail/mail.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AccountEntity } from '../account/entity/account.entity';
+import { RedisService } from '../redis/redis.service';
 
 
 @Module({
@@ -23,7 +24,7 @@ import { AccountEntity } from '../account/entity/account.entity';
         TypeOrmModule.forFeature([AccountEntity])
         // PassportModule
     ],
-    providers: [ LdapService, OtpService, MailService ],
+    providers: [ LdapService, OtpService, MailService, RedisService ],
     controllers: [ LdapController ],
     exports: [ LdapService ]
 })

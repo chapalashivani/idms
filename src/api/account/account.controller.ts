@@ -50,19 +50,12 @@ export class AccountController {
     return this.accountService.verifyOtp(verifyOtpDto)
   }
 
-  // @Put('/password/:id')
-  // async setPassword(
-  //   @Param('id') id: string,
-  //   @Body() setPasswordDto: SetPasswordDto,
-  // ): Promise<any> {
+  @Put('/password/:id')
+  async setPassword(
+    @Param('id') accountId: number,
+    @Body() setPasswordDto: SetPasswordDto,
+  ): Promise<any> {
     
-  //   const values =
-  //     JSON.parse(redisValue) ||
-  //     (await this.candidatesService.findCandidate(id));
-  //   await this.authService.verifyUserToken(
-  //     authorization,
-  //     values.Authorization || values.password,
-  //   );
-  //   return await this.candidatesService.setPassword(id, setPasswordDto);
-  // }
+    return await this.accountService.setPassword(accountId, setPasswordDto);
+  }
 }
