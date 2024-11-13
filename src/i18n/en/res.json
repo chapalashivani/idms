@@ -16,5 +16,5 @@
   "permissionNotFound": "One or more permissions not found",
   "faliedGidNumber": "Failed to generate gidNumber",
   "roleFound": "Role found successfully",
-  "claimentFolderCreation": "Claiment folder created successfully"
+  "claimentFolderCreation": "Claimant folder created successfully"
 }
