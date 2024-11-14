@@ -43,13 +43,6 @@ export class AccountController {
     return this.accountService.forGotPassword(forgotPasswordDto)
   }
 
-  @Post('verify-otp')
-  async verifyOtp (
-    @Body() verifyOtpDto: VerifyOtpDto
-  ): Promise<any> {
-    return this.accountService.verifyOtp(verifyOtpDto)
-  }
-
   @Put('/password/:id')
   async setPassword(
     @Param('id') accountId: number,

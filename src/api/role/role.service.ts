@@ -15,7 +15,7 @@ import { PaginationDto } from "src/utility/pagination.dto";
 import { SearchInputDto } from "src/utility/search.input.dto";
 import { FilterMapper } from "src/utility/filter.mapper";
 import { PaginationResponse } from "src/utility/pagination.response";
-import { LdapService } from "../ldap/ldap.service";
+// import { LdapService } from "../ldap/ldap.service";
 import { RolePermissionEntity } from "../permission/entity/permission.entity";
 
 @Injectable()
@@ -24,7 +24,7 @@ export class RoleService {
     @InjectRepository(RoleEntity)
     private readonly roleRepository: Repository<RoleEntity>,
     private readonly i18n: I18nIdmsService,
-    private ldapService: LdapService,
+    // private ldapService: LdapService,
     @InjectRepository(RolePermissionEntity)
     private readonly rolePermissionRepository: Repository<RolePermissionEntity>
   ) {}
@@ -41,10 +41,10 @@ export class RoleService {
         permissions,
       });
       const createdRole = await this.roleRepository.save(newrole);
-      await this.ldapService.createRole(
-        createdRole.role_name,
-        createdRole.gid_number.toString()
-      );
+      // await this.ldapService.createRole(
+      //   createdRole.role_name,
+      //   createdRole.gid_number.toString()
+      // );
       return {
         message: this.i18n.getMessage("res.roleCreation"),
         data: plainToInstance(RoleResponseDto, createdRole, {

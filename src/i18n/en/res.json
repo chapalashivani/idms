@@ -16,5 +16,7 @@
   "permissionNotFound": "One or more permissions not found",
   "faliedGidNumber": "Failed to generate gidNumber",
   "roleFound": "Role found successfully",
-  "claimentFolderCreation": "Claimant folder created successfully"
+  "claimentFolderCreation": "Claimant folder created successfully",
+  "unauthorizedUser": "Unauthorized user",
+  "InvalidToken": "Invalid Token!"
 }

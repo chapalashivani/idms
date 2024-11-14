@@ -11,6 +11,10 @@ import { JwtService } from "@nestjs/jwt";
 import { FileInfoEntity } from "src/api/file/entity/file.entity";
 import { FolderNotesEntity } from "./entity/folder.entity";
 import { I18nIdmsModule } from "../i18n/i18nIdms.module";
+import { AuthService } from "../auth/auth.service";
+import { AccountEntity } from "../account/entity/account.entity";
+import { OtpService } from "../otp/otp.service";
+import { MailService } from "../mail/mail.service";
 
 @Module({
   imports: [
@@ -20,10 +24,11 @@ import { I18nIdmsModule } from "../i18n/i18nIdms.module";
       FileInfoEntity,
       FolderNotesEntity,
       FolderFaceSheetEntity,
+      AccountEntity,
     ]),
     I18nIdmsModule,
   ],
   controllers: [FolderController],
-  providers: [FolderService, JwtService],
+  providers: [FolderService, JwtService, AuthService, OtpService, MailService],
 })
 export class FolderModule {}

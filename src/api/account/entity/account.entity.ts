@@ -39,14 +39,14 @@ export class AccountEntity {
   @Column({ default: "inactive" })
   status: "active" | "inactive";
 
+  @Column()
+  client: string;
+
   @CreateDateColumn()
   created_at: Date;
 
   @UpdateDateColumn()
   updated_at: Date;
-
-  @Column()
-  password: string;
 
   @OneToMany(() => AuditLogEntity, (auditLog) => auditLog.account)
   auditLogs: AuditLogEntity[];
@@ -81,6 +81,8 @@ export class AccountEntity {
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.account_name !== undefined) this.account_name = obj.account_name;
+    if (obj.user_name !== undefined) this.user_name = obj.user_name;
+    if (obj.client !== undefined) this.client = obj.client;
     if (obj.email !== undefined) this.email = obj.email;
     if (obj.status !== undefined) this.status = obj.status;
     if (obj.created_at !== undefined) this.created_at = obj.created_at;

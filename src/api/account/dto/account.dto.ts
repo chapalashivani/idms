@@ -72,3 +72,21 @@ export class SetPasswordDto {
   @IsNotEmpty()
   readonly password: string;
 }
+
+export class CreateAccountDto {
+  @IsOptional()
+  @IsString()
+  account_name: string;
+
+  @IsOptional()
+  @IsString()
+  user_name: string;
+
+  @IsOptional()
+  @IsEmail({}, { message: 'Invalid email' })
+  email: string;
+
+  @IsBoolean()
+  @IsOptional()
+  status: boolean;
+}
