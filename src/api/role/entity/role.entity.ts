@@ -1,5 +1,5 @@
-import { AccountEntity } from 'src/api/account/entity/account.entity';
-import { RolePermissionEntity } from 'src/api/permission/entity/permission.entity';
+import { AccountEntity } from "src/api/account/entity/account.entity";
+import { RolePermissionEntity } from "src/api/permission/entity/permission.entity";
 import {
   Column,
   CreateDateColumn,
@@ -9,9 +9,9 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
-} from 'typeorm';
+} from "typeorm";
 
-@Entity('tbl_role')
+@Entity("tbl_role")
 export class RoleEntity {
   @PrimaryGeneratedColumn()
   id: number;
@@ -24,9 +24,9 @@ export class RoleEntity {
 
   @ManyToMany(() => RolePermissionEntity)
   @JoinTable({
-    name: 'role_permissions',
-    joinColumn: { name: 'role_id', referencedColumnName: 'id' },
-    inverseJoinColumn: { name: 'permission_id', referencedColumnName: 'id' },
+    name: "role_permissions",
+    joinColumn: { name: "role_id", referencedColumnName: "id" },
+    inverseJoinColumn: { name: "permission_id", referencedColumnName: "id" },
   })
   permissions: RolePermissionEntity[];
 
@@ -45,6 +45,7 @@ export class RoleEntity {
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.role_name !== undefined) this.role_name = obj.role_name;
+    if (obj.permissions !== undefined) this.permissions = obj.permissions;
     if (obj.createdBy !== undefined) this.createdBy = obj.createdBy;
     if (obj.updatedBy !== undefined) this.updatedBy = obj.updatedBy;
 

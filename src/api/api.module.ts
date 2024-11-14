@@ -1,5 +1,5 @@
 import { Module } from "@nestjs/common";
-import { LdapModule } from "./ldap/ldap.module";
+// import { LdapModule } from "./ldap/ldap.module";
 import { OtpModule } from "./otp/otp.module";
 import { JwtModule } from "@nestjs/jwt";
 import { FolderModule } from "./folder/folder.module";
@@ -13,10 +13,11 @@ import { RoleModule } from "./role/role.module";
 import { PermissionModule } from "./permission/permission.module";
 import { MailModule } from "./mail/mail.module";
 import { RedisModule } from "./redis/redis.module";
+import { AuthModule } from "./auth/auth.module";
 
 @Module({
   imports: [
-    LdapModule,
+    // LdapModule,
     OtpModule,
     JwtModule,
     FolderModule,
@@ -30,6 +31,7 @@ import { RedisModule } from "./redis/redis.module";
     PermissionModule,
     MailModule,
     RedisModule,
+    AuthModule,
   ],
   providers: [],
 })

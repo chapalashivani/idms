@@ -33,6 +33,8 @@ import {
 import { FolderStructureInfoEntity } from "./entity/folder.entity";
 import { JwtAuthGuard } from "src/api/auth/jwt-auth.guard";
 import { DeleteNoteDto } from "src/api/file/dto/file.dto";
+import { PermissionsGuard } from "../auth/permissions.guard";
+import { Permissions } from "../auth/permissions.decorator";
 
 @UseGuards(ApiSecretGuard)
 @Controller("folder")
@@ -77,16 +79,13 @@ export class FolderController {
     }
   }
 
-  @HttpCode(HttpStatus.OK)
-  @UseGuards(JwtAuthGuard)
+  // @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @Permissions("deparmtent:view")
   @Get("/settings/getAllStructureInfo")
   async getAllFolderTreeStructureInfo(@Req() request: any): Promise<any> {
     try {
       const user = request.user;
-
-      if (user.group !== "admin") {
-        throw new UnauthorizedException("Only admins can access this resource");
-      }
 
       const data = await this.folderService.getFolderStructureDetails();
 
@@ -450,7 +449,9 @@ export class FolderController {
   async createSubClaimFolder(
     @Body() createSubClaimFolderDto: CreateSubClaimFolderDto
   ): Promise<any> {
-    return await this.folderService.createSubClaimFolder(createSubClaimFolderDto)
+    return await this.folderService.createSubClaimFolder(
+      createSubClaimFolderDto
+    );
   }
 
   // @HttpCode(HttpStatus.OK)
