@@ -459,7 +459,6 @@ export class FolderController {
   @Post("/download_zip")
   async downloadZip(@Body() body: any, @Res() res: Response): Promise<any> {
     try {
-      // Call the service method to zip folders and send the response
       await this.folderService.zipFolderAndSendResponse(body.folderIds, res);
     } catch (error) {
       console.error("Error creating or downloading ZIP file:", error);
