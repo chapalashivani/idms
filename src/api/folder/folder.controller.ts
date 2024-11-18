@@ -14,6 +14,7 @@ import {
   UnauthorizedException,
   Delete,
   HttpCode,
+  Res,
 } from "@nestjs/common";
 import { ApiSecretGuard } from "src/api/auth/api-secret.guard";
 import { FolderService } from "./folder.service";
@@ -35,6 +36,7 @@ import { JwtAuthGuard } from "src/api/auth/jwt-auth.guard";
 import { DeleteNoteDto } from "src/api/file/dto/file.dto";
 import { PermissionsGuard } from "../auth/permissions.guard";
 import { Permissions } from "../auth/permissions.decorator";
+import { Response } from "express";
 
 @UseGuards(ApiSecretGuard)
 @Controller("folder")
@@ -452,6 +454,20 @@ export class FolderController {
     return await this.folderService.createSubClaimFolder(
       createSubClaimFolderDto
     );
+  }
+
+  @Post("/download_zip")
+  async downloadZip(@Body() body: any, @Res() res: Response): Promise<any> {
+    try {
+      // Call the service method to zip folders and send the response
+      await this.folderService.zipFolderAndSendResponse(body.folderIds, res);
+    } catch (error) {
+      console.error("Error creating or downloading ZIP file:", error);
+      res.status(500).json({
+        message: "Error creating or downloading ZIP file",
+        error: error.message,
+      });
+    }
   }
 
   // @HttpCode(HttpStatus.OK)
