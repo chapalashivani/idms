@@ -25,6 +25,8 @@ import * as path from "path";
 import { v4 as uuidv4 } from "uuid";
 import { ConfigService } from "@nestjs/config";
 import { I18nIdmsService } from "../i18n/i18nIdms.service";
+import * as archiver from "archiver";
+import { Response } from "express";
 
 @Injectable()
 export class FolderService {
@@ -132,7 +134,7 @@ export class FolderService {
   }
 
   async createFolder(createFolderDto: any): Promise<FolderInfoEntity> {
-    console.log("hi")
+    console.log("hi");
     const { folderName, parentId, folderType, claimNumber } = createFolderDto;
 
     const folderId = uuidv4();
@@ -681,6 +683,81 @@ export class FolderService {
       };
     } catch (error) {
       throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  async zipFolderAndSendResponse(
+    folderIds: string[],
+    res: Response
+  ): Promise<void> {
+    try {
+      if (!folderIds || !Array.isArray(folderIds) || folderIds.length === 0) {
+        throw new HttpException(
+          "No folder IDs provided",
+          HttpStatus.BAD_REQUEST
+        );
+      }
+
+      const folderPaths: string[] = [];
+
+      for (const folderId of folderIds) {
+        const folder = await this.folderInfoRepository.findOne({
+          where: { folderId: folderId },
+        });
+
+        if (!folder || !folder.folderPath) {
+          throw new HttpException(
+            `Folder not found for ID ${folderId}`,
+            HttpStatus.NOT_FOUND
+          );
+        }
+
+        folderPaths.push(folder.folderPath);
+      }
+
+      const archive = archiver("zip", { zlib: { level: 9 } });
+
+      const zipName = "downloaded-folders";
+      res.setHeader("Content-Type", "application/zip");
+      res.setHeader(
+        "Content-Disposition",
+        `attachment; filename=${zipName}.zip`
+      );
+
+      archive.pipe(res);
+
+      for (const folderPath of folderPaths) {
+        const folderName = path.basename(folderPath);
+        if (fs.existsSync(folderPath)) {
+          const stats = fs.statSync(folderPath);
+          if (stats.isDirectory()) {
+            archive.directory(folderPath, folderName);
+            if (fs.readdirSync(folderPath).length === 0) {
+              archive.append(null, { name: `${folderName}/` });
+            }
+          } else if (stats.isFile()) {
+            archive.file(folderPath, { name: folderName });
+          }
+        } else {
+          console.error(`Path does not exist: ${folderPath}`);
+        }
+      }
+
+      archive.on("error", (err) => {
+        console.error("Error during archiving:", err);
+        res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
+          message: "Error creating ZIP archive",
+          error: err.message,
+        });
+      });
+
+      await archive.finalize();
+    } catch (error) {
+
+      throw new HttpException(
+        error.message || "Error creating ZIP archive",
+        HttpStatus.INTERNAL_SERVER_ERROR
+      );
     }
   }
 }
