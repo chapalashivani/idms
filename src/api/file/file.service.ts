@@ -1,225 +1,299 @@
-import { Injectable, InternalServerErrorException, NotFoundException } from "@nestjs/common";
+import {
+  HttpException,
+  HttpStatus,
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { InjectRepository } from "@nestjs/typeorm";
 import { FileInfoEntity } from "./entity/file.entity";
 import { Repository } from "typeorm";
 import { FolderInfoEntity } from "src/api/folder/entity/folder.entity";
-import { CreateFileDto, UpdateFileDto } from "./dto/file.dto";
-import * as path from 'path';
-import * as fs from 'fs';
+import { CreateFileDto, DownloadFile, UpdateFileDto } from "./dto/file.dto";
+import * as path from "path";
+import * as fs from "fs";
 import { FileNotesEntity } from "./entity/file.entity";
+import { PDFDocument } from "pdf-lib";
 
 @Injectable()
 export class FileService {
+  private readonly basePath: string;
+  private readonly storagePath = path.resolve(
+    __dirname,
+    "..",
+    "..",
+    "..",
+    "storage"
+  );
 
-    private readonly basePath: string;
-    private readonly storagePath = path.resolve(__dirname, '..','..','..', 'storage', );
+  constructor(
+    private readonly configService: ConfigService,
+    @InjectRepository(FileInfoEntity)
+    private readonly fileInfoRepository: Repository<FileInfoEntity>,
+    @InjectRepository(FolderInfoEntity)
+    private readonly folderInfoRepository: Repository<FolderInfoEntity>,
+    @InjectRepository(FileNotesEntity)
+    private readonly noteRepository: Repository<FileNotesEntity>
+  ) {
+    this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");
+  }
 
-    constructor(
-        private readonly configService: ConfigService,
-        @InjectRepository(FileInfoEntity) private readonly fileInfoRepository: Repository<FileInfoEntity>,
-        @InjectRepository(FolderInfoEntity) private readonly folderInfoRepository: Repository<FolderInfoEntity>,
-        @InjectRepository(FileNotesEntity) private readonly noteRepository: Repository<FileNotesEntity>
-    ){
-        this.basePath = this.configService.get<string>('FOLDERS_BASE_PATH')
+  private async buildFullFolderPath(folderId: string): Promise<string> {
+    const folder = await this.folderInfoRepository.findOne({
+      where: { folderId },
+    });
+    if (!folder) {
+      throw new NotFoundException(`Folder with id ${folderId} does not exist`);
     }
 
-    private async buildFullFolderPath( folderId: string ):Promise<string>{
-
-        const folder = await this.folderInfoRepository.findOne({ where: { folderId }});
-        if (!folder) {
-            throw new NotFoundException(`Folder with id ${folderId} does not exist`);
-        }
-
-        // If it's a root folder (no parentId), return its path directly
-        if (!folder.parentId) {
-            return path.join( this.basePath, `${folder.folderName}`);
-        }
-
-        // Recursively build the path for parent folders
-        const parentFolderPath = await this.buildFullFolderPath(folder.parentId);
-
-        return path.join( parentFolderPath, `${folder.folderName}`);
-  
+    // If it's a root folder (no parentId), return its path directly
+    if (!folder.parentId) {
+      return path.join(this.basePath, `${folder.folderName}`);
     }
 
-    async uploadFile( createFileDto: CreateFileDto, fileBuffer: Buffer ):Promise<FileInfoEntity>{
+    // Recursively build the path for parent folders
+    const parentFolderPath = await this.buildFullFolderPath(folder.parentId);
 
-        const { temp_id, file_name, parent_id, doc_type, file_size } = createFileDto;
-        console.log('temp_id: ================', temp_id)
-        const fileSizeInt = parseInt(file_size);
-        const parentFolder = await this.folderInfoRepository.findOne({ where: { folderId: parent_id } });
-        if( !parentFolder ){
-            throw new NotFoundException('Parent folder not found');
-        }
-        console.log('temp_id: ================', temp_id)
-        const temp_id_string = parseInt(temp_id);
-        let file = await this.fileInfoRepository.findOne({ where: { temp_id: temp_id_string } });
+    return path.join(parentFolderPath, `${folder.folderName}`);
+  }
 
-        if(!file){
-            throw new NotFoundException('File with temp_id not found')
-        }
+  async uploadFile(
+    createFileDto: CreateFileDto,
+    fileBuffer: Buffer
+  ): Promise<FileInfoEntity> {
+    const { temp_id, file_name, parent_id, doc_type, file_size } =
+      createFileDto;
+    console.log("temp_id: ================", temp_id);
+    const fileSizeInt = parseInt(file_size);
+    const parentFolder = await this.folderInfoRepository.findOne({
+      where: { folderId: parent_id },
+    });
+    if (!parentFolder) {
+      throw new NotFoundException("Parent folder not found");
+    }
+    console.log("temp_id: ================", temp_id);
+    const temp_id_string = parseInt(temp_id);
+    let file = await this.fileInfoRepository.findOne({
+      where: { temp_id: temp_id_string },
+    });
 
-        file.file_name = file_name;
-        file.parent_folder = parentFolder;
-        file.doc_type = doc_type;
-        file.claim_number = parentFolder.claimNumber;
-        file.file_size = fileSizeInt;
-        file.modified_date = new Date();
-
-        // const file = this.fileInfoRepository.create({
-        //     file_name: file_name,
-        //     parent_folder: parentFolder,
-        //     doc_type: doc_type,
-        //     claim_number: parentFolder.claimNumber,
-        //     file_size: fileSizeInt,
-        //     created_date: new Date(),
-        //     modified_date: new Date()
-        // });
-
-        const savedFile = await this.fileInfoRepository.save(file);
-        if(!savedFile){
-            throw new InternalServerErrorException('Failed to upload the file');
-        }
-
-        const folderPath = await this.buildFullFolderPath(parent_id);
-        // console.log('folderPath: ', folderPath);
-        // save the actual file in the filesystem
-        const filePath = path.join( folderPath, file_name );
-        fs.mkdirSync( path.dirname(filePath), { recursive: true } );
-        fs.writeFileSync( filePath, fileBuffer );
-
-        return savedFile;
-
+    if (!file) {
+      throw new NotFoundException("File with temp_id not found");
     }
 
-    async findFileById( file_id: string ):Promise<FileInfoEntity>{
-        
-        const file = await this.fileInfoRepository.findOne({ where: { file_id }, relations: ['parentFolder'] })
-        if(!file){
-            throw new NotFoundException('File not found');
-        }
-        return file;
+    file.file_name = file_name;
+    file.parent_folder = parentFolder;
+    file.doc_type = doc_type;
+    file.claim_number = parentFolder.claimNumber;
+    file.file_size = fileSizeInt;
+    file.modified_date = new Date();
+
+    // const file = this.fileInfoRepository.create({
+    //     file_name: file_name,
+    //     parent_folder: parentFolder,
+    //     doc_type: doc_type,
+    //     claim_number: parentFolder.claimNumber,
+    //     file_size: fileSizeInt,
+    //     created_date: new Date(),
+    //     modified_date: new Date()
+    // });
+
+    const savedFile = await this.fileInfoRepository.save(file);
+    if (!savedFile) {
+      throw new InternalServerErrorException("Failed to upload the file");
     }
 
-    async updateFile( fileId: string, updateFileDto: UpdateFileDto ):Promise<FileInfoEntity>{
+    const folderPath = await this.buildFullFolderPath(parent_id);
+    // console.log('folderPath: ', folderPath);
+    // save the actual file in the filesystem
+    const filePath = path.join(folderPath, file_name);
+    fs.mkdirSync(path.dirname(filePath), { recursive: true });
+    fs.writeFileSync(filePath, fileBuffer);
 
-        const file = await this.findFileById(fileId);
-        if(!file){
-            throw new NotFoundException('File not found');
-        }
+    file.file_path = filePath;
+    const saveFile = await this.fileInfoRepository.save(file);
 
-        Object.assign( file, updateFileDto );
-        file.modified_date = new Date();
+    return saveFile;
+  }
 
-        return await this.fileInfoRepository.save(file);
+  async findFileById(file_id: number): Promise<FileInfoEntity> {
+    const file = await this.fileInfoRepository.findOne({
+      where: { file_id },
+      relations: ["parentFolder"],
+    });
+    if (!file) {
+      throw new NotFoundException("File not found");
+    }
+    return file;
+  }
 
+  async updateFile(
+    fileId: number,
+    updateFileDto: UpdateFileDto
+  ): Promise<FileInfoEntity> {
+    const file = await this.findFileById(fileId);
+    if (!file) {
+      throw new NotFoundException("File not found");
     }
 
-    async deleteFile( fileId: string ):Promise<void>{
+    Object.assign(file, updateFileDto);
+    file.modified_date = new Date();
 
-        const file = await this.findFileById(fileId);
-        if(!file){
-            throw new NotFoundException('File not found')
-        }
+    return await this.fileInfoRepository.save(file);
+  }
 
-        const filePath = path.join(this.basePath, file.parent_folder.folderId, file.file_name);
-        fs.unlinkSync(filePath);
-
-        await this.fileInfoRepository.remove(file);
-
+  async deleteFile(fileId: number): Promise<void> {
+    const file = await this.findFileById(fileId);
+    if (!file) {
+      throw new NotFoundException("File not found");
     }
 
-    async findFolderIdByClaimAndFileType( claimNumber: string, fileType: string ):Promise<any>{
+    const filePath = path.join(
+      this.basePath,
+      file.parent_folder.folderId,
+      file.file_name
+    );
+    fs.unlinkSync(filePath);
 
-        const folderInfo = await this.folderInfoRepository.find({ where: { claimNumber: claimNumber, folderType: fileType  } });
+    await this.fileInfoRepository.remove(file);
+  }
 
-        if(!folderInfo){
-            // later replace with creating such a folder logic here
-            throw new NotFoundException(`Folder of type ${fileType} with claim.no: ${claimNumber} is not found`);
-        }
+  async findFolderIdByClaimAndFileType(
+    claimNumber: string,
+    fileType: string
+  ): Promise<any> {
+    const folderInfo = await this.folderInfoRepository.find({
+      where: { claimNumber: claimNumber, folderType: fileType },
+    });
 
-        return folderInfo;
-
+    if (!folderInfo) {
+      // later replace with creating such a folder logic here
+      throw new NotFoundException(
+        `Folder of type ${fileType} with claim.no: ${claimNumber} is not found`
+      );
     }
 
-    async uploadToSourceDir( file: Express.Multer.File ): Promise<string> {
+    return folderInfo;
+  }
 
-        try {
+  async uploadToSourceDir(file: Express.Multer.File): Promise<string> {
+    try {
+      const filePath = path.join(this.storagePath);
+      fs.writeFileSync(filePath, file.buffer);
 
-            const filePath = path.join( this.storagePath);
-            fs.writeFileSync(filePath, file.buffer);
+      return filePath;
+    } catch (error) {
+      throw new InternalServerErrorException("Failed to upload into SourceDir");
+    }
+  }
 
-            return filePath;
+  async addNote(
+    file_id: number,
+    title: string,
+    description: string,
+    updatedBy: string
+  ) {
+    const file = await this.fileInfoRepository.findOne({ where: { file_id } });
 
-        }catch(error){
-            throw new InternalServerErrorException('Failed to upload into SourceDir')
-        }
+    if (!file) {
+      throw new NotFoundException(`File with ID ${file_id} not found`);
     }
 
-    async addNote( file_id: string, title: string, description: string, updatedBy: string ){
+    const newNote = this.noteRepository.create({
+      title,
+      description,
+      updatedBy,
+      updatedAt: new Date(),
+      parentFile: file,
+      // parentType: parentType
+    });
 
-        const file = await this.fileInfoRepository.findOne({ where: { file_id } })
+    return this.noteRepository.save(newNote);
+  }
 
-        if(!file){
-            throw new NotFoundException(`File with ID ${file_id} not found`)
-        }
+  async editNote(
+    note_id: string,
+    title: string,
+    description: string,
+    updatedBy: string
+  ) {
+    const note = await this.noteRepository.findOne({
+      where: { noteId: note_id },
+    });
 
-        const newNote = this.noteRepository.create({
-            title,
-            description,
-            updatedBy,
-            updatedAt: new Date(),
-            parentFile: file,
-            // parentType: parentType
-        });
-
-        return this.noteRepository.save(newNote);
-
+    if (!note) {
+      throw new NotFoundException(`Note with ID ${note_id} not found`);
     }
 
-    async editNote( note_id: string, title: string, description: string, updatedBy: string ){
+    note.title = title;
+    note.description = description;
+    note.updatedBy = updatedBy;
 
-        const note = await this.noteRepository.findOne({ where: { noteId: note_id } });
+    return this.noteRepository.save(note);
+  }
 
-        if(!note){
-            throw new NotFoundException(`Note with ID ${note_id} not found`);
-        }
+  async getFileNotes(file_id: number) {
+    const notes = await this.noteRepository.find({
+      where: { parentFile: { file_id } },
+      relations: ["parentFile"],
+    });
 
-        note.title = title;
-        note.description = description;
-        note.updatedBy = updatedBy;
-
-        return this.noteRepository.save(note);
-
+    if (!notes) {
+      throw new NotFoundException("No notes found");
     }
 
-    async getFileNotes( file_id: string ){
+    return notes;
+  }
 
-        const notes = await this.noteRepository.find({
-            where: { parentFile: { file_id } },
-            relations: ['parentFile']
-        });
+  async deleteFileNotes(noteId: string) {
+    const note = await this.noteRepository.findOne({ where: { noteId } });
 
-        if(!notes){
-            throw new NotFoundException('No notes found')
-        }
-
-        return notes;
-
+    if (!note) {
+      throw new NotFoundException("Note not found");
     }
 
-    async deleteFileNotes( noteId: string ){
+    await this.noteRepository.delete({ noteId });
+  }
 
-        
-        const note = await this.noteRepository.findOne({ where: { noteId} });
+  async getFilePathById(id: number): Promise<any> {
+    return await this.fileInfoRepository.findOne({
+      where: { file_id: id },
+    });
+  }
 
-        if(!note){
-            throw new NotFoundException('Note not found');
+  async mergePdf(downloadFile: DownloadFile): Promise<Buffer> {
+    try {
+      let filePaths: string[] = [];
+      for (const fileId of downloadFile.fileIds) {
+        const file = await this.getFilePathById(fileId);
+        if (!file || !file.file_path) {
+          throw new HttpException(
+            `File not found for ID ${fileId}`,
+            HttpStatus.NOT_FOUND
+          );
         }
+        filePaths.push(file.file_path);
+      }
 
-        await this.noteRepository.delete({ noteId });
+      const mergedPdf = await PDFDocument.create();
 
+      for (const filePath of filePaths) {
+        const pdfBytes = fs.readFileSync(filePath);
+        const pdfDoc = await PDFDocument.load(pdfBytes);
+
+        const copiedPages = await mergedPdf.copyPages(
+          pdfDoc,
+          pdfDoc.getPageIndices()
+        );
+        copiedPages.forEach((page) => mergedPdf.addPage(page));
+      }
+
+      const pdf = await mergedPdf.save();
+      const pdfBuffer = Buffer.from(pdf);
+      return pdfBuffer;
+    } catch (error) {
+      throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
     }
-
+  }
 }
