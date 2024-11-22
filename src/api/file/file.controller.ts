@@ -35,7 +35,7 @@ import { Response } from "express";
 import * as path from "path";
 import * as fs from "fs";
 
-// @UseGuards(ApiSecretGuard)
+@UseGuards(ApiSecretGuard)
 @Controller("files")
 export class FileController {
   constructor(private readonly fileService: FileService) {}

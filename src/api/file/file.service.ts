@@ -89,16 +89,6 @@ export class FileService {
     file.file_size = fileSizeInt;
     file.modified_date = new Date();
 
-    // const file = this.fileInfoRepository.create({
-    //     file_name: file_name,
-    //     parent_folder: parentFolder,
-    //     doc_type: doc_type,
-    //     claim_number: parentFolder.claimNumber,
-    //     file_size: fileSizeInt,
-    //     created_date: new Date(),
-    //     modified_date: new Date()
-    // });
-
     const savedFile = await this.fileInfoRepository.save(file);
     if (!savedFile) {
       throw new InternalServerErrorException("Failed to upload the file");
