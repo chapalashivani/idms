@@ -1,7 +1,9 @@
-import { Controller, Post, Body } from "@nestjs/common";
+import { Controller, Post, Body, UseGuards } from "@nestjs/common";
 import { ElasticService } from "./elasticsearch.service";
 import { OcrDetailsDto, SearchInputDto } from "./dto/elasticsearch.dto";
+import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 
+@UseGuards(JwtAuthGuard)
 @Controller("search")
 export class ElasticSearchController {
   constructor(private readonly elasticService: ElasticService) {}

@@ -1,9 +1,11 @@
-import { Body, Controller, Get, Param, Patch, Post, Query } from "@nestjs/common";
+import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards } from "@nestjs/common";
 import { DepartmentService } from "./department.service";
 import { DepartmentCreationDTO, DepartmentUpdateDTO } from "./dto/department.dto";
 import { PaginationDto } from "src/utility/pagination.dto";
 import { SearchInputDto } from "src/utility/search.input.dto";
+import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 
+@UseGuards(JwtAuthGuard)
 @Controller("department")
 export class DepartmentController {
   constructor(private departmentService: DepartmentService) {}

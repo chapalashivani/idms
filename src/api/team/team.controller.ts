@@ -6,17 +6,20 @@ import {
   Patch,
   Post,
   Query,
-} from '@nestjs/common';
+  UseGuards,
+} from "@nestjs/common";
 import {
   CreateUserTeamDto,
   TeamCreationDTO,
   TeamUpdateDTO,
-} from './dto/team.dto';
-import { TeamService } from './team.service';
-import { SearchInputDto } from 'src/utility/search.input.dto';
-import { PaginationDto } from 'src/utility/pagination.dto';
+} from "./dto/team.dto";
+import { TeamService } from "./team.service";
+import { SearchInputDto } from "src/utility/search.input.dto";
+import { PaginationDto } from "src/utility/pagination.dto";
+import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 
-@Controller('team')
+@UseGuards(JwtAuthGuard)
+@Controller("team")
 export class TeamController {
   constructor(private teamService: TeamService) {}
   @Post()
@@ -24,30 +27,28 @@ export class TeamController {
     return this.teamService.createTeam(teamCreateDto);
   }
 
-  @Get(':teamId')
-  async getTeam(
-    @Param('teamId') teamId: number
-  ): Promise<any> {
-    return this.teamService.getTeam(teamId)
+  @Get(":teamId")
+  async getTeam(@Param("teamId") teamId: number): Promise<any> {
+    return this.teamService.getTeam(teamId);
   }
 
-  @Post(':teamId/users')
+  @Post(":teamId/users")
   async addUsersToTeam(
-    @Param('teamId') teamId: number,
-    @Body() createUserTeamDto: CreateUserTeamDto,
+    @Param("teamId") teamId: number,
+    @Body() createUserTeamDto: CreateUserTeamDto
   ): Promise<any> {
     return this.teamService.addUsersToTeam(createUserTeamDto, teamId);
   }
 
-  @Patch(':teamId')
+  @Patch(":teamId")
   async editUserTeam(
-    @Param('teamId') teamId: number,
-    @Body() teamUpdateDTO: TeamUpdateDTO,
+    @Param("teamId") teamId: number,
+    @Body() teamUpdateDTO: TeamUpdateDTO
   ): Promise<any> {
     return this.teamService.editUserTeam(teamUpdateDTO, teamId);
   }
 
-  @Post('list')
+  @Post("list")
   async listTeams(
     @Query() paginationDto: PaginationDto,
     @Body() searchInputDto: SearchInputDto

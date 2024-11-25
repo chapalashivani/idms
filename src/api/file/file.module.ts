@@ -7,6 +7,12 @@ import { FileService } from "./file.service";
 import { FileNotesEntity } from "./entity/file.entity";
 import { MulterModule } from "@nestjs/platform-express";
 import { fileFilter } from "src/utility/file-upload.util";
+import { JwtService } from "@nestjs/jwt";
+import { AuthService } from "../auth/auth.service";
+import { OtpService } from "../otp/otp.service";
+import { MailService } from "../mail/mail.service";
+import { AccountEntity } from "../account/entity/account.entity";
+import { I18nIdmsModule } from "../i18n/i18nIdms.module";
 
 @Module({
   imports: [
@@ -20,9 +26,11 @@ import { fileFilter } from "src/utility/file-upload.util";
       FileInfoEntity,
       FolderInfoEntity,
       FileNotesEntity,
+      AccountEntity,
     ]),
+    I18nIdmsModule,
   ],
   controllers: [FileController],
-  providers: [FileService],
+  providers: [FileService, JwtService, AuthService, OtpService, MailService],
 })
 export class FileModule {}

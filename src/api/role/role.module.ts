@@ -9,10 +9,15 @@ import { OtpService } from "../otp/otp.service";
 import { RolePermissionEntity } from "../permission/entity/permission.entity";
 import { MailService } from "../mail/mail.service";
 import { AccountEntity } from "../account/entity/account.entity";
+import { AuthService } from "../auth/auth.service";
+import { JwtService } from "@nestjs/jwt";
 
 @Module({
-  imports: [TypeOrmModule.forFeature([RoleEntity, RolePermissionEntity, AccountEntity]), I18nIdmsModule],
+  imports: [
+    TypeOrmModule.forFeature([RoleEntity, RolePermissionEntity, AccountEntity]),
+    I18nIdmsModule,
+  ],
   controllers: [RoleController],
-  providers: [RoleService, OtpService, MailService],
+  providers: [RoleService, OtpService, AuthService, MailService, JwtService],
 })
 export class RoleModule {}
