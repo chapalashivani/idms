@@ -10,6 +10,7 @@ import { DepartmentEntity } from "../department/entity/department.entity";
 import { OtpService } from "../otp/otp.service";
 import { MailService } from "../mail/mail.service";
 import { JwtService } from "@nestjs/jwt";
+import { AuthService } from "../auth/auth.service";
 
 @Module({
   imports: [
@@ -17,7 +18,7 @@ import { JwtService } from "@nestjs/jwt";
     I18nIdmsModule,
   ],
   controllers: [AccountController],
-  providers: [AccountService, OtpService, MailService, JwtService],
-  exports: [AccountService]
+  providers: [AccountService, OtpService, AuthService, MailService, JwtService],
+  exports: [AccountService],
 })
 export class AccountModule {}

@@ -34,8 +34,9 @@ import { FileInfoEntity } from "./entity/file.entity";
 import { Response } from "express";
 import * as path from "path";
 import * as fs from "fs";
+import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 
-@UseGuards(ApiSecretGuard)
+@UseGuards(ApiSecretGuard, JwtAuthGuard)
 @Controller("files")
 export class FileController {
   constructor(private readonly fileService: FileService) {}
