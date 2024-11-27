@@ -9,7 +9,10 @@ import { ConfigService } from "@nestjs/config";
 import { InjectRepository } from "@nestjs/typeorm";
 import { FileInfoEntity } from "./entity/file.entity";
 import { Repository } from "typeorm";
-import { FolderInfoEntity } from "src/api/folder/entity/folder.entity";
+import {
+  FolderInfoEntity,
+  FolderStructureInfoEntity,
+} from "src/api/folder/entity/folder.entity";
 import { CreateFileDto, DownloadFile, UpdateFileDto } from "./dto/file.dto";
 import * as path from "path";
 import * as fs from "fs";
@@ -34,7 +37,9 @@ export class FileService {
     @InjectRepository(FolderInfoEntity)
     private readonly folderInfoRepository: Repository<FolderInfoEntity>,
     @InjectRepository(FileNotesEntity)
-    private readonly noteRepository: Repository<FileNotesEntity>
+    private readonly noteRepository: Repository<FileNotesEntity>,
+    @InjectRepository(FolderStructureInfoEntity)
+    private readonly folderStructureInfoRepository: Repository<FolderStructureInfoEntity>
   ) {
     this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");
   }
@@ -285,5 +290,126 @@ export class FileService {
     } catch (error) {
       throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
     }
+  }
+
+  async dynamicFileCreation(body: any, fileBuffer: Buffer): Promise<any> {
+    try {
+      // Look for the parent folder based on claim_number and folder_type
+      const parentFolder = await this.folderInfoRepository.findOne({
+        where: {
+          claimNumber: body.claim_number,
+          folderType: body.folder_type,
+        },
+      });
+
+      // If the parent folder is found, proceed with file creation
+      if (parentFolder) {
+        const folderPath = await this.buildFullFolderPath(
+          parentFolder.folderId
+        );
+
+        const createNewFile = {
+          claim_number: body.claim_number,
+          file_name: body.name,
+          file_size: fileBuffer.length,
+          doc_type: body.doc_type,
+          parentId: parentFolder.folderId,
+          file_path: folderPath,
+          parent_folder: parentFolder,
+        };
+
+        const createFile = this.fileInfoRepository.create(createNewFile);
+
+        // Save the file entity to the database
+        const savedFile = await this.fileInfoRepository.save(createFile);
+
+        // Create the directory and write the file to disk
+        fs.mkdirSync(path.dirname(folderPath), { recursive: true });
+        fs.writeFileSync(folderPath, fileBuffer);
+
+        if (!savedFile) {
+          throw new InternalServerErrorException("Failed to upload the file");
+        }
+
+        return savedFile;
+      }
+
+      // Handle case where parent folder is not found, using folder structure info
+      const folderStructure = await this.folderStructureInfoRepository.findOne({
+        where: { status: "active" },
+      });
+
+      if (!folderStructure) {
+        throw new InternalServerErrorException(
+          "Active folder structure not found"
+        );
+      }
+
+      // Build folder path based on claim number and folder structure
+      const folderPath = this.buildFolderPathBasedOnStructure(
+        folderStructure.folderTreeData,
+        body.folder_type,
+        body.claim_number
+      );
+
+      // Create the folder if it doesn't exist
+      fs.mkdirSync(folderPath, { recursive: true });
+
+      // Now create the file and return its path
+      const filePath = path.join(folderPath, body.name);
+      fs.writeFileSync(filePath, fileBuffer);
+
+      return { message: "File uploaded successfully", filePath };
+    } catch (error) {
+      console.error("Error in dynamicFileCreation:", error);
+      throw new InternalServerErrorException(
+        "Error occurred while uploading the file"
+      );
+    }
+  }
+
+  // Helper function to find the folder path based on subClaimNumber under 'Claimant'
+  private buildFolderPathBasedOnStructure(
+    folderTreeData: any,
+    folderType: string,
+    claimNumber: string
+  ): string {
+    // Helper function to find the folder path in the structure
+    const buildFolderPath = (
+      tree: any,
+      currentPath: string[],
+      targetType: string
+    ): string[] | null => {
+      for (const [key, value] of Object.entries(tree)) {
+        const newPath = [...currentPath, key];
+        if (key === targetType) {
+          return newPath; // Found the folder type
+        }
+        if (typeof value === "object" && value !== null) {
+          const result = buildFolderPath(value, newPath, targetType);
+          if (result) return result;
+        }
+      }
+      return null; // Folder type not found
+    };
+
+    // Find the path for the folder type
+    const folderPathArray = buildFolderPath(folderTreeData, [], folderType);
+
+    if (!folderPathArray) {
+      throw new Error(
+        `Folder type "${folderType}" not found in folder tree structure.`
+      );
+    }
+
+    // Build the final folder path using the base path and claim number
+    const basePath = this.configService.get<string>("FOLDERS_BASE_PATH"); // Base folder path
+    if (!basePath || !claimNumber) {
+      throw new Error("Base path or claim number is missing");
+    }
+
+    const newFolderPath = path.join(basePath, claimNumber, ...folderPathArray);
+
+    return newFolderPath;
   }
 }

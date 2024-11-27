@@ -1,7 +1,10 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { FileInfoEntity } from "./entity/file.entity";
-import { FolderInfoEntity } from "src/api/folder/entity/folder.entity";
+import {
+  FolderInfoEntity,
+  FolderStructureInfoEntity,
+} from "src/api/folder/entity/folder.entity";
 import { FileController } from "./file.controller";
 import { FileService } from "./file.service";
 import { FileNotesEntity } from "./entity/file.entity";
@@ -27,6 +30,7 @@ import { I18nIdmsModule } from "../i18n/i18nIdms.module";
       FolderInfoEntity,
       FileNotesEntity,
       AccountEntity,
+      FolderStructureInfoEntity,
     ]),
     I18nIdmsModule,
   ],
