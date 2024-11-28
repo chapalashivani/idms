@@ -32,11 +32,8 @@ import {
 } from "./dto/file.dto";
 import { FileInfoEntity } from "./entity/file.entity";
 import { Response } from "express";
-import * as path from "path";
-import * as fs from "fs";
-import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 
-@UseGuards(ApiSecretGuard, JwtAuthGuard)
+@UseGuards(ApiSecretGuard)
 @Controller("files")
 export class FileController {
   constructor(private readonly fileService: FileService) {}
@@ -215,5 +212,19 @@ export class FileController {
         .status(500)
         .json({ message: "Error merging PDFs", error: error.message });
     }
+  }
+
+  @Post("dynamic_file")
+  @UseInterceptors(FileInterceptor("file"))
+  async dynamicFileCreation(
+    @Body() body: any,
+    @UploadedFile() file: Express.Multer.File
+  ): Promise<any> {
+    try {
+      if (!file) {
+        throw new HttpException("File not uploaded", HttpStatus.BAD_REQUEST);
+      }
+      return await this.fileService.dynamicFileCreation(body, file.buffer);
+    } catch (error) {}
   }
 }
