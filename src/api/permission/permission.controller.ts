@@ -4,7 +4,7 @@ import { PaginationDto } from "src/utility/pagination.dto";
 import { SearchInputDto } from "src/utility/search.input.dto";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 
-@UseGuards(JwtAuthGuard)
+// @UseGuards(JwtAuthGuard)
 @Controller("permissions")
 export class PermissionController {
 	constructor(private readonly permissionsService: PermissionService) {}

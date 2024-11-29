@@ -3,7 +3,7 @@ import { ElasticService } from "./elasticsearch.service";
 import { OcrDetailsDto, SearchInputDto } from "./dto/elasticsearch.dto";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 
-@UseGuards(JwtAuthGuard)
+// @UseGuards(JwtAuthGuard)
 @Controller("search")
 export class ElasticSearchController {
   constructor(private readonly elasticService: ElasticService) {}

@@ -18,7 +18,7 @@ import { SearchInputDto } from "src/utility/search.input.dto";
 import { PaginationDto } from "src/utility/pagination.dto";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 
-@UseGuards(JwtAuthGuard)
+// @UseGuards(JwtAuthGuard)
 @Controller("team")
 export class TeamController {
   constructor(private teamService: TeamService) {}
