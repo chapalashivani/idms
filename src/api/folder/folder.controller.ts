@@ -38,7 +38,7 @@ import { PermissionsGuard } from "../auth/permissions.guard";
 import { Permissions } from "../auth/permissions.decorator";
 import { Response } from "express";
 
-@UseGuards(ApiSecretGuard, JwtAuthGuard)
+// @UseGuards(ApiSecretGuard, JwtAuthGuard)
 @Controller("folder")
 export class FolderController {
   constructor(private readonly folderService: FolderService) {}

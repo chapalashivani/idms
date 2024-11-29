@@ -344,6 +344,7 @@ export class FileService {
 
         const createdFolder = this.folderInfoRepository.create(newFolder);
         parentFolder = await this.folderInfoRepository.save(createdFolder);
+        console.log(parentFolder);
       }
 
       // Proceed with file creation
@@ -378,7 +379,6 @@ export class FileService {
     }
   }
 
-  // Helper function to find the folder path based on subClaimNumber under 'Claimant'
   private async buildDynamicFolderPath(
     folderTreeData: any,
     folderType: string,
@@ -469,16 +469,24 @@ export class FileService {
 
     // Add claimant name as part of the path if subClaimNumber is provided
     if (subClaimNumber) {
-      finalPath = path.join(finalPath, `${claimantName}`);
+      finalPath = path.join(finalPath, claimantName);
     }
 
     finalPath = path.join(finalPath, ...folderPathArray);
     console.log(finalPath);
 
-    // Optionally include sub-claim if provided
-    if (subClaimNumber) {
-      finalPath = path.join(finalPath, subClaimNumber); // Add sub-claim as the final folder segment
+    // Remove the last segment if it's the sub-claim folder itself (e.g., "212121")
+    const pathSegments = finalPath.split(path.sep); // Split the path into its segments
+    if (
+      subClaimNumber &&
+      pathSegments[pathSegments.length - 1] === subClaimNumber
+    ) {
+      // If the last segment matches the subClaimNumber, remove it
+      pathSegments.pop();
     }
+
+    // Rebuild the path after removing the unnecessary last segment
+    finalPath = path.join(...pathSegments);
 
     return finalPath;
   }

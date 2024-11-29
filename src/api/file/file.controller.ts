@@ -33,7 +33,7 @@ import {
 import { FileInfoEntity } from "./entity/file.entity";
 import { Response } from "express";
 
-@UseGuards(ApiSecretGuard)
+// @UseGuards(ApiSecretGuard)
 @Controller("files")
 export class FileController {
   constructor(private readonly fileService: FileService) {}
