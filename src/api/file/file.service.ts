@@ -295,71 +295,81 @@ export class FileService {
   async dynamicFileCreation(body: any, fileBuffer: Buffer): Promise<any> {
     try {
       // Look for the parent folder based on claim_number and folder_type
-      const parentFolder = await this.folderInfoRepository.findOne({
+      let parentFolder = await this.folderInfoRepository.findOne({
         where: {
           claimNumber: body.claim_number,
           folderType: body.folder_type,
+          subClaimNumber: body.sub_claim_number || null, // Handle sub-claims
         },
       });
 
-      // If the parent folder is found, proceed with file creation
+      let folderPath: string;
+
+      // If the parent folder exists, use its path
       if (parentFolder) {
-        const folderPath = await this.buildFullFolderPath(
-          parentFolder.folderId
-        );
+        folderPath = parentFolder.folderPath;
+      } else {
+        // Handle case where parent folder is not found
+        const folderStructure =
+          await this.folderStructureInfoRepository.findOne({
+            where: { status: "active" },
+          });
 
-        const createNewFile = {
-          claim_number: body.claim_number,
-          file_name: body.name,
-          file_size: fileBuffer.length,
-          doc_type: body.doc_type,
-          parentId: parentFolder.folderId,
-          file_path: folderPath,
-          parent_folder: parentFolder,
-        };
-
-        const createFile = this.fileInfoRepository.create(createNewFile);
-
-        // Save the file entity to the database
-        const savedFile = await this.fileInfoRepository.save(createFile);
-
-        // Create the directory and write the file to disk
-        fs.mkdirSync(path.dirname(folderPath), { recursive: true });
-        fs.writeFileSync(folderPath, fileBuffer);
-
-        if (!savedFile) {
-          throw new InternalServerErrorException("Failed to upload the file");
+        if (!folderStructure) {
+          throw new InternalServerErrorException(
+            "Active folder structure not found"
+          );
         }
 
-        return savedFile;
-      }
-
-      // Handle case where parent folder is not found, using folder structure info
-      const folderStructure = await this.folderStructureInfoRepository.findOne({
-        where: { status: "active" },
-      });
-
-      if (!folderStructure) {
-        throw new InternalServerErrorException(
-          "Active folder structure not found"
+        // Build folder path dynamically using the folder structure
+        folderPath = await this.buildDynamicFolderPath(
+          folderStructure.folderTreeData,
+          body.folder_type,
+          body.claim_number,
+          body.sub_claim_number || null, // Include sub-claim if provided
+          parentFolder // Pass the parent folder to retrieve claimant name
         );
+
+        // Create the folder on the filesystem if it doesn't exist
+        fs.mkdirSync(folderPath, { recursive: true });
+
+        // Save the new folder details to the database
+        const newFolder = {
+          folderName: path.basename(folderPath), // The folder name
+          folderType: body.folder_type,
+          claimNumber: body.claim_number,
+          subClaimNumber: body.sub_claim_number || null, // Include sub-claim if applicable
+          folderPath, // Full folder path
+        };
+
+        const createdFolder = this.folderInfoRepository.create(newFolder);
+        parentFolder = await this.folderInfoRepository.save(createdFolder);
       }
 
-      // Build folder path based on claim number and folder structure
-      const folderPath = this.buildFolderPathBasedOnStructure(
-        folderStructure.folderTreeData,
-        body.folder_type,
-        body.claim_number
-      );
-
-      // Create the folder if it doesn't exist
-      fs.mkdirSync(folderPath, { recursive: true });
-
-      // Now create the file and return its path
+      // Proceed with file creation
       const filePath = path.join(folderPath, body.name);
+
+      const createNewFile = {
+        claim_number: body.claim_number,
+        file_name: body.name,
+        file_size: fileBuffer.length,
+        doc_type: body.doc_type,
+        parentId: parentFolder.folderId, // Reference to the parent folder
+        file_path: filePath, // Full file path
+        parent_folder: parentFolder,
+      };
+
+      const createFile = this.fileInfoRepository.create(createNewFile);
+      const savedFile = await this.fileInfoRepository.save(createFile);
+
+      // Save the file buffer to the filesystem
       fs.writeFileSync(filePath, fileBuffer);
 
-      return { message: "File uploaded successfully", filePath };
+      if (!savedFile) {
+        throw new InternalServerErrorException("Failed to upload the file");
+      }
+
+      return savedFile;
     } catch (error) {
       console.error("Error in dynamicFileCreation:", error);
       throw new InternalServerErrorException(
@@ -369,13 +379,15 @@ export class FileService {
   }
 
   // Helper function to find the folder path based on subClaimNumber under 'Claimant'
-  private buildFolderPathBasedOnStructure(
+  private async buildDynamicFolderPath(
     folderTreeData: any,
     folderType: string,
-    claimNumber: string
-  ): string {
-    // Helper function to find the folder path in the structure
-    const buildFolderPath = (
+    claimNumber: string,
+    subClaimNumber: string | null,
+    parentFolder: any // Pass the parent folder to retrieve claimant name
+  ): Promise<string> {
+    // Helper function to recursively find folder type in the structure
+    const findFolderPath = (
       tree: any,
       currentPath: string[],
       targetType: string
@@ -386,30 +398,88 @@ export class FileService {
           return newPath; // Found the folder type
         }
         if (typeof value === "object" && value !== null) {
-          const result = buildFolderPath(value, newPath, targetType);
+          const result = findFolderPath(value, newPath, targetType);
           if (result) return result;
         }
       }
       return null; // Folder type not found
     };
 
-    // Find the path for the folder type
-    const folderPathArray = buildFolderPath(folderTreeData, [], folderType);
+    // Retrieve the claimant name from folder info based on claim_number
+    const claimantFolder = await this.folderInfoRepository.findOne({
+      where: { claimNumber: claimNumber, subClaimNumber: subClaimNumber },
+    });
+    console.log(claimantFolder);
 
-    if (!folderPathArray) {
+    if (!claimantFolder) {
       throw new Error(
-        `Folder type "${folderType}" not found in folder tree structure.`
+        `Claimant folder not found for claim number ${claimNumber}`
       );
     }
 
-    // Build the final folder path using the base path and claim number
+    // Assuming the claimant's name is stored in `claimantName` field
+    const claimantName = claimantFolder.folderName; // Adjust based on your schema
+
+    if (!claimantName) {
+      throw new Error(
+        `Claimant name not found for claim number ${claimNumber}`
+      );
+    }
+
+    // If subClaimNumber is provided, fetch the sub-claim folder structure
+    let folderPathArray: string[] | null;
+    if (subClaimNumber) {
+      // Look for sub-claim folder structure (folderType should be "Sub Claim")
+      const subClaimStructure =
+        await this.folderStructureInfoRepository.findOne({
+          where: { type: "Sub Claim", status: "active" },
+        });
+
+      if (!subClaimStructure) {
+        throw new Error("Sub-claim folder structure not found");
+      }
+
+      folderPathArray = findFolderPath(
+        subClaimStructure.folderTreeData,
+        [],
+        folderType
+      );
+      if (!folderPathArray) {
+        throw new Error(
+          `Sub-claim "${subClaimNumber}" not found in folder structure.`
+        );
+      }
+    } else {
+      // If no subClaimNumber is provided, use the main claim structure
+      folderPathArray = findFolderPath(folderTreeData, [], folderType);
+      if (!folderPathArray) {
+        throw new Error(
+          `Folder type "${folderType}" not found in folder tree structure.`
+        );
+      }
+    }
+
+    // Build the final folder path using the base path, claim number, and optional sub-claim
     const basePath = this.configService.get<string>("FOLDERS_BASE_PATH"); // Base folder path
     if (!basePath || !claimNumber) {
       throw new Error("Base path or claim number is missing");
     }
 
-    const newFolderPath = path.join(basePath, claimNumber, ...folderPathArray);
+    let finalPath = path.join(basePath, claimNumber);
 
-    return newFolderPath;
+    // Add claimant name as part of the path if subClaimNumber is provided
+    if (subClaimNumber) {
+      finalPath = path.join(finalPath, `${claimantName}`);
+    }
+
+    finalPath = path.join(finalPath, ...folderPathArray);
+    console.log(finalPath);
+
+    // Optionally include sub-claim if provided
+    if (subClaimNumber) {
+      finalPath = path.join(finalPath, subClaimNumber); // Add sub-claim as the final folder segment
+    }
+
+    return finalPath;
   }
 }

@@ -26,6 +26,9 @@ export class FolderStructureInfoEntity {
   @Column({ nullable: true })
   version: string;
 
+  @Column({nullable: true})
+  type: string
+
   @Column({ default: "inactive" })
   status: "active" | "inactive";
 
