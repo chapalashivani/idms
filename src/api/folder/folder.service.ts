@@ -947,4 +947,67 @@ export class FolderService {
   //     throw new InternalServerErrorException("Failed to sync folder structure");
   //   }
   // }
+
+  async getFolderDetails(folderId: string, file: boolean, level: number) {
+    const rootFolder = await this.folderInfoRepository.findOne({
+      where: { folderId },
+      relations: file ? ["files"] : [],
+    });
+
+    if (!rootFolder) {
+      throw new NotFoundException(`No folder found with ID ${folderId}`);
+    }
+
+    const folderTree = await this.generateFolderTreeStructure(
+      rootFolder,
+      file,
+      level
+    );
+
+    return { status: 200, data: folderTree };
+  }
+
+  private async generateFolderTreeStructure(
+    folder: FolderInfoEntity,
+    file: boolean,
+    level: number,
+    currentLevel = 0
+  ): Promise<any> {
+
+    const childFolders = await this.folderInfoRepository.find({
+      where: { parentId: folder.folderId },
+      relations: file ? ["files"] : [],
+    });
+
+    const folderNode = {
+      id: folder.folderId,
+      name: folder.folderName,
+      parentId: folder.parentId,
+      files: file
+        ? folder.files.map((f) => ({
+            id: f.file_id,
+            name: f.file_name,
+            type: f.doc_type,
+            size: f.file_size,
+          }))
+        : [],
+      totalChildrenCount: childFolders.length,
+      children: [],
+    };
+
+    if (currentLevel < level) {
+      for (const childFolder of childFolders) {
+        console.log(`Recursing into child folder: ${childFolder.folderId}`);
+        const childNode = await this.generateFolderTreeStructure(
+          childFolder,
+          file,
+          level,
+          currentLevel + 1
+        );
+        folderNode.children.push(childNode);
+      }
+    }
+
+    return folderNode;
+  }
 }

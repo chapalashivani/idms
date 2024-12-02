@@ -324,17 +324,8 @@ export class FileService {
           );
         }
 
-        folderPath = path.join(
-          this.basePath,
-          masterFolder.folderPath,
-          body.folder || ""
-        );
+        folderPath = path.join(masterFolder.folderPath, body.folder || "");
         parentFolder = masterFolder;
-      }
-      if(!parentFolder) {
-        throw new NotFoundException(
-          `claim number "${body.claim_number}" not found`
-        );
       }
 
       const pathSegments = folderPath.split(path.sep);
@@ -381,7 +372,6 @@ export class FileService {
       });
 
       const savedFile = await this.fileInfoRepository.save(createFile);
-      console.log(savedFile)
       return savedFile;
     } catch (error) {
       throw new HttpException(error.message, HttpStatus.BAD_REQUEST);

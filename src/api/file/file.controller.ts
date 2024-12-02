@@ -220,11 +220,12 @@ export class FileController {
     @Body() body: any,
     @UploadedFile() file: Express.Multer.File
   ): Promise<any> {
-    try {
-      if (!file) {
-        throw new HttpException("File not uploaded", HttpStatus.BAD_REQUEST);
-      }
-      return await this.fileService.buildDynamicFolderPathAndCreate(body, file.buffer);
-    } catch (error) {}
+    if (!file) {
+      throw new HttpException("File not uploaded", HttpStatus.BAD_REQUEST);
+    }
+    return await this.fileService.buildDynamicFolderPathAndCreate(
+      body,
+      file.buffer
+    );
   }
 }

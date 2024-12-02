@@ -108,7 +108,7 @@ export class FolderInfoEntity {
   })
   files: FileInfoEntity[];
 
-  @Column({ default: null })
+  @Column({ nullable: true })
   folderPath: string;
 
   @Column({ name: "doc_date", nullable: true })
@@ -128,9 +128,6 @@ export class FolderInfoEntity {
 
   @Column({ name: "br_number", nullable: true })
   brNumber: string;
-
-  //   @OneToMany(() => MetaEntity, (meta) => meta.file_id)
-  //   metas: MetaEntity[];
 }
 
 @Entity("tbl_folder_notes")
