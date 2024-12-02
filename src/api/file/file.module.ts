@@ -4,6 +4,7 @@ import { FileInfoEntity } from "./entity/file.entity";
 import {
   FolderInfoEntity,
   FolderStructureInfoEntity,
+  MasterFolderEntity,
 } from "src/api/folder/entity/folder.entity";
 import { FileController } from "./file.controller";
 import { FileService } from "./file.service";
@@ -31,6 +32,7 @@ import { I18nIdmsModule } from "../i18n/i18nIdms.module";
       FileNotesEntity,
       AccountEntity,
       FolderStructureInfoEntity,
+      MasterFolderEntity,
     ]),
     I18nIdmsModule,
   ],

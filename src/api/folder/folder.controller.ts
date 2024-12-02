@@ -168,7 +168,7 @@ export class FolderController {
     }
   }
 
-  @HttpCode(HttpStatus.OK)
+  // @HttpCode(HttpStatus.OK)
   // @UseGuards(JwtAuthGuard)
   @Post("/createClaimFolderTree")
   async createClaimFolder(
@@ -179,7 +179,7 @@ export class FolderController {
   ): Promise<any> {
     try {
       // console.log('entering function createClaimFolderTree')
-      const { claimNumber, version } = requestBody;
+      const { claimNumber, subClaims } = requestBody;
 
       // const user = request.user;
 
@@ -187,7 +187,7 @@ export class FolderController {
       //     throw new UnauthorizedException('Access denied: only admins can access this resource');
       // }
 
-      await this.folderService.createClaimFolder(claimNumber, version);
+      await this.folderService.createClaimFolder(claimNumber, subClaims);
 
       return { status: 200, message: "Folder created" };
     } catch (error) {
@@ -423,7 +423,7 @@ export class FolderController {
   ): Promise<any> {
     try {
       const {
-        version_no,
+        sub_claim_number,
         claim_number,
         parent_id,
         sub_folder_type,
@@ -431,7 +431,7 @@ export class FolderController {
       } = createSubFolderTreeDto;
 
       await this.folderService.createSubFolderTree(
-        version_no,
+        sub_claim_number,
         claim_number,
         parent_id,
         sub_folder_type,

@@ -224,7 +224,7 @@ export class FileController {
       if (!file) {
         throw new HttpException("File not uploaded", HttpStatus.BAD_REQUEST);
       }
-      return await this.fileService.dynamicFileCreation(body, file.buffer);
+      return await this.fileService.buildDynamicFolderPathAndCreate(body, file.buffer);
     } catch (error) {}
   }
 }

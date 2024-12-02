@@ -1,3 +1,4 @@
+import { integer } from "@elastic/elasticsearch/lib/api/types";
 import { AccountEntity } from "src/api/account/entity/account.entity";
 import { FileInfoEntity } from "src/api/file/entity/file.entity";
 // import { MetaEntity } from 'src/meta_data/entity/meta_data.entity';
@@ -26,11 +27,41 @@ export class FolderStructureInfoEntity {
   @Column({ nullable: true })
   version: string;
 
-  @Column({nullable: true})
-  type: string
-
   @Column({ default: "inactive" })
   status: "active" | "inactive";
+
+  @CreateDateColumn()
+  dateCreated: Date;
+
+  @UpdateDateColumn()
+  dateModified: Date;
+
+  @ManyToOne(() => AccountEntity, { onDelete: "SET NULL" })
+  createdBy: AccountEntity;
+
+  @ManyToOne(() => AccountEntity, { onDelete: "SET NULL" })
+  updatedBy: AccountEntity;
+}
+
+@Entity("tbl_ATIC_MasterFolder")
+export class MasterFolderEntity {
+  @PrimaryGeneratedColumn()
+  id: number;
+
+  @Column()
+  folderName: string;
+
+  @Column({ nullable: true })
+  parentFolderId: number | null;
+
+  @Column()
+  folderPath: string;
+  
+  @Column()
+  folderLevel: number;
+
+  @Column()
+  claimNumber: string;
 
   @CreateDateColumn()
   dateCreated: Date;
