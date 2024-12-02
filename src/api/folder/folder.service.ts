@@ -13,6 +13,7 @@ import {
   FolderInfoEntity,
   FolderNotesEntity,
   FolderStructureInfoEntity,
+  MasterFolderEntity,
 } from "./entity/folder.entity";
 import { IsNull, Repository } from "typeorm";
 import {
@@ -41,6 +42,8 @@ export class FolderService {
     private readonly noteRepository: Repository<FolderNotesEntity>,
     @InjectRepository(FolderFaceSheetEntity)
     private readonly folderFaceSheetRepository: Repository<FolderFaceSheetEntity>,
+    @InjectRepository(MasterFolderEntity)
+    private readonly masterFolderRepository: Repository<MasterFolderEntity>,
     private readonly configService: ConfigService,
     private readonly i18n: I18nIdmsService
   ) {
@@ -221,43 +224,128 @@ export class FolderService {
     }
   }
 
-  async createClaimFolder(claimNumber: string, version: string): Promise<void> {
-    // check if claim folder already exists
-    const existingClaimFolder = await this.folderInfoRepository.findOne({
-      where: { folderName: claimNumber },
-    });
-    if (existingClaimFolder) {
-      throw new ConflictException(
-        `A folder with claim number ${claimNumber} already exists`
+  async createClaimFolder(
+    claimNumber: string,
+    subClaims: number = 0
+  ): Promise<any> {
+    try {
+      const existingClaimFolder = await this.folderInfoRepository.findOne({
+        where: { folderName: claimNumber },
+      });
+      if (existingClaimFolder) {
+        throw new ConflictException(
+          `A folder with claim number ${claimNumber} already exists`
+        );
+      }
+
+      const folderStructure = await this.folderStructureInfoRepository.findOne({
+        where: { status: "active" },
+      });
+
+      const mainFolderTree = folderStructure.folderTreeData["Claim"];
+
+      const subClaimFolderTree =
+        folderStructure.folderTreeData["Claim"]["Claimant"];
+
+      const folderPath = path.join(this.basePath, `${claimNumber}`);
+
+      fs.mkdirSync(folderPath, { recursive: true });
+
+      const rootFolder = this.folderInfoRepository.create({
+        folderId: uuidv4(),
+        folderName: claimNumber,
+        folderType: "Claim",
+        claimNumber,
+        folderPath: folderPath,
+        dateCreated: new Date(),
+        dateModified: new Date(),
+      });
+      const claimFolder = await this.folderInfoRepository.save(rootFolder);
+
+      const masterRootFolder = this.masterFolderRepository.create({
+        folderName: claimNumber,
+        parentFolderId: null,
+        folderPath: claimNumber,
+        folderLevel: 1,
+        claimNumber,
+        dateCreated: new Date(),
+        dateModified: new Date(),
+      });
+      const savedRootFolder =
+        await this.masterFolderRepository.save(masterRootFolder);
+
+      await this.processFolderTree(
+        mainFolderTree,
+        claimNumber,
+        savedRootFolder.id,
+        2,
+        claimNumber
       );
-    }
 
-    // retrieve the folder structure for a given folder
-    const folderStructure = await this.getFolderByVersion(version);
-    if (!folderStructure) {
-      throw new NotFoundException(
-        `No folder structure found for version ${version}`
+      for (let i = 1; i <= subClaims; i++) {
+        const subClaimNumber = `${claimNumber}/claimant_${i.toString().padStart(2, "0")}`;
+        const subClaimFolder = this.masterFolderRepository.create({
+          folderName: `claimant_${i.toString().padStart(2, "0")}`,
+          parentFolderId: savedRootFolder.id,
+          folderPath: subClaimNumber,
+          folderLevel: 2,
+          claimNumber,
+          dateCreated: new Date(),
+          dateModified: new Date(),
+        });
+        const savedSubClaimFolder =
+          await this.masterFolderRepository.save(subClaimFolder);
+
+        await this.processFolderTree(
+          subClaimFolderTree,
+          subClaimNumber,
+          savedSubClaimFolder.id,
+          3,
+          claimNumber
+        );
+      }
+
+      return claimFolder;
+    } catch (error) {
+      throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  private async processFolderTree(
+    tree: any,
+    currentPath: string,
+    parentFolderId: number | null,
+    level: number,
+    claimNumber: string
+  ): Promise<void> {
+    for (const [folderName, subFolders] of Object.entries(tree)) {
+      const newFolderPath = path.join(
+        currentPath,
+        folderName.toLowerCase().replace(/ /g, "_")
       );
+
+      const masterFolder = this.masterFolderRepository.create({
+        folderName,
+        parentFolderId,
+        folderPath: newFolderPath,
+        folderLevel: level,
+        claimNumber,
+        dateCreated: new Date(),
+        dateModified: new Date(),
+      });
+
+      const savedFolder = await this.masterFolderRepository.save(masterFolder);
+
+      if (typeof subFolders === "object" && subFolders !== null) {
+        await this.processFolderTree(
+          subFolders,
+          newFolderPath,
+          savedFolder.id,
+          level + 1,
+          claimNumber
+        );
+      }
     }
-
-    // parse the folder structure data
-    const folderTreeData: any = folderStructure.folderTreeData; // JSON.parse(folderStructure.folderTreeData);
-
-    // create root claim folder
-    const rootFolderDto = {
-      folderName: claimNumber,
-      folderType: "Claim",
-      parentId: null,
-      claimNumber: claimNumber,
-    };
-
-    const rootFolder = await this.createFolder(rootFolderDto);
-
-    await this.createSubFolders(
-      folderTreeData.Claim,
-      rootFolder.folderId,
-      claimNumber
-    );
   }
 
   private async createSubFolders(
@@ -580,72 +668,124 @@ export class FolderService {
   }
 
   async createSubFolderTree(
-    version: string,
+    sub_claim_number: string,
     claim_number: string,
     parent_id: string,
     sub_folder_type: string,
     custom_data: string
-  ): Promise<void> {
-    const folderTreeData = await this.folderStructureInfoRepository.findOne({
-      where: { version },
-    });
-    if (!folderTreeData) {
-      throw new NotFoundException(`No tree with ${version} exists`);
-    }
+  ): Promise<any> {
+    try {
+      const parentFolder = await this.folderInfoRepository.findOne({
+        where: {
+          claimNumber: claim_number,
+          folderType: "Claim",
+        },
+      });
+      if (!parentFolder) {
+        throw new NotFoundException(
+          `Parent folder with ID ${parent_id} not found`
+        );
+      }
+      const new_folder_name = `${sub_folder_type} - ${custom_data}`;
 
-    const parentFolder = await this.folderInfoRepository.findOne({
-      where: { folderId: parent_id },
-    });
-    if (!parentFolder) {
-      throw new NotFoundException(
-        `Parent folder with ID ${parent_id} not found`
+      const existingSubFolder = await this.folderInfoRepository.findOne({
+        where: { folderName: new_folder_name },
+      });
+      if (existingSubFolder) {
+        throw new ConflictException(
+          `Subfolder with name ${new_folder_name} already exists`
+        );
+      }
+      const folderId = uuidv4();
+      const folderPath = path.join(
+        parentFolder.folderPath,
+        `${new_folder_name}`
       );
+      const folder = this.folderInfoRepository.create({
+        folderId,
+        folderName: claim_number,
+        folderType: "Claim",
+        claimNumber: claim_number,
+        subClaimNumber: sub_claim_number,
+        folderPath: folderPath,
+        dateCreated: new Date(),
+        dateModified: new Date(),
+      });
+
+      const claimFolder = await this.folderInfoRepository.save(folder);
+      fs.mkdirSync(folderPath, { recursive: true });
+      return claimFolder;
+    } catch (error) {
+      throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
     }
-
-    const new_folder_name = `${sub_folder_type} - ${custom_data}`;
-
-    const existingSubFolder = await this.folderInfoRepository.findOne({
-      where: { folderName: new_folder_name },
-    });
-    if (existingSubFolder) {
-      throw new ConflictException(
-        `Subfolder with name ${new_folder_name} already exists`
-      );
-    }
-    console.log(
-      "Folder Tree Data: ",
-      JSON.stringify(folderTreeData.folderTreeData)
-    );
-    const subFolderStructure =
-      await this.checkIfFolderTypeExistsInFolderTreeStructure(
-        folderTreeData,
-        sub_folder_type
-      );
-    // const subFolderStructure = folderTreeData.folderTreeData[sub_folder_type];
-    console.log("subFolderStructure: ", subFolderStructure);
-    if (!subFolderStructure) {
-      throw new NotFoundException(
-        `Sub folder type ${sub_folder_type} not found in the folder tree data`
-      );
-    }
-
-    const folderDto = {
-      folderName: new_folder_name,
-      folderType: sub_folder_type,
-      parentId: parent_id,
-      claimNumber: parentFolder.claimNumber,
-    };
-
-    const createdFolder = await this.createFolder(folderDto);
-
-    await this.createSubFolders(
-      subFolderStructure,
-      createdFolder.folderId,
-      parentFolder.claimNumber
-    );
-
-    // return {  };
   }
+  // async createSubFolderTree(
+  //   version: string,
+  //   claim_number: string,
+  //   parent_id: string,
+  //   sub_folder_type: string,
+  //   custom_data: string
+  // ): Promise<void> {
+  //   const folderTreeData = await this.folderStructureInfoRepository.findOne({
+  //     where: { version },
+  //   });
+  //   if (!folderTreeData) {
+  //     throw new NotFoundException(`No tree with ${version} exists`);
+  //   }
+
+  //   const parentFolder = await this.folderInfoRepository.findOne({
+  //     where: { folderId: parent_id },
+  //   });
+  //   if (!parentFolder) {
+  //     throw new NotFoundException(
+  //       `Parent folder with ID ${parent_id} not found`
+  //     );
+  //   }
+
+  //   const new_folder_name = `${sub_folder_type} - ${custom_data}`;
+
+  //   const existingSubFolder = await this.folderInfoRepository.findOne({
+  //     where: { folderName: new_folder_name },
+  //   });
+  //   if (existingSubFolder) {
+  //     throw new ConflictException(
+  //       `Subfolder with name ${new_folder_name} already exists`
+  //     );
+  //   }
+  //   console.log(
+  //     "Folder Tree Data: ",
+  //     JSON.stringify(folderTreeData.folderTreeData)
+  //   );
+  //   const subFolderStructure =
+  //     await this.checkIfFolderTypeExistsInFolderTreeStructure(
+  //       folderTreeData,
+  //       sub_folder_type
+  //     );
+  //   // const subFolderStructure = folderTreeData.folderTreeData[sub_folder_type];
+  //   console.log("subFolderStructure: ", subFolderStructure);
+  //   if (!subFolderStructure) {
+  //     throw new NotFoundException(
+  //       `Sub folder type ${sub_folder_type} not found in the folder tree data`
+  //     );
+  //   }
+
+  //   const folderDto = {
+  //     folderName: new_folder_name,
+  //     folderType: sub_folder_type,
+  //     parentId: parent_id,
+  //     claimNumber: parentFolder.claimNumber,
+  //   };
+
+  //   const createdFolder = await this.createFolder(folderDto);
+
+  //   await this.createSubFolders(
+  //     subFolderStructure,
+  //     createdFolder.folderId,
+  //     parentFolder.claimNumber
+  //   );
+
+  //   // return {  };
+  // }
 
   async createSubClaimFolder(
     createSubClaimFolderDto: CreateSubClaimFolderDto
@@ -753,11 +893,58 @@ export class FolderService {
 
       await archive.finalize();
     } catch (error) {
-
       throw new HttpException(
         error.message || "Error creating ZIP archive",
         HttpStatus.INTERNAL_SERVER_ERROR
       );
     }
   }
+
+  // async syncFolderStructure(
+  //   folderTreeData: any, // Folder structure data from client
+  //   version: string // Version passed from client
+  // ): Promise<string> {
+  //   try {
+  //     const processFolder = async (
+  //       relativePath: string,
+  //       tree: any
+  //     ): Promise<void> => {
+  //       for (const [folderName, subFolders] of Object.entries(tree)) {
+  //         const currentPath = path.join(relativePath, folderName);
+
+  //         // Check if the folder already exists in the database for the given version
+  //         const existingFolder =
+  //           await this.folderStructureInfoRepository.findOne({
+  //             where: { path: currentPath, version },
+  //           });
+
+  //         if (!existingFolder) {
+  //           // Create a new folder entry if not already present
+  //           const folder = this.folderStructureInfoRepository.create({
+  //             path: currentPath,
+  //             folderName,
+  //             version,
+  //             status: "active", // Set the folder status to active
+  //           });
+  //           await this.folderStructureInfoRepository.save(folder);
+  //           // console.log(`Stored folder: ${currentPath}`);
+  //         }
+
+  //         // Recursively process any subfolders
+  //         if (typeof subFolders === "object" && subFolders !== null) {
+  //           await processFolder(currentPath, subFolders);
+  //         }
+  //       }
+  //     };
+
+  //     // Start processing the folder tree data from root path
+  //     await processFolder("", folderTreeData);
+
+  //     console.log("Folder structure synced successfully!");
+  //     return "Folder structure synced successfully"; // Return success message
+  //   } catch (error) {
+  //     console.error("Error syncing folder structure:", error.message);
+  //     throw new InternalServerErrorException("Failed to sync folder structure");
+  //   }
+  // }
 }

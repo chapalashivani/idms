@@ -97,9 +97,9 @@ export class EditNotesDto {
 }
 
 export class CreateSubFolderTreeDto {
-  @IsNotEmpty({ message: "version_no is required" })
-  @IsString({ message: "version_no must be a proper string" })
-  version_no: string;
+  @IsNotEmpty({ message: "sub_claim_number is required" })
+  @IsString({ message: "sub_claim_number must be a proper string" })
+  sub_claim_number: string;
 
   @IsNotEmpty({ message: "claim_number is required" })
   @IsString({ message: "claim_number must be a proper string" })

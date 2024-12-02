@@ -6,6 +6,7 @@ import {
   FolderFaceSheetEntity,
   FolderInfoEntity,
   FolderStructureInfoEntity,
+  MasterFolderEntity,
 } from "./entity/folder.entity";
 import { JwtService } from "@nestjs/jwt";
 import { FileInfoEntity } from "src/api/file/entity/file.entity";
@@ -25,6 +26,7 @@ import { MailService } from "../mail/mail.service";
       FolderNotesEntity,
       FolderFaceSheetEntity,
       AccountEntity,
+      MasterFolderEntity,
     ]),
     I18nIdmsModule,
   ],
