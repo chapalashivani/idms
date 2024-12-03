@@ -1,4 +1,5 @@
 import {
+  ConflictException,
   HttpException,
   HttpStatus,
   Injectable,
@@ -20,6 +21,7 @@ import * as fs from "fs";
 import { FileNotesEntity } from "./entity/file.entity";
 import { PDFDocument } from "pdf-lib";
 import * as mkdirp from "mkdirp";
+import { FolderConfigEntity } from "../folder_config/entity/folder_config.entity";
 
 @Injectable()
 export class FileService {
@@ -43,7 +45,9 @@ export class FileService {
     @InjectRepository(FolderStructureInfoEntity)
     private readonly folderStructureInfoRepository: Repository<FolderStructureInfoEntity>,
     @InjectRepository(MasterFolderEntity)
-    private readonly masterFolderRepository: Repository<MasterFolderEntity>
+    private readonly masterFolderRepository: Repository<MasterFolderEntity>,
+    @InjectRepository(FolderConfigEntity)
+    private readonly folderConfigRepository: Repository<FolderConfigEntity>
   ) {
     this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");
   }
@@ -304,8 +308,15 @@ export class FileService {
       let folderPath;
       let parentFolder;
 
+      const folder_type = await this.folderConfigRepository.findOne({
+        where: { file_type: body.file_type },
+      });
+
       parentFolder = await this.folderInfoRepository.findOne({
-        where: { claimNumber: body.claim_number, folderType: body.type },
+        where: {
+          claimNumber: body.claim_number,
+          folderType: folder_type.folder_type,
+        },
       });
 
       if (parentFolder) {
@@ -314,7 +325,7 @@ export class FileService {
         const masterFolder = await this.masterFolderRepository.findOne({
           where: {
             claimNumber: body.claim_number,
-            folderName: body.type,
+            folderName: folder_type.folder_type,
           },
         });
 
@@ -358,6 +369,12 @@ export class FileService {
       }
 
       const filePath = path.join(folderPath, body.file_name);
+      if (fs.existsSync(filePath)) {
+        throw new ConflictException(
+          `File "${body.file_name}" already exists in the specified path.`
+        );
+      }
+
       fs.mkdirSync(folderPath, { recursive: true });
       fs.writeFileSync(filePath, fileBuffer);
 
