@@ -948,7 +948,11 @@ export class FolderService {
   //   }
   // }
 
-  async getFolderDetails(folderId: string, file: boolean, level: number) {
+  async getTreeLevelData(
+    folderId: string,
+    file: boolean,
+    level: number
+  ): Promise<any> {
     const rootFolder = await this.folderInfoRepository.findOne({
       where: { folderId },
       relations: file ? ["files"] : [],
@@ -964,7 +968,7 @@ export class FolderService {
       level
     );
 
-    return { status: 200, data: folderTree };
+    return folderTree;
   }
 
   private async generateFolderTreeStructure(
@@ -973,7 +977,6 @@ export class FolderService {
     level: number,
     currentLevel = 0
   ): Promise<any> {
-
     const childFolders = await this.folderInfoRepository.find({
       where: { parentId: folder.folderId },
       relations: file ? ["files"] : [],
@@ -992,7 +995,7 @@ export class FolderService {
           }))
         : [],
       totalChildrenCount: childFolders.length,
-      children: [],
+      children: childFolders.length == 0 ? [{}] : [],
     };
 
     if (currentLevel < level) {

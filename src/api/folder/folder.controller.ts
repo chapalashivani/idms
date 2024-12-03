@@ -214,17 +214,32 @@ export class FolderController {
   //   }
   // }
 
-  @Post("/details")
-  async getFolderDetails(
+  @HttpCode(HttpStatus.OK)
+  @Post("/get_tree_level_data")
+  async getTreeLevelData(
     @Body() body: { folderId: string; file: boolean; level: number }
   ) {
-    const { folderId, file, level } = body;
+    try {
+      const { folderId, file, level } = body;
 
-    if (!folderId) {
-      throw new Error("folderId is required");
+      if (!folderId) {
+        throw new Error("folderId is required");
+      }
+
+      const treeStructure = await this.folderService.getTreeLevelData(
+        folderId,
+        file,
+        level
+      );
+
+      return { status: 200, data: treeStructure };
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw new HttpException(error.message, HttpStatus.NOT_FOUND);
+      }
+
+      throw new HttpException(error.message, HttpStatus.INTERNAL_SERVER_ERROR);
     }
-
-    return await this.folderService.getFolderDetails(folderId, file, level);
   }
 
   @HttpCode(HttpStatus.OK)
