@@ -1,7 +1,7 @@
 import { Column, Entity, PrimaryGeneratedColumn } from "typeorm";
 
 @Entity("tbl_folder_config")
-export class AuditLogEntity {
+export class FolderConfigEntity {
   @PrimaryGeneratedColumn()
   id: number;
 
@@ -10,7 +10,4 @@ export class AuditLogEntity {
 
   @Column()
   file_type: string;
-
-  @Column()
-  path: string;
 }

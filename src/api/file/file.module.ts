@@ -17,6 +17,7 @@ import { OtpService } from "../otp/otp.service";
 import { MailService } from "../mail/mail.service";
 import { AccountEntity } from "../account/entity/account.entity";
 import { I18nIdmsModule } from "../i18n/i18nIdms.module";
+import { FolderConfigEntity } from "../folder_config/entity/folder_config.entity";
 
 @Module({
   imports: [
@@ -33,6 +34,7 @@ import { I18nIdmsModule } from "../i18n/i18nIdms.module";
       AccountEntity,
       FolderStructureInfoEntity,
       MasterFolderEntity,
+      FolderConfigEntity
     ]),
     I18nIdmsModule,
   ],
