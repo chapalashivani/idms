@@ -195,23 +195,36 @@ export class FolderController {
     }
   }
 
-  @HttpCode(HttpStatus.OK)
-  @Get("/claimTree")
-  async getClaimTreeStructure(
-    @Query("claimNumber") claimNumber: string
-  ): Promise<any> {
-    try {
-      if (!claimNumber) {
-        throw new NotFoundException("Claim number is required");
-      }
+  // @HttpCode(HttpStatus.OK)
+  // @Get("/claimTree")
+  // async getClaimTreeStructure(
+  //   @Query("claimNumber") claimNumber: string
+  // ): Promise<any> {
+  //   try {
+  //     if (!claimNumber) {
+  //       throw new NotFoundException("Claim number is required");
+  //     }
 
-      const treeStructure =
-        await this.folderService.getClaimTreeStructure(claimNumber);
+  //     const treeStructure =
+  //       await this.folderService.getClaimTreeStructure(claimNumber);
 
-      return { status: 200, data: treeStructure };
-    } catch (error) {
-      throw new HttpException(error.message, HttpStatus.INTERNAL_SERVER_ERROR);
+  //     return { status: 200, data: treeStructure };
+  //   } catch (error) {
+  //     throw new HttpException(error.message, HttpStatus.INTERNAL_SERVER_ERROR);
+  //   }
+  // }
+
+  @Post("/details")
+  async getFolderDetails(
+    @Body() body: { folderId: string; file: boolean; level: number }
+  ) {
+    const { folderId, file, level } = body;
+
+    if (!folderId) {
+      throw new Error("folderId is required");
     }
+
+    return await this.folderService.getFolderDetails(folderId, file, level);
   }
 
   @HttpCode(HttpStatus.OK)
