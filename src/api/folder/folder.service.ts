@@ -226,7 +226,8 @@ export class FolderService {
 
   async createClaimFolder(
     claimNumber: string,
-    subClaims: number = 0
+    sub_claim_numbers: any,
+    sub_claim_count: number
   ): Promise<any> {
     try {
       const existingClaimFolder = await this.folderInfoRepository.findOne({
@@ -282,14 +283,15 @@ export class FolderService {
         claimNumber
       );
 
-      for (let i = 1; i <= subClaims; i++) {
-        const subClaimNumber = `${claimNumber}/claimant_${i.toString().padStart(2, "0")}`;
+      for (const sub_claim_number of sub_claim_numbers) {
+        const subClaimNumber = `${claimNumber}/claimant_${sub_claim_number}`;
         const subClaimFolder = this.masterFolderRepository.create({
-          folderName: `claimant_${i.toString().padStart(2, "0")}`,
+          folderName: `claimant_${sub_claim_number}`,
           parentFolderId: savedRootFolder.id,
           folderPath: subClaimNumber,
           folderLevel: 2,
           claimNumber,
+          subClaimNumber: sub_claim_number,
           dateCreated: new Date(),
           dateModified: new Date(),
         });

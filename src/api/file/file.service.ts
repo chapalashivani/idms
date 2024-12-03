@@ -322,12 +322,23 @@ export class FileService {
       if (parentFolder) {
         folderPath = path.join(parentFolder.folderPath, body.folder || "");
       } else {
-        const masterFolder = await this.masterFolderRepository.findOne({
-          where: {
-            claimNumber: body.claim_number,
-            folderName: folder_type.folder_type,
-          },
-        });
+        let masterFolder;
+        if (!body.sub_claim_number) {
+          masterFolder = await this.masterFolderRepository.findOne({
+            where: {
+              claimNumber: body.claim_number,
+              folderName: folder_type.folder_type,
+            },
+          });
+        } else {
+          masterFolder = await this.masterFolderRepository.findOne({
+            where: {
+              claimNumber: body.claim_number,
+              folderName: folder_type.folder_type,
+              subClaimNumber: body.sub_claim_number,
+            },
+          });
+        }
 
         if (!masterFolder) {
           throw new NotFoundException(
