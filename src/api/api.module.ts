@@ -14,7 +14,7 @@ import { PermissionModule } from "./permission/permission.module";
 import { MailModule } from "./mail/mail.module";
 import { RedisModule } from "./redis/redis.module";
 import { AuthModule } from "./auth/auth.module";
-import { ElasticSearchModule } from "./elastic_search/elasticsearch.module";
+// import { ElasticSearchModule } from "./elastic_search/elasticsearch.module";
 
 @Module({
   imports: [
@@ -33,7 +33,7 @@ import { ElasticSearchModule } from "./elastic_search/elasticsearch.module";
     MailModule,
     RedisModule,
     AuthModule,
-    ElasticSearchModule,
+    // ElasticSearchModule,
   ],
   providers: [],
 })
