@@ -1,4 +1,4 @@
-import { HttpStatus, Injectable } from "@nestjs/common";
+import { HttpException, HttpStatus, Injectable } from "@nestjs/common";
 import { ElasticsearchService } from "@nestjs/elasticsearch";
 import { plainToInstance } from "class-transformer";
 import { v4 as uuidv4 } from "uuid";
@@ -37,6 +37,7 @@ export class ElasticService {
   }
 
   async search(index: string, body: any): Promise<any> {
+    try{
     const searchQuery = {
       query: {
         multi_match: {
@@ -103,4 +104,9 @@ export class ElasticService {
       statusCode: HttpStatus.OK,
     };
   }
+  catch(error){
+    throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
+  }
+}
+
 }
