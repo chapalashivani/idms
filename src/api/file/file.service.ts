@@ -366,8 +366,9 @@ export class FileService {
           folder = this.folderInfoRepository.create({
             folderName: segment,
             parentId,
-            folderType: "normal",
+            folderType: body.folder,
             claimNumber: body.claim_number,
+            subClaimNumber: body.sub_claim_number || null,
             folderPath: currentPath,
             dateCreated: new Date(),
             dateModified: new Date(),
