@@ -19,10 +19,10 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
     ConfigModule.forRoot({isGlobal:true}),
     ElasticsearchModule.registerAsync({
       useFactory:async(configService:ConfigService)=>({
-        node: "http://localhost:9200",
+        node: configService.get('ELASTICSEARCH_NODE'),
         auth: {
-          username: configService.get<string>('ELASTICSEARCH_USERNAME'),
-          password: configService.get<string>('ELASTICSEARCH_PASSWORD'),
+          username: configService.get('ELASTICSEARCH_USERNAME'),
+          password: configService.get('ELASTICSEARCH_PASSWORD'),
         },
       }),
       inject: [ConfigService],
