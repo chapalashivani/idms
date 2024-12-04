@@ -224,11 +224,7 @@ export class FolderService {
     }
   }
 
-  async createClaimFolder(
-    claimNumber: string,
-    sub_claim_numbers: any,
-    sub_claim_count: number
-  ): Promise<any> {
+  async createClaimFolder(claimNumber: string, sub_claim: any): Promise<any> {
     try {
       const existingClaimFolder = await this.folderInfoRepository.findOne({
         where: { folderName: claimNumber },
@@ -283,15 +279,15 @@ export class FolderService {
         claimNumber
       );
 
-      for (const sub_claim_number of sub_claim_numbers) {
-        const subClaimNumber = `${claimNumber}/claimant_${sub_claim_number}`;
+      for (const subClaim of sub_claim) {
+        const subClaimNumber = `${claimNumber}/claimant_${subClaim.claimant_name}`;
         const subClaimFolder = this.masterFolderRepository.create({
-          folderName: `claimant_${sub_claim_number}`,
+          folderName: `claimant_${subClaim.claimant_name}`,
           parentFolderId: savedRootFolder.id,
           folderPath: subClaimNumber,
           folderLevel: 2,
           claimNumber,
-          subClaimNumber: sub_claim_number,
+          subClaimNumber: subClaim.sub_claim_number,
           dateCreated: new Date(),
           dateModified: new Date(),
         });
@@ -487,36 +483,37 @@ export class FolderService {
 
     if (childFolders.length > 0) {
       for (const childFolder of childFolders) {
-          const childTree = await this.buildFolderTree(childFolder);
-          folderNode.children.push(childTree);
+        const childTree = await this.buildFolderTree(childFolder);
+        folderNode.children.push(childTree);
       }
     } else {
       // Use a placeholder if there are no children
       folderNode.children = [{}];
     }
 
-
     return folderNode;
   }
 
-  async getLatestClaimNumbers( level: number = 2, displayFiles: boolean = true ): Promise<any[]> {
-
+  async getLatestClaimNumbers(
+    level: number = 2,
+    displayFiles: boolean = true
+  ): Promise<any[]> {
     const tempFolder = await this.folderInfoRepository.findOne({
-      where: { claimNumber: 'temp', folderName: 'temp' },
-      select: [ 'folderId', 'folderName', 'claimNumber', 'parentId' ],
-      relations: displayFiles ? ['files'] : []
+      where: { claimNumber: "temp", folderName: "temp" },
+      select: ["folderId", "folderName", "claimNumber", "parentId"],
+      relations: displayFiles ? ["files"] : [],
     });
 
-    if(!tempFolder) {
-      throw new NotFoundException('Temp folder not found')
+    if (!tempFolder) {
+      throw new NotFoundException("Temp folder not found");
     }
 
     const latestClaimNumbers = await this.folderInfoRepository.find({
-      where: { folderType: 'Claim' },
-      order: { dateCreated: 'DESC' },
+      where: { folderType: "Claim" },
+      order: { dateCreated: "DESC" },
       take: 10,
-      select: [ "folderId", "folderName", "claimNumber", "parentId" ]
-    })
+      select: ["folderId", "folderName", "claimNumber", "parentId"],
+    });
 
     const result: any[] = [];
 
@@ -528,12 +525,11 @@ export class FolderService {
 
     result.push(tempFolderNode);
 
-    for( const claim of latestClaimNumbers ){
-
+    for (const claim of latestClaimNumbers) {
       const claimFolder = await this.folderInfoRepository.findOne({
         where: { folderId: claim.folderId },
-        relations: displayFiles ? ['files'] : []
-      })
+        relations: displayFiles ? ["files"] : [],
+      });
 
       if (!claimFolder) {
         console.warn(`Claim folder not found for ID: ${claim.folderId}`);
@@ -545,13 +541,11 @@ export class FolderService {
         true, // Pass `true` to include files for claim folders
         level
       );
-      
-      result.push(claimFolderTree);
 
+      result.push(claimFolderTree);
     }
 
     return result;
-
   }
 
   async searchClaimNumber(claimNumber: string): Promise<string> {
@@ -1012,7 +1006,6 @@ export class FolderService {
     level: number,
     currentLevel = 0
   ): Promise<any> {
-
     const childFolders = await this.folderInfoRepository.find({
       where: { parentId: folder.folderId },
       relations: file ? ["files"] : [],
