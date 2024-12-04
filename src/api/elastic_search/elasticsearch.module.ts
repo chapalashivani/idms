@@ -9,15 +9,16 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 import { AccountEntity } from "../account/entity/account.entity";
 import { OtpService } from "../otp/otp.service";
 import { MailService } from "../mail/mail.service";
+import { FileInfoEntity } from "../file/entity/file.entity";
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([AccountEntity]),
+    TypeOrmModule.forFeature([AccountEntity,FileInfoEntity]),
     ElasticsearchModule.register({
       node: "http://localhost:9200",
       auth: {
         username: "elastic",
-        password: "Richu@123",
+        password: "shivani123",
       },
     }),
     I18nIdmsModule,

@@ -1,4 +1,18 @@
-import { Expose } from "class-transformer";
+import { Expose, Type } from "class-transformer";
+
+class fileDetailsDto {
+  @Expose()
+  temp_id: string;
+
+  @Expose()
+  file_name: string;
+
+  @Expose()
+  doc_type: string;
+
+  @Expose()
+  file_size: string;
+}
 
 export class SearchResultDto {
   @Expose()
@@ -7,9 +21,21 @@ export class SearchResultDto {
   @Expose()
   claim_no: string;
 
-  @Expose()
-  doc_type: string;
+  // @Expose()
+  // doc_type: string;
+
+  // @Expose()
+  // doc_data: string;
+
+  // @Expose()
+  // temp_id:string;
+
+  // @Expose()
+  // file_name:fileDetailsDto[]
 
   @Expose()
-  doc_data: string;
+  @Type(() => fileDetailsDto)
+  fileDetails: fileDetailsDto;
+
+  
 }
