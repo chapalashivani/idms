@@ -10,16 +10,22 @@ import { AccountEntity } from "../account/entity/account.entity";
 import { OtpService } from "../otp/otp.service";
 import { MailService } from "../mail/mail.service";
 import { FileInfoEntity } from "../file/entity/file.entity";
+import { ConfigModule, ConfigService } from "@nestjs/config";
+
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([AccountEntity,FileInfoEntity]),
-    ElasticsearchModule.register({
-      node: "http://localhost:9200",
-      auth: {
-        username: "elastic",
-        password: "Richu@123",
-      },
+    ConfigModule.forRoot({isGlobal:true}),
+    ElasticsearchModule.registerAsync({
+      useFactory:async(configService:ConfigService)=>({
+        node: "http://localhost:9200",
+        auth: {
+          username: configService.get<string>('ELASTICSEARCH_USERNAME'),
+          password: configService.get<string>('ELASTICSEARCH_PASSWORD'),
+        },
+      }),
+      inject: [ConfigService],
     }),
     I18nIdmsModule,
   ],
@@ -27,4 +33,6 @@ import { FileInfoEntity } from "../file/entity/file.entity";
   providers: [ElasticService, JwtService, AuthService, OtpService, MailService],
   exports: [ElasticsearchModule],
 })
+
 export class ElasticSearchModule {}
+
