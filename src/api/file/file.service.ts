@@ -346,7 +346,7 @@ export class FileService {
           masterFolder = await this.masterFolderRepository.findOne({
             where: {
               claimNumber: body.claim_number,
-              folderName: "Verification",
+              folderName: folder_type.folder_type,
               subClaimNumber: body.sub_claim_number,
             },
           });
