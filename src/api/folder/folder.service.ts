@@ -505,54 +505,58 @@ export class FolderService {
     level: number = 2,
     displayFiles: boolean = true
   ): Promise<any[]> {
-    const tempFolder = await this.folderInfoRepository.findOne({
-      where: { claimNumber: "temp", folderName: "temp" },
-      select: ["folderId", "folderName", "claimNumber", "parentId"],
-      relations: displayFiles ? ["files"] : [],
-    });
-
-    if (!tempFolder) {
-      throw new NotFoundException("Temp folder not found");
-    }
-
-    const latestClaimNumbers = await this.folderInfoRepository.find({
-      where: { folderType: "Claim" },
-      order: { dateCreated: "DESC" },
-      take: 10,
-      select: ["folderId", "folderName", "claimNumber", "parentId"],
-    });
-
-    const result: any[] = [];
-
-    const tempFolderNode = await this.generateFolderTreeStructure(
-      tempFolder,
-      true,
-      level
-    );
-
-    result.push(tempFolderNode);
-
-    for (const claim of latestClaimNumbers) {
-      const claimFolder = await this.folderInfoRepository.findOne({
-        where: { folderId: claim.folderId },
+    try {
+      const tempFolder = await this.folderInfoRepository.findOne({
+        where: { claimNumber: "temp", folderName: "temp" },
+        select: ["folderId", "folderName", "claimNumber", "parentId"],
         relations: displayFiles ? ["files"] : [],
       });
 
-      if (!claimFolder) {
-        console.warn(`Claim folder not found for ID: ${claim.folderId}`);
-        continue;
+      if (!tempFolder) {
+        throw new NotFoundException("Temp folder not found");
       }
 
-      const claimFolderTree = await this.generateFolderTreeStructure(
-        claimFolder,
-        true, // Pass `true` to include files for claim folders
+      const latestClaimNumbers = await this.folderInfoRepository.find({
+        where: { folderType: "Claim" },
+        order: { dateCreated: "DESC" },
+        take: 10,
+        select: ["folderId", "folderName", "claimNumber", "parentId"],
+      });
+
+      const result: any[] = [];
+
+      const tempFolderNode = await this.generateFolderTreeStructure(
+        tempFolder,
+        true,
         level
       );
 
-      result.push(claimFolderTree);
-    }
+      result.push(tempFolderNode);
 
-    return result;
+      for (const claim of latestClaimNumbers) {
+        const claimFolder = await this.folderInfoRepository.findOne({
+          where: { folderId: claim.folderId },
+          relations: displayFiles ? ["files"] : [],
+        });
+
+        if (!claimFolder) {
+          console.warn(`Claim folder not found for ID: ${claim.folderId}`);
+          continue;
+        }
+
+        const claimFolderTree = await this.generateFolderTreeStructure(
+          claimFolder,
+          true, // Pass `true` to include files for claim folders
+          level
+        );
+
+        result.push(claimFolderTree);
+      }
+
+      return result;
+    } catch (error) {
+      throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
+    }
   }
 
   async searchClaimNumber(claimNumber: string): Promise<string> {

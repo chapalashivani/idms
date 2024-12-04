@@ -354,9 +354,11 @@ export class FileService {
 
         if (!masterFolder) {
           throw new NotFoundException(
-            `Folder type "${body.type}" not found for claim number "${body.claim_number}"`
+            `Folder type "${body.file_type}" not found for claim number "${body.claim_number}"`
           );
         }
+
+        console.log(masterFolder)
 
         folderPath = path.join(
           this.basePath,

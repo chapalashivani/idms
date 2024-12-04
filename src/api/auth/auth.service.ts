@@ -131,6 +131,12 @@ export class AuthService {
       });
     } catch (error) {
       throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
+    } finally {
+      ldapClient.unbind((err) => {
+        if (err) {
+          console.error("Error while unbinding LDAP client:", err.message);
+        }
+      });
     }
   }
 
