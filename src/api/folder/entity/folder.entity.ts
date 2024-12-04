@@ -63,7 +63,7 @@ export class MasterFolderEntity {
   @Column()
   claimNumber: string;
 
-  @Column()
+  @Column({ nullable: true })
   subClaimNumber: string;
 
   @CreateDateColumn()

@@ -239,6 +239,8 @@ export class FolderService {
         where: { status: "active" },
       });
 
+      console.log(folderStructure);
+
       const mainFolderTree = folderStructure.folderTreeData["Claim"];
 
       const subClaimFolderTree =
@@ -276,7 +278,8 @@ export class FolderService {
         claimNumber,
         savedRootFolder.id,
         2,
-        claimNumber
+        claimNumber,
+        null
       );
 
       for (const subClaim of sub_claim) {
@@ -299,7 +302,8 @@ export class FolderService {
           subClaimNumber,
           savedSubClaimFolder.id,
           3,
-          claimNumber
+          claimNumber,
+          subClaim.sub_claim_number
         );
       }
 
@@ -314,7 +318,8 @@ export class FolderService {
     currentPath: string,
     parentFolderId: number | null,
     level: number,
-    claimNumber: string
+    claimNumber: string,
+    subClaimNumber: string | null
   ): Promise<void> {
     for (const [folderName, subFolders] of Object.entries(tree)) {
       const newFolderPath = path.join(
@@ -328,6 +333,7 @@ export class FolderService {
         folderPath: newFolderPath,
         folderLevel: level,
         claimNumber,
+        subClaimNumber,
         dateCreated: new Date(),
         dateModified: new Date(),
       });
@@ -340,7 +346,8 @@ export class FolderService {
           newFolderPath,
           savedFolder.id,
           level + 1,
-          claimNumber
+          claimNumber,
+          subClaimNumber
         );
       }
     }
