@@ -12,6 +12,18 @@ export class OcrDetailsDto {
   @IsNotEmpty()
   @IsString()
   doc_type: string;
+
+  @IsNotEmpty()
+  @IsString()
+  temp_id: string;
+
+
+  @IsNotEmpty()
+  @IsString()
+  file_name: string;
+
+
+
 }
 
 export class SearchInputDto {
