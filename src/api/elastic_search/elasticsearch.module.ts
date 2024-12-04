@@ -17,8 +17,8 @@ import { FileInfoEntity } from "../file/entity/file.entity";
     ElasticsearchModule.register({
       node: "http://localhost:9200",
       auth: {
-        username: "Richu@123",
-        password: "shivani123",
+        username: "elastic",
+        password: "Richu@123",
       },
     }),
     I18nIdmsModule,
