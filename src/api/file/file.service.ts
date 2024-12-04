@@ -308,6 +308,18 @@ export class FileService {
       let folderPath;
       let parentFolder;
 
+      const file = await this.fileInfoRepository.findOne({
+        where: {
+          claim_number: body.claim_number,
+          file_name: body.file_name,
+          sub_claim_number: body.sub_claim_number,
+        },
+      });
+      if (file) {
+        throw new ConflictException(
+          `File "${body.file_name}" already exists in the specified path.`
+        );
+      }
       const folder_type = await this.folderConfigRepository.findOne({
         where: { file_type: body.file_type },
       });
@@ -346,7 +358,11 @@ export class FileService {
           );
         }
 
-        folderPath = path.join(masterFolder.folderPath, body.folder || "");
+        folderPath = path.join(
+          this.basePath,
+          masterFolder.folderPath,
+          body.folder || ""
+        );
         parentFolder = masterFolder;
       }
 
@@ -381,12 +397,6 @@ export class FileService {
       }
 
       const filePath = path.join(folderPath, body.file_name);
-      if (fs.existsSync(filePath)) {
-        throw new ConflictException(
-          `File "${body.file_name}" already exists in the specified path.`
-        );
-      }
-
       fs.mkdirSync(folderPath, { recursive: true });
       fs.writeFileSync(filePath, fileBuffer);
 
@@ -395,6 +405,7 @@ export class FileService {
         parent_folder: parentFolder,
         doc_type: body.doc_type,
         claim_number: body.claim_number,
+        sub_claim_number: body.sub_claim_number,
         file_size: body.fileSizeInt,
         modified_date: new Date(),
         file_path: filePath,
