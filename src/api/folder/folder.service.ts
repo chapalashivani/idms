@@ -299,7 +299,7 @@ export class FolderService {
         fs.mkdirSync(ClaimantPath, { recursive: true });
 
         const subClaimFolderinfo = this.folderInfoRepository.create({
-          folderName: `claimant_${subClaim.claimant_name}`,
+          folderName: `Claimant ${subClaim.claimant_name}`,
           folderType: "Claimant",
           parentId: claimFolder.folderId,
           claimNumber,
