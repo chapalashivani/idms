@@ -239,8 +239,6 @@ export class FolderService {
         where: { status: "active" },
       });
 
-      console.log(folderStructure);
-
       const mainFolderTree = folderStructure.folderTreeData["Claim"];
 
       const subClaimFolderTree =
@@ -296,6 +294,21 @@ export class FolderService {
         });
         const savedSubClaimFolder =
           await this.masterFolderRepository.save(subClaimFolder);
+
+        const ClaimantPath = path.join(this.basePath, `${subClaimNumber}`);
+        fs.mkdirSync(ClaimantPath, { recursive: true });
+
+        const subClaimFolderinfo = this.folderInfoRepository.create({
+          folderName: `claimant_${subClaim.claimant_name}`,
+          folderType: "Claimant",
+          parentId: claimFolder.folderId,
+          claimNumber,
+          folderPath: ClaimantPath,
+          dateCreated: new Date(),
+          dateModified: new Date(),
+        });
+
+        await this.folderInfoRepository.save(subClaimFolderinfo);
 
         await this.processFolderTree(
           subClaimFolderTree,
