@@ -1035,7 +1035,7 @@ export class FolderService {
           }))
         : [],
       totalChildrenCount: childFolders.length,
-      children: childFolders.length == 0 ? [{}] : [],
+      children: childFolders.length == 0 ? [] : [],
     };
 
     if (currentLevel < level) {
