@@ -393,11 +393,27 @@ export class FileService {
           where: { folderPath: currentPath },
         });
 
+        const folderName = segment
+          .toLowerCase()
+          .split("_")
+          .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+          .join(" ");
+
+        let folder_type;
+        if (segment.toLowerCase().startsWith("claimant_")) {
+          folder_type = "Claimant";
+        } else {
+          folder_type = segment
+            .toLowerCase()
+            .split("_")
+            .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+            .join(" ");
+        }
         if (!folder) {
           folder = this.folderInfoRepository.create({
-            folderName: segment,
+            folderName: folderName,
             parentId,
-            folderType: folder_type.folder_type,
+            folderType: folder_type,
             claimNumber: body.claim_number,
             subClaimNumber: body.sub_claim_number || null,
             folderPath: currentPath,
