@@ -423,7 +423,6 @@ export class FileService {
       const uniqueId = uuidv4();
 
       const numericId = parseInt(uniqueId.replace(/-/g, ""), 16);
-      console.log(parentPath)
 
       const createFile = this.fileInfoRepository.create({
         file_id: numericId,
