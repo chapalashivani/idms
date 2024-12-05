@@ -328,11 +328,28 @@ export class FileService {
         where: {
           claimNumber: body.claim_number,
           folderType: folder_type.folder_type,
+          subClaimNumber: body.sub_claim_number,
         },
       });
 
       if (parentFolder) {
         folderPath = path.join(parentFolder.folderPath, body.folder || "");
+        await fs.promises.mkdir(folderPath, { recursive: true });
+        const filePath = path.join(folderPath, body.file_name);
+        await fs.promises.writeFile(filePath, fileBuffer);
+        const createFile = this.fileInfoRepository.create({
+          file_name: body.file_name,
+          parent_folder: parentFolder,
+          doc_type: body.doc_type,
+          claim_number: body.claim_number,
+          sub_claim_number: body.sub_claim_number,
+          file_size: body.fileSizeInt,
+          modified_date: new Date(),
+          file_path: filePath,
+        });
+
+        const savedFile = await this.fileInfoRepository.save(createFile);
+        return savedFile;
       } else {
         let masterFolder;
         if (!body.sub_claim_number) {
@@ -358,13 +375,7 @@ export class FileService {
           );
         }
 
-        console.log(masterFolder)
-
-        folderPath = path.join(
-          this.basePath,
-          masterFolder.folderPath,
-          body.folder || ""
-        );
+        folderPath = path.join(masterFolder.folderPath, body.folder || "");
         parentFolder = masterFolder;
       }
 
@@ -398,9 +409,13 @@ export class FileService {
         parentId = folder.folderId;
       }
 
-      const filePath = path.join(folderPath, body.file_name);
-      fs.mkdirSync(folderPath, { recursive: true });
-      fs.writeFileSync(filePath, fileBuffer);
+      let filePath = path.join(folderPath, body.file_name);
+      if (!path.isAbsolute(filePath)) {
+        filePath = path.resolve(this.basePath, filePath);
+      }
+
+      await fs.promises.mkdir(path.dirname(filePath), { recursive: true });
+      await fs.promises.writeFile(filePath, fileBuffer);
 
       const createFile = this.fileInfoRepository.create({
         file_name: body.file_name,
@@ -416,6 +431,7 @@ export class FileService {
       const savedFile = await this.fileInfoRepository.save(createFile);
       return savedFile;
     } catch (error) {
+      console.log(error);
       throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
     }
   }
