@@ -25,12 +25,7 @@ async function bootstrap() {
 
 
   // Enable CORS for all other routes
-  app.enableCors({
-    origin: configService.get<string>('FRONTEND_BASE_URL'),
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'Headers','api-secret-key'],
-    credentials: true,
-  });
+  app.enableCors();
 
   app.useGlobalPipes(
     new ValidationPipe({

@@ -152,7 +152,7 @@ export class AuthService {
         name: account.account_name,
         email: account.email,
         id: account.id,
-        role: account.role,
+        role: account.role.role_name,
       };
       if (isValidOtp) {
         const token = await this.generateToken(payload);
