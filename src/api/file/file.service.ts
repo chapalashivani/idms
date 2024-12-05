@@ -22,6 +22,7 @@ import { FileNotesEntity } from "./entity/file.entity";
 import { PDFDocument } from "pdf-lib";
 import * as mkdirp from "mkdirp";
 import { FolderConfigEntity } from "../folder_config/entity/folder_config.entity";
+import { v4 as uuidv4 } from "uuid";
 
 @Injectable()
 export class FileService {
@@ -382,6 +383,7 @@ export class FileService {
       const pathSegments = folderPath.split(path.sep);
       let currentPath = this.basePath;
       let parentId: string | null = null;
+      let parentPath;
 
       for (const segment of pathSegments) {
         if (!segment) continue;
@@ -407,6 +409,7 @@ export class FileService {
         }
 
         parentId = folder.folderId;
+        parentPath = folder;
       }
 
       let filePath = path.join(folderPath, body.file_name);
@@ -417,9 +420,14 @@ export class FileService {
       await fs.promises.mkdir(path.dirname(filePath), { recursive: true });
       await fs.promises.writeFile(filePath, fileBuffer);
 
+      const uniqueId = uuidv4();
+
+      const numericId = parseInt(uniqueId.replace(/-/g, ""), 16);
+
       const createFile = this.fileInfoRepository.create({
+        file_id: numericId,
         file_name: body.file_name,
-        parent_folder: parentFolder,
+        parent_folder: parentPath,
         doc_type: body.doc_type,
         claim_number: body.claim_number,
         sub_claim_number: body.sub_claim_number,
