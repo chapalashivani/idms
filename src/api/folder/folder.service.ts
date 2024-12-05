@@ -334,36 +334,41 @@ export class FolderService {
     claimNumber: string,
     subClaimNumber: string | null
   ): Promise<void> {
-    for (const [folderName, subFolders] of Object.entries(tree)) {
-      const newFolderPath = path.join(
-        currentPath,
-        folderName.toLowerCase().replace(/ /g, "_")
-      );
-
-      const masterFolder = this.masterFolderRepository.create({
-        folderName,
-        parentFolderId,
-        folderPath: newFolderPath,
-        folderLevel: level,
-        claimNumber,
-        subClaimNumber,
-        dateCreated: new Date(),
-        dateModified: new Date(),
-      });
-
-      const savedFolder = await this.masterFolderRepository.save(masterFolder);
-
-      if (typeof subFolders === "object" && subFolders !== null) {
-        await this.processFolderTree(
-          subFolders,
-          newFolderPath,
-          savedFolder.id,
-          level + 1,
-          claimNumber,
-          subClaimNumber
+    const folderPromises = Object.entries(tree).map(
+      async ([folderName, subFolders]) => {
+        const newFolderPath = path.join(
+          currentPath,
+          folderName.toLowerCase().replace(/ /g, "_")
         );
+
+        const masterFolder = this.masterFolderRepository.create({
+          folderName,
+          parentFolderId,
+          folderPath: newFolderPath,
+          folderLevel: level,
+          claimNumber,
+          subClaimNumber,
+          dateCreated: new Date(),
+          dateModified: new Date(),
+        });
+
+        const savedFolder =
+          await this.masterFolderRepository.save(masterFolder);
+
+        if (typeof subFolders === "object" && subFolders !== null) {
+          await this.processFolderTree(
+            subFolders,
+            newFolderPath,
+            savedFolder.id,
+            level + 1,
+            claimNumber,
+            subClaimNumber
+          );
+        }
       }
-    }
+    );
+
+    await Promise.all(folderPromises);
   }
 
   private async createSubFolders(
