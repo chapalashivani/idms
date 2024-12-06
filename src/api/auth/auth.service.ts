@@ -131,6 +131,12 @@ export class AuthService {
       });
     } catch (error) {
       throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
+    } finally {
+      ldapClient.unbind((err) => {
+        if (err) {
+          console.error("Error while unbinding LDAP client:", err.message);
+        }
+      });
     }
   }
 
@@ -146,7 +152,7 @@ export class AuthService {
         name: account.account_name,
         email: account.email,
         id: account.id,
-        role: account.role,
+        role: account.role.role_name,
       };
       if (isValidOtp) {
         const token = await this.generateToken(payload);

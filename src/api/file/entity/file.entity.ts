@@ -98,6 +98,9 @@ export class FileInfoEntity {
   @Column({ type: "varchar", length: 50, nullable: true })
   claim_number: string;
 
+  @Column({ nullable: true })
+  sub_claim_number: string;
+
   @ManyToOne(() => FolderInfoEntity, (folder) => folder.files, {
     onDelete: "CASCADE",
   })

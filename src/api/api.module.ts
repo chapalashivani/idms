@@ -14,9 +14,9 @@ import { PermissionModule } from "./permission/permission.module";
 import { MailModule } from "./mail/mail.module";
 import { RedisModule } from "./redis/redis.module";
 import { AuthModule } from "./auth/auth.module";
-import { ElasticSearchModule } from "./elastic_search/elasticsearch.module";
 import { MongodbDataModule } from './mongodb-data/mongodb-data.module';
 import { ConfiggModule } from "./config/config.module";
+// import { ElasticSearchModule } from "./elastic_search/elasticsearch.module";
 
 @Module({
   imports: [
@@ -36,9 +36,9 @@ import { ConfiggModule } from "./config/config.module";
     MailModule,
     RedisModule,
     AuthModule,
-    ElasticSearchModule,
     MongodbDataModule,
     ConfiggModule
+    // ElasticSearchModule,
   ],
   providers: [],
 })

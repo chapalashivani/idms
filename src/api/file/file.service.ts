@@ -22,6 +22,7 @@ import { FileNotesEntity } from "./entity/file.entity";
 import { PDFDocument } from "pdf-lib";
 import * as mkdirp from "mkdirp";
 import { FolderConfigEntity } from "../folder_config/entity/folder_config.entity";
+import { v4 as uuidv4 } from "uuid";
 
 @Injectable()
 export class FileService {
@@ -308,6 +309,18 @@ export class FileService {
       let folderPath;
       let parentFolder;
 
+      const file = await this.fileInfoRepository.findOne({
+        where: {
+          claim_number: body.claim_number,
+          file_name: body.file_name,
+          sub_claim_number: body.sub_claim_number,
+        },
+      });
+      if (file) {
+        throw new ConflictException(
+          `File "${body.file_name}" already exists in the specified path.`
+        );
+      }
       const folder_type = await this.folderConfigRepository.findOne({
         where: { file_type: body.file_type },
       });
@@ -316,11 +329,28 @@ export class FileService {
         where: {
           claimNumber: body.claim_number,
           folderType: folder_type.folder_type,
+          subClaimNumber: body.sub_claim_number,
         },
       });
 
       if (parentFolder) {
         folderPath = path.join(parentFolder.folderPath, body.folder || "");
+        await fs.promises.mkdir(folderPath, { recursive: true });
+        const filePath = path.join(folderPath, body.file_name);
+        await fs.promises.writeFile(filePath, fileBuffer);
+        const createFile = this.fileInfoRepository.create({
+          file_name: body.file_name,
+          parent_folder: parentFolder,
+          doc_type: body.doc_type,
+          claim_number: body.claim_number,
+          sub_claim_number: body.sub_claim_number,
+          file_size: body.fileSizeInt,
+          modified_date: new Date(),
+          file_path: filePath,
+        });
+
+        const savedFile = await this.fileInfoRepository.save(createFile);
+        return savedFile;
       } else {
         let masterFolder;
         if (!body.sub_claim_number) {
@@ -342,7 +372,7 @@ export class FileService {
 
         if (!masterFolder) {
           throw new NotFoundException(
-            `Folder type "${body.type}" not found for claim number "${body.claim_number}"`
+            `Folder type "${body.file_type}" not found for claim number "${body.claim_number}"`
           );
         }
 
@@ -353,6 +383,7 @@ export class FileService {
       const pathSegments = folderPath.split(path.sep);
       let currentPath = this.basePath;
       let parentId: string | null = null;
+      let parentPath;
 
       for (const segment of pathSegments) {
         if (!segment) continue;
@@ -362,11 +393,27 @@ export class FileService {
           where: { folderPath: currentPath },
         });
 
+        const folderName = segment
+          .toLowerCase()
+          .split("_")
+          .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+          .join(" ");
+
+        let folder_type;
+        if (segment.toLowerCase().startsWith("claimant_")) {
+          folder_type = "Claimant";
+        } else {
+          folder_type = segment
+            .toLowerCase()
+            .split("_")
+            .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+            .join(" ");
+        }
         if (!folder) {
           folder = this.folderInfoRepository.create({
-            folderName: segment,
+            folderName: folderName,
             parentId,
-            folderType: folder_type.folder_type,
+            folderType: folder_type,
             claimNumber: body.claim_number,
             subClaimNumber: body.sub_claim_number || null,
             folderPath: currentPath,
@@ -378,23 +425,28 @@ export class FileService {
         }
 
         parentId = folder.folderId;
+        parentPath = folder;
       }
 
-      const filePath = path.join(folderPath, body.file_name);
-      if (fs.existsSync(filePath)) {
-        throw new ConflictException(
-          `File "${body.file_name}" already exists in the specified path.`
-        );
+      let filePath = path.join(folderPath, body.file_name);
+      if (!path.isAbsolute(filePath)) {
+        filePath = path.resolve(this.basePath, filePath);
       }
 
-      fs.mkdirSync(folderPath, { recursive: true });
-      fs.writeFileSync(filePath, fileBuffer);
+      await fs.promises.mkdir(path.dirname(filePath), { recursive: true });
+      await fs.promises.writeFile(filePath, fileBuffer);
+
+      const uniqueId = uuidv4();
+
+      const numericId = parseInt(uniqueId.replace(/-/g, ""), 16);
 
       const createFile = this.fileInfoRepository.create({
+        file_id: numericId,
         file_name: body.file_name,
-        parent_folder: parentFolder,
+        parent_folder: parentPath,
         doc_type: body.doc_type,
         claim_number: body.claim_number,
+        sub_claim_number: body.sub_claim_number,
         file_size: body.fileSizeInt,
         modified_date: new Date(),
         file_path: filePath,
@@ -403,6 +455,7 @@ export class FileService {
       const savedFile = await this.fileInfoRepository.save(createFile);
       return savedFile;
     } catch (error) {
+      console.log(error);
       throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
     }
   }

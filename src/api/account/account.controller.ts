@@ -4,16 +4,21 @@ import { AccountService } from "./account.service";
 import { PaginationDto } from "src/utility/pagination.dto";
 import { SearchInputDto } from "src/utility/search.input.dto";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
+import { PermissionsGuard } from "../auth/permissions.guard";
+import { Permissions } from "../auth/permissions.decorator";
 
-// @UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, PermissionsGuard)
 @Controller("accounts")
 export class AccountController {
   constructor(private readonly accountService: AccountService) {}
-  @Post()
-  async addAdminUser(@Body() accountDetailsDTO: AccountDetailsDTO) {
-    return this.accountService.addAccount(accountDetailsDTO);
-  }
 
+  // @Permissions("account:create")
+  // @Post()
+  // async addAdminUser(@Body() accountDetailsDTO: AccountDetailsDTO) {
+  //   return this.accountService.addAccount(accountDetailsDTO);
+  // }
+
+  @Permissions("account:edit")
   @Patch(":id")
   async updateAccount(
     @Param("id") accountId: number,
@@ -23,6 +28,7 @@ export class AccountController {
 	}
   
 
+  @Permissions("account:view")
 	@Get(":id")
 	async getAccount(
 		@Param("id") accountId: number,
@@ -30,6 +36,7 @@ export class AccountController {
 		return this.accountService.getAccount(accountId)
 	}
 
+  @Permissions("account:view")
 	@Post('list')
   async listAccounts(
     @Query() paginationDto: PaginationDto,
