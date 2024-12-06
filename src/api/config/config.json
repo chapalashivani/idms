@@ -73,7 +73,7 @@
     "Election of option optional Basic Economic Loss Coverage NF-13": {
         "id": 14,
         "name": "Election of Option Optional Basic Economic Loss Coverage NF-13",
-        "nosql_collection_name": "doc_nf13",
+        "nosql_collection_name": "doc_nf13"
     },
     "Explanation of Benefits(EOB)": {
         "id": 15,
