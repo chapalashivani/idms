@@ -15,10 +15,13 @@ import { MailModule } from "./mail/mail.module";
 import { RedisModule } from "./redis/redis.module";
 import { AuthModule } from "./auth/auth.module";
 import { ElasticSearchModule } from "./elastic_search/elasticsearch.module";
+import { MongodbDataModule } from './mongodb-data/mongodb-data.module';
+import { ConfiggModule } from "./config/config.module";
 
 @Module({
   imports: [
-    // LdapModule,
+  
+  // LdapModule,
     OtpModule,
     JwtModule,
     FolderModule,
@@ -34,6 +37,8 @@ import { ElasticSearchModule } from "./elastic_search/elasticsearch.module";
     RedisModule,
     AuthModule,
     ElasticSearchModule,
+    MongodbDataModule,
+    ConfiggModule
   ],
   providers: [],
 })
