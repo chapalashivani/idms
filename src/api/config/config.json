@@ -7,170 +7,92 @@
     "No-Fault Insurance Law Cover Letter NYS FORM NF-1A": {
         "id": 1,
         "name": "No-Fault Insurance Law Cover Letter NYS FORM NF-1A",
-        "field_config_name": "NF1A_fields",
-        "prompt_name": "NF1A",
-        "neo4j_lable_names": "neo4j_nf_1a",
-        "nosql_collection_name": "doc_nf1a",
-        "sql_table_and_sp_names": [
-            "tbl_form_nf1a",
-            "sp_InsertNF1ADetails"
-        ]
+        "nosql_collection_name": "doc_nf1a"
     },
     "No-Fault Insurance Law Cover Letter NYS FORM NF-1B": {
         "id": 2,
         "name": "No-Fault Insurance Law Cover Letter NYS FORM NF-1B",
-        "field_config_name": "NF1B_fields",
-        "prompt_name": "NF1B",
-        "neo4j_lable_names": "neo4j_nf_1b",
-        "nosql_collection_name": "doc_nf1b",
-        "sql_table_and_sp_names": [
-            "tbl_form_nf1b",
-            "sp_InsertNF1BDetails"
-        ]
+        "nosql_collection_name": "doc_nf1b"
     },
     "Application for Motor Vehicle No-Fault Benefits NF-2": {
         "id": 3,
         "name": "Application for Motor Vehicle No-Fault Benefits NF-2",
-        "field_config_name": "NF2_fields",
-        "prompt_name": "NF_2",
-        "neo4j_lable_names": "neo4j_nf_2",
         "nosql_collection_name": "doc_nf2"
     },
     "Verification of Treatment by Attending Physician NF-3": {
         "id": 4,
         "name": "Verification of Treatment by Attending Physician or Other Provider of Health Service NF-3",
-        "field_config_name": "NF3_fields",
-        "prompt_name": "NF_3",
-        "neo4j_lable_names": "neo4j_nf_3",
         "nosql_collection_name": "doc_nf3"
     },
     "Verification of Hospital Treatment NF-4": {
         "id": 5,
         "name": "Verification of Hospital Treatment NF-4",
-        "field_config_name": "NF4_fields",
-        "prompt_name": "NF_4",
-        "neo4j_lable_names": "neo4j_nf_4",
         "nosql_collection_name": "doc_nf4"
     },
     "Hospital Facility Form NF-5": {
         "id": 6,
         "name": "Hospital Facility Form NF-5",
-        "field_config_name": "NF5_fields",
-        "prompt_name": "NF_5",
-        "neo4j_lable_names": "neo4j_nf_5",
-        "nosql_collection_name": "doc_nf5",
-        "sql_table_and_sp_names": [
-            "tbl_form_nf5",
-            "sp_InsertNF5Details"
-        ]
+        "nosql_collection_name": "doc_nf5"
+        
     },
     "Employers Wage Verification Report NF-6": {
         "id": 7,
         "name": "Employers Wage Verification Report NF-6",
-        "field_config_name": "NF6_fields",
-        "prompt_name": "NF_6",
-        "neo4j_lable_names": "neo4j_nf_6",
-        "nosql_collection_name": "doc_nf6",
-        "sql_table_and_sp_names": [
-            "tbl_form_nf6",
-            "sp_InsertNF6Details"
-        ]
+        "nosql_collection_name": "doc_nf6"
     },
     "Verification of Self-Employment Income NF-7": {
         "id": 8,
         "name": "Verification of Self-Employment Income NYS FORM NF-7",
-        "field_config_name": "NF_7_fields",
-        "prompt_name": "NF_7",
-        "neo4j_lable_names": "neo4j_nf_7",
-        "nosql_collection_name": "doc_nf7",
-        "sql_table_and_sp_names": [
-            "tbl_form_nf7",
-            "sp_InsertNF7Details"
-        ]
+        "nosql_collection_name": "doc_nf7"
     },
     "Agreement to Pursue Social Security Disability Benefits NF-8": {
         "id": 9,
         "name": "Agreement to Pursue Social Security Disability Benefits NF-8",
-        "field_config_name": "NF_8_fields",
-        "prompt_name": "NF_8",
-        "nosql_collection_name": "doc_nf8",
-        "sql_table_and_sp_names": [
-            "tbl_form_nf8",
-            "sp_InsertNF8Details"
-        ]
+        "nosql_collection_name": "doc_nf8"
     },
     "Agreement to Pursue Workers Compensation or N.Y.S. Disability Benefits NF-9": {
         "id": 10,
         "name": "Agreement to Pursue Workers Compensation or Disability Benefits NYS FORM NF-9",
-        "field_config_name": "NF9_fields",
-        "prompt_name": "NF_9",
-        "neo4j_lable_names": "neo4j_nf_9",
-        "nosql_collection_name": "doc_nf9",
-        "sql_table_and_sp_names": [
-            "tbl_form_nf9",
-            "sp_InsertNF9Details"
-        ]
+        "nosql_collection_name": "doc_nf9"
     },
     "Denial of Claim Form NF-10": {
         "id": 11,
         "name": "Denial of Claim Form NF-10",
-        "field_config_name": "NF10_fields",
-        "prompt_name": "NF_10",
-        "neo4j_lable_names": "neo4j_nf_10",
-        "nosql_collection_name": "doc_nf10",
-        "sql_table_and_sp_names": [
-            "tbl_form_nf10",
-            "sp_InsertNF10Details"
-        ]
+        "nosql_collection_name": "doc_nf10"
     },
     "Additional pip Subrogation Agreement NF-11": {
         "id": 12,
         "name": "Additional PIP Subrogation Agreement NF-11",
-        "field_config_name": "NF11_fields",
-        "prompt_name": "NF_11",
-        "neo4j_lable_names": "neo4j_nf_11",
-        "nosql_collection_name": "doc_nf11",
-        "sql_table_and_sp_names": [
-            "tbl_form_nf11",
-            "sp_InsertNF11Details"
-        ]
+        "nosql_collection_name": "doc_nf11"
     },
     "Lump-Sum Settlement Agreement NF-12": {
         "id": 13,
         "name": "Lump Sum Settlement Agreement NF-12",
-        "field_config_name": "NF12_fields",
-        "prompt_name": "NF_12",
-        "neo4j_lable_names": "neo4j_nf_12",
-        "nosql_collection_name": "doc_nf12",
-        "sql_table_and_sp_names": [
-            "tbl_form_nf12",
-            "sp_InsertNF12Details"
-        ]
+        "nosql_collection_name": "doc_nf12"
     },
     "Election of option optional Basic Economic Loss Coverage NF-13": {
         "id": 14,
         "name": "Election of Option Optional Basic Economic Loss Coverage NF-13",
-        "field_config_name": "NF13_fields",
-        "prompt_name": "NF_13",
-        "neo4j_lable_names": "neo4j_nf_13",
         "nosql_collection_name": "doc_nf13",
-        "sql_table_and_sp_names": [
-            "tbl_form_nf13",
-            "sp_InsertNF13Details"
-        ]
     },
     "Explanation of Benefits(EOB)": {
         "id": 15,
         "name": "Explanation of Benefits",
-        "field_config_name": "EOB_fields",
-        "prompt_name": "EOB",
-        "neo4j_lable_names": "neo4j_nf_eob",
-        "nosql_collection_name": "doc_eob",
-        "sql_table_and_sp_names": [
-            "tbl_form_eob",
-            "sp_InsertEOBDetails"
-        ]
+        "nosql_collection_name": "doc_eob"
+       
     },
+    "Police Accident Report": {
+        "id": 15,
+        "name": "Police Report",
+        "nosql_collection_name": "doc_police_report"
+        
+    },
+    "MV104 Report of Motor vehicle accident": {
+        "id": 15,
+        "name": "MV104",
+        "nosql_collection_name": "doc_mv104"
+    }
+    ,
     "First Report Occurence Data Form": {
         "id": 16,
         "name": "First Report Face Sheet",
