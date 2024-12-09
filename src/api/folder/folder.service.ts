@@ -364,7 +364,7 @@ export class FolderService {
           if (level === 2) {
             const folderInfo = this.folderInfoRepository.create({
               folderName,
-              folderType: "Level 2", // Custom type for clarity
+              folderType: folderName, // Custom type for clarity
               parentId: parentFolderId ? parentFolderId.toString() : null, // Convert to string or set as null
               claimNumber,
               folderPath: path.join(this.basePath, newFolderPath), // Full path
