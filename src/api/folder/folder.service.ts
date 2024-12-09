@@ -339,7 +339,6 @@ export class FolderService {
     const folderPromises = Object.entries(tree).map(
       async ([folderName, subFolders]) => {
         if (folderName === "Claimant") {
-          console.log(`Skipping folder creation for: ${folderName}`);
           return;
         }
         const newFolderPath = path.join(
