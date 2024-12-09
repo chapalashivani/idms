@@ -18,5 +18,6 @@
   "roleFound": "Role found successfully",
   "claimentFolderCreation": "Claimant folder created successfully",
   "unauthorizedUser": "Unauthorized user",
-  "InvalidToken": "Invalid Token!"
+  "InvalidToken": "Invalid Token!",
+  "ExtratctedData":"Extracted Data found successfully"
 }
