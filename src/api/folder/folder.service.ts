@@ -279,7 +279,8 @@ export class FolderService {
         savedRootFolder.id,
         2,
         claimNumber,
-        null
+        null,
+        claimFolder.folderId
       );
 
       for (const subClaim of sub_claim) {
@@ -318,7 +319,8 @@ export class FolderService {
           savedSubClaimFolder.id,
           3,
           claimNumber,
-          subClaim.sub_claim_number
+          subClaim.sub_claim_number,
+          null
         );
       }
 
@@ -334,7 +336,8 @@ export class FolderService {
     parentFolderId: number | null,
     level: number,
     claimNumber: string,
-    subClaimNumber: string | null
+    subClaimNumber: string | null,
+    folderParentId:string|null
   ): Promise<void> {
     const folderPromises = Object.entries(tree).map(
       async ([folderName, subFolders]) => {
@@ -364,7 +367,7 @@ export class FolderService {
             const folderInfo = this.folderInfoRepository.create({
               folderName,
               folderType: folderName, // Custom type for clarity
-              parentId: parentFolderId ? parentFolderId.toString() : null, // Convert to string or set as null
+              parentId: folderParentId || null, // Convert to string or set as null
               claimNumber,
               folderPath: path.join(this.basePath, newFolderPath), // Full path
               dateCreated: new Date(),
@@ -390,7 +393,8 @@ export class FolderService {
             savedFolder.id,
             level + 1,
             claimNumber,
-            subClaimNumber
+            subClaimNumber,
+            null
           );
         }
       }
