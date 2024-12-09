@@ -239,10 +239,12 @@ export class FolderService {
         where: { status: "active" },
       });
 
+
       const mainFolderTree = folderStructure.folderTreeData["Claim"];
 
       const subClaimFolderTree =
         folderStructure.folderTreeData["Claim"]["Claimant"];
+
 
       const folderPath = path.join(this.basePath, `${claimNumber}`);
 
@@ -336,6 +338,10 @@ export class FolderService {
   ): Promise<void> {
     const folderPromises = Object.entries(tree).map(
       async ([folderName, subFolders]) => {
+        if (folderName === "Claimant") {
+          console.log(`Skipping folder creation for: ${folderName}`);
+          return;
+        }
         const newFolderPath = path.join(
           currentPath,
           folderName.toLowerCase().replace(/ /g, "_")
@@ -355,6 +361,29 @@ export class FolderService {
         const savedFolder =
           await this.masterFolderRepository.save(masterFolder);
 
+          if (level === 2) {
+            const folderInfo = this.folderInfoRepository.create({
+              folderName,
+              folderType: "Level 2", // Custom type for clarity
+              parentId: parentFolderId ? parentFolderId.toString() : null, // Convert to string or set as null
+              claimNumber,
+              folderPath: path.join(this.basePath, newFolderPath), // Full path
+              dateCreated: new Date(),
+              dateModified: new Date(),
+            });
+    
+            await this.folderInfoRepository.save(folderInfo);
+    
+            // Create folder in the filesystem
+            fs.mkdirSync(path.join(this.basePath, newFolderPath), {
+              recursive: true,
+            });
+    
+            // Stop further processing for Level 2 folders
+            return;
+          }
+    
+       
         if (typeof subFolders === "object" && subFolders !== null) {
           await this.processFolderTree(
             subFolders,
