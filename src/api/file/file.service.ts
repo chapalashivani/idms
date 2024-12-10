@@ -76,9 +76,9 @@ export class FileService {
     createFileDto: CreateFileDto,
     fileBuffer: Buffer
   ): Promise<FileInfoEntity> {
-    const { temp_id, file_name, parent_id, doc_type, file_size } =
+    const { file_name, parent_id, doc_type, file_size } =//temp_id
       createFileDto;
-    console.log("temp_id: ================", temp_id);
+    
     const fileSizeInt = parseInt(file_size);
     const parentFolder = await this.folderInfoRepository.findOne({
       where: { folderId: parent_id },
@@ -86,24 +86,26 @@ export class FileService {
     if (!parentFolder) {
       throw new NotFoundException("Parent folder not found");
     }
-    console.log("temp_id: ================", temp_id);
-    const temp_id_string = parseInt(temp_id);
-    let file = await this.fileInfoRepository.findOne({
-      where: { temp_id: temp_id_string },
-    });
+   
+    //const temp_id_string = parseInt(temp_id);
+    // let file = await this.fileInfoRepository.findOne({
+    //   where: { temp_id: temp_id_string },
+    // });
 
-    if (!file) {
-      throw new NotFoundException("File with temp_id not found");
-    }
+    const newFile = new FileInfoEntity();
+    newFile.file_name = file_name;
+    newFile.parent_folder = parentFolder;
+    newFile.doc_type = doc_type;
+    newFile.claim_number = parentFolder.claimNumber;
+    newFile.file_size = fileSizeInt;
+    newFile.modified_date = new Date();
+    
 
-    file.file_name = file_name;
-    file.parent_folder = parentFolder;
-    file.doc_type = doc_type;
-    file.claim_number = parentFolder.claimNumber;
-    file.file_size = fileSizeInt;
-    file.modified_date = new Date();
+    
 
-    const savedFile = await this.fileInfoRepository.save(file);
+    //const savedFile = await this.fileInfoRepository.save(newFile);
+
+    const savedFile = await this.fileInfoRepository.save(newFile);
     if (!savedFile) {
       throw new InternalServerErrorException("Failed to upload the file");
     }
@@ -115,8 +117,8 @@ export class FileService {
     fs.mkdirSync(path.dirname(filePath), { recursive: true });
     fs.writeFileSync(filePath, fileBuffer);
 
-    file.file_path = filePath;
-    const saveFile = await this.fileInfoRepository.save(file);
+    newFile.file_path = filePath;
+    const saveFile = await this.fileInfoRepository.save(newFile);
 
     return saveFile;
   }
