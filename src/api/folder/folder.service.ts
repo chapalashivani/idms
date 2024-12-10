@@ -1040,6 +1040,7 @@ export class FolderService {
       relations: file ? ["files"] : [],
     });
 
+    const fileCount = file ? folder.files.length : 0;
     const folderNode = {
       id: folder.folderId,
       name: folder.folderName,
@@ -1050,9 +1051,10 @@ export class FolderService {
             name: f.file_name,
             type: f.doc_type,
             size: f.file_size,
+            claim_no: f.claim_number,
           }))
         : [],
-      totalChildrenCount: childFolders.length,
+      totalChildrenCount: childFolders.length + fileCount,
       children: childFolders.length == 0 ? [] : [],
     };
 
