@@ -8,10 +8,10 @@ import {
 } from "class-validator";
 
 export class CreateFileDto {
-  @IsNotEmpty({ message: "temp_id is required" })
-  // @IsString({ message: 'temp_id must be a valid string' })
-  @IsString()
-  temp_id: string;
+  // @IsNotEmpty({ message: "temp_id is required" })
+  // // @IsString({ message: 'temp_id must be a valid string' })
+  // @IsString()
+  // temp_id: string;
 
   @IsNotEmpty({ message: "file_name is required" })
   @IsString({ message: "fileName must be a valid string" })
