@@ -25,7 +25,7 @@ async function bootstrap() {
     origin: '*',
     methods: ['GET', 'HEAD', 'OPTIONS'],
     credentials: true,
-  }), express.static(path.join(__dirname, '..', '..', '..', '..', '..')) );
+  }), express.static(path.join(__dirname, '..', '..', '..', '..', 'IDMS')) );
 
 
   // Enable CORS for all other routes
