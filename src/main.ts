@@ -15,9 +15,13 @@ async function bootstrap() {
   const frontendUrl = configService.get<string>('REACT_APP_FRONTEND_URL');
   app.setGlobalPrefix("api");
 
-
   // Serve static files with CORS headers
-  app.use('/assets', cors({
+  console.log("fail path", path.join(__dirname, '..', '..', '..',))
+  console.log("fail path1", path.join(__dirname, '..', '..',))
+  console.log("fail path2", path.join(__dirname, '..',))
+  console.log("fail path3", path.join(__dirname, '..','usr',))
+  console.log("fail path4", path.join(__dirname, '..', '..','usr',))
+  app.use('/api/assets', cors({
     origin: '*',
     methods: ['GET', 'HEAD', 'OPTIONS'],
     credentials: true,
