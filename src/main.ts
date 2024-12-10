@@ -19,12 +19,13 @@ async function bootstrap() {
   console.log("fail path", path.join(__dirname, '..', '..', '..',))
   console.log("fail path1", path.join(__dirname, '..', '..',))
   console.log("fail path2", path.join(__dirname, '..',))
-  console.log("fail path5", path.join(__dirname, '..', 'usr', 'src', 'app', 'IDMS'))
+  console.log("fail path5", path.join(__dirname, '..', '..', '..', '..', '..'))
+  console.log("fail path6", path.join(__dirname, '..', '..', '..', '..', 'IDMS'))
   app.use('/api/assets', cors({
     origin: '*',
     methods: ['GET', 'HEAD', 'OPTIONS'],
     credentials: true,
-  }), express.static(path.join(__dirname, '..', 'usr', 'src', 'app', 'IDMS')) );
+  }), express.static(path.join(__dirname, '..', '..', '..', '..', 'IDMS')) );
 
 
   // Enable CORS for all other routes
