@@ -19,7 +19,7 @@ async function bootstrap() {
   console.log("fail path", path.join(__dirname, '..', '..', '..',))
   console.log("fail path1", path.join(__dirname, '..', '..',))
   console.log("fail path2", path.join(__dirname, '..',))
-  console.log("fail path5", path.join(__dirname, '..', 'usr', 'src', 'app', 'IDMS'))
+  console.log("fail path5", path.join(__dirname, '..', '..', '..', '..', '..'))
   app.use('/api/assets', cors({
     origin: '*',
     methods: ['GET', 'HEAD', 'OPTIONS'],
