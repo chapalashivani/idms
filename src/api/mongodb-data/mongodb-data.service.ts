@@ -20,7 +20,10 @@ export class MongodbDataService {
 ): Promise<string> {
     try {
         const db = this.connection.db; // Get the database connection
-        const collectionDocumentType = db.collection('collection_document_type'); // Replace with your collection name
+        const collectionDocumentType = db.collection('collection_document_type'); 
+        if(!collectionDocumentType){
+          throw new Error('No Collection available named collection_document_type.');
+        }
 
         // Build the query object
         const query: any = { filename };
