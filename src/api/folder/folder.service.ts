@@ -239,12 +239,10 @@ export class FolderService {
         where: { status: "active" },
       });
 
-
       const mainFolderTree = folderStructure.folderTreeData["Claim"];
 
       const subClaimFolderTree =
         folderStructure.folderTreeData["Claim"]["Claimant"];
-
 
       const folderPath = path.join(this.basePath, `${claimNumber}`);
 
@@ -255,7 +253,7 @@ export class FolderService {
         folderName: claimNumber,
         folderType: "Claim",
         claimNumber,
-        folderPath: folderPath,
+        folderPath: claimNumber,
         dateCreated: new Date(),
         dateModified: new Date(),
       });
@@ -306,9 +304,10 @@ export class FolderService {
           folderType: "Claimant",
           parentId: claimFolder.folderId,
           claimNumber,
-          folderPath: ClaimantPath,
+          folderPath: subClaimNumber,
           dateCreated: new Date(),
           dateModified: new Date(),
+          subClaimNumber: subClaim.sub_claim_number,
         });
 
         await this.folderInfoRepository.save(subClaimFolderinfo);
@@ -337,7 +336,7 @@ export class FolderService {
     level: number,
     claimNumber: string,
     subClaimNumber: string | null,
-    folderParentId:string|null
+    folderParentId: string | null
   ): Promise<void> {
     const folderPromises = Object.entries(tree).map(
       async ([folderName, subFolders]) => {
@@ -363,29 +362,28 @@ export class FolderService {
         const savedFolder =
           await this.masterFolderRepository.save(masterFolder);
 
-          if (level === 2) {
-            const folderInfo = this.folderInfoRepository.create({
-              folderName,
-              folderType: folderName, // Custom type for clarity
-              parentId: folderParentId || null, // Convert to string or set as null
-              claimNumber,
-              folderPath: path.join(this.basePath, newFolderPath), // Full path
-              dateCreated: new Date(),
-              dateModified: new Date(),
-            });
-    
-            await this.folderInfoRepository.save(folderInfo);
-    
-            // Create folder in the filesystem
-            fs.mkdirSync(path.join(this.basePath, newFolderPath), {
-              recursive: true,
-            });
-    
-            // Stop further processing for Level 2 folders
-            return;
-          }
-    
-       
+        if (level === 2) {
+          const folderInfo = this.folderInfoRepository.create({
+            folderName,
+            folderType: folderName, // Custom type for clarity
+            parentId: folderParentId || null, // Convert to string or set as null
+            claimNumber,
+            folderPath: newFolderPath, // Full path
+            dateCreated: new Date(),
+            dateModified: new Date(),
+          });
+
+          await this.folderInfoRepository.save(folderInfo);
+
+          // Create folder in the filesystem
+          fs.mkdirSync(path.join(this.basePath, newFolderPath), {
+            recursive: true,
+          });
+
+          // Stop further processing for Level 2 folders
+          return;
+        }
+
         if (typeof subFolders === "object" && subFolders !== null) {
           await this.processFolderTree(
             subFolders,
@@ -1084,6 +1082,7 @@ export class FolderService {
             type: f.doc_type,
             size: f.file_size,
             claim_no: f.claim_number,
+            path: f.file_path,
           }))
         : [],
       totalChildrenCount: childFolders.length + fileCount,
