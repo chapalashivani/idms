@@ -23,7 +23,7 @@ export class ConfiggService {
   try{
     // Iterate through the document configurations and match the name
     for (const key in this.documentConfigurations) {
-      if (this.documentConfigurations[key].name === docName) {
+      if (key === docName) {
         return this.documentConfigurations[key].nosql_collection_name;
       }
     }

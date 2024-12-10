@@ -10,9 +10,9 @@ export class MongodbDataController {
     @Query('filename') filename: string,
     @Query('claim_number') claim_number: string,
     @Query('temp_id') temp_id: string,
-    @Query('docName') docName: string,
+   // @Query('docName') docName: string,
 
   ) {
-    return this.myDocumentService.getExtractedData(filename, claim_number,temp_id,docName);
+    return this.myDocumentService.getExtractedData(filename, claim_number,temp_id);
   }
 }
