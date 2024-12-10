@@ -381,7 +381,7 @@ export class FileService {
       }
 
       const pathSegments = folderPath.split(path.sep);
-      let currentPath = this.basePath;
+      let currentPath = '';
       let parentId: string | null = null;
       let parentPath;
 
@@ -429,6 +429,7 @@ export class FileService {
       }
 
       let filePath = path.join(folderPath, body.file_name);
+      const finalPath = path.join(folderPath, body.file_name);
       if (!path.isAbsolute(filePath)) {
         filePath = path.resolve(this.basePath, filePath);
       }
@@ -439,6 +440,7 @@ export class FileService {
       const uniqueId = uuidv4();
 
       const numericId = parseInt(uniqueId.replace(/-/g, ""), 16);
+      // console.log(parentPath)
 
       const createFile = this.fileInfoRepository.create({
         file_id: numericId,
@@ -449,7 +451,7 @@ export class FileService {
         sub_claim_number: body.sub_claim_number,
         file_size: body.fileSizeInt,
         modified_date: new Date(),
-        file_path: filePath,
+        file_path: finalPath,
       });
 
       const savedFile = await this.fileInfoRepository.save(createFile);
