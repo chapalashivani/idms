@@ -40,7 +40,8 @@ export class FileController {
 
   @HttpCode(HttpStatus.OK)
   @Post("/upload")
-  @UseInterceptors(FileInterceptor("file"))
+  @UseInterceptors(FileInterceptor("file",{limits: { fileSize: 50 * 1024 * 1024 }}
+  ))
   async uploadFile(
     @Body() createFileDto: CreateFileDto,
     @UploadedFile() file: Express.Multer.File

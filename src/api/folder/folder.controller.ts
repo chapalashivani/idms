@@ -58,11 +58,12 @@ export class FolderController {
       //     throw new UnauthorizedException('Access denied: only admins can access this resource');
       // }
 
-      const { folderTreeData, version } = folderStructureInfo;
+      const { folderTreeData, version,department,rootFolderName } = folderStructureInfo;
 
       await this.folderService.createFolderStructureInfo(
         folderTreeData,
-        version
+        version,
+        department,rootFolderName
       );
 
       return {
@@ -496,6 +497,7 @@ export class FolderController {
       });
     }
   }
+
 
   // @HttpCode(HttpStatus.OK)
   // @Post('/create_subfolder_tree')

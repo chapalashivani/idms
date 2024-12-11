@@ -16,6 +16,13 @@ export class FolderStructureInfoDTO {
   @IsNotEmpty({ message: "Version is required" })
   @IsString({ message: "Version must be a valid string" })
   version: string;
+
+  @IsNotEmpty({message:"Folder Name is required"})
+  rootFolderName:string;
+
+  @IsNotEmpty({message:"Department Name is required"})
+  department:string
+
 }
 
 export class CreateFolderDto {
