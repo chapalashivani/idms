@@ -329,7 +329,11 @@ export class FileService {
         where: { claimNumber: body.claim_number },
       });
       if (!rootFolder) {
-        const tempFilePath = path.join(this.basePath, "Temp");
+        const tempFilePath = path.join(
+          this.basePath,
+          "Temp",
+          `${body.claim_number}`
+        );
         await fs.promises.mkdir(tempFilePath, { recursive: true });
         const filePath = path.join(tempFilePath, body.file_name);
         await fs.promises.writeFile(filePath, fileBuffer);
@@ -339,7 +343,7 @@ export class FileService {
           file_name: body.file_name,
           file_type: body.doc_type,
           modified_date: new Date(),
-          file_path: path.join("Temp", body.file_name),
+          file_path: path.join("Temp", `${body.claim_number}`, body.file_name),
         });
         const savedTempFile =
           await this.tempFileRepository.save(createTempFile);
