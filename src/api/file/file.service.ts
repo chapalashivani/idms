@@ -312,6 +312,12 @@ export class FileService {
     try {
       let folderPath;
       let parentFolder;
+      if (!body.claim_number) {
+        throw new HttpException(
+          `Claim number can't be empty`,
+          HttpStatus.BAD_REQUEST
+        );
+      }
       if (body.folder === "Incident Detail") {
         body.folder = null;
       }
