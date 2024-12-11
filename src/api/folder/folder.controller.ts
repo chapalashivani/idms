@@ -179,7 +179,7 @@ export class FolderController {
   ): Promise<any> {
     try {
       // console.log('entering function createClaimFolderTree')
-      const { claimNumber, sub_claim } = requestBody;
+      const { claim_number, sub_claim, claimant_name } = requestBody;
 
       // const user = request.user;
 
@@ -187,7 +187,7 @@ export class FolderController {
       //     throw new UnauthorizedException('Access denied: only admins can access this resource');
       // }
 
-      await this.folderService.createClaimFolder(claimNumber, sub_claim);
+      await this.folderService.createClaimFolder(claim_number, sub_claim, claimant_name);
 
       return { status: 200, message: "Folder created" };
     } catch (error) {

@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { FileInfoEntity } from "./entity/file.entity";
+import { FileInfoEntity, TempFileEntity } from "./entity/file.entity";
 import {
   FolderInfoEntity,
   FolderStructureInfoEntity,
@@ -34,7 +34,8 @@ import { FolderConfigEntity } from "../folder_config/entity/folder_config.entity
       AccountEntity,
       FolderStructureInfoEntity,
       MasterFolderEntity,
-      FolderConfigEntity
+      FolderConfigEntity,
+      TempFileEntity,
     ]),
     I18nIdmsModule,
   ],

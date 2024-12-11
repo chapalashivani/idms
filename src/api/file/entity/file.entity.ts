@@ -48,6 +48,42 @@ import { v4 as uuidv4 } from "uuid";
 
 // }
 
+@Entity("tbl_temp_file")
+export class TempFileEntity {
+  @PrimaryGeneratedColumn() // Auto-increment primary key
+  id: number;
+
+  @Column({ unique: true }) // Unique but not auto-increment
+  temp_id: string;
+
+  @Column({ type: "varchar", length: 50, nullable: true })
+  file_name: string;
+
+  @Column({ type: "varchar", length: 1000, nullable: true })
+  file_path: string;
+
+  @Column({ type: "varchar", length: 50, nullable: true })
+  file_type: string;
+
+  @Column({ type: "int", default: 0 })
+  file_size: number;
+
+  @Column({ type: "varchar", length: 50, nullable: true })
+  file_process_status: string;
+
+  @Column({ type: "varchar", length: 50, nullable: true })
+  file_version: string;
+
+  @Column({ type: "varchar", length: 50, nullable: true })
+  file_status: string;
+
+  @CreateDateColumn()
+  created_date: Date;
+
+  @UpdateDateColumn()
+  modified_date: Date;
+}
+
 @Entity("tbl_file_information")
 export class FileInfoEntity {
   @PrimaryGeneratedColumn("increment")
@@ -128,8 +164,6 @@ export class FileInfoEntity {
 
 //   // @Column({ type: 'varchar', length: 50})
 //   // file_id: string;
-
-  
 
 //   @Column({ type: "varchar", length: 50, default: null })
 //   file_name: string;
