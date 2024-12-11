@@ -362,10 +362,19 @@ export class FileService {
       });
 
       if (parentFolder) {
-        folderPath = path.join(parentFolder.folderPath, body.folder || "");
+        folderPath = path.join(
+          this.basePath,
+          parentFolder.folderPath,
+          body.folder || ""
+        );
         await fs.promises.mkdir(folderPath, { recursive: true });
         const filePath = path.join(folderPath, body.file_name);
         await fs.promises.writeFile(filePath, fileBuffer);
+        const finalPath = path.join(
+          parentFolder.folderPath,
+          body.folder || "",
+          body.file_name
+        );
         const createFile = this.fileInfoRepository.create({
           file_name: body.file_name,
           parent_folder: parentFolder,
@@ -374,7 +383,7 @@ export class FileService {
           sub_claim_number: body.sub_claim_number,
           file_size: body.fileSizeInt,
           modified_date: new Date(),
-          file_path: filePath,
+          file_path: finalPath,
         });
 
         const savedFile = await this.fileInfoRepository.save(createFile);
