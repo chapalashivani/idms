@@ -92,7 +92,7 @@ export class FileInfoEntity {
   @Column({ type: "uuid", unique: true, default: null })
   file_id: number; // UUID but not a primary key
 
-  @Column({ type: "varchar", length: 50, nullable: true })
+  @Column({ type: "varchar", length: 250, nullable: true })
   file_name: string;
 
   @Column({ type: "varchar", length: 1000, nullable: true })
