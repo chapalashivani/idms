@@ -312,6 +312,9 @@ export class FileService {
     try {
       let folderPath;
       let parentFolder;
+      if (body.folder === "Incident Detail") {
+        body.folder = null;
+      }
 
       const file = await this.fileInfoRepository.findOne({
         where: {
