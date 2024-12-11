@@ -224,10 +224,10 @@ export class FolderService {
     }
   }
 
-  async createClaimFolder(claimNumber: string, sub_claim: any): Promise<any> {
+  async createClaimFolder(claimNumber: string, sub_claim: any, claimantName: string): Promise<any> {
     try {
       const existingClaimFolder = await this.folderInfoRepository.findOne({
-        where: { folderName: claimNumber },
+        where: { folderName: `${claimNumber}-${claimantName}` },
       });
       if (existingClaimFolder) {
         throw new ConflictException(
@@ -244,13 +244,13 @@ export class FolderService {
       const subClaimFolderTree =
         folderStructure.folderTreeData["Claim"]["Claimant"];
 
-      const folderPath = path.join(this.basePath, `${claimNumber}`);
+      const folderPath = path.join(this.basePath, `${claimNumber}-${claimantName}`);
 
       fs.mkdirSync(folderPath, { recursive: true });
 
       const rootFolder = this.folderInfoRepository.create({
         folderId: uuidv4(),
-        folderName: claimNumber,
+        folderName: `${claimNumber}-${claimantName}`,
         folderType: "Claim",
         claimNumber,
         folderPath: claimNumber,
@@ -260,9 +260,9 @@ export class FolderService {
       const claimFolder = await this.folderInfoRepository.save(rootFolder);
 
       const masterRootFolder = this.masterFolderRepository.create({
-        folderName: claimNumber,
+        folderName: `${claimNumber}-${claimantName}`,
         parentFolderId: null,
-        folderPath: claimNumber,
+        folderPath: `${claimNumber}-${claimantName}`,
         folderLevel: 1,
         claimNumber,
         dateCreated: new Date(),
@@ -273,7 +273,7 @@ export class FolderService {
 
       await this.processFolderTree(
         mainFolderTree,
-        claimNumber,
+        `${claimNumber}-${claimantName}`,
         savedRootFolder.id,
         2,
         claimNumber,
@@ -282,7 +282,7 @@ export class FolderService {
       );
 
       for (const subClaim of sub_claim) {
-        const subClaimNumber = `${claimNumber}/claimant_${subClaim.claimant_name}`;
+        const subClaimNumber = `${claimNumber}-${claimantName}/claimant_${subClaim.claimant_name}`;
         const subClaimFolder = this.masterFolderRepository.create({
           folderName: `claimant_${subClaim.claimant_name}`,
           parentFolderId: savedRootFolder.id,

@@ -8,7 +8,7 @@ import {
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { InjectRepository } from "@nestjs/typeorm";
-import { FileInfoEntity } from "./entity/file.entity";
+import { FileInfoEntity, TempFileEntity } from "./entity/file.entity";
 import { Repository } from "typeorm";
 import {
   FolderInfoEntity,
@@ -48,7 +48,9 @@ export class FileService {
     @InjectRepository(MasterFolderEntity)
     private readonly masterFolderRepository: Repository<MasterFolderEntity>,
     @InjectRepository(FolderConfigEntity)
-    private readonly folderConfigRepository: Repository<FolderConfigEntity>
+    private readonly folderConfigRepository: Repository<FolderConfigEntity>,
+    @InjectRepository(TempFileEntity)
+    private readonly tempFileRepository: Repository<TempFileEntity>
   ) {
     this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");
   }
@@ -323,6 +325,26 @@ export class FileService {
           `File "${body.file_name}" already exists in the specified path.`
         );
       }
+      const rootFolder = await this.folderInfoRepository.findOne({
+        where: { claimNumber: body.claim_number },
+      });
+      if (!rootFolder) {
+        const tempFilePath = path.join(this.basePath, "Temp");
+        await fs.promises.mkdir(tempFilePath, { recursive: true });
+        const filePath = path.join(tempFilePath, body.file_name);
+        await fs.promises.writeFile(filePath, fileBuffer);
+
+        const createTempFile = this.tempFileRepository.create({
+          temp_id: `${body.claim_number}`,
+          file_name: body.file_name,
+          file_type: body.doc_type,
+          modified_date: new Date(),
+          file_path: path.join("Temp", body.file_name),
+        });
+        const savedTempFile =
+          await this.tempFileRepository.save(createTempFile);
+        return savedTempFile;
+      }
       const folder_type = await this.folderConfigRepository.findOne({
         where: { file_type: body.file_type },
       });
@@ -383,7 +405,7 @@ export class FileService {
       }
 
       const pathSegments = folderPath.split(path.sep);
-      let currentPath = '';
+      let currentPath = "";
       let parentId: string | null = null;
       let parentPath;
 
