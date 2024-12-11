@@ -21,6 +21,12 @@ export class FolderStructureInfoEntity {
   @PrimaryGeneratedColumn()
   id: number;
 
+  @Column()
+  rootFolderName:string;
+
+  @Column()
+  department:string
+
   @Column("json")
   folderTreeData: string;
 

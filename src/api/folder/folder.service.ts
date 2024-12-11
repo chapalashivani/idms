@@ -99,7 +99,9 @@ export class FolderService {
 
   async createFolderStructureInfo(
     folderTreeData: object,
-    version: string
+    version: string,
+    department:string,
+    rootFolderName:string
   ): Promise<FolderStructureInfoEntity> {
     const existingFolder = await this.folderStructureInfoRepository.findOne({
       where: { version },
@@ -114,6 +116,7 @@ export class FolderService {
       folderTreeData: JSON.stringify(folderTreeData),
       version: version,
       status: "inactive",
+      rootFolderName,department
     });
 
     return this.folderStructureInfoRepository.save(newFolder);
@@ -1104,4 +1107,6 @@ export class FolderService {
 
     return folderNode;
   }
+
+
 }
