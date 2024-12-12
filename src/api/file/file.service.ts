@@ -336,24 +336,41 @@ export class FileService {
         where: { claimNumber: body.claim_number },
       });
       if (!rootFolder) {
+        const tempFolder = await this.folderInfoRepository.findOne({
+          where: { folderName: "temp" },
+        });
+
         const tempFilePath = path.join(
           this.basePath,
-          "Temp",
+          "temp",
           `${body.claim_number}`
         );
         await fs.promises.mkdir(tempFilePath, { recursive: true });
         const filePath = path.join(tempFilePath, body.file_name);
         await fs.promises.writeFile(filePath, fileBuffer);
+        const tempClaimfolder = this.folderInfoRepository.create({
+          folderName: `${body.claim_number}`,
+          parentId: tempFolder.folderId,
+          folderType: "temp",
+          claimNumber: null,
+          subClaimNumber: null,
+          folderPath: path.join("temp", `${body.claim_number}`),
+          dateCreated: new Date(),
+          dateModified: new Date(),
+        });
 
-        const createTempFile = this.tempFileRepository.create({
-          temp_id: `${body.claim_number}`,
+        const savedTempFolder =
+          await this.folderInfoRepository.save(tempClaimfolder);
+        const createTempFile = this.fileInfoRepository.create({
+          temp_id: body.claim_number,
           file_name: body.file_name,
           file_type: body.doc_type,
+          parent_folder: savedTempFolder,
           modified_date: new Date(),
-          file_path: path.join("Temp", `${body.claim_number}`, body.file_name),
+          file_path: path.join("temp", `${body.claim_number}`, body.file_name),
         });
         const savedTempFile =
-          await this.tempFileRepository.save(createTempFile);
+          await this.fileInfoRepository.save(createTempFile);
         return savedTempFile;
       }
       const folder_type = await this.folderConfigRepository.findOne({
