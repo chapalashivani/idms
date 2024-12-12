@@ -100,7 +100,7 @@ export class FolderInfoEntity {
   @Column({ default: "normal" })
   folderType: string;
 
-  @Column({ nullable: false, default: "temp" })
+  @Column({ nullable: true, default: "temp" })
   claimNumber: string;
 
   @Column({ nullable: true })
