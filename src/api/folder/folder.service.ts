@@ -20,6 +20,7 @@ import {
   CreateFolderDto,
   CreateSubClaimFolderDto,
   FolderStructureInfoDTO,
+  updateFolderStructureInfoDTO,
 } from "./dto/folder.dto";
 import * as fs from "fs";
 import * as path from "path";
@@ -179,6 +180,8 @@ export class FolderService {
 
     return folder;
   }
+
+  
 
   async deleteFolder(folderId: string): Promise<string> {
     const folderPath = await this.buildFullFolderPath(folderId);
@@ -1108,5 +1111,46 @@ export class FolderService {
     return folderNode;
   }
 
+ async editFolderStructure(id:number,updateDTO:updateFolderStructureInfoDTO){
+    try{
+     const folderStructure=await this.folderStructureInfoRepository.findOne({ where: { id } }) 
+     if (!folderStructure) {
+      throw new HttpException(this.i18n.getMessage('res.FolderNotFound', 'en'), HttpStatus.NOT_FOUND);
+    }
+    folderStructure.rootFolderName=updateDTO.rootFolderName,
+    folderStructure.department=updateDTO.department,
+    folderStructure.version=updateDTO.version,
+    folderStructure.folderTreeData=JSON.stringify(updateDTO.folderTreeData)
+     await this.folderStructureInfoRepository.save(folderStructure);
+     return {
+      message: this.i18n.getMessage("res.folderEdited", "en"),
+      statusCode: HttpStatus.OK,
+    }
+    }
+    catch(error){
+      console.log(error.message)
+      throw new HttpException(error.message,HttpStatus.BAD_REQUEST)
+    }
+  }
+
+async deleteFolderStructure(id:number){
+    try{
+       const structure=await this.folderStructureInfoRepository.findOne({where:{id:id}})
+       await this.folderStructureInfoRepository.delete({id})
+       return{
+         message:this.i18n.getMessage('res.structureDeleted','en'),
+         statusCode: HttpStatus.OK,
+       }
+    }
+    catch(error){
+      throw new HttpException(error.message,HttpStatus.BAD_REQUEST)
+    }
+  }
 
 }
+
+
+
+
+
+

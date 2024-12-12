@@ -14,7 +14,7 @@ import {
   UnauthorizedException,
   Delete,
   HttpCode,
-  Res,
+  Res,Patch
 } from "@nestjs/common";
 import { ApiSecretGuard } from "src/api/auth/api-secret.guard";
 import { FolderService } from "./folder.service";
@@ -30,6 +30,7 @@ import {
   GetSubFolderTreeDto,
   RenameFolderDto,
   CreateSubClaimFolderDto,
+  updateFolderStructureInfoDTO,
 } from "./dto/folder.dto";
 import { FolderStructureInfoEntity } from "./entity/folder.entity";
 import { JwtAuthGuard } from "src/api/auth/jwt-auth.guard";
@@ -82,6 +83,8 @@ export class FolderController {
     }
   }
 
+
+
   // @HttpCode(HttpStatus.OK)
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @Permissions("deparmtent:view")
@@ -127,6 +130,20 @@ export class FolderController {
 
       throw new HttpException(error.message, HttpStatus.INTERNAL_SERVER_ERROR);
     }
+  }
+
+  @HttpCode(HttpStatus.OK)
+  @Patch('/:id/update')
+  async update(@Body() updateDto:updateFolderStructureInfoDTO,@Param("id") id:number, @Req() request: any):Promise<any>{
+    const folderStructure= await this.folderService.editFolderStructure(id,updateDto)
+    return folderStructure
+  }
+
+  @HttpCode(HttpStatus.OK)
+  @Delete('/:id/deleteStructure')
+   async Delete(@Param("id") id:number, @Req() request: any):Promise<any>{
+    const folderStructure= await this.folderService.deleteFolderStructure(id)
+    return folderStructure
   }
 
   @HttpCode(HttpStatus.OK)
