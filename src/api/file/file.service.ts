@@ -89,7 +89,7 @@ export class FileService {
       throw new NotFoundException("Parent folder not found");
     }
     console.log("temp_id: ================", temp_id);
-    const temp_id_string = temp_id;
+    const temp_id_string = parseInt(temp_id);
     let file = await this.fileInfoRepository.findOne({
       where: { temp_id: temp_id_string },
     });
@@ -362,7 +362,7 @@ export class FileService {
         const savedTempFolder =
           await this.folderInfoRepository.save(tempClaimfolder);
         const createTempFile = this.fileInfoRepository.create({
-          temp_id: `${body.claim_number}`,
+          file_id: body.claim_number,
           file_name: body.file_name,
           file_type: body.doc_type,
           parent_folder: savedTempFolder,

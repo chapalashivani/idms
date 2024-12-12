@@ -87,7 +87,7 @@ export class TempFileEntity {
 @Entity("tbl_file_information")
 export class FileInfoEntity {
   @PrimaryGeneratedColumn("increment")
-  temp_id: string; // Primary key with auto-increment
+  temp_id: number; // Primary key with auto-increment
 
   @Column({ type: "uuid", unique: true, default: null })
   file_id: number; // UUID but not a primary key
