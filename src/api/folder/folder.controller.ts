@@ -133,14 +133,14 @@ export class FolderController {
   }
 
   @HttpCode(HttpStatus.OK)
-  @Patch('/:id/update')
+  @Patch('/settings/:id/update')
   async update(@Body() updateDto:updateFolderStructureInfoDTO,@Param("id") id:number, @Req() request: any):Promise<any>{
     const folderStructure= await this.folderService.editFolderStructure(id,updateDto)
     return folderStructure
   }
 
   @HttpCode(HttpStatus.OK)
-  @Delete('/:id/deleteStructure')
+  @Delete('/settings/:id/deleteStructure')
    async Delete(@Param("id") id:number, @Req() request: any):Promise<any>{
     const folderStructure= await this.folderService.deleteFolderStructure(id)
     return folderStructure
