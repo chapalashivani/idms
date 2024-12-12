@@ -364,7 +364,7 @@ export class FileService {
         const savedTempFolder =
           await this.folderInfoRepository.save(tempClaimfolder);
         const createTempFile = this.fileInfoRepository.create({
-          temp_id: body.claim_number,
+          file_id: body.claim_number,
           file_name: body.file_name,
           file_type: body.doc_type,
           parent_folder: savedTempFolder,
