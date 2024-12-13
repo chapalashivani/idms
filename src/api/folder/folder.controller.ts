@@ -14,7 +14,7 @@ import {
   UnauthorizedException,
   Delete,
   HttpCode,
-  Res,
+  Res,Patch
 } from "@nestjs/common";
 import { ApiSecretGuard } from "src/api/auth/api-secret.guard";
 import { FolderService } from "./folder.service";
@@ -30,6 +30,7 @@ import {
   GetSubFolderTreeDto,
   RenameFolderDto,
   CreateSubClaimFolderDto,
+  updateFolderStructureInfoDTO,
 } from "./dto/folder.dto";
 import { FolderStructureInfoEntity } from "./entity/folder.entity";
 import { JwtAuthGuard } from "src/api/auth/jwt-auth.guard";
@@ -86,6 +87,8 @@ export class FolderController {
     }
   }
 
+
+
   // @HttpCode(HttpStatus.OK)
   // @UseGuards(JwtAuthGuard, PermissionsGuard)
   // @Permissions("deparmtent:view")
@@ -115,34 +118,49 @@ export class FolderController {
   }
 
   @HttpCode(HttpStatus.OK)
-  @UseGuards(JwtAuthGuard)
+ // @UseGuards(JwtAuthGuard)
   @Get("/settings/getStructureInfo")
   async getStructureInfo(
     @Req() request: any,
-    @Query("version") version: string
+    @Query("id") id: number
   ): Promise<any> {
     try {
-      const user = request.user;
+      //const user = request.user;
 
-      if (user.group !== "admin") {
-        throw new UnauthorizedException(
-          "Access denied: only admins can access this resource"
-        );
-      }
+      // if (user.group !== "admin") {
+      //   throw new UnauthorizedException(
+      //     "Access denied: only admins can access this resource"
+      //   );
+      // }
 
-      const data = await this.folderService.getFolderByVersion(version);
+      const data = await this.folderService.getFolderById(id);
 
       return { status: 200, data: data };
-    } catch (error) {
+    } 
+    catch (error) {
       if (error instanceof NotFoundException) {
         throw new HttpException(
-          `No data with ${version} exists`,
+          `No data with ${id} exists`,
           HttpStatus.NOT_FOUND
         );
       }
 
       throw new HttpException(error.message, HttpStatus.INTERNAL_SERVER_ERROR);
     }
+  }
+
+  @HttpCode(HttpStatus.OK)
+  @Patch('/settings/update/:id')
+  async update(@Body() updateDto:updateFolderStructureInfoDTO,@Param("id") id:number, @Req() request: any):Promise<any>{
+    const folderStructure= await this.folderService.editFolderStructure(id,updateDto)
+    return folderStructure
+  }
+
+  @HttpCode(HttpStatus.OK)
+  @Delete('/settings/deleteStructure/:id')
+   async Delete(@Param("id") id:number, @Req() request: any):Promise<any>{
+    const folderStructure= await this.folderService.deleteFolderStructure(id)
+    return folderStructure
   }
 
   @HttpCode(HttpStatus.OK)
