@@ -1121,6 +1121,7 @@ export class FolderService {
     folderStructure.department=updateDTO.department,
     folderStructure.version=updateDTO.version,
     folderStructure.folderTreeData=JSON.stringify(updateDTO.folderTreeData)
+    folderStructure.status=updateDTO.status
      await this.folderStructureInfoRepository.save(folderStructure);
      return {
       message: this.i18n.getMessage("res.folderEdited", "en"),
