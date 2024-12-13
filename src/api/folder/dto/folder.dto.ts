@@ -7,6 +7,7 @@ import {
   IsArray,
   ValidateNested,
   IsIn,
+  IsBoolean,
 } from "class-validator";
 
 export class FolderStructureInfoDTO {
@@ -42,8 +43,8 @@ export class updateFolderStructureInfoDTO {
   department:string
 
   @IsNotEmpty({ message: 'Status is required' })
-  @IsIn(['active', 'inactive'], { message: 'Status must be either "active" or "inactive"' })
-  status: "active" | "inactive";
+  @IsBoolean()
+  status: boolean;
 }
 
 

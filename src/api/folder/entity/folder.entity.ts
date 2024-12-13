@@ -22,10 +22,10 @@ export class FolderStructureInfoEntity {
   id: number;
 
   @Column()
-  rootFolderName:string;
+  rootFolderName: string;
 
   @Column()
-  department:string
+  department: string;
 
   @Column("json")
   folderTreeData: string;
@@ -33,8 +33,8 @@ export class FolderStructureInfoEntity {
   @Column({ nullable: true })
   version: string;
 
-  @Column({ default: "inactive" })
-  status: "active" | "inactive";
+  @Column({ type: "boolean", default: false })
+  status: boolean;
 
   @CreateDateColumn()
   created_at: Date;
@@ -62,7 +62,7 @@ export class MasterFolderEntity {
 
   @Column()
   folderPath: string;
-  
+
   @Column()
   folderLevel: number;
 
