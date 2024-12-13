@@ -6,6 +6,7 @@ import {
   IsOptional,
   IsArray,
   ValidateNested,
+  IsIn,
 } from "class-validator";
 
 export class FolderStructureInfoDTO {
@@ -24,6 +25,27 @@ export class FolderStructureInfoDTO {
   department:string
 
 }
+
+export class updateFolderStructureInfoDTO {
+  @IsNotEmpty({ message: "Folder tree Structure must not be empty" })
+  @IsObject({ message: "Must be a valid json" })
+  folderTreeData: object;
+
+  @IsNotEmpty({ message: "Version is required" })
+  @IsString({ message: "Version must be a valid string" })
+  version: string;
+
+  @IsNotEmpty({message:"Folder Name is required"})
+  rootFolderName:string;
+
+  @IsNotEmpty({message:"Department Name is required"})
+  department:string
+
+  @IsNotEmpty({ message: 'Status is required' })
+  @IsIn(['active', 'inactive'], { message: 'Status must be either "active" or "inactive"' })
+  status: "active" | "inactive";
+}
+
 
 export class CreateFolderDto {
   @IsNotEmpty({ message: "Folder name is required" })
