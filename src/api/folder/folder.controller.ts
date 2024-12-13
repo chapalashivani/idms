@@ -37,6 +37,8 @@ import { DeleteNoteDto } from "src/api/file/dto/file.dto";
 import { PermissionsGuard } from "../auth/permissions.guard";
 import { Permissions } from "../auth/permissions.decorator";
 import { Response } from "express";
+import { PaginationDto } from "src/utility/pagination.dto";
+import { SearchInputDto } from "src/utility/search.input.dto";
 
 // @UseGuards(ApiSecretGuard, JwtAuthGuard)
 @Controller("folder")
@@ -58,12 +60,14 @@ export class FolderController {
       //     throw new UnauthorizedException('Access denied: only admins can access this resource');
       // }
 
-      const { folderTreeData, version,department,rootFolderName } = folderStructureInfo;
+      const { folderTreeData, version, department, rootFolderName } =
+        folderStructureInfo;
 
       await this.folderService.createFolderStructureInfo(
         folderTreeData,
         version,
-        department,rootFolderName
+        department,
+        rootFolderName
       );
 
       return {
@@ -83,19 +87,31 @@ export class FolderController {
   }
 
   // @HttpCode(HttpStatus.OK)
-  @UseGuards(JwtAuthGuard, PermissionsGuard)
-  @Permissions("deparmtent:view")
-  @Get("/settings/getAllStructureInfo")
-  async getAllFolderTreeStructureInfo(@Req() request: any): Promise<any> {
-    try {
-      const user = request.user;
+  // @UseGuards(JwtAuthGuard, PermissionsGuard)
+  // @Permissions("deparmtent:view")
+  // @Get("/settings/getAllStructureInfo")
+  // async getAllFolderTreeStructureInfo(@Req() request: any): Promise<any> {
+  //   try {
+  //     const user = request.user;
 
-      const data = await this.folderService.getFolderStructureDetails();
+  //     const data = await this.folderService.getFolderStructureDetails();
 
-      return { status: 200, data: data };
-    } catch (error) {
-      throw new HttpException(error.message, HttpStatus.INTERNAL_SERVER_ERROR);
-    }
+  //     return { status: 200, data: data };
+  //   } catch (error) {
+  //     throw new HttpException(error.message, HttpStatus.INTERNAL_SERVER_ERROR);
+  //   }
+  // }
+
+  @Permissions("account:view")
+  @Post("settings/list")
+  async listAccounts(
+    @Query() paginationDto: PaginationDto,
+    @Body() searchInputDto: SearchInputDto
+  ) {
+    return this.folderService.listFolderStructure(
+      paginationDto,
+      searchInputDto
+    );
   }
 
   @HttpCode(HttpStatus.OK)
@@ -188,7 +204,11 @@ export class FolderController {
       //     throw new UnauthorizedException('Access denied: only admins can access this resource');
       // }
 
-      await this.folderService.createClaimFolder(claim_number, sub_claim, claimant_name);
+      await this.folderService.createClaimFolder(
+        claim_number,
+        sub_claim,
+        claimant_name
+      );
 
       return { status: 200, message: "Folder created" };
     } catch (error) {
@@ -497,7 +517,6 @@ export class FolderController {
       });
     }
   }
-
 
   // @HttpCode(HttpStatus.OK)
   // @Post('/create_subfolder_tree')
