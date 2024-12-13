@@ -28,6 +28,12 @@ import { ConfigService } from "@nestjs/config";
 import { I18nIdmsService } from "../i18n/i18nIdms.service";
 import * as archiver from "archiver";
 import { Response } from "express";
+import { PaginationDto } from "src/utility/pagination.dto";
+import { SearchInputDto } from "src/utility/search.input.dto";
+import { FilterMapper } from "src/utility/filter.mapper";
+import { plainToInstance } from "class-transformer";
+import { FolderStructureResponseDto } from "./types/folderStructureResponse.type";
+import { PaginationResponse } from "src/utility/pagination.response";
 
 @Injectable()
 export class FolderService {
@@ -48,6 +54,32 @@ export class FolderService {
     private readonly i18n: I18nIdmsService
   ) {
     this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");
+  }
+
+  async listFolderStructure(
+    paginationDto: PaginationDto,
+    searchInputDto: SearchInputDto
+  ) {
+    const pagination = paginationDto.paginationMapper();
+    const { skip, take } = pagination;
+    const filter_input = searchInputDto?.filter;
+    const filter = FilterMapper(filter_input, searchInputDto);
+    const queryOptions = {
+      where: filter,
+      skip,
+      take,
+      order: paginationDto.orderMapper(),
+      withDeleted: false,
+    };
+
+    const [data, total] =
+      await this.folderStructureInfoRepository.findAndCount(queryOptions);
+
+    const transformedData = plainToInstance(FolderStructureResponseDto, data, {
+      excludeExtraneousValues: true,
+    });
+    const send_data = { data: transformedData, total, pagination };
+    return PaginationResponse(send_data);
   }
 
   // helper function to build the full folder path
