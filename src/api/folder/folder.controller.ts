@@ -114,7 +114,7 @@ export class FolderController {
       //   );
       // }
 
-      const data = await this.folderService.getFolderByVersion(id);
+      const data = await this.folderService.getFolderById(id);
 
       return { status: 200, data: data };
     } 

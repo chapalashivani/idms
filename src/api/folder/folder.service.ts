@@ -126,7 +126,7 @@ export class FolderService {
     return this.folderStructureInfoRepository.find();
   }
 
-  async getFolderByVersion(
+  async getFolderById(
     id: number
   ): Promise<FolderStructureInfoEntity> {
     const folderTreeData = await this.folderStructureInfoRepository.findOne({
