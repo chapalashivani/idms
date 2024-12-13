@@ -313,6 +313,7 @@ export class FileService {
     try {
       let folderPath;
       let parentFolder;
+      body.claim_number = "1159047"
       if (!body.claim_number) {
         throw new HttpException(
           `Claim number can't be empty`,

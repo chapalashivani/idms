@@ -269,8 +269,8 @@ export class FolderService {
     claimantName: string
   ): Promise<any> {
     claimNumber = "1159047";
-    claimantName = "WILMA B ACEVEDO";
     sub_claim = null;
+    claimantName = "WILMA B ACEVEDO";
     try {
       const existingClaimFolder = await this.folderInfoRepository.findOne({
         where: { folderName: `${claimNumber}-${claimantName}` },
@@ -1156,6 +1156,7 @@ export class FolderService {
     return folderNode;
   }
 
+
  async editFolderStructure(id:number,updateDTO:updateFolderStructureInfoDTO){
     try{
      const folderStructure=await this.folderStructureInfoRepository.findOne({ where: { id } }) 
@@ -1195,7 +1196,6 @@ async deleteFolderStructure(id:number){
       throw new HttpException(error.message,HttpStatus.BAD_REQUEST)
     }
   }
-
 }
 
 
