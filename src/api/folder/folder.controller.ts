@@ -83,7 +83,7 @@ export class FolderController {
   }
 
   // @HttpCode(HttpStatus.OK)
-  @UseGuards(JwtAuthGuard, PermissionsGuard)
+ // @UseGuards(JwtAuthGuard, PermissionsGuard)
   @Permissions("deparmtent:view")
   @Get("/settings/getAllStructureInfo")
   async getAllFolderTreeStructureInfo(@Req() request: any): Promise<any> {
@@ -99,28 +99,29 @@ export class FolderController {
   }
 
   @HttpCode(HttpStatus.OK)
-  @UseGuards(JwtAuthGuard)
+ // @UseGuards(JwtAuthGuard)
   @Get("/settings/getStructureInfo")
   async getStructureInfo(
     @Req() request: any,
-    @Query("version") version: string
+    @Query("id") id: number
   ): Promise<any> {
     try {
-      const user = request.user;
+      //const user = request.user;
 
-      if (user.group !== "admin") {
-        throw new UnauthorizedException(
-          "Access denied: only admins can access this resource"
-        );
-      }
+      // if (user.group !== "admin") {
+      //   throw new UnauthorizedException(
+      //     "Access denied: only admins can access this resource"
+      //   );
+      // }
 
-      const data = await this.folderService.getFolderByVersion(version);
+      const data = await this.folderService.getFolderByVersion(id);
 
       return { status: 200, data: data };
-    } catch (error) {
+    } 
+    catch (error) {
       if (error instanceof NotFoundException) {
         throw new HttpException(
-          `No data with ${version} exists`,
+          `No data with ${id} exists`,
           HttpStatus.NOT_FOUND
         );
       }

@@ -127,13 +127,13 @@ export class FolderService {
   }
 
   async getFolderByVersion(
-    version: string
+    id: number
   ): Promise<FolderStructureInfoEntity> {
     const folderTreeData = await this.folderStructureInfoRepository.findOne({
-      where: { version },
+      where: { id },
     });
     if (!folderTreeData) {
-      throw new NotFoundException(`No data with ${version} exists`);
+      throw new NotFoundException(`No data with ${id} exists`);
     }
 
     return folderTreeData;
