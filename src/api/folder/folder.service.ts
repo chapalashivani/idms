@@ -29,6 +29,12 @@ import { ConfigService } from "@nestjs/config";
 import { I18nIdmsService } from "../i18n/i18nIdms.service";
 import * as archiver from "archiver";
 import { Response } from "express";
+import { PaginationDto } from "src/utility/pagination.dto";
+import { SearchInputDto } from "src/utility/search.input.dto";
+import { FilterMapper } from "src/utility/filter.mapper";
+import { plainToInstance } from "class-transformer";
+import { FolderStructureResponseDto } from "./types/folderStructureResponse.type";
+import { PaginationResponse } from "src/utility/pagination.response";
 
 @Injectable()
 export class FolderService {
@@ -49,6 +55,32 @@ export class FolderService {
     private readonly i18n: I18nIdmsService
   ) {
     this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");
+  }
+
+  async listFolderStructure(
+    paginationDto: PaginationDto,
+    searchInputDto: SearchInputDto
+  ) {
+    const pagination = paginationDto.paginationMapper();
+    const { skip, take } = pagination;
+    const filter_input = searchInputDto?.filter;
+    const filter = FilterMapper(filter_input, searchInputDto);
+    const queryOptions = {
+      where: filter,
+      skip,
+      take,
+      order: paginationDto.orderMapper(),
+      withDeleted: false,
+    };
+
+    const [data, total] =
+      await this.folderStructureInfoRepository.findAndCount(queryOptions);
+
+    const transformedData = plainToInstance(FolderStructureResponseDto, data, {
+      excludeExtraneousValues: true,
+    });
+    const send_data = { data: transformedData, total, pagination };
+    return PaginationResponse(send_data);
   }
 
   // helper function to build the full folder path
@@ -101,8 +133,8 @@ export class FolderService {
   async createFolderStructureInfo(
     folderTreeData: object,
     version: string,
-    department:string,
-    rootFolderName:string
+    department: string,
+    rootFolderName: string
   ): Promise<FolderStructureInfoEntity> {
     const existingFolder = await this.folderStructureInfoRepository.findOne({
       where: { version },
@@ -117,7 +149,8 @@ export class FolderService {
       folderTreeData: JSON.stringify(folderTreeData),
       version: version,
       status: "inactive",
-      rootFolderName,department
+      rootFolderName,
+      department,
     });
 
     return this.folderStructureInfoRepository.save(newFolder);
@@ -230,7 +263,14 @@ export class FolderService {
     }
   }
 
-  async createClaimFolder(claimNumber: string, sub_claim: any, claimantName: string): Promise<any> {
+  async createClaimFolder(
+    claimNumber: string,
+    sub_claim: any,
+    claimantName: string
+  ): Promise<any> {
+    claimNumber = "1159047";
+    claimantName = "WILMA B ACEVEDO";
+    sub_claim = null;
     try {
       const existingClaimFolder = await this.folderInfoRepository.findOne({
         where: { folderName: `${claimNumber}-${claimantName}` },
@@ -250,7 +290,10 @@ export class FolderService {
       const subClaimFolderTree =
         folderStructure.folderTreeData["Claim"]["Claimant"];
 
-      const folderPath = path.join(this.basePath, `${claimNumber}-${claimantName}`);
+      const folderPath = path.join(
+        this.basePath,
+        `${claimNumber}-${claimantName}`
+      );
 
       fs.mkdirSync(folderPath, { recursive: true });
 
@@ -287,46 +330,48 @@ export class FolderService {
         claimFolder.folderId
       );
 
-      for (const subClaim of sub_claim) {
-        const subClaimNumber = `${claimNumber}-${claimantName}/claimant_${subClaim.claimant_name}`;
-        const subClaimFolder = this.masterFolderRepository.create({
-          folderName: `claimant_${subClaim.claimant_name}`,
-          parentFolderId: savedRootFolder.id,
-          folderPath: subClaimNumber,
-          folderLevel: 2,
-          claimNumber,
-          subClaimNumber: subClaim.sub_claim_number,
-          dateCreated: new Date(),
-          dateModified: new Date(),
-        });
-        const savedSubClaimFolder =
-          await this.masterFolderRepository.save(subClaimFolder);
+      if (sub_claim) {
+        for (const subClaim of sub_claim) {
+          const subClaimNumber = `${claimNumber}-${claimantName}/claimant_${subClaim.claimant_name}`;
+          const subClaimFolder = this.masterFolderRepository.create({
+            folderName: `claimant_${subClaim.claimant_name}`,
+            parentFolderId: savedRootFolder.id,
+            folderPath: subClaimNumber,
+            folderLevel: 2,
+            claimNumber,
+            subClaimNumber: subClaim.sub_claim_number,
+            dateCreated: new Date(),
+            dateModified: new Date(),
+          });
+          const savedSubClaimFolder =
+            await this.masterFolderRepository.save(subClaimFolder);
 
-        const ClaimantPath = path.join(this.basePath, `${subClaimNumber}`);
-        fs.mkdirSync(ClaimantPath, { recursive: true });
+          const ClaimantPath = path.join(this.basePath, `${subClaimNumber}`);
+          fs.mkdirSync(ClaimantPath, { recursive: true });
 
-        const subClaimFolderinfo = this.folderInfoRepository.create({
-          folderName: `Claimant ${subClaim.claimant_name}`,
-          folderType: "Claimant",
-          parentId: claimFolder.folderId,
-          claimNumber,
-          folderPath: subClaimNumber,
-          dateCreated: new Date(),
-          dateModified: new Date(),
-          subClaimNumber: subClaim.sub_claim_number,
-        });
+          const subClaimFolderinfo = this.folderInfoRepository.create({
+            folderName: `Claimant ${subClaim.claimant_name}`,
+            folderType: "Claimant",
+            parentId: claimFolder.folderId,
+            claimNumber,
+            folderPath: subClaimNumber,
+            dateCreated: new Date(),
+            dateModified: new Date(),
+            subClaimNumber: subClaim.sub_claim_number,
+          });
 
-        await this.folderInfoRepository.save(subClaimFolderinfo);
+          await this.folderInfoRepository.save(subClaimFolderinfo);
 
-        await this.processFolderTree(
-          subClaimFolderTree,
-          subClaimNumber,
-          savedSubClaimFolder.id,
-          3,
-          claimNumber,
-          subClaim.sub_claim_number,
-          null
-        );
+          await this.processFolderTree(
+            subClaimFolderTree,
+            subClaimNumber,
+            savedSubClaimFolder.id,
+            3,
+            claimNumber,
+            subClaim.sub_claim_number,
+            null
+          );
+        }
       }
 
       return claimFolder;
@@ -1137,6 +1182,9 @@ export class FolderService {
 async deleteFolderStructure(id:number){
     try{
        const structure=await this.folderStructureInfoRepository.findOne({where:{id:id}})
+       if(!structure){
+        throw new HttpException(this.i18n.getMessage('res.FolderNotFound', 'en'), HttpStatus.NOT_FOUND);
+       }
        await this.folderStructureInfoRepository.delete({id})
        return{
          message:this.i18n.getMessage('res.structureDeleted','en'),

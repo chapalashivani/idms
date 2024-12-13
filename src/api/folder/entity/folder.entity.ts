@@ -37,10 +37,10 @@ export class FolderStructureInfoEntity {
   status: "active" | "inactive";
 
   @CreateDateColumn()
-  dateCreated: Date;
+  created_at: Date;
 
   @UpdateDateColumn()
-  dateModified: Date;
+  updated_at: Date;
 
   @ManyToOne(() => AccountEntity, { onDelete: "SET NULL" })
   createdBy: AccountEntity;

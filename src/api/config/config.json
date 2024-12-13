@@ -93,9 +93,10 @@
         "nosql_collection_name": "doc_mv104"
     }
     ,
-    "First Report Occurence Data Form": {
+    "First Report Face Sheet": {
         "id": 16,
         "name": "First Report Face Sheet",
+        "nosql_collection_name": "doc_first_report_face_sheet",
         "field_config_name": "First_Report_fields",
         "prompt_name": "First_Report"
     },
@@ -216,13 +217,5 @@
         "name": "Certified Mail",
         "field_config_name": "Certified_Mail_fields",
         "prompt_name": "Certified_Mail"
-    },
-    "First Report Face Sheet": {
-        "id": 36,
-        "name": "First Report Face Sheet",
-        "field_config_name": "First Report Face Sheet_Fields",
-        "prompt_name": "UNKNOWN_DOCUMENT_WITH_FIELDS",
-        "nosql_collection_name": "doc_first_report_face_sheet",
-        "sql_table_and_sp_names": "UNKNOWN"
     }
 }

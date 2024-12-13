@@ -20,7 +20,7 @@
   "unauthorizedUser": "Unauthorized user",
   "InvalidToken": "Invalid Token!",
   "ExtratctedData":"Extracted Data found successfully",
-  "FolderNotFound":"Folder Not Found",
-  "folderEdited":"Folder Structure Edited  successfully",
+  "FolderNotFound":"Folder Structure Not Found",
+  "folderEdited":"Folder Structure Edited successfully",
   "structureDeleted":"Folder Structure Deleted successfully"
 }
