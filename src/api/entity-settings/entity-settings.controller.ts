@@ -40,7 +40,7 @@ import { EntitySettingsService } from "./entity-settings.service";
       @Req() request: any,
       @Body() createEntityDto: CreateEntityDto
     ): Promise<any> {
-      try {
+      
         const user = request.user;
   
         // if (user.group !== 'admin') {
@@ -49,14 +49,6 @@ import { EntitySettingsService } from "./entity-settings.service";
   
         //const { location,folderName, entity_type } =CreateEntityDto;
   
-        await this.entitySettings.CreateEntity(createEntityDto);
-  
-        return {
-          status: 200,
-          message: `Entity is created Sucessfully`,
-        };
-      } catch (error) {
-        throw new HttpException(error.message, HttpStatus.INTERNAL_SERVER_ERROR);
-      }
+        return await this.entitySettings.CreateEntity(createEntityDto);
     }
   }

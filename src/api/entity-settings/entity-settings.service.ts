@@ -12,39 +12,16 @@ import { EntitySettingsTable } from "./entity/entity-settings.entity";
 import { CreateEntityDto } from "./dto/entity-settings.dto";
 import { EntityType } from './entity/entity-settings.entity';
 
+
   Injectable()
   export class EntitySettingsService{
+   
     constructor(
         @InjectRepository(EntitySettingsTable)
         private readonly EntitySettingsInfoRepository: Repository<EntitySettingsTable>,
+        private readonly i18n: I18nIdmsService,
         )
     {}
-
-    // async CreateEntity(createEntityDto: CreateEntityDto) {
-    //     try {
-    //       const { document_name, folder_name, location, entity_type } = createEntityDto;
-      
-    //       if (!Object.values(EntityType).includes(entity_type)) {
-    //         throw new HttpException(
-    //           `Invalid entity_type. Allowed values are: ${Object.values(EntityType).join(', ')}`,
-    //           HttpStatus.BAD_REQUEST,
-    //         );
-    //       }
-      
-    //       // Build the entity conditionally
-    //       const newEntity = this.EntitySettingsInfoRepository.create({
-    //         entity_type,
-    //         location: JSON.stringify(location), // Convert location to string if required
-    //         ...(entity_type === EntityType.DOCUMENT && { document_name }),
-    //         ...(entity_type === EntityType.FOLDER && { folder_name }),
-    //       });
-      
-    //       return this.EntitySettingsInfoRepository.save(newEntity);
-    //     } catch (error) {
-    //       throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
-    //     }
-    //   }
-
     async CreateEntity(createEntityDto: CreateEntityDto) {
         try {
           const { document_name, folder_name, location, entity_type, infoFields } = createEntityDto;
@@ -71,7 +48,12 @@ import { EntityType } from './entity/entity-settings.entity';
           });
       
           // Save the entity along with the associated infoFields
-          return await this.EntitySettingsInfoRepository.save(newEntity);
+     const entity = await this.EntitySettingsInfoRepository.save(newEntity);
+          return {
+            message: this.i18n.getMessage("res.entityCreatedSuccessfully", "en"),
+            entity,
+            statusCode: HttpStatus.OK,
+          };
         } catch (error) {
           throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
         }
