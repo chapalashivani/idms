@@ -16,6 +16,7 @@ import { RedisModule } from "./redis/redis.module";
 import { AuthModule } from "./auth/auth.module";
 import { MongodbDataModule } from './mongodb-data/mongodb-data.module';
 import { ConfiggModule } from "./config/config.module";
+import { EntitySettingsModule } from "./entity-settings/entity-settings.module";
 // import { ElasticSearchModule } from "./elastic_search/elasticsearch.module";
 
 @Module({
@@ -37,7 +38,8 @@ import { ConfiggModule } from "./config/config.module";
     RedisModule,
     AuthModule,
     MongodbDataModule,
-    ConfiggModule
+    ConfiggModule,
+   EntitySettingsModule
     // ElasticSearchModule,
   ],
   providers: [],
