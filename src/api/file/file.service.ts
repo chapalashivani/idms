@@ -309,11 +309,9 @@ export class FileService {
     body: any,
     fileBuffer: Buffer
   ): Promise<any> {
-    body.claim_number = "1159047"
     try {
       let folderPath;
       let parentFolder;
-      body.claim_number = "1159047"
       if (!body.claim_number) {
         throw new HttpException(
           `Claim number can't be empty`,

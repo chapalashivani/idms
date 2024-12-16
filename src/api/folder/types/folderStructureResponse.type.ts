@@ -15,8 +15,23 @@ export class FolderStructureResponseDto {
   department: string;
 
   @Expose()
-  dateCreated: Date;
+  created_at: Date;
 
   @Expose()
-  dateModified: Date;
+  updated_at: Date;
+}
+
+@Exclude()
+export class CreateClaimResponseDto {
+  @Expose()
+  folderId: string;
+
+  @Expose()
+  folderName: string;
+
+  @Expose()
+  folderType: string;
+
+  @Expose()
+  claimNumber: string;
 }

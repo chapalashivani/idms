@@ -23,5 +23,6 @@
   "FolderNotFound":"Folder Structure Not Found",
   "folderEdited":"Folder Structure Edited successfully",
   "structureDeleted":"Folder Structure Deleted successfully",
-  "entityCreatedSuccessfully":"Entity Created Successfully"
+  "entityCreatedSuccessfully":"Entity Created Successfully",
+  "folderCreation": "Folder Created successfully"
 }
