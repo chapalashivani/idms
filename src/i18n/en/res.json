@@ -22,5 +22,6 @@
   "ExtratctedData":"Extracted Data found successfully",
   "FolderNotFound":"Folder Structure Not Found",
   "folderEdited":"Folder Structure Edited successfully",
-  "structureDeleted":"Folder Structure Deleted successfully"
+  "structureDeleted":"Folder Structure Deleted successfully",
+  "folderCreation": "Folder Created successfully"
 }

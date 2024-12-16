@@ -14,8 +14,9 @@ import {
   UnauthorizedException,
   Delete,
   HttpCode,
-  Res,Patch,
-  BadRequestException
+  Res,
+  Patch,
+  BadRequestException,
 } from "@nestjs/common";
 import { ApiSecretGuard } from "src/api/auth/api-secret.guard";
 import { FolderService } from "./folder.service";
@@ -41,6 +42,7 @@ import { Permissions } from "../auth/permissions.decorator";
 import { Response } from "express";
 import { PaginationDto } from "src/utility/pagination.dto";
 import { SearchInputDto } from "src/utility/search.input.dto";
+import { CreateClaimDto } from "./dto/claimCreation.dto";
 
 // @UseGuards(ApiSecretGuard, JwtAuthGuard)
 @Controller("folder")
@@ -88,8 +90,6 @@ export class FolderController {
     }
   }
 
-
-
   // @HttpCode(HttpStatus.OK)
   // @UseGuards(JwtAuthGuard, PermissionsGuard)
   // @Permissions("deparmtent:view")
@@ -119,7 +119,7 @@ export class FolderController {
   }
 
   @HttpCode(HttpStatus.OK)
- // @UseGuards(JwtAuthGuard)
+  // @UseGuards(JwtAuthGuard)
   @Get("/settings/getStructureInfo")
   async getStructureInfo(
     @Req() request: any,
@@ -137,8 +137,7 @@ export class FolderController {
       const data = await this.folderService.getFolderById(id);
 
       return { status: 200, data: data };
-    } 
-    catch (error) {
+    } catch (error) {
       if (error instanceof NotFoundException) {
         throw new HttpException(
           `No data with ${id} exists`,
@@ -151,10 +150,17 @@ export class FolderController {
   }
 
   @HttpCode(HttpStatus.OK)
-  @Patch('/settings/update/:id')
-  async update(@Body() updateDto:updateFolderStructureInfoDTO,@Param("id") id:number, @Req() request: any):Promise<any>{
-    const folderStructure= await this.folderService.editFolderStructure(id,updateDto)
-    return folderStructure
+  @Patch("/settings/update/:id")
+  async update(
+    @Body() updateDto: updateFolderStructureInfoDTO,
+    @Param("id") id: number,
+    @Req() request: any
+  ): Promise<any> {
+    const folderStructure = await this.folderService.editFolderStructure(
+      id,
+      updateDto
+    );
+    return folderStructure;
   }
 
   @HttpCode(HttpStatus.OK)
@@ -241,31 +247,9 @@ export class FolderController {
   // @UseGuards(JwtAuthGuard)
   @Post("/createClaimFolderTree")
   async createClaimFolder(
-    @Req() request: any,
-    // @Body('claimNumber') claimNumber: string,
-    // @Body('version') version: string,
-    @Body() requestBody: any
+    @Body() createClaimDto: CreateClaimDto
   ): Promise<any> {
-    try {
-      // console.log('entering function createClaimFolderTree')
-      const { claim_number, sub_claim, claimant_name } = requestBody;
-
-      // const user = request.user;
-
-      // if (user.group !== 'admin') {
-      //     throw new UnauthorizedException('Access denied: only admins can access this resource');
-      // }
-
-      await this.folderService.createClaimFolder(
-        claim_number,
-        sub_claim,
-        claimant_name
-      );
-
-      return { status: 200, message: "Folder created" };
-    } catch (error) {
-      throw new HttpException(error.message, HttpStatus.INTERNAL_SERVER_ERROR);
-    }
+    return await this.folderService.createClaimFolder(createClaimDto);
   }
 
   // @HttpCode(HttpStatus.OK)
