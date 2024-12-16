@@ -33,8 +33,12 @@ import { PaginationDto } from "src/utility/pagination.dto";
 import { SearchInputDto } from "src/utility/search.input.dto";
 import { FilterMapper } from "src/utility/filter.mapper";
 import { plainToInstance } from "class-transformer";
-import { FolderStructureResponseDto } from "./types/folderStructureResponse.type";
+import {
+  CreateClaimResponseDto,
+  FolderStructureResponseDto,
+} from "./types/folderStructureResponse.type";
 import { PaginationResponse } from "src/utility/pagination.response";
+import { CreateClaimDto } from "./dto/claimCreation.dto";
 
 @Injectable()
 export class FolderService {
@@ -258,125 +262,139 @@ export class FolderService {
     }
   }
 
-  async createClaimFolder(
-    claimNumber: string,
-    sub_claim: any,
-    claimantName: string
-  ): Promise<any> {
-    claimNumber = "1159047";
-    sub_claim = null;
-    claimantName = "WILMA B ACEVEDO";
+  async createClaimFolder(createClaimDto: CreateClaimDto): Promise<any> {
     try {
+      const { claim_number, claimant_name, sub_claim } = createClaimDto;
+
       const existingClaimFolder = await this.folderInfoRepository.findOne({
-        where: { folderName: `${claimNumber}-${claimantName}` },
+        where: { folderName: `${claim_number}-${claimant_name}` },
       });
+
       if (existingClaimFolder) {
         throw new ConflictException(
-          `A folder with claim number ${claimNumber} already exists`
+          `A folder with claim number ${claim_number} already exists`
         );
       }
 
       const folderStructure = await this.folderStructureInfoRepository.findOne({
-        where: { status: true },
+        where: { status: true, department: createClaimDto.department },
       });
 
-      const mainFolderTree = folderStructure.folderTreeData["Claim"];
+      if (!folderStructure) {
+        throw new NotFoundException(
+          `No folder structure found for department: ${createClaimDto.department}`
+        );
+      }
 
-      const subClaimFolderTree =
-        folderStructure.folderTreeData["Claim"]["Claimant"];
+      const mainFolderTree = folderStructure.folderTreeData["children"];
+      let subClaimFolderTree;
+
+      mainFolderTree.map((folder) => {
+        if (folder.name === "Claimant") subClaimFolderTree = folder.children;
+      });
 
       const folderPath = path.join(
         this.basePath,
-        `${claimNumber}-${claimantName}`
+        `${claim_number}-${claimant_name}`
       );
 
       fs.mkdirSync(folderPath, { recursive: true });
 
       const rootFolder = this.folderInfoRepository.create({
         folderId: uuidv4(),
-        folderName: `${claimNumber}-${claimantName}`,
+        folderName: `${claim_number}-${claimant_name}`,
         folderType: "Claim",
-        claimNumber,
-        folderPath: claimNumber,
+        claimNumber: claim_number,
+        folderPath: folderPath,
         dateCreated: new Date(),
         dateModified: new Date(),
       });
+
       const claimFolder = await this.folderInfoRepository.save(rootFolder);
 
       const masterRootFolder = this.masterFolderRepository.create({
-        folderName: `${claimNumber}-${claimantName}`,
+        folderName: `${claim_number}-${claimant_name}`,
         parentFolderId: null,
-        folderPath: `${claimNumber}-${claimantName}`,
+        folderPath: `${claim_number}-${claimant_name}`,
         folderLevel: 1,
-        claimNumber,
+        claimNumber: claim_number,
         dateCreated: new Date(),
         dateModified: new Date(),
       });
+
       const savedRootFolder =
         await this.masterFolderRepository.save(masterRootFolder);
 
       await this.processFolderTree(
         mainFolderTree,
-        `${claimNumber}-${claimantName}`,
+        `${claim_number}-${claimant_name}`,
         savedRootFolder.id,
         2,
-        claimNumber,
+        claim_number,
         null,
         claimFolder.folderId
       );
 
-      if (sub_claim) {
+      if (sub_claim && sub_claim.length > 0) {
         for (const subClaim of sub_claim) {
-          const subClaimNumber = `${claimNumber}-${claimantName}/claimant_${subClaim.claimant_name}`;
+          const { sub_claim_number, claimant_name: subClaimantName } = subClaim;
+
+          const subClaimNumber = `${claim_number}-${claimant_name}/claimant_${subClaim.claimant_name}`;
+
           const subClaimFolder = this.masterFolderRepository.create({
-            folderName: `claimant_${subClaim.claimant_name}`,
+            folderName: `claimant_${subClaimantName}`,
             parentFolderId: savedRootFolder.id,
             folderPath: subClaimNumber,
             folderLevel: 2,
-            claimNumber,
-            subClaimNumber: subClaim.sub_claim_number,
+            claimNumber: claim_number,
+            subClaimNumber: sub_claim_number,
             dateCreated: new Date(),
             dateModified: new Date(),
           });
+
           const savedSubClaimFolder =
             await this.masterFolderRepository.save(subClaimFolder);
 
-          const ClaimantPath = path.join(this.basePath, `${subClaimNumber}`);
-          fs.mkdirSync(ClaimantPath, { recursive: true });
+          const claimantPath = path.join(this.basePath, `${subClaimNumber}`);
+          fs.mkdirSync(claimantPath, { recursive: true });
 
-          const subClaimFolderinfo = this.folderInfoRepository.create({
-            folderName: `Claimant ${subClaim.claimant_name}`,
+          const subClaimFolderInfo = this.folderInfoRepository.create({
+            folderName: `Claimant ${subClaimantName}`,
             folderType: "Claimant",
             parentId: claimFolder.folderId,
-            claimNumber,
+            claimNumber: claim_number,
             folderPath: subClaimNumber,
             dateCreated: new Date(),
             dateModified: new Date(),
-            subClaimNumber: subClaim.sub_claim_number,
+            subClaimNumber: sub_claim_number,
           });
 
-          await this.folderInfoRepository.save(subClaimFolderinfo);
+          await this.folderInfoRepository.save(subClaimFolderInfo);
 
           await this.processFolderTree(
             subClaimFolderTree,
             subClaimNumber,
             savedSubClaimFolder.id,
             3,
-            claimNumber,
-            subClaim.sub_claim_number,
+            claim_number,
+            sub_claim_number,
             null
           );
         }
       }
 
-      return claimFolder;
+      return {
+        message: this.i18n.getMessage("res.folderCreation", "en"),
+        data: plainToInstance(CreateClaimResponseDto, claimFolder),
+        statusCode: HttpStatus.OK,
+      };
     } catch (error) {
       throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
     }
   }
 
   private async processFolderTree(
-    tree: any,
+    children: any[],
     currentPath: string,
     parentFolderId: number | null,
     level: number,
@@ -384,65 +402,57 @@ export class FolderService {
     subClaimNumber: string | null,
     folderParentId: string | null
   ): Promise<void> {
-    const folderPromises = Object.entries(tree).map(
-      async ([folderName, subFolders]) => {
-        if (folderName === "Claimant") {
-          return;
-        }
-        const newFolderPath = path.join(
-          currentPath,
-          folderName.toLowerCase().replace(/ /g, "_")
-        );
+    const folderPromises = children.map(async (child) => {
+      if (child.name === "Claimant") {
+        return;
+      }
 
-        const masterFolder = this.masterFolderRepository.create({
-          folderName,
-          parentFolderId,
-          folderPath: newFolderPath,
-          folderLevel: level,
+      const newFolderPath = path.join(
+        currentPath,
+        child.name.toLowerCase().replace(/ /g, "_")
+      );
+
+      const masterFolder = this.masterFolderRepository.create({
+        folderName: child.name,
+        parentFolderId,
+        folderPath: newFolderPath,
+        folderLevel: level,
+        claimNumber,
+        subClaimNumber,
+        dateCreated: new Date(),
+        dateModified: new Date(),
+      });
+
+      const savedFolder = await this.masterFolderRepository.save(masterFolder);
+
+      const folderInfo = this.folderInfoRepository.create({
+        folderName: child.name,
+        folderType: child.name,
+        parentId: folderParentId || null,
+        claimNumber,
+        folderPath: newFolderPath,
+        dateCreated: new Date(),
+        dateModified: new Date(),
+      });
+
+      await this.folderInfoRepository.save(folderInfo);
+
+      fs.mkdirSync(path.join(this.basePath, newFolderPath), {
+        recursive: true,
+      });
+
+      if (child.children && child.children.length > 0) {
+        await this.processFolderTree(
+          child.children,
+          newFolderPath,
+          savedFolder.id,
+          level + 1,
           claimNumber,
           subClaimNumber,
-          dateCreated: new Date(),
-          dateModified: new Date(),
-        });
-
-        const savedFolder =
-          await this.masterFolderRepository.save(masterFolder);
-
-        if (level === 2) {
-          const folderInfo = this.folderInfoRepository.create({
-            folderName,
-            folderType: folderName, // Custom type for clarity
-            parentId: folderParentId || null, // Convert to string or set as null
-            claimNumber,
-            folderPath: newFolderPath, // Full path
-            dateCreated: new Date(),
-            dateModified: new Date(),
-          });
-
-          await this.folderInfoRepository.save(folderInfo);
-
-          // Create folder in the filesystem
-          fs.mkdirSync(path.join(this.basePath, newFolderPath), {
-            recursive: true,
-          });
-
-          // Stop further processing for Level 2 folders
-          return;
-        }
-
-        if (typeof subFolders === "object" && subFolders !== null) {
-          await this.processFolderTree(
-            subFolders,
-            newFolderPath,
-            savedFolder.id,
-            level + 1,
-            claimNumber,
-            subClaimNumber,
-            null
-          );
-        }
+          null
+        );
       }
-    );
+    });
 
     await Promise.all(folderPromises);
   }
