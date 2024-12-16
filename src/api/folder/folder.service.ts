@@ -1183,6 +1183,34 @@ export class FolderService {
     }
   }
 
+  async editFolderStructureStatus( version: string ): Promise<void> {
+    
+    const folderStructure = await this.folderStructureInfoRepository.findOne({
+      where: { version }
+    });
+
+    if (!folderStructure) {
+      throw new HttpException(
+        `Folder with version ${version} not found`,
+        HttpStatus.NOT_FOUND
+      );
+    }
+
+    if(!folderStructure.status){
+
+      if (!folderStructure.status) {
+        await this.folderStructureInfoRepository.update(
+          { status: true }, // Condition
+          { status: false } // Update
+        );
+      }
+    }
+
+    folderStructure.status = !folderStructure.status;
+    await this.folderStructureInfoRepository.save(folderStructure);
+
+  }
+
   async deleteFolderStructure(id: number) {
     try {
       const structure = await this.folderStructureInfoRepository.findOne({
