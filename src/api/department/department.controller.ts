@@ -12,7 +12,6 @@ import { Permissions } from "../auth/permissions.decorator";
 export class DepartmentController {
   constructor(private departmentService: DepartmentService) {}
 
-  @Permissions("department:create")
   @Post()
   async createTeam(
     @Body() departmentCreateDto: DepartmentCreationDTO
@@ -20,13 +19,11 @@ export class DepartmentController {
     return this.departmentService.createDepartment(departmentCreateDto);
   }
 
-  @Permissions("department:view")
   @Get(":departmentId")
   async getTeam(@Param("departmentId") departmentId: number): Promise<any> {
     return this.departmentService.getDepartment(departmentId);
   }
 
-  @Permissions("department:edit")
   @Patch(':departmentId')
   async editUserTeam(
     @Param('departmentId') departmentId: number,
@@ -35,7 +32,6 @@ export class DepartmentController {
     return this.departmentService.editUserTeam(departmentUpdateDTO, departmentId);
   }
 
-  @Permissions("department:view")
   @Post('list')
   async listTeams(
     @Query() paginationDto: PaginationDto,
