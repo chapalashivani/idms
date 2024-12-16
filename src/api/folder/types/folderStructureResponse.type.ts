@@ -15,10 +15,10 @@ export class FolderStructureResponseDto {
   department: string;
 
   @Expose()
-  dateCreated: Date;
+  created_at: Date;
 
   @Expose()
-  dateModified: Date;
+  updated_at: Date;
 }
 
 @Exclude()

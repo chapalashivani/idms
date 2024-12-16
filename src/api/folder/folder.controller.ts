@@ -16,6 +16,7 @@ import {
   HttpCode,
   Res,
   Patch,
+  BadRequestException,
 } from "@nestjs/common";
 import { ApiSecretGuard } from "src/api/auth/api-secret.guard";
 import { FolderService } from "./folder.service";
@@ -163,10 +164,43 @@ export class FolderController {
   }
 
   @HttpCode(HttpStatus.OK)
-  @Delete("/settings/deleteStructure/:id")
-  async Delete(@Param("id") id: number, @Req() request: any): Promise<any> {
-    const folderStructure = await this.folderService.deleteFolderStructure(id);
-    return folderStructure;
+  @Patch('/settings/edit_structure_status')
+  async edit_structure_status(
+    @Query('version') version: string
+  ):Promise<any>{
+    try{
+
+      if (!version) {
+        throw new HttpException('Version is required', HttpStatus.BAD_REQUEST);
+      }
+
+      await this.folderService.editFolderStructureStatus(version);
+
+      return {
+        status: 200,
+        data: 'Status updated successfully'
+      }
+
+    }catch(error){
+
+      if( error instanceof BadRequestException ){
+        throw new HttpException(error.message, HttpStatus.BAD_REQUEST)
+      }
+
+      if( error instanceof NotFoundException ){
+        throw new HttpException(error.message, HttpStatus.NOT_FOUND)
+      }
+
+      throw new HttpException( error.message, HttpStatus.INTERNAL_SERVER_ERROR )
+
+    }
+  }
+
+  @HttpCode(HttpStatus.OK)
+  @Delete('/settings/deleteStructure/:id')
+   async Delete(@Param("id") id:number, @Req() request: any):Promise<any>{
+    const folderStructure= await this.folderService.deleteFolderStructure(id)
+    return folderStructure
   }
 
   @HttpCode(HttpStatus.OK)
