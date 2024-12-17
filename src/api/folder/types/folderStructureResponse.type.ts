@@ -35,3 +35,14 @@ export class CreateClaimResponseDto {
   @Expose()
   claimNumber: string;
 }
+
+@Exclude()
+export class FolderStructureDataByName {
+  @Expose()
+  id: number;
+
+  @Expose()
+  folderTreeData: string;
+  
+}
+
