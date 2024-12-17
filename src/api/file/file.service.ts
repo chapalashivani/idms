@@ -78,51 +78,61 @@ export class FileService {
     createFileDto: CreateFileDto,
     fileBuffer: Buffer
   ): Promise<FileInfoEntity> {
-    const { file_name, parent_id, doc_type, file_size } =//temp_id
-      createFileDto;
-    
-    const fileSizeInt = parseInt(file_size);
-    const parentFolder = await this.folderInfoRepository.findOne({
-      where: { folderId: parent_id },
-    });
-    if (!parentFolder) {
-      throw new NotFoundException("Parent folder not found");
+    try {
+      const {
+        file_name,
+        parent_id,
+        doc_type,
+        file_size,
+      } = //temp_id
+        createFileDto;
+
+      const existingFile = await this.fileInfoRepository.findOne({
+        where: { file_name: file_name, parent_folder: { folderId: parent_id } },
+      });
+
+      if (existingFile) {
+        throw new ConflictException(
+          "File with the same name already exists in the specified parent folder."
+        );
+      }
+
+      const fileSizeInt = parseInt(file_size);
+      const parentFolder = await this.folderInfoRepository.findOne({
+        where: { folderId: parent_id },
+      });
+      if (!parentFolder) {
+        throw new NotFoundException("Parent folder not found");
+      }
+
+      const newFile = new FileInfoEntity();
+      newFile.file_name = file_name;
+      newFile.parent_folder = parentFolder;
+      newFile.doc_type = doc_type;
+      newFile.claim_number = parentFolder.claimNumber;
+      newFile.file_size = fileSizeInt;
+      newFile.modified_date = new Date();
+
+      const savedFile = await this.fileInfoRepository.save(newFile);
+      if (!savedFile) {
+        throw new InternalServerErrorException("Failed to upload the file");
+      }
+
+      const filePath = path.join(
+        this.basePath,
+        parentFolder.folderPath,
+        file_name
+      );
+      await fs.promises.mkdir(path.dirname(filePath), { recursive: true });
+      await fs.promises.writeFile(filePath, fileBuffer);
+
+      newFile.file_path = path.join(parentFolder.folderPath, file_name);
+      const saveFile = await this.fileInfoRepository.save(newFile);
+
+      return saveFile;
+    } catch (error) {
+      throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
     }
-   
-    //const temp_id_string = parseInt(temp_id);
-    // let file = await this.fileInfoRepository.findOne({
-    //   where: { temp_id: temp_id_string },
-    // });
-
-    const newFile = new FileInfoEntity();
-    newFile.file_name = file_name;
-    newFile.parent_folder = parentFolder;
-    newFile.doc_type = doc_type;
-    newFile.claim_number = parentFolder.claimNumber;
-    newFile.file_size = fileSizeInt;
-    newFile.modified_date = new Date();
-    
-
-    
-
-    //const savedFile = await this.fileInfoRepository.save(newFile);
-
-    const savedFile = await this.fileInfoRepository.save(newFile);
-    if (!savedFile) {
-      throw new InternalServerErrorException("Failed to upload the file");
-    }
-
-    const folderPath = await this.buildFullFolderPath(parent_id);
-    // console.log('folderPath: ', folderPath);
-    // save the actual file in the filesystem
-    const filePath = path.join(folderPath, file_name);
-    fs.mkdirSync(path.dirname(filePath), { recursive: true });
-    fs.writeFileSync(filePath, fileBuffer);
-
-    newFile.file_path = filePath;
-    const saveFile = await this.fileInfoRepository.save(newFile);
-
-    return saveFile;
   }
 
   async findFileById(file_id: number): Promise<FileInfoEntity> {
