@@ -1241,4 +1241,23 @@ export class FolderService {
       throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
     }
   }
+
+ async getFolderByName(rootFolderName:string):Promise<FolderStructureInfoEntity> {
+    try{
+      const folderTreeData = await this.folderStructureInfoRepository.findOne({
+        where: { rootFolderName },
+      });
+      if (!folderTreeData) {
+        throw new NotFoundException(`No data with ${rootFolderName} exists`);
+      }
+  
+      return folderTreeData;
+    }
+    catch(error){
+       throw new HttpException(error.message,HttpStatus.BAD_REQUEST)
+    }
+  }
+
+
+ 
 }

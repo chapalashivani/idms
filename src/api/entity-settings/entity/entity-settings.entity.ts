@@ -1,0 +1,87 @@
+import {
+    Entity,
+    PrimaryGeneratedColumn,
+    Column,
+    OneToMany,
+    ManyToOne,
+    CreateDateColumn,
+    UpdateDateColumn,
+  } from 'typeorm';
+  
+  // Enum for Entity Type
+  export enum EntityType {
+    DOCUMENT = 'Document',
+    FOLDER = 'Folder',
+  }
+  
+  // Enum for Field Type
+  export enum FieldType {
+    TEXT_BOX = 'Text Box',
+    DATE_TIME = 'Date & Time',
+  }
+  
+  // Entity Table: Main table for documents and folders
+  @Entity('tbl_entity')
+  export class EntitySettingsTable {
+    @PrimaryGeneratedColumn()
+    id: number;
+  
+    @Column({
+      type: 'enum',
+      enum: EntityType,
+     // default: EntityType.DOCUMENT,
+    })
+    entity_type: EntityType;
+  
+    @Column({ type: 'varchar', nullable: true })
+    document_name: string;
+  
+    @Column({ type: 'varchar', nullable: true })
+    folder_name: string;
+  
+    @Column({ type: 'varchar', nullable: false })
+    location: string;
+  
+    @CreateDateColumn({ name: 'created_at' })
+    created_at: Date;
+  
+    @UpdateDateColumn({ name: 'updated_at' })
+    updated_at: Date;
+  
+    // One-to-Many relationship with InfoField
+    @OneToMany(() => InfoFields, (infoField) => infoField.entity, { cascade: true })
+    infoFields: InfoFields[];
+  }
+  
+  // InfoField: Table for dynamic fields associated with an entity
+  @Entity('tbl_info_fields')
+  export class InfoFields {
+    @PrimaryGeneratedColumn()
+    id: number;
+  
+    @ManyToOne(() => EntitySettingsTable, (entity) => entity.infoFields, { onDelete: 'CASCADE' })
+    entity: EntitySettingsTable;
+  
+    @Column({ type: 'varchar' })
+    field_name: string;
+  
+    @Column({
+      type: 'enum',
+      enum: FieldType,
+      default: FieldType.TEXT_BOX,
+    })
+    field_type: FieldType;
+  
+    @Column({ type: 'varchar' })
+    placeholder: string;
+  
+    @Column({ type: 'boolean', default: false })
+    is_mandatory: boolean;
+  
+    @CreateDateColumn({ name: 'created_at' })
+    created_at: Date;
+  
+    @UpdateDateColumn({ name: 'updated_at' })
+    updated_at: Date;
+  }
+  
