@@ -47,8 +47,6 @@ export class FileController {
     @UploadedFile() file: Express.Multer.File
   ): Promise<any> {
     try {
-      console.log("fileService: createFileDto: ", createFileDto);
-
       if (!file) {
         throw new HttpException("File not uploaded", HttpStatus.BAD_REQUEST);
       }
@@ -60,7 +58,7 @@ export class FileController {
 
       return { statusCode: 200, message: "File uploaded successfully" };
     } catch (error) {
-      throw new HttpException(error.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      throw new HttpException(error.message, error.status);
     }
   }
 
