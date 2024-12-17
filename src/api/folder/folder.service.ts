@@ -35,6 +35,7 @@ import { FilterMapper } from "src/utility/filter.mapper";
 import { plainToInstance } from "class-transformer";
 import {
   CreateClaimResponseDto,
+  FolderStructureDataByName,
   FolderStructureResponseDto,
 } from "./types/folderStructureResponse.type";
 import { PaginationResponse } from "src/utility/pagination.response";
@@ -1242,7 +1243,7 @@ export class FolderService {
     }
   }
 
- async getFolderByName(rootFolderName:string):Promise<FolderStructureInfoEntity> {
+ async getFolderByName(rootFolderName:string):Promise<FolderStructureDataByName> {
     try{
       const folderTreeData = await this.folderStructureInfoRepository.findOne({
         where: { rootFolderName },
@@ -1250,8 +1251,10 @@ export class FolderService {
       if (!folderTreeData) {
         throw new NotFoundException(`No data with ${rootFolderName} exists`);
       }
-  
-      return folderTreeData;
+      const transformedData = plainToInstance(FolderStructureDataByName, folderTreeData, {
+        excludeExtraneousValues: true,
+      });
+     return transformedData
     }
     catch(error){
        throw new HttpException(error.message,HttpStatus.BAD_REQUEST)

@@ -24,5 +24,8 @@
   "folderEdited":"Folder Structure Edited successfully",
   "structureDeleted":"Folder Structure Deleted successfully",
   "entityCreatedSuccessfully":"Entity Created Successfully",
-  "folderCreation": "Folder Created successfully"
+  "folderCreation": "Folder Created successfully",
+  "entityFetchedSuccessfully":"Entity Fetched Successfully",
+  "entitiesFetchedSuccessfully":"Entities Data Fetched Successfully"
+  
 }

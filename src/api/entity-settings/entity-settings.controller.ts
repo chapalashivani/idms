@@ -26,29 +26,38 @@ import {
   import { PaginationDto } from "src/utility/pagination.dto";
   import { CreateEntityDto } from './dto/entity-settings.dto';
 import { EntitySettingsService } from "./entity-settings.service";
+import { SearchInputDto } from "src/utility/search.input.dto";
 
 
-  @Controller("entity")
+  @Controller("settings/entity")
   export class CreateSettings{
     constructor(private readonly entitySettings: EntitySettingsService) {}
 
 
     @HttpCode(HttpStatus.OK)
     // @UseGuards(JwtAuthGuard)
-    @Post("/settings/createEntity")
+    @Post("/createEntity")
     async CreateEntity(
       @Req() request: any,
       @Body() createEntityDto: CreateEntityDto
     ): Promise<any> {
-      
         const user = request.user;
-  
-        // if (user.group !== 'admin') {
-        //     throw new UnauthorizedException('Access denied: only admins can access this resource');
-        // }
-  
-        //const { location,folderName, entity_type } =CreateEntityDto;
-  
         return await this.entitySettings.CreateEntity(createEntityDto);
+    }
+
+    @Post("/list")
+    async listEntities(
+      @Query() paginationDto: PaginationDto,
+      @Body() searchInputDto: SearchInputDto
+    ) {
+      return this.entitySettings.listEntities(
+        paginationDto,
+        searchInputDto
+      );
+    }
+
+    @Get(":id")
+    async entityById(@Param("id") id:number){
+      return this.entitySettings.entityBYId(id)
     }
   }

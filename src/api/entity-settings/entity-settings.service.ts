@@ -11,6 +11,12 @@ import {
 import { EntitySettingsTable } from "./entity/entity-settings.entity";
 import { CreateEntityDto } from "./dto/entity-settings.dto";
 import { EntityType } from './entity/entity-settings.entity';
+import { SearchInputDto } from "src/utility/search.input.dto";
+import { PaginationDto } from "src/utility/pagination.dto";
+import { FilterMapper } from "src/utility/filter.mapper";
+import { PaginationResponse } from "src/utility/pagination.response";
+import { EntityResponseDto } from "./types/entityResponse.type";
+
 
 
   Injectable()
@@ -58,6 +64,53 @@ import { EntityType } from './entity/entity-settings.entity';
           throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
         }
       }
-      
+     
+      async listEntities(
+        paginationDto: PaginationDto,
+        searchInputDto: SearchInputDto
+      ) {
+        const pagination = paginationDto.paginationMapper();
+        const { skip, take } = pagination;
+        const filter_input = searchInputDto?.filter;
+        const filter = FilterMapper(filter_input, searchInputDto);
+        const queryOptions = {
+          where: filter,
+          skip,
+          take,
+          order: paginationDto.orderMapper(),
+          withDeleted: false,
+        };
+    
+        const [data, total] =
+          await this.EntitySettingsInfoRepository.findAndCount(queryOptions);
+    
+        const transformedData = plainToInstance(EntityResponseDto, data, {
+          excludeExtraneousValues: true,
+        });
+        const send_data = { data: transformedData, total, pagination };
+        return{
+          message: this.i18n.getMessage("res.entitiesFetchedSuccessfully", "en"),
+          data: PaginationResponse(send_data),
+          statusCode: HttpStatus.OK,
+        }
+      }
+
+    async entityBYId(id:number){
+        try{
+          const entity= await this.EntitySettingsInfoRepository.findOne({where:{id},relations: ['infoFields']})
+          if(!entity){
+            throw new NotFoundException(`No data with ${id} exists`);
+          }
+          return{
+          message: this.i18n.getMessage("res.entityFetchedSuccessfully", "en"),
+          data: entity,
+          statusCode: HttpStatus.OK,
+            
+          }
+        }
+        catch(error){
+          throw new HttpException(error.message, HttpStatus.BAD_REQUEST); 
+        }
+      }
 
   }
