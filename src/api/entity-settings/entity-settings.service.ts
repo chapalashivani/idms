@@ -69,6 +69,7 @@ import { EntityResponseDto } from "./types/entityResponse.type";
         paginationDto: PaginationDto,
         searchInputDto: SearchInputDto
       ) {
+        try{
         const pagination = paginationDto.paginationMapper();
         const { skip, take } = pagination;
         const filter_input = searchInputDto?.filter;
@@ -93,6 +94,10 @@ import { EntityResponseDto } from "./types/entityResponse.type";
           data: PaginationResponse(send_data),
           statusCode: HttpStatus.OK,
         }
+      }
+      catch(error){
+        throw new HttpException(error.message, HttpStatus.BAD_REQUEST); 
+      }
       }
 
     async entityBYId(id:number){

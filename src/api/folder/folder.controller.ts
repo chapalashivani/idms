@@ -156,29 +156,7 @@ export class FolderController {
      @Req() request: any,
      @Query("rootFolderName") rootFolderName: string
    ): Promise<any> {
-     try {
-       //const user = request.user;
- 
-       // if (user.group !== "admin") {
-       //   throw new UnauthorizedException(
-       //     "Access denied: only admins can access this resource"
-       //   );
-       // }
- 
-       const data = await this.folderService.getFolderByName(rootFolderName);
- 
-       return { status: 200, data: data };
-     } 
-     catch (error) {
-       if (error instanceof NotFoundException) {
-         throw new HttpException(
-           `No data with ${rootFolderName} exists`,
-           HttpStatus.NOT_FOUND
-         );
-       }
- 
-       throw new HttpException(error.message, HttpStatus.INTERNAL_SERVER_ERROR);
-     }
+       return await this.folderService.getFolderByName(rootFolderName);
    }
 
   // @HttpCode(HttpStatus.OK)
