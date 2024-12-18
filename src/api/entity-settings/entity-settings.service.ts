@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
     HttpException,
     HttpStatus,
     Injectable,
@@ -8,8 +9,8 @@ import {
   import { Repository } from "typeorm";
   import { I18nIdmsService } from "../i18n/i18nIdms.service";
   import { plainToInstance } from "class-transformer";
-import { EntitySettingsTable } from "./entity/entity-settings.entity";
-import { CreateEntityDto } from "./dto/entity-settings.dto";
+import { EntitySettingsTable, InfoFields } from "./entity/entity-settings.entity";
+import { CreateEntityDto} from "./dto/entity-settings.dto";
 import { EntityType } from './entity/entity-settings.entity';
 import { SearchInputDto } from "src/utility/search.input.dto";
 import { PaginationDto } from "src/utility/pagination.dto";
@@ -118,4 +119,143 @@ import { EntityResponseDto } from "./types/entityResponse.type";
         }
       }
 
+      // async updateEntity(id: number, updateEntityDto: CreateEntityDto) {
+      //   try {
+      //     // 1. Fetch the existing entity
+      //     const existingEntity = await this.EntitySettingsInfoRepository.findOne({
+      //       where: { id },
+      //       relations: ["infoFields"],
+      //     });
+      
+      //     if (!existingEntity) {
+      //       throw new NotFoundException(`Entity with ID ${id} not found`);
+      //     }
+      
+      //     // 2. Update main entity fields
+      //     const { document_name, folder_name, location, infoFields } = updateEntityDto;
+      
+      //     if (document_name) existingEntity.document_name = document_name;
+      //     if (folder_name) existingEntity.folder_name = folder_name;
+      
+      //     // Handle location field properly
+      //     // if (location !== undefined && location !== null) {
+      //     //   existingEntity.location = JSON.stringify(location);
+      //     // } else if (!existingEntity.location) {
+      //     //   throw new BadRequestException("Field 'location' is required and cannot be empty.");
+      //     // }
+      
+      //     // 3. Update infoFields
+      //     if (infoFields && Array.isArray(infoFields)) {
+      //       const updatedFields = [];
+      
+      //       for (const field of infoFields) {
+      //         // Check for an existing field by field_name
+      //         const existingField = existingEntity.infoFields.find(
+      //           (f) => f.field_name === field.field_name
+      //         );
+      
+      //         if (existingField) {
+      //           existingField.field_type = field.field_type;
+      //           existingField.placeholder = field.placeholder;
+      //           existingField.is_mandatory = field.is_mandatory;
+      //           updatedFields.push(existingField);
+      //         } else {
+      //           const newData = this.EntitySettingsInfoRepository.manager.create(InfoFields, {
+      //             field_name: field.field_name,
+      //             field_type: field.field_type,
+      //             placeholder: field.placeholder,
+      //             is_mandatory: field.is_mandatory,
+      //           });
+      //           const savedData = await this.EntitySettingsInfoRepository.save(newData);
+      //           updatedFields.push(savedData);
+      //         }
+      //       }
+      
+      //       // Assign updated fields
+      //       existingEntity.infoFields = updatedFields;
+      //     }
+      
+      //     // 4. Save the updated entity
+      //     const updatedEntity = await this.EntitySettingsInfoRepository.save(existingEntity);
+      
+      //     return {
+      //       message: "Entity updated successfully",
+      //       data: updatedEntity,
+      //       statusCode: HttpStatus.OK,
+      //     };
+      //   } catch (error) {
+      //     throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
+      //   }
+      // }
+
+      async updateEntity(id: number, updateEntityDto: CreateEntityDto) {
+        try {
+          // 1. Fetch the existing entity
+          const existingEntity = await this.EntitySettingsInfoRepository.findOne({
+            where: { id },
+            relations: ["infoFields"],
+          });
+      
+          if (!existingEntity) {
+            throw new NotFoundException(`Entity with ID ${id} not found`);
+          }
+      
+          // 2. Update main entity fields
+          const { document_name, folder_name, location, infoFields } = updateEntityDto;
+      
+          // Enforce location to be required and non-empty, and ensure it's a valid object
+          if (!location || typeof location !== 'object') {
+            throw new BadRequestException("Field 'location' is required and must be a valid object.");
+          }
+      
+          // Ensure location is a valid JSON string before assignment
+          existingEntity.location = JSON.stringify(location);
+      
+          if (document_name) existingEntity.document_name = document_name;
+          if (folder_name) existingEntity.folder_name = folder_name;
+      
+          console.log(existingEntity)
+          // 3. Update infoFields
+          if (infoFields && Array.isArray(infoFields)) {
+            const updatedFields = [];
+      
+            for (const field of infoFields) {
+              // Check for an existing field by field_name
+              const existingField = existingEntity.infoFields.find(
+                (f) => f.field_name === field.field_name
+              );
+      
+              if (existingField) {
+                existingField.field_type = field.field_type;
+                existingField.placeholder = field.placeholder;
+                existingField.is_mandatory = field.is_mandatory;
+                updatedFields.push(existingField);
+              } else {
+                const newData = this.EntitySettingsInfoRepository.manager.create(InfoFields, {
+                  field_name: field.field_name,
+                  field_type: field.field_type,
+                  placeholder: field.placeholder,
+                  is_mandatory: field.is_mandatory,
+                });
+                const savedData = await this.EntitySettingsInfoRepository.save(newData);
+                updatedFields.push(savedData);
+              }
+            }
+      
+            // Assign updated fields
+            existingEntity.infoFields = updatedFields;
+          }
+      
+          // 4. Save the updated entity
+          const updatedEntity = await this.EntitySettingsInfoRepository.save(existingEntity);
+      
+          return {
+            message: "Entity updated successfully",
+            data: updatedEntity,
+            statusCode: HttpStatus.OK,
+          };
+        } catch (error) {
+          throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
+        }
+      }  
   }
