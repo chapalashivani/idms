@@ -46,3 +46,13 @@ export class FolderStructureDataByName {
   
 }
 
+@Exclude()
+export class FolderName {
+  @Expose()
+  id: number;
+
+  @Expose()
+  rootFolderName: string;
+  
+}
+
