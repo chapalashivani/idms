@@ -26,6 +26,8 @@ import { EntityResponseDto } from "./types/entityResponse.type";
     constructor(
         @InjectRepository(EntitySettingsTable)
         private readonly EntitySettingsInfoRepository: Repository<EntitySettingsTable>,
+        @InjectRepository(InfoFields)
+        private readonly EntityInfoFieldsRepository: Repository<InfoFields>,
         private readonly i18n: I18nIdmsService,
         )
     {}
@@ -119,7 +121,6 @@ import { EntityResponseDto } from "./types/entityResponse.type";
         }
       }
 
-
       async updateEntity(id: number, updateEntityDto: CreateEntityDto) {
         try {
           // 1. Fetch the existing entity
@@ -146,39 +147,51 @@ import { EntityResponseDto } from "./types/entityResponse.type";
           if (document_name) existingEntity.document_name = document_name;
           if (folder_name) existingEntity.folder_name = folder_name;
       
-          console.log(existingEntity)
           // 3. Update infoFields
           if (infoFields && Array.isArray(infoFields)) {
             const updatedFields = [];
       
+            // Loop through the incoming infoFields and update or create them
             for (const field of infoFields) {
-              // Check for an existing field by field_name
               const existingField = existingEntity.infoFields.find(
                 (f) => f.field_name === field.field_name
               );
       
               if (existingField) {
+                // Update existing field
                 existingField.field_type = field.field_type;
                 existingField.placeholder = field.placeholder;
                 existingField.is_mandatory = field.is_mandatory;
                 updatedFields.push(existingField);
               } else {
+                // Create new field if it doesn't exist
                 const newData = this.EntitySettingsInfoRepository.manager.create(InfoFields, {
                   field_name: field.field_name,
                   field_type: field.field_type,
                   placeholder: field.placeholder,
                   is_mandatory: field.is_mandatory,
                 });
-                const savedData = await this.EntitySettingsInfoRepository.save(newData);
+                const savedData = await this.EntitySettingsInfoRepository.manager.save(newData);
                 updatedFields.push(savedData);
               }
             }
       
-            // Assign updated fields
+            // 4. Delete removed fields
+            // Find fields that are in the existingEntity but not in the updated list
+            const removedFields = existingEntity.infoFields.filter(
+              (existingField) => !infoFields.some((field) => field.field_name === existingField.field_name)
+            );
+      
+            // Use the repository for InfoFields to remove the fields
+            for (const removedField of removedFields) {
+              await this.EntityInfoFieldsRepository.manager.remove(InfoFields, removedField);
+            }
+      
+            // Assign updated fields to the entity
             existingEntity.infoFields = updatedFields;
           }
       
-          // 4. Save the updated entity
+          // 5. Save the updated entity
           const updatedEntity = await this.EntitySettingsInfoRepository.save(existingEntity);
       
           return {
@@ -189,5 +202,24 @@ import { EntityResponseDto } from "./types/entityResponse.type";
         } catch (error) {
           throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
         }
-      }  
+      }
+
+     async deleteEntity(id:number){
+        try{
+          const entity=await this.EntitySettingsInfoRepository.findOne({where:{id:id}})
+          if(!entity){
+            throw new NotFoundException(`Entity with ID ${id} not found`);
+          }
+          await this.EntitySettingsInfoRepository.delete(id);
+          return {
+            message: this.i18n.getMessage("res.entityDeletedSuccessfully", "en"),
+            statusCode: HttpStatus.OK,
+          }
+        }
+        catch(error){
+          throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
+        }
+      }
+      
+      
   }
