@@ -164,43 +164,37 @@ export class FolderController {
   }
 
   @HttpCode(HttpStatus.OK)
-  @Patch('/settings/edit_structure_status')
-  async edit_structure_status(
-    @Query('version') version: string
-  ):Promise<any>{
-    try{
-
+  @Patch("/settings/edit_structure_status")
+  async edit_structure_status(@Query("version") version: string): Promise<any> {
+    try {
       if (!version) {
-        throw new HttpException('Version is required', HttpStatus.BAD_REQUEST);
+        throw new HttpException("Version is required", HttpStatus.BAD_REQUEST);
       }
 
       await this.folderService.editFolderStructureStatus(version);
 
       return {
         status: 200,
-        data: 'Status updated successfully'
+        data: "Status updated successfully",
+      };
+    } catch (error) {
+      if (error instanceof BadRequestException) {
+        throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
       }
 
-    }catch(error){
-
-      if( error instanceof BadRequestException ){
-        throw new HttpException(error.message, HttpStatus.BAD_REQUEST)
+      if (error instanceof NotFoundException) {
+        throw new HttpException(error.message, HttpStatus.NOT_FOUND);
       }
 
-      if( error instanceof NotFoundException ){
-        throw new HttpException(error.message, HttpStatus.NOT_FOUND)
-      }
-
-      throw new HttpException( error.message, HttpStatus.INTERNAL_SERVER_ERROR )
-
+      throw new HttpException(error.message, HttpStatus.INTERNAL_SERVER_ERROR);
     }
   }
 
   @HttpCode(HttpStatus.OK)
-  @Delete('/settings/deleteStructure/:id')
-   async Delete(@Param("id") id:number, @Req() request: any):Promise<any>{
-    const folderStructure= await this.folderService.deleteFolderStructure(id)
-    return folderStructure
+  @Delete("/settings/deleteStructure/:id")
+  async Delete(@Param("id") id: number, @Req() request: any): Promise<any> {
+    const folderStructure = await this.folderService.deleteFolderStructure(id);
+    return folderStructure;
   }
 
   @HttpCode(HttpStatus.OK)
@@ -287,6 +281,27 @@ export class FolderController {
         folderId,
         file,
         level
+      );
+
+      return { status: 200, data: treeStructure };
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw new HttpException(error.message, HttpStatus.NOT_FOUND);
+      }
+
+      throw new HttpException(error.message, HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+  }
+
+  @HttpCode(HttpStatus.OK)
+  @Post("/get_claim_data")
+  async getClaimData(@Body() body: { claim_number: string }) {
+    try {
+      // const { folderId, file, level } = body;
+      const treeStructure = await this.folderService.getClaimdata(
+        body.claim_number,
+        true,
+        1
       );
 
       return { status: 200, data: treeStructure };

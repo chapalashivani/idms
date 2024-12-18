@@ -15,7 +15,7 @@ import {
   FolderStructureInfoEntity,
   MasterFolderEntity,
 } from "./entity/folder.entity";
-import { IsNull, Repository } from "typeorm";
+import { IsNull, Like, Repository } from "typeorm";
 import {
   CreateFolderDto,
   CreateSubClaimFolderDto,
@@ -1115,6 +1115,30 @@ export class FolderService {
     return folderTree;
   }
 
+  async getClaimdata(
+    claim_number: string,
+    file: boolean,
+    level: number
+  ): Promise<any[]> {
+    const matchingFolders = await this.folderInfoRepository.find({
+      where: { folderName: Like(`%${claim_number}%`) },
+      relations: file ? ["files"] : [],
+    });
+  
+    if (!matchingFolders.length) {
+      return []
+    }
+  
+    // Process each folder to generate tree structure
+    const folderTrees = await Promise.all(
+      matchingFolders.map((folder) =>
+        this.generateFolderTreeStructure(folder, file, level)
+      )
+    );
+    console.log("folderTrees ----->", folderTrees)
+    return folderTrees;
+  }
+
   private async generateFolderTreeStructure(
     folder: FolderInfoEntity,
     file: boolean,
@@ -1126,13 +1150,13 @@ export class FolderService {
       relations: file ? ["files"] : [],
     });
 
-    const fileCount = file ? folder.files.length : 0;
+    const fileCount = file ? folder?.files?.length : 0;
     const folderNode = {
       id: folder.folderId,
       name: folder.folderName,
       parentId: folder.parentId,
       files: file
-        ? folder.files.map((f) => ({
+        ? folder?.files?.map((f) => ({
             id: f.file_id,
             name: f.file_name,
             type: f.doc_type,
@@ -1193,10 +1217,9 @@ export class FolderService {
     }
   }
 
-  async editFolderStructureStatus( version: string ): Promise<void> {
-    
+  async editFolderStructureStatus(version: string): Promise<void> {
     const folderStructure = await this.folderStructureInfoRepository.findOne({
-      where: { version }
+      where: { version },
     });
 
     if (!folderStructure) {
@@ -1206,8 +1229,7 @@ export class FolderService {
       );
     }
 
-    if(!folderStructure.status){
-
+    if (!folderStructure.status) {
       if (!folderStructure.status) {
         await this.folderStructureInfoRepository.update(
           { status: true }, // Condition
@@ -1218,7 +1240,6 @@ export class FolderService {
 
     folderStructure.status = !folderStructure.status;
     await this.folderStructureInfoRepository.save(folderStructure);
-
   }
 
   async deleteFolderStructure(id: number) {
