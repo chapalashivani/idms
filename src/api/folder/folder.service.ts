@@ -1247,7 +1247,7 @@ export class FolderService {
  async getFolderByName(rootFolderName:string):Promise<FolderStructureDataByName> {
     try{
       const folderTreeData = await this.folderStructureInfoRepository.findOne({
-        where: { rootFolderName },
+        where: { rootFolderName, status:true },
       });
       if (!folderTreeData) {
         throw new NotFoundException(`No data with ${rootFolderName} exists`);
@@ -1274,6 +1274,7 @@ export class FolderService {
    
    return {
     message: this.i18n.getMessage("res.StructureNameFetched", "en"),
+    transformedData,
     statusCode: HttpStatus.OK,
   };
 
