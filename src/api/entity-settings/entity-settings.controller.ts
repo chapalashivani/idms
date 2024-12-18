@@ -60,4 +60,12 @@ import { SearchInputDto } from "src/utility/search.input.dto";
     async entityById(@Param("id") id:number){
       return this.entitySettings.entityBYId(id)
     }
+
+    @Patch("/update/:id")
+    async updateEntity(
+      @Param("id") id: number,
+      @Body() updateEntityDto: CreateEntityDto
+    ) {
+      return await this.entitySettings.updateEntity(id, updateEntityDto);
+    }
   }

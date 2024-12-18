@@ -43,3 +43,5 @@ export class InfoFieldDto {
     @IsNotEmpty()
     is_mandatory: boolean;
   }
+
+  

@@ -26,6 +26,7 @@
   "entityCreatedSuccessfully":"Entity Created Successfully",
   "folderCreation": "Folder Created successfully",
   "entityFetchedSuccessfully":"Entity Fetched Successfully",
-  "entitiesFetchedSuccessfully":"Entities Data Fetched Successfully"
+  "entitiesFetchedSuccessfully":"Entities Data Fetched Successfully",
+  "StructureNameFetched":"Structure Name Fetched of active version Successfully"
   
 }

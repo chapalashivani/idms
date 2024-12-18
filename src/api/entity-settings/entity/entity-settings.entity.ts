@@ -39,7 +39,7 @@ import {
     @Column({ type: 'varchar', nullable: true })
     folder_name: string;
   
-    @Column({ type: 'varchar', nullable: false })
+    @Column({ type: 'json', nullable: true })
     location: string;
   
     @CreateDateColumn({ name: 'created_at' })
