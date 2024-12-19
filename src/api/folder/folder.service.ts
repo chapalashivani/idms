@@ -35,6 +35,7 @@ import { FilterMapper } from "src/utility/filter.mapper";
 import { plainToInstance } from "class-transformer";
 import {
   CreateClaimResponseDto,
+  FolderName,
   FolderStructureDataByName,
   FolderStructureResponseDto,
 } from "./types/folderStructureResponse.type";
@@ -1272,7 +1273,7 @@ export class FolderService {
  async getFolderByName(rootFolderName:string):Promise<FolderStructureDataByName> {
     try{
       const folderTreeData = await this.folderStructureInfoRepository.findOne({
-        where: { rootFolderName },
+        where: { rootFolderName, status:true },
       });
       if (!folderTreeData) {
         throw new NotFoundException(`No data with ${rootFolderName} exists`);
@@ -1287,6 +1288,30 @@ export class FolderService {
     }
   }
 
+  async getFolderName(status:boolean){
+    try{
+     const folderNamee=await this.folderStructureInfoRepository.findOne({where:{status:true}})
+     if(!folderNamee){
+      throw new NotFoundException("Folder Name not Found with active status")
+     }
+     const transformedData = plainToInstance(FolderName, folderNamee, {
+      excludeExtraneousValues: true,
+    });
+   
+   return {
+    message: this.i18n.getMessage("res.StructureNameFetched", "en"),
+    transformedData,
+    statusCode: HttpStatus.OK,
+  };
+
+    }
+    catch(error){
+      throw new HttpException(error.message,HttpStatus.BAD_REQUEST)
+    }
+  }
+
+
+ 
 
  
 }

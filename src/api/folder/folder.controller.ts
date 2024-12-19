@@ -159,6 +159,16 @@ export class FolderController {
        return await this.folderService.getFolderByName(rootFolderName);
    }
 
+
+   @HttpCode(HttpStatus.OK)
+    @Get("/settings/getStructureInfo/status")
+    async FolderName(
+      @Req() request: any,
+      @Query("status") status: boolean
+    ): Promise<any> {
+        return await this.folderService.getFolderName(status);
+    }
+
   // @HttpCode(HttpStatus.OK)
   // @Patch('/settings/update/:id')
   // async update(@Body() updateDto:updateFolderStructureInfoDTO,@Param("id") id:number, @Req() request: any):Promise<any>{
