@@ -1231,10 +1231,15 @@ export class FolderService {
       );
     }
 
+    if(folderStructure.status){
+      throw new Error('Cannot deactivate version directly. Please activate another version in same department to automatically deactivate current one.')
+    }
+
     if (!folderStructure.status) {
       if (!folderStructure.status) {
+
         await this.folderStructureInfoRepository.update(
-          { status: true }, // Condition
+          { status: true, department: folderStructure.department }, // Condition
           { status: false } // Update
         );
       }
@@ -1242,6 +1247,7 @@ export class FolderService {
 
     folderStructure.status = !folderStructure.status;
     await this.folderStructureInfoRepository.save(folderStructure);
+
   }
 
   async deleteFolderStructure(id: number) {
@@ -1255,6 +1261,11 @@ export class FolderService {
           HttpStatus.NOT_FOUND
         );
       }
+
+      if(structure.status === true){
+        throw new Error('Cannot delete active version')
+      }
+
       await this.folderStructureInfoRepository.delete({ id });
       return {
         message: this.i18n.getMessage("res.structureDeleted", "en"),
