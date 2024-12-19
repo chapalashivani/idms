@@ -1296,7 +1296,7 @@ export class FolderService {
 
   async getFolderName(status:boolean){
     try{
-     const folderNamee=await this.folderStructureInfoRepository.findOne({where:{status:true}})
+     const folderNamee=await this.folderStructureInfoRepository.find({where:{status:true}})
      if(!folderNamee){
       throw new NotFoundException("Folder Name not Found with active status")
      }
