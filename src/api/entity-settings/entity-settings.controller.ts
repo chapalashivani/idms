@@ -68,4 +68,9 @@ import { SearchInputDto } from "src/utility/search.input.dto";
     ) {
       return await this.entitySettings.updateEntity(id, updateEntityDto);
     }
+
+    @Delete("/delete/:id")
+    async deleteEntity(@Param("id") id:number){
+      return await this.entitySettings.deleteEntity(id)
+    }
   }
