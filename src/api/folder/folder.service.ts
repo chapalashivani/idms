@@ -1254,6 +1254,11 @@ export class FolderService {
           HttpStatus.NOT_FOUND
         );
       }
+
+      if(structure.status === true){
+        throw new Error('Cannot delete active version')
+      }
+
       await this.folderStructureInfoRepository.delete({ id });
       return {
         message: this.i18n.getMessage("res.structureDeleted", "en"),
