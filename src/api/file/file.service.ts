@@ -104,14 +104,20 @@ export class FileService {
       if (!parentFolder) {
         throw new NotFoundException("Parent folder not found");
       }
+      const uniqueId = uuidv4();
 
+      const numericId = parseInt(uniqueId.replace(/-/g, ""), 16);
+    
       const newFile = new FileInfoEntity();
+      newFile.file_id=numericId
       newFile.file_name = file_name;
       newFile.parent_folder = parentFolder;
       newFile.doc_type = doc_type;
       newFile.claim_number = parentFolder.claimNumber;
       newFile.file_size = fileSizeInt;
       newFile.modified_date = new Date();
+      console.log("file id",newFile.file_id)
+
 
       const savedFile = await this.fileInfoRepository.save(newFile);
       if (!savedFile) {
@@ -276,14 +282,14 @@ export class FileService {
 
   async getFilePathById(id: number): Promise<any> {
     return await this.fileInfoRepository.findOne({
-      where: { file_id: id },
+      where: { temp_id: id },
     });
   }
 
   async mergePdf(downloadFile: DownloadFile): Promise<Buffer> {
     try {
       let filePaths: string[] = [];
-      for (const fileId of downloadFile.fileIds) {
+      for (const fileId of downloadFile.temp_id) {
         const file = await this.getFilePathById(fileId);
         if (!file || !file.file_path) {
           throw new HttpException(
@@ -291,7 +297,8 @@ export class FileService {
             HttpStatus.NOT_FOUND
           );
         }
-        filePaths.push(file.file_path);
+       
+        filePaths.push(path.join(this.basePath, file.file_path));
       }
 
       const mergedPdf = await PDFDocument.create();

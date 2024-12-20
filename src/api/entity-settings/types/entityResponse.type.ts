@@ -19,4 +19,7 @@ export class EntityResponseDto {
 
   @Expose()
   updated_at: Date;
+
+  @Expose()
+  entity_type:string
 }
