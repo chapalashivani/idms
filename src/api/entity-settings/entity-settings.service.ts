@@ -10,7 +10,7 @@ import {
   import { I18nIdmsService } from "../i18n/i18nIdms.service";
   import { plainToInstance } from "class-transformer";
 import { EntitySettingsTable, InfoFields } from "./entity/entity-settings.entity";
-import { CreateEntityDto} from "./dto/entity-settings.dto";
+import { CreateEntityDto, updateCreateEntityDto} from "./dto/entity-settings.dto";
 import { EntityType } from './entity/entity-settings.entity';
 import { SearchInputDto } from "src/utility/search.input.dto";
 import { PaginationDto } from "src/utility/pagination.dto";
@@ -121,7 +121,7 @@ import { EntityResponseDto } from "./types/entityResponse.type";
         }
       }
 
-      async updateEntity(id: number, updateEntityDto: CreateEntityDto) {
+      async updateEntity(id: number, updateEntityDto: updateCreateEntityDto) {
         try {
           // 1. Fetch the existing entity
           const existingEntity = await this.EntitySettingsInfoRepository.findOne({
@@ -154,7 +154,7 @@ import { EntityResponseDto } from "./types/entityResponse.type";
             // Loop through the incoming infoFields and update or create them
             for (const field of infoFields) {
               const existingField = existingEntity.infoFields.find(
-                (f) => f.field_name === field.field_name
+                (f) => f.id === field.id
               );
       
               if (existingField) {
