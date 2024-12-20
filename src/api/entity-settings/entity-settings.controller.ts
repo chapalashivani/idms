@@ -24,7 +24,7 @@ import {
   import { Permissions } from "../auth/permissions.decorator";
   import { Response } from "express";
   import { PaginationDto } from "src/utility/pagination.dto";
-  import { CreateEntityDto } from './dto/entity-settings.dto';
+  import { CreateEntityDto, updateCreateEntityDto } from './dto/entity-settings.dto';
 import { EntitySettingsService } from "./entity-settings.service";
 import { SearchInputDto } from "src/utility/search.input.dto";
 
@@ -64,7 +64,7 @@ import { SearchInputDto } from "src/utility/search.input.dto";
     @Patch("/update/:id")
     async updateEntity(
       @Param("id") id: number,
-      @Body() updateEntityDto: CreateEntityDto
+      @Body() updateEntityDto: updateCreateEntityDto
     ) {
       return await this.entitySettings.updateEntity(id, updateEntityDto);
     }
