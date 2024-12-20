@@ -113,5 +113,5 @@ export class DeleteNoteDto {
 export class DownloadFile {
   @IsArray({ message: "fileIds must be an array of numbers" })
   @IsNumber({}, { each: true, message: "Each file ID must be a number" })
-  fileIds: number[];
+  temp_id: number[];
 }
