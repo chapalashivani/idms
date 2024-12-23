@@ -98,11 +98,11 @@ export class AuthService {
                 user_name: userName,
               });
               await this.accountRepository.save(payload);
-              reject(
-                new NotFoundException(
-                  "User is not activated. Please check with Admin"
-                )
-              );
+              // reject(
+              //   new NotFoundException(
+              //     "User is not activated. Please check with Admin"
+              //   )
+              // );
               return;
             }
 
@@ -114,6 +114,7 @@ export class AuthService {
             //   );
             //   return;
             // }
+
             const otp = this.otpService.generateOtp(mail);
             await this.mailService.sendOtp(userData, otp);
 
