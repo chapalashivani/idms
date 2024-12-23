@@ -16,10 +16,9 @@ import {
   
   // Enum for Field Type
   export enum FieldType {
-    CLAIM = 'Claim',
-    DATE_TIME = 'Incident Report',
-    NEW_MAIL='New Mail',
-    CLAIMANT='{Claimant}'
+    TEXT_BOX = 'Text Box',
+    DATE_TIME = 'Date & Time',
+    TEXT_AREA = 'Text Area'
   }
   
   // Entity Table: Main table for documents and folders
@@ -70,7 +69,7 @@ import {
     @Column({
       type: 'enum',
       enum: FieldType,
-      default: FieldType.CLAIM,
+      default: FieldType.TEXT_BOX,
     })
     field_type: FieldType;
   
