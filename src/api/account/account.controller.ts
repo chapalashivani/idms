@@ -7,7 +7,7 @@ import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 import { PermissionsGuard } from "../auth/permissions.guard";
 import { Permissions } from "../auth/permissions.decorator";
 
-@UseGuards(JwtAuthGuard, PermissionsGuard)
+@UseGuards( JwtAuthGuard, PermissionsGuard) 
 @Controller("accounts")
 export class AccountController {
   constructor(private readonly accountService: AccountService) {}

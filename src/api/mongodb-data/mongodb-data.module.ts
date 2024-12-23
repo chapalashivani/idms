@@ -14,7 +14,6 @@ import { ConfiggModule } from "../config/config.module";
     MongooseModule.forRootAsync({
         useFactory: async (configService: ConfigService) => ({
           uri: `mongodb://${configService.get<string>('MongoDB_host')}:${configService.get<string>('Port')}/${configService.get<string>('Db')}`,
-          //process.env.MONGO_URI,
         }),
         inject: [ConfigService],
       }),
@@ -22,7 +21,7 @@ import { ConfiggModule } from "../config/config.module";
   ],
   controllers: [MongodbDataController],
   providers: [MongodbDataService],
-//   exports: [MongodbDataModule],
+  exports: [MongodbDataModule],
 })
 
 export class MongodbDataModule {}

@@ -1220,6 +1220,7 @@ export class FolderService {
   }
 
   async editFolderStructureStatus(version: string): Promise<void> {
+
     const folderStructure = await this.folderStructureInfoRepository.findOne({
       where: { version },
     });
