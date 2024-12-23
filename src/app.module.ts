@@ -52,7 +52,7 @@ import { MongodbDataModule } from './api/mongodb-data/mongodb-data.module';
     ApiModule,
     I18nIdmsModule,
     EventEmitterModule.forRoot(),
-    MongodbDataModule
+    // MongodbDataModule
   ],
   controllers: [AppController],
   providers: [AppService],

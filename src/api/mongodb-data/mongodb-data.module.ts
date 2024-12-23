@@ -13,8 +13,8 @@ import { ConfiggModule } from "../config/config.module";
     ConfiggModule,
     MongooseModule.forRootAsync({
         useFactory: async (configService: ConfigService) => ({
-          uri: `mongodb://${configService.get<string>('MongoDB_host')}:${configService.get<string>('Port')}/${configService.get<string>('Db')}`,
-          //process.env.MONGO_URI,
+          // uri: `mongodb://${configService.get<string>('MongoDB_host')}:${configService.get<string>('Port')}/${configService.get<string>('Db')}`,
+          uri: `mongodb://localhost:27017/IDMS_DB`
         }),
         inject: [ConfigService],
       }),
@@ -22,7 +22,7 @@ import { ConfiggModule } from "../config/config.module";
   ],
   controllers: [MongodbDataController],
   providers: [MongodbDataService],
-//   exports: [MongodbDataModule],
+  exports: [MongodbDataModule],
 })
 
 export class MongodbDataModule {}

@@ -106,14 +106,14 @@ export class AuthService {
               return;
             }
 
-            if (userData.status === "inactive") {
-              reject(
-                new NotFoundException(
-                  "User is not activated. Please check with Admin"
-                )
-              );
-              return;
-            }
+            // if (userData.status === "inactive") {
+            //   reject(
+            //     new NotFoundException(
+            //       "User is not activated. Please check with Admin"
+            //     )
+            //   );
+            //   return;
+            // }
             const otp = this.otpService.generateOtp(mail);
             await this.mailService.sendOtp(userData, otp);
 
