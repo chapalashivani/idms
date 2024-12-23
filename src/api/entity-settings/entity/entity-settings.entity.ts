@@ -16,6 +16,9 @@ import {
   
   // Enum for Field Type
   export enum FieldType {
+    CLAIM = 'Claim',
+    NEW_MAIL='New Mail',
+    CLAIMANT='{Claimant}',
     TEXT_BOX = 'Text Box',
     DATE_TIME = 'Date & Time',
     TEXT_AREA = 'Text Area'
