@@ -195,23 +195,48 @@ export class FileController {
     }
   }
 
+  // @Post("download")
+  // async downoladMutipuleFile(
+  //   @Body() downloadFile: DownloadFile & { fileName: string },
+  //   @Res() res: Response
+  // ): Promise<any> {
+  //   try {
+  //     console.log("Payload received in backend:", downloadFile);
+  //     const mergedPdf = await this.fileService.mergePdf(downloadFile);
+  //     res.setHeader("Content-Type", "application/pdf");
+  //     res.setHeader("Content-Disposition",`attachment; filename="${downloadFile.fileName}"`); //
+  //     res.send(mergedPdf);
+  //   } catch (error) {
+  //     res
+  //       .status(500)
+  //       .json({ message: "Error merging PDFs", error: error.message });
+  //   }
+  // }
+
   @Post("download")
-  async downoladMutipuleFile(
-    @Body() downloadFile: DownloadFile,
+  async downloadMultipleFile(
+    @Body() downloadFile: DownloadFile & { fileName: string },
     @Res() res: Response
   ): Promise<any> {
     try {
-      const mergedPdf = await this.fileService.mergePdf(downloadFile);
-      res.setHeader("Content-Type", "application/pdf");
-      res.setHeader("Content-Disposition", 'attachment; filename="merged.pdf"');
-
-      res.send(mergedPdf);
+      console.log("Payload received in backend:", downloadFile);
+  
+      // Pass the array of temp IDs to the service method
+      const responseFile = await this.fileService.createZip(downloadFile.temp_id);
+  
+      res.setHeader("Content-Type", "application/zip");
+      res.setHeader(
+        "Content-Disposition",
+        `attachment; filename="${downloadFile.fileName || "files.zip"}"`
+      );
+  
+      res.send(responseFile); // Send the ZIP file
     } catch (error) {
-      res
-        .status(500)
-        .json({ message: "Error merging PDFs", error: error.message });
+      console.error("Error creating ZIP:", error);
+      res.status(500).json({ message: "Error creating ZIP", error: error.message });
     }
   }
+  
 
   @Post("dynamic_file")
   @UseInterceptors(FileInterceptor("file"))

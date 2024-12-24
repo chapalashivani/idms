@@ -630,7 +630,6 @@ export class FolderService {
       });
 
       const result: any[] = [];
-
       const tempFolderNode = await this.generateFolderTreeStructure(
         tempFolder,
         true,
@@ -658,6 +657,8 @@ export class FolderService {
 
         result.push(claimFolderTree);
       }
+
+// console.log("result",result)
 
       return result;
     } catch (error) {
@@ -1165,11 +1166,14 @@ export class FolderService {
             size: f.file_size,
             claim_no: f.claim_number,
             path: f.file_path,
+            temp_id:f.temp_id
           }))
         : [],
       totalChildrenCount: childFolders.length + fileCount,
       children: childFolders.length == 0 ? [] : [],
     };
+   
+   
 
     if (currentLevel < level) {
       for (const childFolder of childFolders) {

@@ -23,6 +23,9 @@ import { PDFDocument } from "pdf-lib";
 import * as mkdirp from "mkdirp";
 import { FolderConfigEntity } from "../folder_config/entity/folder_config.entity";
 import { v4 as uuidv4 } from "uuid";
+import { WritableStreamBuffer } from "stream-buffers";
+import * as archiver from 'archiver';
+import { PassThrough } from 'stream'
 
 @Injectable()
 export class FileService {
@@ -321,6 +324,51 @@ export class FileService {
       throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
     }
   }
+
+  async createZip(tempIds: number[]): Promise<Buffer> {
+    try {
+      const filesToZip: { name: string; path: string }[] = [];
+  
+      // Gather files based on the tempIds
+      for (const fileId of tempIds) {
+        const file = await this.getFilePathById(fileId); // Assume this returns file details
+        if (!file || !file.file_path) {
+          throw new Error(`File not found for ID ${fileId}`);
+        }
+  
+        filesToZip.push({
+          name: path.basename(file.file_path), // The file name inside the ZIP
+          path: path.join(this.basePath, file.file_path), // Full file path
+        });
+      }
+  
+      // Create ZIP buffer using archiver and PassThrough
+      const buffer = await new Promise<Buffer>((resolve, reject) => {
+        const output = new PassThrough(); // Write ZIP data into a buffer
+        const archive = archiver("zip", { zlib: { level: 9 } }); // High compression level
+  
+        archive.pipe(output); // Pipe archive data to buffer
+  
+        // Add files to the ZIP archive
+        filesToZip.forEach((file) => {
+          archive.file(file.path, { name: file.name });
+        });
+  
+        archive.finalize(); // Finalize the archive (no more files)
+  
+        const chunks: Buffer[] = [];
+        output.on('data', (chunk) => chunks.push(chunk)); // Collect chunks of the ZIP file
+        output.on('end', () => resolve(Buffer.concat(chunks))); // Resolve with the full buffer
+        output.on('error', (err) => reject(err)); // Handle errors
+      });
+  
+      return buffer; // Return the ZIP file buffer
+    } catch (error) {
+      throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
+    }
+  }
+  
+  
 
   async buildDynamicFolderPathAndCreate(
     body: any,
