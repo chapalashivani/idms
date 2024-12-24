@@ -195,26 +195,26 @@ export class FileController {
     }
   }
 
-  // @Post("download")
-  // async downoladMutipuleFile(
-  //   @Body() downloadFile: DownloadFile & { fileName: string },
-  //   @Res() res: Response
-  // ): Promise<any> {
-  //   try {
-  //     console.log("Payload received in backend:", downloadFile);
-  //     const mergedPdf = await this.fileService.mergePdf(downloadFile);
-  //     res.setHeader("Content-Type", "application/pdf");
-  //     res.setHeader("Content-Disposition",`attachment; filename="${downloadFile.fileName}"`); //
-  //     res.send(mergedPdf);
-  //   } catch (error) {
-  //     res
-  //       .status(500)
-  //       .json({ message: "Error merging PDFs", error: error.message });
-  //   }
-  // }
-
   @Post("download")
-  async downloadMultipleFile(
+  async downoladMutipuleFileAsPdf(
+    @Body() downloadFile: DownloadFile & { fileName: string },
+    @Res() res: Response
+  ): Promise<any> {
+    try {
+      console.log("Payload received in backend:", downloadFile);
+      const mergedPdf = await this.fileService.mergePdf(downloadFile);
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition",`attachment; filename="${downloadFile.fileName}"`); //
+      res.send(mergedPdf);
+    } catch (error) {
+      res
+        .status(500)
+        .json({ message: "Error merging PDFs", error: error.message });
+    }
+  }
+
+  @Post("download/zip")
+  async downloadMultipleFileAsZip(
     @Body() downloadFile: DownloadFile & { fileName: string },
     @Res() res: Response
   ): Promise<any> {
@@ -236,6 +236,7 @@ export class FileController {
       res.status(500).json({ message: "Error creating ZIP", error: error.message });
     }
   }
+
   
 
   @Post("dynamic_file")
