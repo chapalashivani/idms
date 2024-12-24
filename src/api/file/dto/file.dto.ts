@@ -1,5 +1,6 @@
 import {
   IsArray,
+  IsBoolean,
   IsNotEmpty,
   IsNumber,
   IsOptional,
@@ -111,7 +112,13 @@ export class DeleteNoteDto {
 }
 
 export class DownloadFile {
+
   @IsArray({ message: "fileIds must be an array of numbers" })
   @IsNumber({}, { each: true, message: "Each file ID must be a number" })
   temp_id: number[];
+
+
+  @IsBoolean({message: 'isAnnotation must be a boolean value'})
+  isAnnotation: boolean;
+  
 }
