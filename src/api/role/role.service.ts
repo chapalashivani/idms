@@ -1,0 +1,150 @@
+import {
+  HttpException,
+  HttpStatus,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
+import { CustomError, I18nIdmsService } from "../i18n/i18nIdms.service";
+import { plainToInstance } from "class-transformer";
+import { RoleResponseDto } from "./types/roleResponse.type";
+import { FilterMapper } from "src/utility/filter.mapper";
+import { RoleDbService } from "src/common/db-services/role.db-service";
+import { EventEmitter2 } from "@nestjs/event-emitter";
+import { RoleCreateDTO, RoleEditDTO } from "./dto/role.dto";
+import { Role } from "src/common/entities/role.entity";
+import { SearchInputDto } from "src/utility/search/search.input.dto";
+import { PaginationMapper } from "src/utility/search/pagination.mapper";
+import { OrderMapper } from "src/utility/search/order.mapper";
+import { PaginationResponse } from "src/utility/search/pagination.response";
+import { PermissionDbService } from "src/common/db-services/permission.db-service";
+import { Permission } from "src/common/entities/permission.entity";
+
+@Injectable()
+export class RoleService {
+  constructor(
+    private readonly roleDbService: RoleDbService,
+    private readonly permissionDbService: PermissionDbService,
+    private eventEmitter: EventEmitter2,
+    private readonly i18n: I18nIdmsService
+  ) {}
+  async createRole(req,res,body: RoleCreateDTO): Promise<any> {
+    try {
+
+      let roleBind = await new Role().bind({
+        ...body,
+        createdBy: req?.user?.id,
+        permissions:body?.permissions.map((d) => {
+          return new Permission().bind({ id: d });
+        }),
+      });
+      const createRole = await this.roleDbService.save(roleBind);
+     
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess({actions:"create",source:'Role'}, "en", {
+            id: createRole?.id,
+          })
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+  
+  async createPermission(req,res,body: RoleCreateDTO): Promise<any> {
+    try {
+
+      let roleBind = await new Permission().bind({
+        ...body,
+        createdBy: req?.user?.id
+      });
+      const createRole = await this.permissionDbService.save(roleBind);
+     
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess({actions:"create",source:'Department'}, "en", {
+            id: createRole?.id,
+          })
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async updateRole(req,res,body: RoleEditDTO): Promise<any> {
+    try {
+      const findRole = await this.roleDbService.findOne({where:{id:req?.params.id}})
+      if (!findRole) {
+        throw new CustomError({ code: 11002, source: "Role" });
+      }
+
+      let roleBind = await new Role().bind({
+        ...body,
+        id:req?.params.id,
+        createdBy: req?.user?.id,
+        permissions:body?.permissions.map((d) => {
+          return new Permission().bind({ id: d });
+        }),
+      });
+      const updateRole = await this.roleDbService.save(roleBind);
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess({actions:"update",source:'Role'}, "en", {
+            id: updateRole?.id,
+          })
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async getRole(req,res): Promise<any> {
+    try{
+    const findRole = await this.roleDbService.findOne({where:{id:req?.params.id},relations:['createdBy','permissions']})
+    return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess({actions:"retrived",source:'Role'}, "en",plainToInstance(RoleResponseDto,findRole))
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async listRoles(req,res,param: SearchInputDto, body) {
+    try {
+      const pagination = PaginationMapper(param);
+      const order = OrderMapper(param);
+      const filter_input = body?.filter ? { ...body.filter } : {};
+      filter_input.search_by = "role_name";
+      const filters = FilterMapper(filter_input, param);
+      const { skip, take } = pagination;
+      const searchFilter: any = {
+        where:filters,
+        skip,
+        take,
+        order,
+        relations: ["createdBy","permissions"],
+      };
+      const [data, total] =
+        await this.roleDbService.findAndCount(searchFilter);
+      const transformedData = plainToInstance(RoleResponseDto, data, {
+        excludeExtraneousValues: true,
+      });
+      const send_data = { data: transformedData, total, pagination };
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            {actions:"retrived",source:"Role"},
+            "en",
+            PaginationResponse(send_data)
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+}

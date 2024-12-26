@@ -12,7 +12,7 @@ export class AccountDbService {
     @InjectRepository(Account)
     private readonly accountRepository: Repository<Account>;
 
-    async create(payload: Account): Promise<Account> {
+    async save(payload: Account): Promise<Account> {
         try {
             return await this.accountRepository.save(payload);
         } catch (err) {
@@ -20,28 +20,11 @@ export class AccountDbService {
         }
     }
 
-    async update(payload: Account): Promise<Account> {
-        try {
-            return await this.accountRepository.save(payload);
-        } catch (err) {
-            throw new BadGatewayException(
-                this.i18n.getMessage("res.updatedepartmentError"),
-                {
-                    cause: new Error(),
-                    description: err?.driverError?.sqlMessage,
-                }
-            );
-        }
-    }
-
     async findOne(query: FindOneOptions<Account>): Promise<any> {
         try {
             return await this.accountRepository.findOne(query);
         } catch (err) {
-            throw new BadGatewayException(this.i18n.getMessage("res.retrievaldepartmentSuccess"), {
-                cause: new Error(),
-                description: err?.driverError?.sqlMessage,
-            });
+            throw new CustomError({code:11004})
         }
     }
 
@@ -49,10 +32,7 @@ export class AccountDbService {
         try {
             return await this.accountRepository.find(query);
         } catch (err) {
-            throw new BadGatewayException(this.i18n.getMessage("res.retrievaldepartmentSuccess"), {
-                cause: new Error(),
-                description: err?.driverError?.sqlMessage,
-            });
+            throw new CustomError({code:11004})
         }
     }
 
@@ -60,10 +40,7 @@ export class AccountDbService {
         try {
             return await this.accountRepository.findAndCount(query);
         } catch (err) {
-            throw new BadGatewayException(this.i18n.getMessage("res.retrievaldepartmentSuccess"), {
-                cause: new Error(),
-                description: err?.driverError?.sqlMessage,
-            });
+            throw new Error(err?.driverError?.sqlMessage)
         }
     }
 }

@@ -67,11 +67,11 @@ export class AccountService {
         }),
       });
 
-      const updatedAccount = await this.accountDbService.create(accountBind);
+      const updatedAccount = await this.accountDbService.save(accountBind);
       return res
         .status(200)
         .send(
-          this.i18n.handleSuccess("accountUpdate", "en", null, {
+          this.i18n.handleSuccess({actions:"update",source:"Account"}, "en", {
             id: updatedAccount?.id,
           })
         );
@@ -97,9 +97,8 @@ export class AccountService {
         .status(200)
         .send(
           this.i18n.handleSuccess(
-            "accountRetrivedSuccess",
+            {actions:"retrived",source:"Account"},
             "en",
-            null,
             plainToInstance(AccountResponseDto, account)
           )
         );
@@ -133,9 +132,8 @@ export class AccountService {
         .status(200)
         .send(
           this.i18n.handleSuccess(
-            "accountRetrivedSuccess",
+            {actions:"retrived",source:"Account"},
             "en",
-            null,
             PaginationResponse(send_data)
           )
         );
@@ -187,9 +185,6 @@ export class AccountService {
   //   }
   // }
 
-  async create(data) {
-    return await this.accountDbService.create(data);
-  }
 
   async getUserByUsername(name: string) {
     return await this.accountDbService.findOne({

@@ -12,19 +12,14 @@ export class I18nIdmsService {
     });
   }
 
-  handleSuccess(value: string, lang?: string, arg?: any, data?: any,extra_data?:any) {
+  handleSuccess(value: any, lang?: string, data?: any) {
     let responseMessage = {};
     responseMessage['status'] = 'success';
-    responseMessage['message'] = this.i18nService.t(`res.success.${value}`, {
+    responseMessage['message'] = this.i18nService.t(`res.success.${value?.actions}`, {
       lang: lang ? lang : 'en',
-      args: arg,
+      args: value,
     });
     responseMessage['data'] = data;
-    if(extra_data) {
-      Object.entries(extra_data).forEach(([key, value]) => {
-        responseMessage[key]=value;
-    });
-    }
     return responseMessage;
   }
 
@@ -41,6 +36,7 @@ export class I18nIdmsService {
       });
       responseMessage["code"] = value?.code;
       responseMessage['message'] = i18n_message ? i18n_message : '';
+      responseMessage['error'] = value?.error;
     }
     
     

@@ -1,5 +1,5 @@
 import { Account } from "src/common/entities/account.entity";
-import { RolePermission } from "src/common/entities/permission.entity";
+import { Permission } from "src/common/entities/permission.entity";
 import {
   Column,
   CreateDateColumn,
@@ -22,13 +22,19 @@ export class Role {
   @Column()
   gid_number: number;
 
-  @ManyToMany(() => RolePermission)
-  @JoinTable({
-    name: "role_permissions",
-    joinColumn: { name: "role_id", referencedColumnName: "id" },
-    inverseJoinColumn: { name: "permission_id", referencedColumnName: "id" },
+  @ManyToMany(() => Permission)
+  @JoinTable({ 
+    name: 'tbl_role_permissions',
+    joinColumn: {
+      name: 'role_id',
+      referencedColumnName: 'id',
+    },
+    inverseJoinColumn: {
+      name: 'permission_id',
+      referencedColumnName: 'id',
+    },
   })
-  permissions: RolePermission[];
+  permissions: Permission[];
 
   @CreateDateColumn()
   created_at: Date;
@@ -46,9 +52,9 @@ export class Role {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.role_name !== undefined) this.role_name = obj.role_name;
     if (obj.permissions !== undefined) this.permissions = obj.permissions;
+    if (obj.gid_number !== undefined) this.gid_number = obj.gid_number;
     if (obj.createdBy !== undefined) this.createdBy = obj.createdBy;
     if (obj.updatedBy !== undefined) this.updatedBy = obj.updatedBy;
-
     return this;
   }
 }

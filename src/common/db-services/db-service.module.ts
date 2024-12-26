@@ -7,24 +7,29 @@ import { Role } from "../entities/role.entity";
 import { RoleDbService } from "./role.db-service";
 import { Department } from "../entities/department.entity";
 import { DepartmentDbService } from "./department.db-service";
+import { PermissionDbService } from "./permission.db-service";
+import { Permission } from "../entities/permission.entity";
 @Module({
     imports: [
         TypeOrmModule.forFeature([
           Account,
           Role,
-          Department
+          Department,
+          Permission
         ])],
     providers: [
         I18nIdmsService,
         AccountDbService,
         RoleDbService,
-        DepartmentDbService
+        DepartmentDbService,
+        PermissionDbService
     ],
     exports: [
         I18nIdmsService,
         AccountDbService,
         RoleDbService,
-        DepartmentDbService
+        DepartmentDbService,
+        PermissionDbService
     ],
 })
 export class DbServicesModule { }

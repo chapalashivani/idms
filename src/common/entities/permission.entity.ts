@@ -8,13 +8,13 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-@Entity('tbl_role_permission')
-export class RolePermission {
+@Entity('tbl_permission')
+export class Permission {
   @PrimaryGeneratedColumn("uuid")
   id: string;
 
   @Column()
-  permissionName: string;
+  permission_name: string;
 
   @ManyToOne(() => Account, { onDelete: 'SET NULL' })
   createdBy: Account;
@@ -27,4 +27,13 @@ export class RolePermission {
 
   @UpdateDateColumn()
   updated_at: Date;
+
+  public bind(obj) {
+    if (obj.id !== undefined) this.id = obj.id;
+    if (obj.permission_name !== undefined) this.permission_name = obj.permission_name;
+    if (obj.createdBy !== undefined) this.createdBy = obj.createdBy;
+    if (obj.updatedBy !== undefined) this.updatedBy = obj.updatedBy;
+
+    return this;
+  }
 }

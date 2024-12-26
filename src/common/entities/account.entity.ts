@@ -64,8 +64,18 @@ export class Account {
   // @OneToMany(() => MailAudit, (mailAudit) => mailAudit.account)
   // mailAudits: MailAudit;
 
-  @ManyToMany(() => Department, (department) => department.accounts)
-  @JoinTable({ name: 'tbl_account_department' })
+  @ManyToMany(() => Department)
+  @JoinTable({ 
+    name: 'tbl_account_department',
+    joinColumn: {
+      name: 'account_id',
+      referencedColumnName: 'id',
+    },
+    inverseJoinColumn: {
+      name: 'department_id',
+      referencedColumnName: 'id',
+    },
+  })
   departments: Department[];
 
   @OneToMany(() => UserGroup, (userGroup) => userGroup.user)

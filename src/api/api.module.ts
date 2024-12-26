@@ -5,6 +5,9 @@ import { AuthModule } from "./auth/auth.module";
 import { OtpModule } from "./otp/otp.module";
 import { MailModule } from "./mail/mail.module";
 import { AccountModule } from "./account/account.module";
+import { DepartmentModule } from "./department/department.module";
+import { RoleModule } from "./role/role.module";
+import { PermissionModule } from "./permission/permission.module";
 
 @Module({
   imports: [
@@ -13,7 +16,10 @@ import { AccountModule } from "./account/account.module";
     I18nIdmsModule,
     MailModule,
     AuthModule,
-    AccountModule
+    AccountModule,
+    DepartmentModule,
+    RoleModule,
+    PermissionModule
   ],
   providers: [],
 })

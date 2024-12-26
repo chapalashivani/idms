@@ -106,7 +106,7 @@ export class AuthService {
                 is_active: false,
                 user_name: userName,
               });
-              await this.accountDbService.create(payload);
+              await this.accountDbService.save(payload);
               return;
             }
             const otp = await this.otpService.generateOtp(mail);

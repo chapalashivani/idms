@@ -21,16 +21,22 @@ export class Department {
   @ManyToOne(() => Account, { onDelete: 'SET NULL' })
   updatedBy: Account;
 
+  @ManyToOne(() => Account, { nullable: true })
+  @JoinColumn()
+  deleted_by: Account;
+
   @CreateDateColumn()
   created_at: Date;
 
   @UpdateDateColumn()
   updated_at: Date;
-  
-  @ManyToMany(() => Account, (account) => account.departments)
-  @JoinTable()
-  accounts: Account[];
 
+  @Column({ type: 'timestamp', nullable: true })
+  deleted_at: Date;
+
+  @Column({ type: 'boolean', default: true })
+  is_active: boolean;
+  
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.department_name !== undefined) this.department_name = obj.department_name;
@@ -38,7 +44,9 @@ export class Department {
     if (obj.department_description !== undefined) this.department_description = obj.department_description;
     if (obj.createdBy !== undefined) this.createdBy = obj.createdBy;
     if (obj.updatedBy !== undefined) this.updatedBy = obj.updatedBy;
-    // if (obj.userDepartments !== undefined) this.userDepartments = obj.userDepartments;
+    if (obj.deleted_by !== undefined) this.deleted_by = obj.deleted_by;
+    if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
+    if (obj.is_active !== undefined) this.is_active = obj.is_active;
     return this;
   }
 }
