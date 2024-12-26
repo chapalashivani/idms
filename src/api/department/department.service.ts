@@ -6,8 +6,8 @@ import {
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { DepartmentEntity } from "./entity/department.entity";
-import { AccountEntity } from "../account/entity/account.entity";
+import { Department } from "src/common/entities/department.entity";
+import { Account } from "src/common/entities/account.entity";
 import {
   DepartmentCreationDTO,
   DepartmentUpdateDTO,
@@ -23,14 +23,14 @@ import { PaginationDto } from "src/utility/pagination.dto";
 import { SearchInputDto } from "src/utility/search.input.dto";
 import { FilterMapper } from "src/utility/filter.mapper";
 import { PaginationResponse } from "src/utility/pagination.response";
+import { AccountDbService } from "src/common/db-services/account.db-service";
+import { DepartmentDbService } from "src/common/db-services/department.db-service";
 
 @Injectable()
 export class DepartmentService {
   constructor(
-    @InjectRepository(DepartmentEntity)
-    private readonly departmentRepository: Repository<DepartmentEntity>,
-    @InjectRepository(AccountEntity)
-    private readonly accountRepository: Repository<AccountEntity>,
+    private readonly departmentDbService: DepartmentDbService,
+    private readonly accountDbService: AccountDbService,
     private eventEmitter: EventEmitter2,
     private readonly i18n: I18nIdmsService
   ) {}
@@ -39,22 +39,19 @@ export class DepartmentService {
     departmentCreateDto: DepartmentCreationDTO
   ): Promise<any> {
     try {
-      const createdByUser = await this.accountRepository.findOneOrFail({
+      const createdByUser = await this.accountDbService.findOne({
         where: { id: 1 },
       });
 
-      const newDepartment = this.departmentRepository.create({
+      const createDepartment = await this.departmentDbService.create(new Department().bind({
         ...departmentCreateDto,
         createdBy: createdByUser,
-        accounts: await this.accountRepository.findByIds(
-          departmentCreateDto.userIds || []
-        ),
-      });
+        accounts: departmentCreateDto?.userIds.map((d) => {
+          return new Account().bind({ id: d});
+        }),
+      }));
 
-      const createdDepartment =
-        await this.departmentRepository.save(newDepartment);
-
-      const action = `A new department ${createdDepartment.department_name} created by ${createdByUser.account_name}`;
+      const action = `A new department ${createDepartment.department_name} created by ${createdByUser.account_name}`;
       this.eventEmitter.emit("event.data.audit", {
         action: action,
         account: createdByUser,
@@ -62,7 +59,7 @@ export class DepartmentService {
 
       return {
         message: this.i18n.getMessage("res.teamCreation", "en"),
-        data: plainToInstance(DepartmentCreationResponseDto, createdDepartment),
+        data: plainToInstance(DepartmentCreationResponseDto, createDepartment),
         statusCode: HttpStatus.OK,
       };
     } catch (error) {
@@ -70,92 +67,92 @@ export class DepartmentService {
     }
   }
 
-  private async updateDepartmentUsers(
-    department: DepartmentEntity,
-    userIds: number[]
-  ) {
-    const users = await this.accountRepository.findByIds(userIds);
-    department.accounts = users;
-    await this.departmentRepository.save(department);
-  }
+  // private async updateDepartmentUsers(
+  //   department: Department,
+  //   userIds: number[]
+  // ) {
+  //   const users = await this.accountRepository.findByIds(userIds);
+  //   department.accounts = users;
+  //   await this.departmentRepository.save(department);
+  // }
 
-  async findDepartmentById(department_id: number): Promise<DepartmentEntity> {
-    const department = await this.departmentRepository.findOne({
-      where: { id: department_id },
-      relations: ["accounts", "createdBy"],
-    });
-    if (!department) {
-      throw new NotFoundException(
-        this.i18n.getMessage("res.departmentNotFound", "en")
-      );
-    }
-    return department;
-  }
+  // async findDepartmentById(department_id: number): Promise<Department> {
+  //   const department = await this.departmentRepository.findOne({
+  //     where: { id: department_id },
+  //     relations: ["accounts", "createdBy"],
+  //   });
+  //   if (!department) {
+  //     throw new NotFoundException(
+  //       this.i18n.getMessage("res.departmentNotFound", "en")
+  //     );
+  //   }
+  //   return department;
+  // }
 
-  async getDepartment(department_id: number): Promise<any> {
-    const department = await this.findDepartmentById(department_id);
-    return {
-      message: this.i18n.getMessage("res.teamUpdate", "en"),
-      data: plainToInstance(DepartmentCreationResponseDto, department),
-      statusCode: HttpStatus.OK,
-    };
-  }
+  // async getDepartment(department_id: number): Promise<any> {
+  //   const department = await this.findDepartmentById(department_id);
+  //   return {
+  //     message: this.i18n.getMessage("res.teamUpdate", "en"),
+  //     data: plainToInstance(DepartmentCreationResponseDto, department),
+  //     statusCode: HttpStatus.OK,
+  //   };
+  // }
 
-  async editUserTeam(
-    departmentUpdateDTO: DepartmentUpdateDTO,
-    department_id: number
-  ): Promise<any> {
-    try {
-      const existingDepartment = await this.findDepartmentById(department_id);
-      if (!existingDepartment) {
-        throw new HttpException(
-          this.i18n.getMessage("res.departmentNotFound"),
-          HttpStatus.NOT_FOUND
-        );
-      }
+  // async editUserTeam(
+  //   departmentUpdateDTO: DepartmentUpdateDTO,
+  //   department_id: number
+  // ): Promise<any> {
+  //   try {
+  //     const existingDepartment = await this.findDepartmentById(department_id);
+  //     if (!existingDepartment) {
+  //       throw new HttpException(
+  //         this.i18n.getMessage("res.departmentNotFound"),
+  //         HttpStatus.NOT_FOUND
+  //       );
+  //     }
 
-      Object.assign(existingDepartment, {
-        department_name:
-          departmentUpdateDTO.department_name ??
-          existingDepartment.department_name,
-        department_description:
-          departmentUpdateDTO.department_description ??
-          existingDepartment.department_description,
-        code: departmentUpdateDTO.code ?? existingDepartment.code,
-      });
+  //     Object.assign(existingDepartment, {
+  //       department_name:
+  //         departmentUpdateDTO.department_name ??
+  //         existingDepartment.department_name,
+  //       department_description:
+  //         departmentUpdateDTO.department_description ??
+  //         existingDepartment.department_description,
+  //       code: departmentUpdateDTO.code ?? existingDepartment.code,
+  //     });
 
-      if (departmentUpdateDTO.userIds) {
-        await this.updateDepartmentUsers(
-          existingDepartment,
-          departmentUpdateDTO.userIds
-        );
-      }
+  //     if (departmentUpdateDTO.userIds) {
+  //       await this.updateDepartmentUsers(
+  //         existingDepartment,
+  //         departmentUpdateDTO.userIds
+  //       );
+  //     }
 
-      const updatedByUser = await this.accountRepository.findOneOrFail({
-        where: { id: 1 },
-      });
-      existingDepartment.updatedBy = updatedByUser;
+  //     const updatedByUser = await this.accountRepository.findOneOrFail({
+  //       where: { id: 1 },
+  //     });
+  //     existingDepartment.updatedBy = updatedByUser;
 
-      const updatedDepartment =
-        await this.departmentRepository.save(existingDepartment);
+  //     const updatedDepartment =
+  //       await this.departmentRepository.save(existingDepartment);
 
-      const responseData = {
-        ...updatedDepartment,
-        createdBy: updatedDepartment.createdBy,
-        users: updatedDepartment.accounts.map((account) =>
-          plainToInstance(UserResponseDto, account)
-        ),
-      };
+  //     const responseData = {
+  //       ...updatedDepartment,
+  //       createdBy: updatedDepartment.createdBy,
+  //       users: updatedDepartment.accounts.map((account) =>
+  //         plainToInstance(UserResponseDto, account)
+  //       ),
+  //     };
 
-      return {
-        message: this.i18n.getMessage("res.teamUpdate", "en"),
-        data: plainToInstance(DepartmentCreationResponseDto, responseData),
-        statusCode: HttpStatus.OK,
-      };
-    } catch (error) {
-      throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
-    }
-  }
+  //     return {
+  //       message: this.i18n.getMessage("res.teamUpdate", "en"),
+  //       data: plainToInstance(DepartmentCreationResponseDto, responseData),
+  //       statusCode: HttpStatus.OK,
+  //     };
+  //   } catch (error) {
+  //     throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
+  //   }
+  // }
 
   async listTeams(
     paginationDto: PaginationDto,
@@ -175,7 +172,7 @@ export class DepartmentService {
     };
 
     const [data, total] =
-      await this.departmentRepository.findAndCount(queryOptions);
+      await this.departmentDbService.findAndCount(queryOptions);
 
     const transformedData = plainToInstance(
       DepartmentCreationResponseDto,

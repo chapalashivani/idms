@@ -1,6 +1,6 @@
 import { Injectable, OnModuleInit } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { AuditLogEntity, MailAuditEntity } from "./entity/audit.entity";
+import { AuditLog, MailAudit } from "src/common/entities/audit.entity";
 import { Repository } from "typeorm";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import { promises } from "dns";
@@ -8,10 +8,10 @@ import { promises } from "dns";
 @Injectable()
 export class AuditService implements OnModuleInit {
   constructor(
-    @InjectRepository(AuditLogEntity)
-    private readonly auditRepository: Repository<AuditLogEntity>,
-    @InjectRepository(MailAuditEntity)
-    private readonly mailAuditRepository: Repository<MailAuditEntity>,
+    @InjectRepository(AuditLog)
+    private readonly auditRepository: Repository<AuditLog>,
+    @InjectRepository(MailAudit)
+    private readonly mailAuditRepository: Repository<MailAudit>,
     private eventEmitter: EventEmitter2
   ) {}
   onModuleInit(): any {
@@ -19,7 +19,7 @@ export class AuditService implements OnModuleInit {
     this.eventEmitter.on("event.data.mailAudit", this.mailAudit.bind(this));
   }
 
-  async create(data: AuditLogEntity): Promise<any> {
+  async create(data: AuditLog): Promise<any> {
     try {
       const audit = await this.auditRepository.create(data);
       await this.auditRepository.save(audit);
@@ -28,7 +28,7 @@ export class AuditService implements OnModuleInit {
     }
   }
 
-  async mailAudit(data: MailAuditEntity): Promise<any> {
+  async mailAudit(data: MailAudit): Promise<any> {
     try {
       const mailAudit = await this.mailAuditRepository.create(data);
       await this.mailAuditRepository.save(mailAudit);

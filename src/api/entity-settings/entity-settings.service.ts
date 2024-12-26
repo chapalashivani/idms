@@ -9,9 +9,9 @@ import {
   import { Repository } from "typeorm";
   import { I18nIdmsService } from "../i18n/i18nIdms.service";
   import { plainToInstance } from "class-transformer";
-import { EntitySettingsTable, InfoFields } from "./entity/entity-settings.entity";
+import { EntitySettingsTable, InfoFields } from "src/common/entities/entity-settings.entity";
 import { CreateEntityDto, updateCreateEntityDto} from "./dto/entity-settings.dto";
-import { EntityType } from './entity/entity-settings.entity';
+import { EntityType } from 'src/common/entities/entity-settings.entity';
 import { SearchInputDto } from "src/utility/search.input.dto";
 import { PaginationDto } from "src/utility/pagination.dto";
 import { FilterMapper } from "src/utility/filter.mapper";

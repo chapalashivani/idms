@@ -1,23 +1,23 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { FileInfoEntity, TempFileEntity } from "./entity/file.entity";
+import { FileInfo, TempFile } from "src/common/entities/file.entity";
 import {
-  FolderInfoEntity,
-  FolderStructureInfoEntity,
-  MasterFolderEntity,
-} from "src/api/folder/entity/folder.entity";
+  FolderInfo,
+  FolderStructureInfo,
+  MasterFolder,
+} from "src/common/entities/folder.entity";
 import { FileController } from "./file.controller";
 import { FileService } from "./file.service";
-import { FileNotesEntity } from "./entity/file.entity";
+import { FileNotes } from "src/common/entities/file.entity";
 import { MulterModule } from "@nestjs/platform-express";
 import { fileFilter } from "src/utility/file-upload.util";
 import { JwtService } from "@nestjs/jwt";
 import { AuthService } from "../auth/auth.service";
 import { OtpService } from "../otp/otp.service";
 import { MailService } from "../mail/mail.service";
-import { AccountEntity } from "../account/entity/account.entity";
+import { Account } from "src/common/entities/account.entity";
 import { I18nIdmsModule } from "../i18n/i18nIdms.module";
-import { FolderConfigEntity } from "../folder_config/entity/folder_config.entity";
+import { FolderConfig } from "src/common/entities/folder_config.entity";
 
 @Module({
   imports: [
@@ -28,14 +28,14 @@ import { FolderConfigEntity } from "../folder_config/entity/folder_config.entity
       fileFilter,
     }),
     TypeOrmModule.forFeature([
-      FileInfoEntity,
-      FolderInfoEntity,
-      FileNotesEntity,
-      AccountEntity,
-      FolderStructureInfoEntity,
-      MasterFolderEntity,
-      FolderConfigEntity,
-      TempFileEntity,
+      FileInfo,
+      FolderInfo,
+      FileNotes,
+      Account,
+      FolderStructureInfo,
+      MasterFolder,
+      FolderConfig,
+      TempFile,
     ]),
     I18nIdmsModule,
   ],

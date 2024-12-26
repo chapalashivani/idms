@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { RolePermissionEntity } from "./entity/permission.entity";
+import { RolePermission } from "src/common/entities/permission.entity";
 import { Repository } from "typeorm";
 import { PaginationDto } from "src/utility/pagination.dto";
 import { SearchInputDto } from "src/utility/search.input.dto";
@@ -12,8 +12,8 @@ import { PermissionResponseDto } from "./types/permissionResposne.type";
 @Injectable()
 export class PermissionService {
   constructor(
-    @InjectRepository(RolePermissionEntity)
-    private readonly rolePermissionRepository: Repository<RolePermissionEntity>
+    @InjectRepository(RolePermission)
+    private readonly rolePermissionRepository: Repository<RolePermission>
   ) {}
 
 	async listPermissions(paginationDto: PaginationDto, searchInputDto: SearchInputDto) {

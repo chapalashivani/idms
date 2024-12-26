@@ -18,7 +18,6 @@ import {
   Patch,
   BadRequestException,
 } from "@nestjs/common";
-import { ApiSecretGuard } from "src/api/auth/api-secret.guard";
 import { FolderService } from "./folder.service";
 import {
   CreateFolderDto,
@@ -34,16 +33,14 @@ import {
   CreateSubClaimFolderDto,
   updateFolderStructureInfoDTO,
 } from "./dto/folder.dto";
-import { FolderStructureInfoEntity } from "./entity/folder.entity";
-import { JwtAuthGuard } from "src/api/auth/jwt-auth.guard";
+import { FolderStructureInfo } from "src/common/entities/folder.entity";
 import { DeleteNoteDto } from "src/api/file/dto/file.dto";
-import { PermissionsGuard } from "../auth/permissions.guard";
-import { Permissions } from "../auth/permissions.decorator";
 import { Response } from "express";
 import { PaginationDto } from "src/utility/pagination.dto";
 import { SearchInputDto } from "src/utility/search.input.dto";
 import { CreateClaimDto } from "./dto/claimCreation.dto";
-
+import { JwtAuthGuard } from "src/guard/jwt-auth.guard";
+import { Permissions } from "src/guard/permissions.decorator";
 // @UseGuards(ApiSecretGuard, JwtAuthGuard)
 @Controller("folder")
 export class FolderController {

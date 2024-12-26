@@ -1,5 +1,5 @@
 import { IsNotEmpty, IsString, ValidateIf, IsEnum, IsArray, ValidateNested, IsNumber } from 'class-validator';
-import { EntityType,FieldType } from '../entity/entity-settings.entity';
+import { EntityType,FieldType } from 'src/common/entities/entity-settings.entity';
 import { Type } from 'class-transformer';
 import { Optional } from '@nestjs/common';
 

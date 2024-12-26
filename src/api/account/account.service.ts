@@ -4,9 +4,9 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { AccountEntity } from "./entity/account.entity";
+import { Account } from "src/common/entities/account.entity";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
+import { In, Repository } from "typeorm";
 import {
   AccountDetailsDTO,
   CreateAccountDto,
@@ -18,8 +18,7 @@ import {
 import { I18nIdmsService } from "../i18n/i18nIdms.service";
 import { plainToInstance } from "class-transformer";
 import { AccountResponseDto } from "./types/accountResponse.type";
-import { RoleEntity } from "../role/entity/role.entity";
-import { DepartmentEntity } from "../department/entity/department.entity";
+import { Department } from "src/common/entities/department.entity";
 import { PaginationDto } from "src/utility/pagination.dto";
 import { SearchInputDto } from "src/utility/search.input.dto";
 import { FilterMapper } from "src/utility/filter.mapper";
@@ -29,16 +28,16 @@ import { generateRandomPassword } from "src/utility/RandomPassword.util";
 import { MailService } from "../mail/mail.service";
 import { OtpService } from "../otp/otp.service";
 import { hash } from "bcrypt";
+import { AccountDbService } from "src/common/db-services/account.db-service";
+import { RoleDbService } from "src/common/db-services/role.db-service";
+import { DepartmentDbService } from "src/common/db-services/department.db-service";
 
 @Injectable()
 export class AccountService {
   constructor(
-    @InjectRepository(AccountEntity)
-    private readonly accountRepository: Repository<AccountEntity>,
-    @InjectRepository(RoleEntity)
-    private readonly roleRepository: Repository<RoleEntity>,
-    @InjectRepository(DepartmentEntity)
-    private readonly departmentRepository: Repository<DepartmentEntity>,
+    private readonly accountDbService: AccountDbService,
+    private readonly roleDbService:RoleDbService,
+    private readonly departmentDbService:DepartmentDbService,
     private readonly i18n: I18nIdmsService,
     // private ldapService: LdapService,
     private mailService: MailService,
@@ -47,32 +46,34 @@ export class AccountService {
 
   async addAccount(accountDetailsDTO: AccountDetailsDTO): Promise<any> {
     try {
-      const role = await this.roleRepository.findOne({
+      const role = await this.roleDbService.findOne({
         where: { id: accountDetailsDTO.roleId },
       });
       if (!role) {
         throw new NotFoundException("Role not found");
       }
-      const department = await this.departmentRepository.findOne({
+      const department = await this.departmentDbService.findOne({
         where: { id: accountDetailsDTO.departmentId },
       });
+      if (!department) {
+        throw new NotFoundException("Department not found");
+      } 
       const user_name = await this.generateUniqueUsername(
         accountDetailsDTO.account_name
       );
       const randomPassword = generateRandomPassword(8);
       const password = await hash(randomPassword, 10);
-      const newAccount = this.accountRepository.create({
+      const newAccount = this.accountDbService.create(new Account().bind({
         ...accountDetailsDTO,
         role,
         user_name,
         status: accountDetailsDTO.status ? "active" : "inactive",
-      });
-      if (department) {
-        newAccount.departments = [department];
-      } else {
-        throw new NotFoundException("Department not found");
-      }
-      const createdAccount = await this.accountRepository.save(newAccount);
+        departments:department.map((d) => {
+          return new Department().bind({ id: d?.id });
+        })
+      }));
+      
+      // const createdAccount = await this.accountDbService.create(newAccount);
       // await this.ldapService.createUserWithRole(
       //   createdAccount.user_name,
       //   role.role_name,
@@ -80,10 +81,10 @@ export class AccountService {
       //   createdAccount.email,
       //   randomPassword
       // );
-      await this.mailService.generatePassword(createdAccount, randomPassword);
+      await this.mailService.generatePassword(newAccount, randomPassword);
       return {
         message: this.i18n.getMessage("res.accountCreation", "en"),
-        data: plainToInstance(AccountResponseDto, createdAccount),
+        data: plainToInstance(AccountResponseDto, newAccount),
         statusCode: HttpStatus.OK,
       };
     } catch (error) {
@@ -96,7 +97,7 @@ export class AccountService {
     editAccountDTO: EditAccountDTO
   ): Promise<any> {
     try {
-      const account = await this.accountRepository.findOne({
+      const account = await this.accountDbService.findOne({
         where: { id: accountId },
         relations: ["role", "departments"],
       });
@@ -122,20 +123,20 @@ export class AccountService {
       const previousRole = account.role;
 
       if (editAccountDTO.roleId) {
-        const role = await this.roleRepository.findOne({
+        const role = await this.roleDbService.findOne({
           where: { id: editAccountDTO.roleId },
         });
         account.role = role;
       }
-
+      
       if (editAccountDTO.departmentIds) {
-        const departments = await this.departmentRepository.findByIds(
-          editAccountDTO.departmentIds
-        );
+        const departments = await this.departmentDbService.find({
+          where: { id: In(editAccountDTO.departmentIds) },
+        });
         account.departments = departments;
       }
 
-      await this.accountRepository.save(account);
+      await this.accountDbService.create(account);
       return {
         message: this.i18n.getMessage("res.accountEdit", "en"),
         data: plainToInstance(AccountResponseDto, account),
@@ -148,7 +149,7 @@ export class AccountService {
 
   async getAccount(accountId: number): Promise<any> {
     try {
-      const account = await this.accountRepository.findOneOrFail({
+      const account = await this.accountDbService.findOne({
         where: { id: accountId },
         relations: ["role", "departments"],
       });
@@ -185,7 +186,7 @@ export class AccountService {
     };
 
     const [data, total] =
-      await this.accountRepository.findAndCount(queryOptions);
+      await this.accountDbService.findAndCount(queryOptions);
 
     const transformedData = plainToInstance(AccountResponseDto, data, {
       excludeExtraneousValues: true,
@@ -196,7 +197,7 @@ export class AccountService {
 
   async forGotPassword(forgotPasswordDto: ForgotPasswordDto): Promise<any> {
     try {
-      const account = await this.accountRepository.findOne({
+      const account = await this.accountDbService.findOne({
         where: { email: forgotPasswordDto.email },
       });
       if (!account) {
@@ -217,11 +218,11 @@ export class AccountService {
 
   async setPassword(account_id: number, setPasswordDto: SetPasswordDto) {
     try {
-      const account = await this.accountRepository.findOne({
+      const account = await this.accountDbService.findOne({
         where: { id: account_id },
       });
       if (account) {
-        const saved_account = await this.accountRepository.save(account);
+        const saved_account = await this.accountDbService.create(account);
         return {
           message: this.i18n.getMessage("res.passwordUpdate", "en"),
           data: plainToInstance(AccountResponseDto, saved_account),
@@ -238,11 +239,11 @@ export class AccountService {
   }
 
   async create(data) {
-    return await this.accountRepository.save(data);
+    return await this.accountDbService.create(data);
   }
 
   async getUserByUsername(name: string) {
-    return await this.accountRepository.findOne({
+    return await this.accountDbService.findOne({
       where: { account_name: name },
     });
   }
@@ -267,13 +268,13 @@ export class AccountService {
   }
 
   private async usernameExists(username: string): Promise<boolean> {
-    const account = await this.accountRepository.findOne({
+    const account = await this.accountDbService.findOne({
       where: { account_name: username },
     });
     return !!account;
   }
 
-  async findAccountByEmail(email: string): Promise<AccountEntity> {
-    return await this.accountRepository.findOne({ where: { email: email } });
+  async findAccountByEmail(email: string): Promise<Account> {
+    return await this.accountDbService.findOne({ where: { email: email } });
   }
 }

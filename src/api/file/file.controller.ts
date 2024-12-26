@@ -18,7 +18,6 @@ import {
   UseGuards,
   UseInterceptors,
 } from "@nestjs/common";
-import { ApiSecretGuard } from "src/api/auth/api-secret.guard";
 import { FileService } from "./file.service";
 import { FileInterceptor } from "@nestjs/platform-express";
 import {
@@ -30,10 +29,10 @@ import {
   EditNotesDto,
   DownloadFile,
 } from "./dto/file.dto";
-import { FileInfoEntity } from "./entity/file.entity";
+import { FileInfo } from "src/common/entities/file.entity";
 import { Response } from "express";
 
-// @UseGuards(ApiSecretGuard)
+
 @Controller("files")
 export class FileController {
   constructor(private readonly fileService: FileService) {}
@@ -51,7 +50,7 @@ export class FileController {
         throw new HttpException("File not uploaded", HttpStatus.BAD_REQUEST);
       }
 
-      const savedFile: FileInfoEntity = await this.fileService.uploadFile(
+      const savedFile: FileInfo = await this.fileService.uploadFile(
         createFileDto,
         file.buffer
       );
@@ -63,7 +62,7 @@ export class FileController {
   }
 
   @Get("get")
-  async getFileById(@Query("id") fileId: number): Promise<FileInfoEntity> {
+  async getFileById(@Query("id") fileId: number): Promise<FileInfo> {
     return await this.fileService.findFileById(fileId);
   }
 

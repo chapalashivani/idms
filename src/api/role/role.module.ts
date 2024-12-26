@@ -1,20 +1,20 @@
 import { Module } from "@nestjs/common";
 import { RoleService } from "./role.service";
 import { RoleController } from "./role.controller";
-import { RoleEntity } from "./entity/role.entity";
+import { Role } from "src/common/entities/role.entity";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { I18nIdmsModule } from "../i18n/i18nIdms.module";
 // import { LdapService } from "../ldap/ldap.service";
 import { OtpService } from "../otp/otp.service";
-import { RolePermissionEntity } from "../permission/entity/permission.entity";
+import { RolePermission } from "src/common/entities/permission.entity";
 import { MailService } from "../mail/mail.service";
-import { AccountEntity } from "../account/entity/account.entity";
+import { Account } from "src/common/entities/account.entity";
 import { AuthService } from "../auth/auth.service";
 import { JwtService } from "@nestjs/jwt";
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([RoleEntity, RolePermissionEntity, AccountEntity]),
+    TypeOrmModule.forFeature([Role, RolePermission, Account]),
     I18nIdmsModule,
   ],
   controllers: [RoleController],

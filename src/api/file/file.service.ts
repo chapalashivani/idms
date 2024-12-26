@@ -8,20 +8,20 @@ import {
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { InjectRepository } from "@nestjs/typeorm";
-import { FileInfoEntity, TempFileEntity } from "./entity/file.entity";
+import { FileInfo, TempFile } from "src/common/entities/file.entity";
 import { Repository } from "typeorm";
 import {
-  FolderInfoEntity,
-  FolderStructureInfoEntity,
-  MasterFolderEntity,
-} from "src/api/folder/entity/folder.entity";
+  FolderInfo,
+  FolderStructureInfo,
+  MasterFolder,
+} from "src/common/entities/folder.entity";
 import { CreateFileDto, DownloadFile, UpdateFileDto } from "./dto/file.dto";
 import * as path from "path";
 import * as fs from "fs";
-import { FileNotesEntity } from "./entity/file.entity";
+import { FileNotes } from "src/common/entities/file.entity";
 import { PDFDocument } from "pdf-lib";
 import * as mkdirp from "mkdirp";
-import { FolderConfigEntity } from "../folder_config/entity/folder_config.entity";
+import { FolderConfig } from "src/common/entities/folder_config.entity";
 import { v4 as uuidv4 } from "uuid";
 
 @Injectable()
@@ -37,20 +37,20 @@ export class FileService {
 
   constructor(
     private readonly configService: ConfigService,
-    @InjectRepository(FileInfoEntity)
-    private readonly fileInfoRepository: Repository<FileInfoEntity>,
-    @InjectRepository(FolderInfoEntity)
-    private readonly folderInfoRepository: Repository<FolderInfoEntity>,
-    @InjectRepository(FileNotesEntity)
-    private readonly noteRepository: Repository<FileNotesEntity>,
-    @InjectRepository(FolderStructureInfoEntity)
-    private readonly folderStructureInfoRepository: Repository<FolderStructureInfoEntity>,
-    @InjectRepository(MasterFolderEntity)
-    private readonly masterFolderRepository: Repository<MasterFolderEntity>,
-    @InjectRepository(FolderConfigEntity)
-    private readonly folderConfigRepository: Repository<FolderConfigEntity>,
-    @InjectRepository(TempFileEntity)
-    private readonly tempFileRepository: Repository<TempFileEntity>
+    @InjectRepository(FileInfo)
+    private readonly fileInfoRepository: Repository<FileInfo>,
+    @InjectRepository(FolderInfo)
+    private readonly folderInfoRepository: Repository<FolderInfo>,
+    @InjectRepository(FileNotes)
+    private readonly noteRepository: Repository<FileNotes>,
+    @InjectRepository(FolderStructureInfo)
+    private readonly folderStructureInfoRepository: Repository<FolderStructureInfo>,
+    @InjectRepository(MasterFolder)
+    private readonly masterFolderRepository: Repository<MasterFolder>,
+    @InjectRepository(FolderConfig)
+    private readonly folderConfigRepository: Repository<FolderConfig>,
+    @InjectRepository(TempFile)
+    private readonly tempFileRepository: Repository<TempFile>
   ) {
     this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");
   }
@@ -77,7 +77,7 @@ export class FileService {
   async uploadFile(
     createFileDto: CreateFileDto,
     fileBuffer: Buffer
-  ): Promise<FileInfoEntity> {
+  ): Promise<FileInfo> {
     try {
       const {
         file_name,
@@ -108,7 +108,7 @@ export class FileService {
 
       const numericId = parseInt(uniqueId.replace(/-/g, ""), 16);
     
-      const newFile = new FileInfoEntity();
+      const newFile = new FileInfo();
       newFile.file_id=numericId
       newFile.file_name = file_name;
       newFile.parent_folder = parentFolder;
@@ -141,7 +141,7 @@ export class FileService {
     }
   }
 
-  async findFileById(file_id: number): Promise<FileInfoEntity> {
+  async findFileById(file_id: number): Promise<FileInfo> {
     const file = await this.fileInfoRepository.findOne({
       where: { file_id },
       relations: ["parentFolder"],
@@ -155,7 +155,7 @@ export class FileService {
   async updateFile(
     fileId: number,
     updateFileDto: UpdateFileDto
-  ): Promise<FileInfoEntity> {
+  ): Promise<FileInfo> {
     const file = await this.findFileById(fileId);
     if (!file) {
       throw new NotFoundException("File not found");

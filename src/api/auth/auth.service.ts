@@ -7,7 +7,7 @@ import {
 import { InjectRepository } from "@nestjs/typeorm";
 import * as ldap from "ldapjs";
 import { promisify } from "util";
-import { AccountEntity } from "../account/entity/account.entity";
+import { Account } from "src/common/entities/account.entity";
 import { Repository } from "typeorm";
 import { AccountService } from "../account/account.service";
 import { OtpService } from "../otp/otp.service";
@@ -17,12 +17,12 @@ import { AccountResponseDto } from "../account/types/accountResponse.type";
 import { VerifyOtpDto } from "../account/dto/account.dto";
 import { I18nIdmsService } from "../i18n/i18nIdms.service";
 import { JwtService } from "@nestjs/jwt";
+import { AccountDbService } from "src/common/db-services/account.db-service";
 
 @Injectable()
 export class AuthService {
   constructor(
-    @InjectRepository(AccountEntity)
-    private readonly accountRepository: Repository<AccountEntity>,
+    private readonly accountDbService: AccountDbService,
     private otpService: OtpService,
     private mailService: MailService,
     private readonly i18n: I18nIdmsService,
@@ -84,20 +84,20 @@ export class AuthService {
           const { sAMAccountName, mail } = userDetails;
 
           try {
-            const userData: AccountEntity =
-              await this.accountRepository.findOne({
+            const userData: Account =
+              await this.accountDbService.findOne({
                 where: { user_name: sAMAccountName },
               });
 
             if (!userData) {
-              const payload = new AccountEntity().bind({
+              const payload = new Account().bind({
                 account_name: sAMAccountName,
                 email: mail,
                 client: client,
                 status: "inactive",
                 user_name: userName,
               });
-              await this.accountRepository.save(payload);
+              await this.accountDbService.create(payload);
               // reject(
               //   new NotFoundException(
               //     "User is not activated. Please check with Admin"
@@ -145,7 +145,7 @@ export class AuthService {
     try {
       const { email, otp } = verifyOtpDto;
       const isValidOtp = await this.otpService.validateOtp(email, otp);
-      const account = await this.accountRepository.findOne({
+      const account = await this.accountDbService.findOne({
         where: { email: email },
         relations: ["role"],
       });
@@ -199,7 +199,7 @@ export class AuthService {
 
   async checkUserStatus(valid) {
     try {
-      const account = await this.accountRepository.findOne({
+      const account = await this.accountDbService.findOne({
         where: { email: valid.email },
         relations: ["role", "role.permissions"],
       });

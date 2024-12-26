@@ -8,21 +8,21 @@ import { I18nIdmsModule } from "../i18n/i18nIdms.module";
 import { ConfiggModule } from "../config/config.module";
 
 
-@Module({
-  imports: [
-    ConfiggModule,
-    MongooseModule.forRootAsync({
-        useFactory: async (configService: ConfigService) => ({
-          uri: `mongodb://${configService.get<string>('MongoDB_host')}:${configService.get<string>('Port')}/${configService.get<string>('Db')}`,
-        }),
-        inject: [ConfigService],
-      }),
-      I18nIdmsModule,
-  ],
-  controllers: [MongodbDataController],
-  providers: [MongodbDataService],
-  exports: [MongodbDataModule],
-})
+// @Module({
+//   imports: [
+//     ConfiggModule,
+//     MongooseModule.forRootAsync({
+//         useFactory: async (configService: ConfigService) => ({
+//           uri: `mongodb://${configService.get<string>('MongoDB_host')}:${configService.get<string>('Port')}/${configService.get<string>('Db')}`,
+//         }),
+//         inject: [ConfigService],
+//       }),
+//       I18nIdmsModule,
+//   ],
+//   controllers: [MongodbDataController],
+//   providers: [MongodbDataService],
+//   exports: [MongodbDataModule],
+// })
 
 export class MongodbDataModule {}
 

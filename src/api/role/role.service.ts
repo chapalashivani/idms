@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { RoleEntity } from "./entity/role.entity";
+import { Role } from "src/common/entities/role.entity";
 import { Repository } from "typeorm";
 import { RoleDetailsDTO, RoleEditDTO } from "./dto/role.dto";
 import { I18nIdmsService } from "../i18n/i18nIdms.service";
@@ -16,17 +16,17 @@ import { SearchInputDto } from "src/utility/search.input.dto";
 import { FilterMapper } from "src/utility/filter.mapper";
 import { PaginationResponse } from "src/utility/pagination.response";
 // import { LdapService } from "../ldap/ldap.service";
-import { RolePermissionEntity } from "../permission/entity/permission.entity";
+import { RolePermission } from "src/common/entities/permission.entity";
 
 @Injectable()
 export class RoleService {
   constructor(
-    @InjectRepository(RoleEntity)
-    private readonly roleRepository: Repository<RoleEntity>,
+    @InjectRepository(Role)
+    private readonly roleRepository: Repository<Role>,
     private readonly i18n: I18nIdmsService,
     // private ldapService: LdapService,
-    @InjectRepository(RolePermissionEntity)
-    private readonly rolePermissionRepository: Repository<RolePermissionEntity>
+    @InjectRepository(RolePermission)
+    private readonly rolePermissionRepository: Repository<RolePermission>
   ) {}
 
   async addRole(roleCreationDto: RoleDetailsDTO): Promise<any> {
@@ -57,7 +57,7 @@ export class RoleService {
     }
   }
 
-  async findOne(id: number): Promise<RoleEntity> {
+  async findOne(id: number): Promise<Role> {
     const role = await this.roleRepository.findOne({ where: { id: id } });
     if (!role) {
       throw new NotFoundException(

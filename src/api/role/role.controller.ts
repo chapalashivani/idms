@@ -12,9 +12,9 @@ import { RoleService } from "./role.service";
 import { RoleDetailsDTO, RoleEditDTO } from "./dto/role.dto";
 import { PaginationDto } from "src/utility/pagination.dto";
 import { SearchInputDto } from "src/utility/search.input.dto";
-import { JwtAuthGuard } from "../auth/jwt-auth.guard";
-import { PermissionsGuard } from "../auth/permissions.guard";
-import { Permissions } from "../auth/permissions.decorator";
+import { JwtAuthGuard } from "src/guard/jwt-auth.guard";
+import { PermissionsGuard } from "src/guard/permissions.guard";
+import { Permissions } from "src/guard/permissions.decorator";
 
 @UseGuards(JwtAuthGuard, PermissionsGuard)
 @Controller("roles")

@@ -9,12 +9,12 @@ import {
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import {
-  FolderFaceSheetEntity,
-  FolderInfoEntity,
-  FolderNotesEntity,
-  FolderStructureInfoEntity,
-  MasterFolderEntity,
-} from "./entity/folder.entity";
+  FolderFaceSheet,
+  FolderInfo,
+  FolderNotes,
+  FolderStructureInfo,
+  MasterFolder,
+} from "src/common/entities/folder.entity";
 import { IsNull, Like, Repository } from "typeorm";
 import {
   CreateFolderDto,
@@ -47,16 +47,16 @@ export class FolderService {
   private readonly basePath: string;
 
   constructor(
-    @InjectRepository(FolderStructureInfoEntity)
-    private readonly folderStructureInfoRepository: Repository<FolderStructureInfoEntity>,
-    @InjectRepository(FolderInfoEntity)
-    private readonly folderInfoRepository: Repository<FolderInfoEntity>,
-    @InjectRepository(FolderNotesEntity)
-    private readonly noteRepository: Repository<FolderNotesEntity>,
-    @InjectRepository(FolderFaceSheetEntity)
-    private readonly folderFaceSheetRepository: Repository<FolderFaceSheetEntity>,
-    @InjectRepository(MasterFolderEntity)
-    private readonly masterFolderRepository: Repository<MasterFolderEntity>,
+    @InjectRepository(FolderStructureInfo)
+    private readonly folderStructureInfoRepository: Repository<FolderStructureInfo>,
+    @InjectRepository(FolderInfo)
+    private readonly folderInfoRepository: Repository<FolderInfo>,
+    @InjectRepository(FolderNotes)
+    private readonly noteRepository: Repository<FolderNotes>,
+    @InjectRepository(FolderFaceSheet)
+    private readonly folderFaceSheetRepository: Repository<FolderFaceSheet>,
+    @InjectRepository(MasterFolder)
+    private readonly masterFolderRepository: Repository<MasterFolder>,
     private readonly configService: ConfigService,
     private readonly i18n: I18nIdmsService
   ) {
@@ -141,7 +141,7 @@ export class FolderService {
     version: string,
     department: string,
     rootFolderName: string
-  ): Promise<FolderStructureInfoEntity> {
+  ): Promise<FolderStructureInfo> {
     const existingFolder = await this.folderStructureInfoRepository.findOne({
       where: { version },
     });
@@ -161,11 +161,11 @@ export class FolderService {
     return this.folderStructureInfoRepository.save(newFolder);
   }
 
-  async getFolderStructureDetails(): Promise<FolderStructureInfoEntity[]> {
+  async getFolderStructureDetails(): Promise<FolderStructureInfo[]> {
     return this.folderStructureInfoRepository.find();
   }
 
-  async getFolderById(id: number): Promise<FolderStructureInfoEntity> {
+  async getFolderById(id: number): Promise<FolderStructureInfo> {
     const folderTreeData = await this.folderStructureInfoRepository.findOne({
       where: { id },
     });
@@ -176,7 +176,7 @@ export class FolderService {
     return folderTreeData;
   }
 
-  async createFolder(createFolderDto: any): Promise<FolderInfoEntity> {
+  async createFolder(createFolderDto: any): Promise<FolderInfo> {
     console.log("hi");
     const { folderName, parentId, folderType, claimNumber } = createFolderDto;
 
@@ -573,7 +573,7 @@ export class FolderService {
     return folderTree;
   }
 
-  private async buildFolderTree(folder: FolderInfoEntity): Promise<any> {
+  private async buildFolderTree(folder: FolderInfo): Promise<any> {
     // fetch child folders of the current folder
     const childFolders = await this.folderInfoRepository.find({
       where: { parentId: folder.folderId },
@@ -1142,7 +1142,7 @@ export class FolderService {
   }
 
   private async generateFolderTreeStructure(
-    folder: FolderInfoEntity,
+    folder: FolderInfo,
     file: boolean,
     level: number,
     currentLevel = 0

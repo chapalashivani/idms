@@ -1,5 +1,5 @@
 import { Controller, UseGuards } from '@nestjs/common';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { JwtAuthGuard } from "src/guard/jwt-auth.guard";
 
 // @UseGuards(JwtAuthGuard)
 @Controller('audit')

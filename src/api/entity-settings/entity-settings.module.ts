@@ -3,8 +3,8 @@ import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 
 import { I18nIdmsModule } from "../i18n/i18nIdms.module";
-import { EntitySettingsTable } from "./entity/entity-settings.entity";
-import { InfoFields } from "./entity/entity-settings.entity";
+import { EntitySettingsTable } from "src/common/entities/entity-settings.entity";
+import { InfoFields } from "src/common/entities/entity-settings.entity";
 import { EntitySettingsService } from "./entity-settings.service";
 import { CreateSettings } from "./entity-settings.controller";
 import { forwardRef } from "@nestjs/common";

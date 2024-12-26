@@ -2,7 +2,7 @@ import { Body, Controller, Post, Query, UseGuards } from "@nestjs/common";
 import { PermissionService } from "./permission.service";
 import { PaginationDto } from "src/utility/pagination.dto";
 import { SearchInputDto } from "src/utility/search.input.dto";
-import { JwtAuthGuard } from "../auth/jwt-auth.guard";
+import { JwtAuthGuard } from "src/guard/jwt-auth.guard";
 
 // @UseGuards(JwtAuthGuard)
 @Controller("permissions")
