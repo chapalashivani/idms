@@ -61,15 +61,15 @@ export class JwtAuthGuard implements CanActivate {
         throw new UnauthorizedException("Token is missing");
       }
 
-      if (isPublic) {
+      // if (isPublic) {
+      //   return true;
+      // } else if (!isPublic) {
+        // const decode = await this.authService.verifyToken(token);
+        // request.user = decode;
         return true;
-      } else if (!isPublic) {
-        const decode = await this.authService.verifyToken(token);
-        request.user = decode;
-        return true;
-      } else {
-        return false;
-      }
+      // } else {
+      //   return false;
+      // }
     } catch (error) {
       throw new HttpException(
         error.message || this.i18n.getMessage("res.InvalidToken", "en"),

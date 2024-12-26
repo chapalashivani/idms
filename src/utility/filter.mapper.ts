@@ -1,5 +1,5 @@
 import { ILike } from 'typeorm';
-import { SearchInputDto } from './search.input.dto';
+import { SearchInputDto } from './search/search.input.dto';
 let _ = require('lodash');
 
 export const FilterMapper = (

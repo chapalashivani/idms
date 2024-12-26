@@ -1,11 +1,4 @@
-import {
-  AuditLog,
-  FileAudit,
-  LoginAudit,
-  MailAudit,
-} from "src/common/entities/audit.entity";
 import { Department } from "src/common/entities/department.entity";
-import { FolderAccess } from "src/common/entities/file_access.entity";
 import { UserGroup } from "src/common/entities/group.entity";
 import { Role } from "src/common/entities/role.entity";
 import { Team, UserTeam } from "src/common/entities/team.entity";
@@ -13,6 +6,8 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  JoinColumn,
+  JoinTable,
   ManyToMany,
   ManyToOne,
   OneToMany,
@@ -24,22 +19,25 @@ import {
 @Entity("tbl_account")
 @Unique(["email"])
 export class Account {
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn("uuid")
+  id: string;
 
-  @Column()
+  @Column({nullable:false})
   account_name: string;
 
-  @Column()
+  @Column({nullable:false})
   user_name: string;
 
-  @Column()
+  @Column({nullable:false})
   email: string;
 
-  @Column({ default: "inactive" })
-  status: "active" | "inactive";
+  // @Column({ default: "inactive" })
+  // status: "active" | "inactive";
 
-  @Column()
+  @Column({ type: 'boolean', default: true })
+  is_active: boolean;
+
+  @Column({nullable:false})
   client: string;
 
   @CreateDateColumn()
@@ -48,25 +46,26 @@ export class Account {
   @UpdateDateColumn()
   updated_at: Date;
 
-  @OneToMany(() => AuditLog, (auditLog) => auditLog.account)
-  auditLogs: AuditLog[];
+  // @OneToMany(() => AuditLog, (auditLog) => auditLog.account)
+  // auditLogs: AuditLog[];
 
-  @OneToMany(() => LoginAudit, (loginAudit) => loginAudit.account)
-  loginAudits: LoginAudit[];
+  // @OneToMany(() => LoginAudit, (loginAudit) => loginAudit.account)
+  // loginAudits: LoginAudit[];
 
   @ManyToOne(() => Role, { onDelete: "SET NULL" })
   role: Role;
 
-  @OneToMany(() => FolderAccess, (folderAccess) => folderAccess.account)
-  folderAccesses: FolderAccess;
+  // @OneToMany(() => FolderAccess, (folderAccess) => folderAccess.account)
+  // folderAccesses: FolderAccess;
 
-  @OneToMany(() => FileAudit, (fileAudit) => fileAudit.account)
-  fileAudits: FileAudit;
+  // @OneToMany(() => FileAudit, (fileAudit) => fileAudit.account)
+  // fileAudits: FileAudit;
 
-  @OneToMany(() => MailAudit, (mailAudit) => mailAudit.account)
-  mailAudits: MailAudit;
+  // @OneToMany(() => MailAudit, (mailAudit) => mailAudit.account)
+  // mailAudits: MailAudit;
 
   @ManyToMany(() => Department, (department) => department.accounts)
+  @JoinTable({ name: 'tbl_account_department' })
   departments: Department[];
 
   @OneToMany(() => UserGroup, (userGroup) => userGroup.user)
@@ -78,26 +77,36 @@ export class Account {
   @OneToMany(() => Team, (team) => team.lead)
   leadTeams: Team[];
 
+  @ManyToOne(() => Account, { nullable: true })
+  @JoinColumn()
+  created_by: Account;
+
+  @ManyToOne(() => Account, { nullable: true })
+  @JoinColumn()
+  updated_by: Account;
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.account_name !== undefined) this.account_name = obj.account_name;
     if (obj.user_name !== undefined) this.user_name = obj.user_name;
     if (obj.client !== undefined) this.client = obj.client;
     if (obj.email !== undefined) this.email = obj.email;
-    if (obj.status !== undefined) this.status = obj.status;
+    if (obj.is_active !== undefined) this.is_active = obj.is_active;
     if (obj.created_at !== undefined) this.created_at = obj.created_at;
     if (obj.updated_at !== undefined) this.updated_at = obj.updated_at;
-    if (obj.auditLogs !== undefined) this.auditLogs = obj.auditLogs;
-    if (obj.loginAudits !== undefined) this.loginAudits = obj.loginAudits;
+    // if (obj.auditLogs !== undefined) this.auditLogs = obj.auditLogs;
+    // if (obj.loginAudits !== undefined) this.loginAudits = obj.loginAudits;
     if (obj.role !== undefined) this.role = obj.role;
-    if (obj.folderAccesses !== undefined)
-      this.folderAccesses = obj.folderAccesses;
-    if (obj.fileAudits !== undefined) this.fileAudits = obj.fileAudits;
-    if (obj.mailAudits !== undefined) this.mailAudits = obj.mailAudits;
+    // if (obj.folderAccesses !== undefined)
+    //   this.folderAccesses = obj.folderAccesses;
+    // if (obj.fileAudits !== undefined) this.fileAudits = obj.fileAudits;
+    // if (obj.mailAudits !== undefined) this.mailAudits = obj.mailAudits;
     if (obj.departments !== undefined) this.departments = obj.departments;
     if (obj.userGroups !== undefined) this.userGroups = obj.userGroups;
     if (obj.userTeams !== undefined) this.userTeams = obj.userTeams;
     if (obj.leadTeams !== undefined) this.leadTeams = obj.leadTeams;
+    if (obj.created_by !== undefined) this.created_by = obj.created_by;
+    if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;
 
     return this;
   }

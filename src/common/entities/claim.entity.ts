@@ -4,8 +4,8 @@ import { Column, CreateDateColumn, Entity, ManyToOne, PrimaryGeneratedColumn, Up
 
 @Entity('tbl_claim_info')
 export class ClaimInfo {
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn("uuid")
+  id: string;
 
   @Column()
   claim_number: number;
@@ -32,9 +32,9 @@ export class ClaimInfo {
 
 @Entity('tbl_sub_claim_info')
 export class SubClaimInfoEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
+  @PrimaryGeneratedColumn("uuid")
+  id: string;
+  
   @Column()
   sub_claim_number: number;
 

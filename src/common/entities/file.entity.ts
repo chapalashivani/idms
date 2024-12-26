@@ -1,6 +1,6 @@
 // file.entity.ts:
-import { FileAudit } from "src/common/entities/audit.entity";
-import { FolderAccess } from "src/common/entities/file_access.entity";
+// import { FileAudit } from "src/common/entities/audit.entity";
+// import { FolderAccess } from "src/common/entities/file_access.entity";
 import { FolderInfo } from "src/common/entities/folder.entity";
 import { Meta } from "src/common/entities/meta_data.entity";
 import {
@@ -50,8 +50,8 @@ import { v4 as uuidv4 } from "uuid";
 
 @Entity("tbl_temp_file")
 export class TempFile {
-  @PrimaryGeneratedColumn() // Auto-increment primary key
-  id: number;
+  @PrimaryGeneratedColumn("uuid")
+  id: string;
 
   @Column({ unique: true }) // Unique but not auto-increment
   temp_id: string;
@@ -143,15 +143,15 @@ export class FileInfo {
   @JoinColumn({ name: "parentId" })
   parent_folder: FolderInfo;
 
-  @ManyToOne(() => FolderAccess, (folderAccess) => folderAccess.file, {
-    onDelete: "CASCADE",
-  })
-  folderAccesses: FolderAccess;
+  // @ManyToOne(() => FolderAccess, (folderAccess) => folderAccess.file, {
+  //   onDelete: "CASCADE",
+  // })
+  // folderAccesses: FolderAccess;
 
-  @ManyToOne(() => FileAudit, (fileAudit) => fileAudit.file, {
-    onDelete: "CASCADE",
-  })
-  audits: FileAudit;
+  // @ManyToOne(() => FileAudit, (fileAudit) => fileAudit.file, {
+  //   onDelete: "CASCADE",
+  // })
+  // audits: FileAudit;
 
   @OneToMany(() => Meta, (meta) => meta.file_id)
   metas: Meta[];

@@ -12,14 +12,19 @@ export class I18nIdmsService {
     });
   }
 
-  handleSuccess(value: string, lang?: string, arg?: any, data?: any) {
+  handleSuccess(value: string, lang?: string, arg?: any, data?: any,extra_data?:any) {
     let responseMessage = {};
     responseMessage['status'] = 'success';
-    responseMessage['message'] = this.i18nService.t(`response.success.${value}`, {
-      lang: lang ? lang : I18nContext.current().lang,
+    responseMessage['message'] = this.i18nService.t(`res.success.${value}`, {
+      lang: lang ? lang : 'en',
       args: arg,
     });
     responseMessage['data'] = data;
+    if(extra_data) {
+      Object.entries(extra_data).forEach(([key, value]) => {
+        responseMessage[key]=value;
+    });
+    }
     return responseMessage;
   }
 
@@ -28,14 +33,14 @@ export class I18nIdmsService {
     let responseMessage = {};
     responseMessage['status'] = 'failed';
     if(typeof value === 'string'){
-      responseMessage['error'] = value;
+      responseMessage['message'] = value;
     } else {
-      let i18n_message = this.i18nService.t(`response.errors.${value?.code}`, {
-        lang: lang ? lang : I18nContext.current().lang,
+      let i18n_message = this.i18nService.t(`res.errors.${value?.code}`, {
+        lang: lang ? lang : 'en',
         args: value,
       });
       responseMessage["code"] = value?.code;
-      responseMessage['error'] = i18n_message ? i18n_message : '';
+      responseMessage['message'] = i18n_message ? i18n_message : '';
     }
     
     

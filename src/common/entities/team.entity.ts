@@ -13,8 +13,8 @@ import {
 @Entity('tbl_team')
 @Unique(['team_name'])
 export class Team {
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn("uuid")
+  id: string;
 
   @Column()
   team_name: string;
@@ -56,8 +56,8 @@ export class Team {
 
 @Entity('tbl_user_team')
 export class UserTeam {
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn("uuid")
+  id: string;
 
   @ManyToOne(() => Team, (team) => team.userTeams, {
     onDelete: 'CASCADE',

@@ -27,8 +27,8 @@ import {
   // Entity Table: Main table for documents and folders
   @Entity('tbl_entity')
   export class EntitySettingsTable {
-    @PrimaryGeneratedColumn()
-    id: number;
+    @PrimaryGeneratedColumn("uuid")
+    id: string;
   
     @Column({
       type: 'enum',
@@ -60,8 +60,8 @@ import {
   // InfoField: Table for dynamic fields associated with an entity
   @Entity('tbl_info_fields')
   export class InfoFields {
-    @PrimaryGeneratedColumn()
-    id: number;
+    @PrimaryGeneratedColumn("uuid")
+    id: string;
   
     @ManyToOne(() => EntitySettingsTable, (entity) => entity.infoFields, { onDelete: 'CASCADE' })
     entity: EntitySettingsTable;

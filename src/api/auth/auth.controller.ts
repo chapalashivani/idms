@@ -5,25 +5,19 @@ import {
   HttpStatus,
   NotFoundException,
   Post,
+  Req,
   Res,
 } from "@nestjs/common";
 import { AuthService } from "./auth.service";
-import { VerifyOtpDto } from "../account/dto/account.dto";
+import { sendOtpDto, VerifyOtpDto } from "./dto/auth.dto";
 
 @Controller("auth")
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post("send-otp")
-  async sendOtp(@Body() body) {
+  async sendOtp(@Body() body:sendOtpDto,@Req() req: Request, @Res() res: Response) {
     const { username, password, client } = body;
-
-    if (
-      !client ||
-      !["ATIC", "ATRMS", "BM2", "agiratech", "agira"].includes(client)
-    ) {
-      throw new HttpException("invalid client", HttpStatus.BAD_REQUEST);
-    }
     const data = await this.authService.sendOtp(username, password, client);
     return {
       message: "OTP have send successfully",

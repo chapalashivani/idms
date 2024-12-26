@@ -3,8 +3,8 @@ import { Column, CreateDateColumn, Entity, ManyToOne, OneToMany, PrimaryGenerate
 
 @Entity('tbl_group')
 export class Group {
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn("uuid")
+  id: string;
 
   @Column({ name: 'usergroup_name' })
   usergroupName: string;
@@ -30,8 +30,8 @@ export class Group {
 
 @Entity('tbl_user_group')
 export class UserGroup {
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn("uuid")
+  id: string;
 
   @ManyToOne(() => Account, (account) => account.userGroups, { onDelete: 'CASCADE' })
   user: Account;

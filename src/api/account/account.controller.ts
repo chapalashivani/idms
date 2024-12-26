@@ -1,64 +1,49 @@
-import { Body, Controller, Get, Param, Patch, Post, Put, Query, UseGuards } from "@nestjs/common";
-import { AccountDetailsDTO, EditAccountDTO, ForgotPasswordDto, SetPasswordDto, VerifyOtpDto,  } from "./dto/account.dto";
+import { Body, Controller, Get, Param, Patch, Post, Put, Query, Req, Res, UseGuards } from "@nestjs/common";
+import { EditAccountDTO  } from "./dto/account.dto";
 import { AccountService } from "./account.service";
-import { PaginationDto } from "src/utility/pagination.dto";
-import { SearchInputDto } from "src/utility/search.input.dto";
 import { JwtAuthGuard } from "src/guard/jwt-auth.guard";
 import { PermissionsGuard } from "src/guard/permissions.guard";
 import { Permissions } from "src/guard/permissions.decorator";
+import { Request,Response } from "express";
+import { SearchInputDto } from "src/utility/search/search.input.dto";
 
-
-@UseGuards( JwtAuthGuard, PermissionsGuard) 
+// @UseGuards( JwtAuthGuard, PermissionsGuard) 
 @Controller("accounts")
 export class AccountController {
   constructor(private readonly accountService: AccountService) {}
 
-  // @Permissions("account:create")
-  // @Post()
-  // async addAdminUser(@Body() accountDetailsDTO: AccountDetailsDTO) {
-  //   return this.accountService.addAccount(accountDetailsDTO);
-  // }
 
   @Permissions("account:edit")
-  @Patch(":id")
+  @Patch("/:id")
   async updateAccount(
-    @Param("id") accountId: number,
+    @Req() req: Request,
+    @Res() res: Response,
+    @Param("id") accountId: string,
     @Body() editAccountDTO: EditAccountDTO
   ): Promise<any> {
-    return this.accountService.editAccount(accountId, editAccountDTO);
+    return this.accountService.editAccount(req,res,accountId, editAccountDTO);
 	}
   
 
   @Permissions("account:view")
 	@Get(":id")
 	async getAccount(
-		@Param("id") accountId: number,
+    @Req() req: Request,
+    @Res() res: Response,
+		@Param("id") accountId: string,
 	): Promise<any> {
-		return this.accountService.getAccount(accountId)
+		return this.accountService.getAccount(req,res,accountId)
 	}
 
   @Permissions("account:view")
 	@Post('list')
   async listAccounts(
-    @Query() paginationDto: PaginationDto,
-    @Body() searchInputDto: SearchInputDto
+    @Req() req: Request,
+    @Res() res: Response,
+    @Query() param: SearchInputDto,
+    @Body() body: any,
   ) {
-    return this.accountService.listAccounts(paginationDto, searchInputDto);
+    return this.accountService.listAccounts(req,res,param, body);
   }
 
-  @Post('forgot-password')
-  async forgotPassword(
-    @Body() forgotPasswordDto: ForgotPasswordDto
-  ) {
-    return this.accountService.forGotPassword(forgotPasswordDto)
-  }
-
-  @Put('/password/:id')
-  async setPassword(
-    @Param('id') accountId: number,
-    @Body() setPasswordDto: SetPasswordDto,
-  ): Promise<any> {
-    
-    return await this.accountService.setPassword(accountId, setPasswordDto);
-  }
 }

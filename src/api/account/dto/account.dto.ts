@@ -35,43 +35,19 @@ export class EditAccountDTO {
   account_name: string;
 
   @IsOptional()
-  @IsEmail({}, { message: "Invalid email format" })
-  email: string;
-
-  @IsOptional()
   @IsBoolean()
-  status: boolean;
+  is_active: boolean;
 
   @IsOptional()
-  @IsNumber()
-  roleId: number;
+  @IsString()
+  role: string;
 
   @IsOptional()
   @IsArray({ message: "departmentIds must be an array of numbers" })
-  @IsNumber({}, { each: true, message: "Each department ID must be a number" })
-  departmentIds: number[];
+  @IsString({ each: true, message: "Each department ID must be a string" })
+  departments: string[];
 }
 
-export class ForgotPasswordDto {
-  @IsNotEmpty()
-  @IsEmail()
-  readonly email: string;
-}
-
-export class VerifyOtpDto {
-  @IsNotEmpty()
-  @IsEmail()
-  readonly email: string;
-
-  @IsNotEmpty()
-  @IsString()
-  otp: string;
-}
-
-export class SetPasswordDto {
-  @IsNotEmpty()
-  readonly password: string;
-}
 
 export class CreateAccountDto {
   @IsOptional()

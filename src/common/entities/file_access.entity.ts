@@ -11,20 +11,21 @@ import {
 
 @Entity('tbl_folder_access')
 export class FolderAccess {
-  @PrimaryGeneratedColumn()
-  id: number;
-  @ManyToOne(() => Account, (account) => account.folderAccesses, {
-    onDelete: 'CASCADE',
-  })
-  account: Account;
+  @PrimaryGeneratedColumn("uuid")
+  id: string;
+  
+  // @ManyToOne(() => Account, (account) => account.folderAccesses, {
+  //   onDelete: 'CASCADE',
+  // })
+  // account: Account;
 
   @Column('simple-array')
   permission: string[];
 
-  @ManyToOne(() => FileInfo, (file) => file.folderAccesses, {
-    onDelete: 'CASCADE',
-  })
-  file: FileInfo;
+  // @ManyToOne(() => FileInfo, (file) => file.folderAccesses, {
+  //   onDelete: 'CASCADE',
+  // })
+  // file: FileInfo;
 
   @Column()
   type: string;

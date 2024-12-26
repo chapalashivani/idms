@@ -1,0 +1,34 @@
+import { IsOptional, IsString } from "class-validator";
+import { ObjectId } from "typeorm";
+
+export class SearchInputDto {
+
+  @IsOptional()
+  @IsString()
+  page: string;
+
+  @IsOptional()
+  @IsString()
+  per_page: string;
+
+  @IsOptional()
+  @IsString()
+  search: string;
+
+  @IsString()
+  @IsOptional()
+  fieldset: string;
+
+  @IsOptional()
+  @IsString()
+  search_by: string;
+
+  @IsOptional()
+  @IsString()
+  sort_by: string;
+
+  @IsOptional()
+  @IsString()
+  sort_order: string;
+  
+}

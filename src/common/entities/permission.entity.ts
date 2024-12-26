@@ -10,8 +10,8 @@ import {
 
 @Entity('tbl_role_permission')
 export class RolePermission {
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn("uuid")
+  id: string;
 
   @Column()
   permissionName: string;

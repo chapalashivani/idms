@@ -5,19 +5,21 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
+import { Request,Response } from 'express';
 import * as ldap from "ldapjs";
 import { promisify } from "util";
 import { Account } from "src/common/entities/account.entity";
 import { Repository } from "typeorm";
-import { AccountService } from "../account/account.service";
+// import { AccountService } from "../account/account.service";
 import { OtpService } from "../otp/otp.service";
 import { MailService } from "../mail/mail.service";
 import { plainToInstance } from "class-transformer";
-import { AccountResponseDto } from "../account/types/accountResponse.type";
-import { VerifyOtpDto } from "../account/dto/account.dto";
-import { I18nIdmsService } from "../i18n/i18nIdms.service";
+// import { AccountResponseDto } from "../account/types/accountResponse.type";
+// import { VerifyOtpDto } from "../account/dto/account.dto";
+import { CustomError, I18nIdmsService } from "../i18n/i18nIdms.service";
 import { JwtService } from "@nestjs/jwt";
 import { AccountDbService } from "src/common/db-services/account.db-service";
+import { VerifyOtpDto } from "./dto/auth.dto";
 
 @Injectable()
 export class AuthService {
@@ -34,6 +36,14 @@ export class AuthService {
     password: string,
     client: string
   ): Promise<any> {
+
+    if (
+      !client ||
+      !["ATIC", "ATRMS", "BM2", "agiratech", "agira"].includes(client)
+    ) {
+      throw new CustomError({ code: 11003});
+    }
+
     const ldapClient = ldap.createClient({
       url: process.env.LDAP_URL,
     });
@@ -72,8 +82,7 @@ export class AuthService {
 
         searchRes.on("end", async () => {
           if (ldapUserData.length === 0) {
-            reject(new NotFoundException("user not found in LDAP"));
-            return;
+            throw new CustomError({ code: 11002, source: "user"});
           }
 
           const userDetails: any = {};
@@ -94,36 +103,19 @@ export class AuthService {
                 account_name: sAMAccountName,
                 email: mail,
                 client: client,
-                status: "inactive",
+                is_active: false,
                 user_name: userName,
               });
               await this.accountDbService.create(payload);
-              // reject(
-              //   new NotFoundException(
-              //     "User is not activated. Please check with Admin"
-              //   )
-              // );
               return;
             }
-
-            // if (userData.status === "inactive") {
-            //   reject(
-            //     new NotFoundException(
-            //       "User is not activated. Please check with Admin"
-            //     )
-            //   );
-            //   return;
-            // }
-
-            const otp = this.otpService.generateOtp(mail);
+            const otp = await this.otpService.generateOtp(mail);
             await this.mailService.sendOtp(userData, otp);
-
-            resolve(plainToInstance(AccountResponseDto, userData));
+            resolve(userData);
           } catch (error) {
             reject(new HttpException(error.message, HttpStatus.BAD_REQUEST));
           }
         });
-
         searchRes.on("error", (err) => {
           reject(
             new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR)
@@ -156,12 +148,12 @@ export class AuthService {
         role: account.role.role_name,
       };
       if (isValidOtp) {
-        const token = await this.generateToken(payload);
+        // const token = await this.generateToken(payload);
 
         return {
           message: this.i18n.getMessage("res.otpVerified", "en"),
-          data: plainToInstance(AccountResponseDto, account),
-          token: token,
+          data: account,
+          // token: token || '',
           statusCode: HttpStatus.OK,
         };
       } else {

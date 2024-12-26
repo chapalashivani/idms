@@ -8,7 +8,7 @@ import { ApiModule } from './api/api.module';
 import { AcceptLanguageResolver, HeaderResolver, I18nModule, QueryResolver } from 'nestjs-i18n';
 import * as path from 'path';
 import { EventEmitterModule } from '@nestjs/event-emitter';
-import { MongodbDataModule } from './api/mongodb-data/mongodb-data.module';
+// import { MongodbDataModule } from './api/mongodb-data/mongodb-data.module';
 
 @Module({
   imports: [
@@ -47,7 +47,7 @@ import { MongodbDataModule } from './api/mongodb-data/mongodb-data.module';
     ApiModule,
     I18nIdmsModule,
     EventEmitterModule.forRoot(),
-    MongodbDataModule
+    // MongodbDataModule
   ],
   controllers: [AppController],
   providers: [AppService],

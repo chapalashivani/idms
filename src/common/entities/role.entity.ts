@@ -13,8 +13,8 @@ import {
 
 @Entity("tbl_role")
 export class Role {
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn("uuid")
+  id: string;
 
   @Column()
   role_name: string;

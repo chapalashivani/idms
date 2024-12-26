@@ -20,32 +20,32 @@ export class PermissionsGuard implements CanActivate {
       PERMISSIONS_KEY,
       context.getHandler()
     );
-    if (!requiredPermissions) {
-      return true; // No permissions required, allow access
-    }
+    // if (!requiredPermissions) {
+    //   return true; // No permissions required, allow access
+    // }
 
-    const request = context.switchToHttp().getRequest();
-    const user = request.user; // Assuming `user` is attached to the request after authentication
+    // const request = context.switchToHttp().getRequest();
+    // const user = request.user; // Assuming `user` is attached to the request after authentication
 
-    // Collect user's permissions based on the user's role
-    const account = await this.accountDbService.findOne({
-      where: { email: user.email },
-      relations: ["role", "role.permissions"],
-    });
-    const userPermissions =
-      account?.role?.permissions?.map((perm) => perm.permissionName) || [];
+    // // Collect user's permissions based on the user's role
+    // const account = await this.accountDbService.findOne({
+    //   where: { email: user.email },
+    //   relations: ["role", "role.permissions"],
+    // });
+    // const userPermissions =
+    //   account?.role?.permissions?.map((perm) => perm.permissionName) || [];
 
-    // Check if user has all required permissions
-    const hasPermission = requiredPermissions.every((perm) =>
-      userPermissions.includes(perm)
-    );
+    // // Check if user has all required permissions
+    // const hasPermission = requiredPermissions.every((perm) =>
+    //   userPermissions.includes(perm)
+    // );
 
 
-    if (!hasPermission) {
-      throw new ForbiddenException(
-        "You don't have permission to access this resource."
-      );
-    }
+    // if (!hasPermission) {
+    //   throw new ForbiddenException(
+    //     "You don't have permission to access this resource."
+    //   );
+    // }
 
     return true;
   }

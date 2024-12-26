@@ -18,8 +18,8 @@ import {
 @Entity("tbl_structure_info")
 @Unique(["version"])
 export class FolderStructureInfo {
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn("uuid")
+  id: string;
 
   @Column()
   rootFolderName: string;
@@ -51,8 +51,8 @@ export class FolderStructureInfo {
 
 @Entity("tbl_ATIC_MasterFolder")
 export class MasterFolder {
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn("uuid")
+  id: string;
 
   @Column()
   folderName: string;
