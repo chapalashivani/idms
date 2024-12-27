@@ -49,9 +49,12 @@ export class FolderStructure {
     @Column({ type: 'boolean', default: true })
     is_active: boolean;
 
+    @Column({ type: 'boolean', default: false })
+    is_deleted: boolean
+
     public bind(obj) {
         if (obj.id !== undefined) this.id = obj.id;
-        if (obj.folder_name !== undefined) this.folder_name = obj.permission_name;
+        if (obj.folder_name !== undefined) this.folder_name = obj.folder_name;
         if (obj.version !== undefined) this.version = obj.version;
         if (obj.parent !== undefined) this.parent = obj.parent;
         if (obj.sub_folder !== undefined) this.sub_folder = obj.sub_folder;
@@ -64,6 +67,7 @@ export class FolderStructure {
         if (obj.updated_at !== undefined) this.updated_at = obj.updated_at;
         if (obj.is_active !== undefined) this.is_active = obj.is_active;
         if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
+        if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
         return this;
     }
 }

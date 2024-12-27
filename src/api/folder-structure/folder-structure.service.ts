@@ -1,9 +1,15 @@
 import { Injectable } from "@nestjs/common";
 import { FolderStructure } from "src/common/entities/folder-structure.entity";
-import { FolderStructureDTO } from "./dto/folder-structure.dto";
+import { FolderStructureDTO, FolderStructureListResponseDTO } from "./dto/folder-structure.dto";
 import { I18nIdmsService } from "../i18n/i18nIdms.service";
 import { DepartmentDbService } from "src/common/db-services/department.db-service";
 import { FolderStructureDbService } from "src/common/db-services/folder-structure.db-service";
+import { SearchInputDto } from "src/utility/search/search.input.dto";
+import { PaginationMapper } from "src/utility/search/pagination.mapper";
+import { OrderMapper } from "src/utility/search/order.mapper";
+import { FilterMapper } from "src/utility/filter.mapper";
+import { plainToInstance } from "class-transformer";
+import { PaginationResponse } from "src/utility/search/pagination.response";
 
 
 
@@ -64,7 +70,8 @@ export class FolderStructureService {
     ):Promise<any>{
 
         // const savedNodes: any[] = [];
-
+        console.log('coming here: ', node)
+        console.log('coming here: ', node.name)
         const folder = new FolderStructure().bind({
             folder_name: node.name,
             version: version,
@@ -73,6 +80,7 @@ export class FolderStructureService {
             department: departmentId,
             created_by: { id: createdBy },
         });
+        console.log('coming here 1: ', folder)
 
         const savedFolder = await this.folderStructureDbService.save(folder);
 
@@ -91,6 +99,102 @@ export class FolderStructureService {
             children: children,
         };
 
+    }
+
+    async getFolderStructure(req, res, query): Promise<any> {
+        try {
+            const { id } = query;
+    
+            // Fetch all folders along with their parent, sub-folder, and department relationships
+            const allFolders = await this.folderStructureDbService.find({
+                relations: ['parent', 'sub_folder', 'department'],
+            });
+    
+            if (!allFolders || allFolders.length === 0) {
+                throw new Error('No folder structures found');
+            }
+    
+            // Find the root folder based on the provided ID
+            const rootFolder = allFolders.find((folder) => folder.id === id);
+    
+            if (!rootFolder) {
+                throw new Error('Root folder structure not found');
+            }
+    
+            // Recursive function to build the tree structure
+            const buildTree = (folderId: string): any => {
+                const folder = allFolders.find((f) => f.id === folderId);
+                if (!folder) return null;
+    
+                return {
+                    id: folder.id,
+                    name: folder.folder_name,
+                    parentId: folder.parent?.id || null,
+                    children: folder.sub_folder.map((child) => buildTree(child.id)),
+                };
+            };
+    
+            // Build the tree starting from the root folder
+            const folderTree = buildTree(rootFolder.id);
+    
+            // Prepare the response
+            const response = {
+                rootFolderName: rootFolder.folder_name,
+                version: rootFolder.version,
+                department: {
+                    id: rootFolder.department.id,
+                    name: rootFolder.department.department_name,
+                },
+                folderTreeData: folderTree,
+            };
+    
+            // Return the successful response
+            return res.status(200).send(
+                this.i18n.handleSuccess(
+                    { actions: 'retrieve', source: 'FolderStructure' },
+                    'en',
+                    response
+                )
+            );
+        } catch (error) {
+            return res.status(400).send(this.i18n.handleError(error?.message, 'en'));
+        }
+    }
+    
+    async listFolderStructures(req,res,param: SearchInputDto, body) {
+        try {
+          const pagination = PaginationMapper(param);
+          const order = OrderMapper(param);
+          const filter_input = body?.filter ? { ...body.filter } : {};
+          filter_input.search_by = "version";
+          const filters = FilterMapper(filter_input, param);
+          const rootFolderFilter = { ...filters, is_root: true };
+          const { skip, take } = pagination;
+          const searchFilter: any = {
+            where:rootFolderFilter,
+            skip,
+            take,
+            order,
+            relations: ["created_by", "department"],
+          };
+          const [data, total] =
+            await this.folderStructureDbService.findAndCount(searchFilter);
+          const transformedData = plainToInstance(FolderStructureListResponseDTO, data, {
+            excludeExtraneousValues: true,
+          });
+          const send_data = { data: transformedData, total, pagination };
+          return res
+            .status(200)
+            .send(
+              this.i18n.handleSuccess(
+                {actions:"retrived",source:"FolderStructure"},
+                "en",
+                PaginationResponse(send_data)
+              )
+            );
+        } catch (e) {
+          return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+        }
     }
 
 }

@@ -10,11 +10,11 @@ export class FolderPropertiesTableDbService {
         private readonly i18n: I18nIdmsService
     ) { }
     @InjectRepository(FolderPropertiesTable)
-    private readonly departmentRepository: Repository<FolderPropertiesTable>;
+    private readonly folderPropertiesRepository: Repository<FolderPropertiesTable>;
 
     async save(payload: FolderPropertiesTable): Promise<FolderPropertiesTable> {
         try {
-            return await this.departmentRepository.save(payload);
+            return await this.folderPropertiesRepository.save(payload);
         } catch (err) {
             throw new CustomError({code:11004,error:err?.message})
         }
@@ -22,7 +22,7 @@ export class FolderPropertiesTableDbService {
 
     async findOne(query: FindOneOptions<FolderPropertiesTable>): Promise<any> {
         try {
-            return await this.departmentRepository.findOne(query);
+            return await this.folderPropertiesRepository.findOne(query);
         } catch (err) {
             throw new CustomError({code:11004,error:err?.message})
             // throw new Error(err?.message)
@@ -31,7 +31,7 @@ export class FolderPropertiesTableDbService {
 
     async find(query: FindManyOptions<FolderPropertiesTable>): Promise<any> {
         try {
-            return await this.departmentRepository.find(query);
+            return await this.folderPropertiesRepository.find(query);
         } catch (err) {
             throw new CustomError({code:11004,error:err?.message})
         }
@@ -39,7 +39,7 @@ export class FolderPropertiesTableDbService {
 
     async findAndCount(query: FindManyOptions<FolderPropertiesTable>): Promise<any> {
         try {
-            return await this.departmentRepository.findAndCount(query);
+            return await this.folderPropertiesRepository.findAndCount(query);
         } catch (err) {
             throw new CustomError({code:11004,error:err?.message})
         }
