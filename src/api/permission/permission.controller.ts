@@ -1,11 +1,12 @@
 import { Body, Controller, Get, Param, Patch, Post, Query, Req, Res, UseGuards } from "@nestjs/common";
 import { PermissionService } from "./permission.service";
-import { JwtAuthGuard } from "src/guard/jwt-auth.guard";
 import { SearchInputDto } from "src/utility/search/search.input.dto";
 import { PermissionCreateDTO, PermissionEditDTO } from "./dto/permission.dto";
+import { AuthGuard } from "src/guard/auth.guard";
 
-// @UseGuards(JwtAuthGuard)
+
 @Controller("permission")
+@UseGuards(AuthGuard)
 export class PermissionController {
 	constructor(private readonly permissionsService: PermissionService) {}
 

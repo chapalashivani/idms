@@ -3,29 +3,21 @@
     "11001": "Unauthorized Error",
     "11002": "{source} not found",
     "11003": "Invalid client",
-    "11004": "Something went wrong. Please try again later."
+    "11004": "Something went wrong. Please try again later.",
+    "11005": "Invalid OTP",
+    "11006": "OTP expired",
+    "11007": "Invalid Token!",
+    "11008": "Unauthorized user"
   },
   "success": {
     "create":"{source} created successfully",
     "update": "{source} updated successfully",
     "retrived":"{source} retrived successfully",
     "deleted" : "{source} Deleted Successfully",
-    "otpSend": "OTP send successfully",
+    "otpSend": "OTP sent successfully",
     "otpVerified": "OTP verified successfully",
-    "otpFalied": "Invalid OTP",
     "passwordUpdate": "Password updated successfully",
-    "unauthorizedUser": "Unauthorized user",
-    "InvalidToken": "Invalid Token!",
-    "ExtratctedData": "Extracted Data found successfully",
-    "FolderNotFound": "Folder Structure Not Found",
-    "folderEdited": "Folder Structure Edited successfully",
-    "structureDeleted": "Folder Structure Deleted successfully",
-    "entityCreatedSuccessfully": "Entity Created Successfully",
-    "folderCreation": "Folder Created successfully",
-    "entityFetchedSuccessfully": "Entity Fetched Successfully",
-    "entitiesFetchedSuccessfully": "Entities Data Fetched Successfully",
-    "StructureNameFetched": "Structure Name Fetched of active version Successfully",
-    "entityDeletedSuccessfully": "Entity Deleted Successfully",
-    "OTP_Sent":"OTP have send successfully"
+    "LoggedIn": "User logged in successfully",
+    "logout": "User logged out successfully"
   }
 }

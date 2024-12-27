@@ -7,7 +7,6 @@ import { I18nIdmsModule } from "../i18n/i18nIdms.module";
 import { Account } from "src/common/entities/account.entity";
 import { JwtService } from "@nestjs/jwt";
 import { AuthService } from "../auth/auth.service";
-import { OtpService } from "../otp/otp.service";
 import { MailService } from "../mail/mail.service";
 import { DbServicesModule } from "src/common/db-services/db-service.module";
 
@@ -21,7 +20,6 @@ import { DbServicesModule } from "src/common/db-services/db-service.module";
     DepartmentService,
     JwtService,
     AuthService,
-    OtpService,
     MailService,
   ],
 })

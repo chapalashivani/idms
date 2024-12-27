@@ -10,25 +10,27 @@ import * as ldap from "ldapjs";
 import { promisify } from "util";
 import { Account } from "src/common/entities/account.entity";
 import { Repository } from "typeorm";
-// import { AccountService } from "../account/account.service";
-import { OtpService } from "../otp/otp.service";
 import { MailService } from "../mail/mail.service";
-import { plainToInstance } from "class-transformer";
-// import { AccountResponseDto } from "../account/types/accountResponse.type";
-// import { VerifyOtpDto } from "../account/dto/account.dto";
 import { CustomError, I18nIdmsService } from "../i18n/i18nIdms.service";
 import { JwtService } from "@nestjs/jwt";
 import { AccountDbService } from "src/common/db-services/account.db-service";
 import { VerifyOtpDto } from "./dto/auth.dto";
+import { ConfigService } from "@nestjs/config";
+import { RoleDbService } from "src/common/db-services/role.db-service";
+import { ROLES } from "src/utility/constants.utils";
+import { Role } from "src/common/entities/role.entity";
+import { randomBytes } from "crypto";
+import { toHexString } from "pdf-lib";
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly accountDbService: AccountDbService,
-    private otpService: OtpService,
+    private readonly roleDbService: RoleDbService,
     private mailService: MailService,
     private readonly i18n: I18nIdmsService,
-    private readonly jwtService: JwtService
+    private readonly jwtService: JwtService,
+    private readonly configService: ConfigService
   ) {}
 
   async sendOtp(
@@ -97,20 +99,31 @@ export class AuthService {
               await this.accountDbService.findOne({
                 where: { user_name: sAMAccountName },
               });
-
+            const generateOtp = await this.generateOtp();
+            const findRole = await this.roleDbService.findOne({where:{role_name:ROLES?.ADMIN}})
+            let payload;
             if (!userData) {
-              const payload = new Account().bind({
+              payload = new Account().bind({
                 account_name: sAMAccountName,
                 email: mail,
                 client: client,
                 is_active: false,
                 user_name: userName,
+                otp:generateOtp?.otp,
+                otp_expired_at:generateOtp?.expiresAt,
+                role:new Role().bind({
+                  id:findRole?.id
+                })
               });
-              await this.accountDbService.save(payload);
-              return;
+            } else {
+              payload = new Account().bind({
+                id:userData?.id,
+                otp:generateOtp?.otp,
+                otp_expired_at:generateOtp?.expiresAt
+              });
             }
-            const otp = await this.otpService.generateOtp(mail);
-            await this.mailService.sendOtp(userData, otp);
+            await this.accountDbService.save(payload);
+            await this.mailService.sendOtp(userData, generateOtp?.otp);
             resolve(userData);
           } catch (error) {
             reject(new HttpException(error.message, HttpStatus.BAD_REQUEST));
@@ -133,46 +146,53 @@ export class AuthService {
     }
   }
 
-  async verifyOtp(verifyOtpDto: VerifyOtpDto): Promise<any> {
+  async verifyOtp(req,res,verifyOtpDto: VerifyOtpDto): Promise<any> {
     try {
       const { email, otp } = verifyOtpDto;
-      const isValidOtp = await this.otpService.validateOtp(email, otp);
       const account = await this.accountDbService.findOne({
         where: { email: email },
         relations: ["role"],
       });
+
+      if(account?.otp != otp) {
+        throw new CustomError({code:11005})
+      }
+
+      if (account?.otp_expired_at < new Date()) {
+        throw new CustomError({code:11006})
+      }
       const payload = {
         name: account.account_name,
         email: account.email,
         id: account.id,
         role: account.role.role_name,
       };
-      if (isValidOtp) {
-        // const token = await this.generateToken(payload);
-
-        return {
-          message: this.i18n.getMessage("res.otpVerified", "en"),
-          data: account,
-          // token: token || '',
-          statusCode: HttpStatus.OK,
-        };
-      } else {
-        throw new HttpException(
-          this.i18n.getMessage("res.otpFalied", "en"),
-          HttpStatus.UNAUTHORIZED
-        );
-      }
-    } catch (error) {
-      throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
+      const token = await this.generateToken(payload);
+      return res
+      .status(200)
+      .send(
+        this.i18n.handleSuccess({actions:"LoggedIn"}, "en",token)
+      );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
+  }
+
+  generateOtp(){
+    const env = this.configService.get<any>("node_env");
+    // const otp = Math.floor(100000 + Math.random() * 900000).toString(); // 6-character OTP
+    const otp = env == 'dev' ? "123456" : randomBytes(3).toString('hex');
+    const expiresAt = new Date(Date.now() + 5 * 60 * 1000); // OTP valid for 5 minutes
+    return { otp,expiresAt};
   }
 
   async generateToken(payload: object) {
     try {
+      const jwt = this.configService.get("jwt");
       return {
         access_token: await this.jwtService.signAsync(payload, {
-          secret: process.env.JWT_SECRET,
-          expiresIn: process.env.JWT_EXPIRES_IN,
+          secret: jwt?.secret,
+          expiresIn:jwt?.expiresin,
         }),
       };
     } catch (error) {
@@ -181,12 +201,20 @@ export class AuthService {
   }
 
   async verifyToken(token) {
-    const secret = process.env.JWT_SECRET;
-    const valid = await this.jwtService.verifyAsync(token, {
-      secret: secret,
-    });
-    await this.checkUserStatus(valid);
-    return valid;
+    try {
+      const jwt = this.configService.get("jwt");
+      const secret = jwt?.secret;
+      const valid = await this.jwtService.verifyAsync(token, {
+        secret: secret,
+      });
+      if(valid) {
+        return await this.checkUserStatus(valid);
+      } else {
+        throw new CustomError({code:11007})
+      }
+    } catch (error) {
+      throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
+    }
   }
 
   async checkUserStatus(valid) {
@@ -195,13 +223,32 @@ export class AuthService {
         where: { email: valid.email },
         relations: ["role", "role.permissions"],
       });
-      if (account.status === "inactive") {
+      if (!account.is_active) {
         throw new HttpException(
           this.i18n.getMessage("res.unauthorizedUser", "en"),
           HttpStatus.UNAUTHORIZED
         );
       }
       return account;
+    } catch (error) {
+      throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  async getProfile(req,res) {
+    try {
+      const account = await this.accountDbService.findOne({
+        where: { email: req?.user?.email},
+        relations: ["role"],
+      });
+      if (!account.is_active) {
+       throw new CustomError({code:11008})
+      }
+      return res
+      .status(200)
+      .send(
+        this.i18n.handleSuccess({actions:"LoggedIn"}, "en",account)
+      );
     } catch (error) {
       throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
     }

@@ -12,13 +12,11 @@ import {
 } from "@nestjs/common";
 import { RoleService } from "./role.service";
 import { PermissionCreateDTO, RoleCreateDTO, RoleEditDTO } from "./dto/role.dto";
-import { JwtAuthGuard } from "src/guard/jwt-auth.guard";
-import { PermissionsGuard } from "src/guard/permissions.guard";
-import { Permissions } from "src/guard/permissions.decorator";
 import { SearchInputDto } from "src/utility/search/search.input.dto";
+import { AuthGuard } from "src/guard/auth.guard";
 
-// @UseGuards(JwtAuthGuard, PermissionsGuard)
 @Controller("role")
+@UseGuards(AuthGuard)
 export class RoleController {
   constructor(private readonly roleService: RoleService) {}
 

@@ -1,17 +1,22 @@
 import {
   Body,
   Controller,
+  Get,
   HttpException,
   HttpStatus,
   NotFoundException,
   Post,
   Req,
   Res,
+  UseGuards,
 } from "@nestjs/common";
 import { AuthService } from "./auth.service";
 import { sendOtpDto, VerifyOtpDto } from "./dto/auth.dto";
 import { Request,Response } from "express";
 import { I18nIdmsService } from "../i18n/i18nIdms.service";
+import { plainToInstance } from "class-transformer";
+import { sendOtpResponse } from "./types/authResponse.type";
+import { AuthGuard } from "src/guard/auth.guard";
 @Controller("auth")
 export class AuthController {
   constructor(
@@ -26,12 +31,18 @@ export class AuthController {
     return res
       .status(200)
       .send(
-        this.i18n.handleSuccess({ actions: "OTP_Sent"}, "en", data)
+        this.i18n.handleSuccess({ actions: "otpSend"}, "en",plainToInstance(sendOtpResponse,data))
       );
   }
 
   @Post("login")
-  async Login(@Body() verifyOtpDto: VerifyOtpDto): Promise<any> {
-    return await this.authService.verifyOtp(verifyOtpDto)
+  async Login(@Body() verifyOtpDto: VerifyOtpDto,@Req() req: Request, @Res() res: Response): Promise<any> {
+    return await this.authService.verifyOtp(req,res,verifyOtpDto)
+  }
+
+  @Get("/my_profile")
+  @UseGuards(AuthGuard)
+  async profileDetails(@Req() req: Request, @Res() res: Response): Promise<any> {
+    return await this.authService.getProfile(req,res)
   }
 }
