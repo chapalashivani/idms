@@ -64,8 +64,8 @@ export class JwtAuthGuard implements CanActivate {
       // if (isPublic) {
       //   return true;
       // } else if (!isPublic) {
-        // const decode = await this.authService.verifyToken(token);
-        // request.user = decode;
+        const decode = await this.authService.verifyToken(token);
+        request.user = decode;
         return true;
       // } else {
       //   return false;

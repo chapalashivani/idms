@@ -10,20 +10,24 @@ import {
 } from "@nestjs/common";
 import { AuthService } from "./auth.service";
 import { sendOtpDto, VerifyOtpDto } from "./dto/auth.dto";
-
+import { Request,Response } from "express";
+import { I18nIdmsService } from "../i18n/i18nIdms.service";
 @Controller("auth")
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly i18n: I18nIdmsService,
+  ) {}
 
   @Post("send-otp")
-  async sendOtp(@Body() body:sendOtpDto,@Req() req: Request, @Res() res: Response) {
+  async sendOtp(@Body() body: sendOtpDto, @Req() req: Request, @Res() res: Response) {
     const { username, password, client } = body;
     const data = await this.authService.sendOtp(username, password, client);
-    return {
-      message: "OTP have send successfully",
-      data: data,
-      statusCode: HttpStatus.OK,
-    };
+    return res
+      .status(200)
+      .send(
+        this.i18n.handleSuccess({ actions: "OTP_Sent"}, "en", data)
+      );
   }
 
   @Post("login")

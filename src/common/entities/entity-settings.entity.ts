@@ -54,7 +54,7 @@ export class EntitySettingsTable {
   @Column({ type: "boolean", default: true })
   is_active: boolean;
 
-  @OneToMany(() => FolderPropertiesTable,(folder_properties) => folder_properties.entity_settings)
+  @OneToMany(() => FolderPropertiesTable,(folder_properties) => folder_properties.entity_setting)
   folder_properties: FolderPropertiesTable[];
 
   // @ManyToOne(() => StructureEntity, (structure) => structure.entitySettings)

@@ -1,7 +1,7 @@
 import { Department } from "src/common/entities/department.entity";
-import { UserGroup } from "src/common/entities/group.entity";
+// import { UserGroup } from "src/common/entities/group.entity";
 import { Role } from "src/common/entities/role.entity";
-import { Team, UserTeam } from "src/common/entities/team.entity";
+// import { Team, UserTeam } from "src/common/entities/team.entity";
 import {
   Column,
   CreateDateColumn,
@@ -78,14 +78,14 @@ export class Account {
   })
   departments: Department[];
 
-  @OneToMany(() => UserGroup, (userGroup) => userGroup.user)
-  userGroups: UserGroup[];
+  // @OneToMany(() => UserGroup, (userGroup) => userGroup.user)
+  // userGroups: UserGroup[];
 
-  @OneToMany(() => UserTeam, (userTeam) => userTeam.user)
-  userTeams: UserTeam[];
+  // @OneToMany(() => UserTeam, (userTeam) => userTeam.user)
+  // userTeams: UserTeam[];
 
-  @OneToMany(() => Team, (team) => team.lead)
-  leadTeams: Team[];
+  // @OneToMany(() => Team, (team) => team.lead)
+  // leadTeams: Team[];
 
   @ManyToOne(() => Account, { nullable: true })
   @JoinColumn()
@@ -112,9 +112,9 @@ export class Account {
     // if (obj.fileAudits !== undefined) this.fileAudits = obj.fileAudits;
     // if (obj.mailAudits !== undefined) this.mailAudits = obj.mailAudits;
     if (obj.departments !== undefined) this.departments = obj.departments;
-    if (obj.userGroups !== undefined) this.userGroups = obj.userGroups;
-    if (obj.userTeams !== undefined) this.userTeams = obj.userTeams;
-    if (obj.leadTeams !== undefined) this.leadTeams = obj.leadTeams;
+    // if (obj.userGroups !== undefined) this.userGroups = obj.userGroups;
+    // if (obj.userTeams !== undefined) this.userTeams = obj.userTeams;
+    // if (obj.leadTeams !== undefined) this.leadTeams = obj.leadTeams;
     if (obj.created_by !== undefined) this.created_by = obj.created_by;
     if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;
 

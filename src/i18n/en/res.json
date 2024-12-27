@@ -25,6 +25,7 @@
     "entityFetchedSuccessfully": "Entity Fetched Successfully",
     "entitiesFetchedSuccessfully": "Entities Data Fetched Successfully",
     "StructureNameFetched": "Structure Name Fetched of active version Successfully",
-    "entityDeletedSuccessfully": "Entity Deleted Successfully"
+    "entityDeletedSuccessfully": "Entity Deleted Successfully",
+    "OTP_Sent":"OTP have send successfully"
   }
 }
