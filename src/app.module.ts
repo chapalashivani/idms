@@ -8,6 +8,7 @@ import { ApiModule } from './api/api.module';
 import { AcceptLanguageResolver, HeaderResolver, I18nModule, QueryResolver } from 'nestjs-i18n';
 import * as path from 'path';
 import { EventEmitterModule } from '@nestjs/event-emitter';
+import configServiceConfig from './config/configService.config';
 // import { MongodbDataModule } from './api/mongodb-data/mongodb-data.module';
 
 @Module({
@@ -26,10 +27,9 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
         synchronize: true,
       }),
     }),
-    
-    
     ConfigModule.forRoot({
       isGlobal: true,
+      load:[configServiceConfig],
     }),
     I18nModule.forRoot({
       fallbackLanguage: "en",

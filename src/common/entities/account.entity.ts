@@ -29,6 +29,11 @@ export class Account {
   @Column({nullable:false})
   email: string;
 
+  @Column({nullable:true})
+  otp: string;
+
+  @Column({ type: 'timestamp', nullable: true })
+  otp_expired_at: Date;
 
   @Column({ type: 'boolean', default: true })
   is_active: boolean;
@@ -73,9 +78,12 @@ export class Account {
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.account_name !== undefined) this.account_name = obj.account_name;
+    if (obj.otp !== undefined) this.otp = obj.otp;
     if (obj.user_name !== undefined) this.user_name = obj.user_name;
     if (obj.client !== undefined) this.client = obj.client;
     if (obj.email !== undefined) this.email = obj.email;
+    if (obj.otp !== undefined) this.otp = obj.otp;
+    if (obj.otp_expired_at !== undefined) this.otp_expired_at = obj.otp_expired_at;
     if (obj.is_active !== undefined) this.is_active = obj.is_active;
     if (obj.created_at !== undefined) this.created_at = obj.created_at;
     if (obj.updated_at !== undefined) this.updated_at = obj.updated_at;

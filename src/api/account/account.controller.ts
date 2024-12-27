@@ -1,20 +1,17 @@
 import { Body, Controller, Get, Param, Patch, Post, Put, Query, Req, Res, UseGuards } from "@nestjs/common";
 import { EditAccountDTO  } from "./dto/account.dto";
 import { AccountService } from "./account.service";
-import { JwtAuthGuard } from "src/guard/jwt-auth.guard";
-import { PermissionsGuard } from "src/guard/permissions.guard";
-import { Permissions } from "src/guard/permissions.decorator";
 import { Request,Response } from "express";
 import { SearchInputDto } from "src/utility/search/search.input.dto";
+import { AuthGuard } from "src/guard/auth.guard";
 
-// @UseGuards( JwtAuthGuard, PermissionsGuard) 
 @Controller("accounts")
 export class AccountController {
   constructor(private readonly accountService: AccountService) {}
 
 
-  @Permissions("account:edit")
   @Patch("/:id")
+  @UseGuards(AuthGuard)
   async updateAccount(
     @Req() req: Request,
     @Res() res: Response,
@@ -25,8 +22,8 @@ export class AccountController {
 	}
   
 
-  @Permissions("account:view")
 	@Get(":id")
+  @UseGuards(AuthGuard)
 	async getAccount(
     @Req() req: Request,
     @Res() res: Response,
@@ -35,8 +32,9 @@ export class AccountController {
 		return this.accountService.getAccount(req,res,accountId)
 	}
 
-  @Permissions("account:view")
+
 	@Post('list')
+  @UseGuards(AuthGuard)
   async listAccounts(
     @Req() req: Request,
     @Res() res: Response,

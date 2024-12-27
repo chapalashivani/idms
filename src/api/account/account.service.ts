@@ -17,10 +17,7 @@ import { plainToInstance } from "class-transformer";
 import { AccountResponseDto } from "./types/accountResponse.type";
 import { Department } from "src/common/entities/department.entity";
 import { FilterMapper } from "src/utility/filter.mapper";
-// import { LdapService } from "../ldap/ldap.service";
-import { generateRandomPassword } from "src/utility/RandomPassword.util";
 import { MailService } from "../mail/mail.service";
-import { OtpService } from "../otp/otp.service";
 import { hash } from "bcrypt";
 import { AccountDbService } from "src/common/db-services/account.db-service";
 import { RoleDbService } from "src/common/db-services/role.db-service";
@@ -39,8 +36,7 @@ export class AccountService {
     private readonly departmentDbService: DepartmentDbService,
     private readonly i18n: I18nIdmsService,
     // private ldapService: LdapService,
-    private mailService: MailService,
-    private otpService: OtpService
+    private mailService: MailService
   ) {}
 
   async editAccount(

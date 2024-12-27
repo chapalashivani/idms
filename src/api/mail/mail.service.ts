@@ -64,11 +64,11 @@ export class MailService {
         subject: `Your OTP Password`,
         html: html,
       });
-			const action = `OTP have send in a mail to ${user.account_name}`
-      this.eventEmitter.emit('event.data.mailAudit', {
-        action: action,
-        account: user
-      });
+			// const action = `OTP have send in a mail to ${user.account_name}`
+      // this.eventEmitter.emit('event.data.mailAudit', {
+      //   action: action,
+      //   account: user
+      // });
       return info;
     } catch (error) {
 			const action = `Error sending otp email: ${error}`

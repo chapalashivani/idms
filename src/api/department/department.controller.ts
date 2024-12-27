@@ -2,9 +2,11 @@ import { Body, Controller, Get, Param, Patch, Post, Query, Req, Res, UseGuards }
 import { DepartmentService } from "./department.service";
 import { DepartmentCreationDTO, DepartmentUpdateDTO } from "./dto/department.dto";
 import { SearchInputDto } from "src/utility/search/search.input.dto";
+import { AuthGuard } from "src/guard/auth.guard";
 
-// @UseGuards(JwtAuthGuard, PermissionsGuard)
+
 @Controller("department")
+@UseGuards(AuthGuard)
 export class DepartmentController {
   constructor(private departmentService: DepartmentService) {}
 
