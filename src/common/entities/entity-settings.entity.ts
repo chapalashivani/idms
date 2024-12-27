@@ -10,13 +10,13 @@ import {
   JoinColumn,
 } from "typeorm";
 import { Account } from "./account.entity";
-// import { StructureEntity } from "./structure.entity";
 import { FolderPropertiesTable } from "./folder-properties.entity";
+import { FolderStructure } from "./folder-structure.entity";
 
 // Enum for Entity Type
 export enum EntityType {
-  DOCUMENT = "Document",
-  FOLDER = "Folder",
+  DOCUMENT = "document",
+  FOLDER = "folder",
 }
 
 @Entity("tbl_entity")
@@ -29,6 +29,13 @@ export class EntitySettingsTable {
     enum: EntityType,
   })
   entity_type: EntityType;
+
+  @OneToMany(() => FolderPropertiesTable,(folder_properties) => folder_properties.entity_setting)
+  folder_properties: FolderPropertiesTable[];
+
+  @ManyToOne(() => FolderStructure)
+  @JoinColumn()
+  structure: FolderStructure;
 
   @ManyToOne(() => Account, { nullable: true })
   @JoinColumn()
@@ -54,12 +61,6 @@ export class EntitySettingsTable {
   @Column({ type: "boolean", default: true })
   is_active: boolean;
 
-  @OneToMany(() => FolderPropertiesTable,(folder_properties) => folder_properties.entity_setting)
-  folder_properties: FolderPropertiesTable[];
-
-  // @ManyToOne(() => StructureEntity, (structure) => structure.entitySettings)
-  // @JoinColumn()
-  // structure: StructureEntity;
 
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
@@ -70,7 +71,7 @@ export class EntitySettingsTable {
     if (obj.created_at !== undefined) this.created_at = obj.created_at;
     if (obj.updated_at !== undefined) this.updated_at = obj.updated_at;
     if (obj.folder_properties !== undefined) this.folder_properties = obj.folder_properties;
-    // if (obj.structure !== undefined) this.structure = obj.structure;
+    if (obj.structure !== undefined) this.structure = obj.structure;
     if (obj.is_active !== undefined) this.is_active = obj.is_active;
     if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
 

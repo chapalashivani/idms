@@ -1,0 +1,69 @@
+import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Account } from "./account.entity";
+import { Department } from "./department.entity";
+
+@Entity("tbl_folder_structure")
+export class FolderStructure {
+    @PrimaryGeneratedColumn("uuid")
+    id: string;
+
+    @Column({nullable:false})
+    folder_name: string;
+
+    @Column({nullable:false})
+    version: string
+
+    @ManyToOne((type) => FolderStructure, (parent) => parent.sub_folder, {
+        nullable: true,
+    })
+    parent: FolderStructure;
+
+    @OneToMany((type) => FolderStructure, (child) => child.parent)
+    sub_folder: FolderStructure[];
+
+    @Column({ type: 'boolean',default:false })
+    is_root: boolean
+
+    @ManyToOne(() => Department, { onDelete: 'SET NULL' })
+    department: Department;
+
+    @ManyToOne(() => Account, { onDelete: 'SET NULL' })
+    created_by: Account;
+
+    @ManyToOne(() => Account, { onDelete: 'SET NULL' })
+    updated_by: Account;
+
+    @ManyToOne(() => Account, { nullable: true })
+    @JoinColumn()
+    deleted_by: Account;
+
+    @CreateDateColumn()
+    created_at: Date;
+
+    @UpdateDateColumn()
+    updated_at: Date;
+
+    @Column({ type: 'timestamp', nullable: true })
+    deleted_at: Date;
+
+    @Column({ type: 'boolean', default: true })
+    is_active: boolean;
+
+    public bind(obj) {
+        if (obj.id !== undefined) this.id = obj.id;
+        if (obj.folder_name !== undefined) this.folder_name = obj.permission_name;
+        if (obj.version !== undefined) this.version = obj.version;
+        if (obj.parent !== undefined) this.parent = obj.parent;
+        if (obj.sub_folder !== undefined) this.sub_folder = obj.sub_folder;
+        if (obj.is_root !== undefined) this.is_root = obj.is_root;
+        if (obj.department !== undefined) this.department = obj.department;
+        if (obj.created_by !== undefined) this.created_by = obj.created_by;
+        if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;
+        if (obj.deleted_by !== undefined) this.deleted_by = obj.deleted_by;
+        if (obj.created_at !== undefined) this.created_at = obj.created_at;
+        if (obj.updated_at !== undefined) this.updated_at = obj.updated_at;
+        if (obj.is_active !== undefined) this.is_active = obj.is_active;
+        if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
+        return this;
+    }
+}
