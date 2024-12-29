@@ -3,14 +3,15 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { FindManyOptions, FindOneOptions, Repository } from "typeorm";
 import { CustomError, I18nIdmsService } from "src/api/i18n/i18nIdms.service";
 import { FolderStructure } from "../entities/folder-structure.entity";
-
+import { TreeRepository } from 'typeorm';
 @Injectable()
 export class FolderStructureDbService {
     constructor(
-        private readonly i18n: I18nIdmsService
+        private readonly i18n: I18nIdmsService,
+        @InjectRepository(FolderStructure)
+        private readonly folderStructureRepository: TreeRepository<FolderStructure>
     ) { }
-    @InjectRepository(FolderStructure)
-    private readonly folderStructureRepository: Repository<FolderStructure>;
+   
 
     async save(payload: FolderStructure): Promise<FolderStructure> {
         try {
@@ -20,12 +21,16 @@ export class FolderStructureDbService {
         }
     }
 
-    async findOne(query: FindOneOptions<FolderStructure>): Promise<any> {
+    async findOne(query: any): Promise<FolderStructure> {
         try {
-            return await this.folderStructureRepository.findOne(query);
+            let folder = await this.folderStructureRepository.findOne(query);
+            if(folder) {
+                return await this.folderStructureRepository.findDescendantsTree(folder,{relations:query?.relations,depth:query?.depth});
+            } else{
+                return;
+            }
         } catch (err) {
             throw new CustomError({code:11004,error:err?.message})
-            // throw new Error(err?.message)
         }
     }
 

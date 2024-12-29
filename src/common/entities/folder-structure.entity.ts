@@ -1,8 +1,9 @@
-import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn,Tree, TreeChildren, TreeParent, UpdateDateColumn } from "typeorm";
 import { Account } from "./account.entity";
 import { Department } from "./department.entity";
 
 @Entity("tbl_folder_structure")
+@Tree("closure-table")
 export class FolderStructure {
     @PrimaryGeneratedColumn("uuid")
     id: string;
@@ -10,16 +11,17 @@ export class FolderStructure {
     @Column({nullable:false})
     folder_name: string;
 
-    @Column({nullable:false})
+    @Column({nullable:false,default:"1.0.0"})
     version: string
 
-    @ManyToOne((type) => FolderStructure, (parent) => parent.sub_folder, {
-        nullable: true,
-    })
-    parent: FolderStructure;
+    @Column({nullable:true})
+    sub_folder_count:number
 
-    @OneToMany((type) => FolderStructure, (child) => child.parent)
+    @TreeChildren()
     sub_folder: FolderStructure[];
+  
+    @TreeParent()
+    parent: FolderStructure;
 
     @Column({ type: 'boolean',default:false })
     is_root: boolean
@@ -57,6 +59,7 @@ export class FolderStructure {
         if (obj.folder_name !== undefined) this.folder_name = obj.folder_name;
         if (obj.version !== undefined) this.version = obj.version;
         if (obj.parent !== undefined) this.parent = obj.parent;
+        if (obj.sub_folder_count !== undefined) this.sub_folder_count = obj.sub_folder_count;
         if (obj.sub_folder !== undefined) this.sub_folder = obj.sub_folder;
         if (obj.is_root !== undefined) this.is_root = obj.is_root;
         if (obj.department !== undefined) this.department = obj.department;

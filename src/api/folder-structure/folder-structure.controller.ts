@@ -1,40 +1,62 @@
-import { Body, Controller, Get, Post, Query, Req, Res } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, Res } from "@nestjs/common";
 import { FolderStructureService } from "./folder-structure.service";
-import { FolderStructureDTO, GetStructureInfoDTO } from "./dto/folder-structure.dto";
+import { FolderStructureDTO, UpdateActiveOrInactiveDto } from "./dto/folder-structure.dto";
 import { SearchInputDto } from "src/utility/search/search.input.dto";
 
 
-@Controller('folder/settings')
+@Controller('folder-structure')
 export class FolderStructureController {
 
-    constructor( private readonly folderStructureService: FolderStructureService  ) {}
+  constructor(private readonly folderStructureService: FolderStructureService) { }
 
-    @Post('createStructureInfo')
-    async createFolderStructure(
-      @Req() req: Request,
-      @Res() res: Response,
-      @Body() body: FolderStructureDTO
-    ): Promise<any> {
-      return this.folderStructureService.createFolderStructure(req,res,body);
-    }
+  @Post()
+  async createFolderStructure(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: FolderStructureDTO
+  ): Promise<any> {
+    return this.folderStructureService.createFolderStructure(req, res);
+  }
 
-    @Get('getStructureInfo')
-    async getStructureInfo(
-        @Req() req: Request,
-        @Res() res: Response,
-        @Query() query: GetStructureInfoDTO,
-    ){
-        return this.folderStructureService.getFolderStructure(req, res, query );
-    }
+  @Get('/:id')
+  async getStructureInfo(
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    return this.folderStructureService.getFolderStructure(req, res);
+  }
 
-    @Post('list')
+  @Patch('/:id')
+  async updateStructureInfo(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Param("id") id: string,
+    @Body() body: FolderStructureDTO,
+  ): Promise<any> {
+    return this.folderStructureService.updateFolderStructure(req,res);
+  }
+
+  @Post('list')
   async listFolderStructures(
     @Req() req: Request,
     @Res() res: Response,
     @Query() param: SearchInputDto,
     @Body() body: any,
   ) {
-    return this.folderStructureService.listFolderStructures(req,res,param, body);
+    return this.folderStructureService.listFolderStructures(req, res);
   }
-  
+
+  @Delete('/:id')
+  async DeleteFolderStructure(
+    @Req() req: Request,
+    @Res() res: Response
+  ) {
+    return this.folderStructureService.deleteFolderStructure(req, res);
+  }
+
+  @Post("/active-inactive")
+  activeInactive(@Body() body:UpdateActiveOrInactiveDto, @Req() req: Request, @Res() res: Response) {
+      return this.folderStructureService.activeInactive(req,res);
+  }
+
 }
