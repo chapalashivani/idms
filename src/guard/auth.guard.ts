@@ -18,7 +18,7 @@ export class AuthGuard implements CanActivate {
       const request = context.switchToHttp().getRequest();
       let user = await this.checkUser(request);
       if (user) {
-        context.switchToHttp().getRequest().user = { user};
+        context.switchToHttp().getRequest().user = user;
         return true;
       } else {
         throw new UnauthorizedException();

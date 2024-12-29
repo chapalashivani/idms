@@ -43,7 +43,7 @@ export class Role {
   updated_at: Date;
 
   @ManyToOne(() => Account)
-  createdBy: Account;
+  created_by: Account;
 
   @ManyToOne(() => Account)
   updatedBy: Account;
@@ -53,7 +53,7 @@ export class Role {
     if (obj.role_name !== undefined) this.role_name = obj.role_name;
     if (obj.permissions !== undefined) this.permissions = obj.permissions;
     if (obj.gid_number !== undefined) this.gid_number = obj.gid_number;
-    if (obj.createdBy !== undefined) this.createdBy = obj.createdBy;
+    if (obj.created_by !== undefined) this.created_by = obj.created_by;
     if (obj.updatedBy !== undefined) this.updatedBy = obj.updatedBy;
     return this;
   }

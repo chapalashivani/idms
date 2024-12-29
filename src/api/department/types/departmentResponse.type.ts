@@ -5,18 +5,8 @@ import {
   Transform,
   Type,
 } from "class-transformer";
+import { AccountResponseDto } from "src/api/account/types/accountResponse.type";
 
-@Exclude()
-export class AccountResponseDto {
-  @Expose()
-  id: number;
-
-  @Expose()
-  account_name: string;
-
-  @Expose()
-  email: string;
-}
 
 @Exclude()
 export class DepartmentListResponseDto {
@@ -31,7 +21,7 @@ export class DepartmentListResponseDto {
 
   @Expose()
   @Type(() => AccountResponseDto)
-  createdBy: AccountResponseDto;
+  created_by: AccountResponseDto;
 
   @Expose()
   created_at: Date;

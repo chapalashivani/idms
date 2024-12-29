@@ -60,7 +60,7 @@ export class FolderStructureService {
         parent: FolderStructure | null,
         version: string,
         departmentId: string,
-        createdBy: string
+        created_by: string
     ):Promise<any>{
 
         // const savedNodes: any[] = [];
@@ -71,7 +71,7 @@ export class FolderStructureService {
             parent: parent, // Parent entity
             is_root: parent === null, // Root folder if no parent
             department: departmentId,
-            created_by: { id: createdBy },
+            created_by: { id: created_by },
         });
 
         const savedFolder = await this.folderStructureDbService.save(folder);
@@ -79,7 +79,7 @@ export class FolderStructureService {
         const children = node.children?.length
         ? await Promise.all(
         node.children.map((childNode) =>
-            this.processFolderTree(childNode, savedFolder, version, departmentId, createdBy)
+            this.processFolderTree(childNode, savedFolder, version, departmentId, created_by)
         )
         )
         : [];

@@ -39,14 +39,10 @@ export class DepartmentService {
 
       let departmentBind = await new Department().bind({
         ...body,
-        createdBy: req?.user?.id
+        created_by: req?.user?.id
       });
       const createDepartment = await this.departmentDbService.save(departmentBind);
-      // const action = `A new department ${createDepartment.department_name} created by ${createdByUser.account_name}`;
-      // this.eventEmitter.emit("event.data.audit", {
-      //   action: action,
-      //   account: createdByUser,
-      // });
+
 
       return res
         .status(200)
@@ -74,10 +70,10 @@ export class DepartmentService {
         createdBy: req?.user?.id
       });
       const updateDepartment = await this.departmentDbService.save(departmentBind);
-      // const action = `A new department ${createDepartment.department_name} created by ${createdByUser.account_name}`;
+      // const action = `A new department ${createDepartment.department_name} created by ${create_byUser.account_name}`;
       // this.eventEmitter.emit("event.data.audit", {
       //   action: action,
-      //   account: createdByUser,
+      //   account: create_byUser,
       // });
 
       return res
@@ -94,7 +90,7 @@ export class DepartmentService {
 
   async getDepartment(req,res): Promise<any> {
     try{
-    const findDepartment = await this.departmentDbService.findOne({where:{id:req?.params.id},relations:['createdBy']})
+    const findDepartment = await this.departmentDbService.findOne({where:{id:req?.params.id},relations:['created_by']})
     return res
         .status(200)
         .send(
@@ -118,7 +114,7 @@ export class DepartmentService {
         skip,
         take,
         order,
-        relations: ["createdBy"],
+        relations: ["created_by"],
       };
       const [data, total] =
         await this.departmentDbService.findAndCount(searchFilter);

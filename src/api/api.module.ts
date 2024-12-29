@@ -8,6 +8,7 @@ import { DepartmentModule } from "./department/department.module";
 import { RoleModule } from "./role/role.module";
 import { PermissionModule } from "./permission/permission.module";
 import { FolderStructureModule } from "./folder-structure/folder-structure.module";
+import { EntitySettingModule } from "./entity-setting/entity-setting.module";
 
 @Module({
   imports: [
@@ -19,7 +20,8 @@ import { FolderStructureModule } from "./folder-structure/folder-structure.modul
     DepartmentModule,
     RoleModule,
     PermissionModule,
-    FolderStructureModule
+    FolderStructureModule,
+    EntitySettingModule
   ],
   providers: [],
 })

@@ -16,7 +16,7 @@ export class Department {
   department_description: string
 
   @ManyToOne(() => Account, { onDelete: 'SET NULL' })
-  createdBy: Account;
+  created_by: Account;
 
   @ManyToOne(() => Account, { onDelete: 'SET NULL' })
   updatedBy: Account;
@@ -42,7 +42,7 @@ export class Department {
     if (obj.department_name !== undefined) this.department_name = obj.department_name;
     if (obj.code !== undefined) this.code = obj.code;
     if (obj.department_description !== undefined) this.department_description = obj.department_description;
-    if (obj.createdBy !== undefined) this.createdBy = obj.createdBy;
+    if (obj.created_by !== undefined) this.created_by = obj.created_by;
     if (obj.updatedBy !== undefined) this.updatedBy = obj.updatedBy;
     if (obj.deleted_by !== undefined) this.deleted_by = obj.deleted_by;
     if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;

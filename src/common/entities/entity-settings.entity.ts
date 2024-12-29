@@ -24,6 +24,9 @@ export class EntitySettingsTable {
   @PrimaryGeneratedColumn("uuid")
   id: string;
 
+  @Column({nullable:false})
+  name: string;
+
   @Column({
     type: "enum",
     enum: EntityType,
@@ -64,6 +67,7 @@ export class EntitySettingsTable {
 
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
+    if (obj.name !== undefined) this.name = obj.name;
     if (obj.entity_type !== undefined) this.entity_type = obj.entity_type;
     if (obj.created_by !== undefined) this.created_by = obj.created_by;
     if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;

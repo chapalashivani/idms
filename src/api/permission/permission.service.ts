@@ -30,7 +30,7 @@ export class PermissionService {
 
       let permissionBind = await new Permission().bind({
         ...body,
-        createdBy: req?.user?.id,
+        created_by: req?.user?.id,
       });
       const createPermission = await this.permissionDbService.save(permissionBind);
      
@@ -57,7 +57,7 @@ export class PermissionService {
       let permissionBind = await new Permission().bind({
         ...body,
         id:req?.params.id,
-        createdBy: req?.user?.id
+        created_by: req?.user?.id
       });
       const updatePermission = await this.permissionDbService.save(permissionBind);
       return res
@@ -74,7 +74,7 @@ export class PermissionService {
 
   async getPermission(req,res): Promise<any> {
     try{
-    const findPermission = await this.permissionDbService.findOne({where:{id:req?.params.id},relations:['createdBy']})
+    const findPermission = await this.permissionDbService.findOne({where:{id:req?.params.id},relations:['created_by']})
     return res
         .status(200)
         .send(
@@ -98,7 +98,7 @@ export class PermissionService {
         skip,
         take,
         order,
-        relations: ["createdBy"],
+        relations: ["created_by"],
       };
       const [data, total] =
         await this.permissionDbService.findAndCount(searchFilter);

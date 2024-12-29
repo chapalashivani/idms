@@ -32,7 +32,7 @@ export class RoleService {
 
       let roleBind = await new Role().bind({
         ...body,
-        createdBy: req?.user?.id,
+        created_by: req?.user?.id,
         permissions:body?.permissions.map((d) => {
           return new Permission().bind({ id: d });
         }),
@@ -56,7 +56,7 @@ export class RoleService {
 
       let roleBind = await new Permission().bind({
         ...body,
-        createdBy: req?.user?.id
+        created_by: req?.user?.id
       });
       const createRole = await this.permissionDbService.save(roleBind);
      
@@ -82,7 +82,7 @@ export class RoleService {
       let roleBind = await new Role().bind({
         ...body,
         id:req?.params.id,
-        createdBy: req?.user?.id,
+        created_by: req?.user?.id,
         permissions:body?.permissions.map((d) => {
           return new Permission().bind({ id: d });
         }),
@@ -102,7 +102,7 @@ export class RoleService {
 
   async getRole(req,res): Promise<any> {
     try{
-    const findRole = await this.roleDbService.findOne({where:{id:req?.params.id},relations:['createdBy','permissions']})
+    const findRole = await this.roleDbService.findOne({where:{id:req?.params.id},relations:['created_by','permissions']})
     return res
         .status(200)
         .send(
@@ -126,7 +126,7 @@ export class RoleService {
         skip,
         take,
         order,
-        relations: ["createdBy","permissions"],
+        relations: ["created_by","permissions"],
       };
       const [data, total] =
         await this.roleDbService.findAndCount(searchFilter);

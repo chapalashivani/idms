@@ -39,6 +39,9 @@ export class Account {
   is_active: boolean;
 
   @Column({nullable:false})
+  language: string;
+
+  @Column({nullable:false})
   client: string;
 
   @CreateDateColumn()
