@@ -10,11 +10,11 @@ export class FolderStructureDbService {
         private readonly i18n: I18nIdmsService
     ) { }
     @InjectRepository(FolderStructure)
-    private readonly departmentRepository: Repository<FolderStructure>;
+    private readonly folderStructureRepository: Repository<FolderStructure>;
 
     async save(payload: FolderStructure): Promise<FolderStructure> {
         try {
-            return await this.departmentRepository.save(payload);
+            return await this.folderStructureRepository.save(payload);
         } catch (err) {
             throw new CustomError({code:11004,error:err?.message})
         }
@@ -22,7 +22,7 @@ export class FolderStructureDbService {
 
     async findOne(query: FindOneOptions<FolderStructure>): Promise<any> {
         try {
-            return await this.departmentRepository.findOne(query);
+            return await this.folderStructureRepository.findOne(query);
         } catch (err) {
             throw new CustomError({code:11004,error:err?.message})
             // throw new Error(err?.message)
@@ -31,7 +31,7 @@ export class FolderStructureDbService {
 
     async find(query: FindManyOptions<FolderStructure>): Promise<any> {
         try {
-            return await this.departmentRepository.find(query);
+            return await this.folderStructureRepository.find(query);
         } catch (err) {
             throw new CustomError({code:11004,error:err?.message})
         }
@@ -39,7 +39,7 @@ export class FolderStructureDbService {
 
     async findAndCount(query: FindManyOptions<FolderStructure>): Promise<any> {
         try {
-            return await this.departmentRepository.findAndCount(query);
+            return await this.folderStructureRepository.findAndCount(query);
         } catch (err) {
             throw new CustomError({code:11004,error:err?.message})
         }

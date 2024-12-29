@@ -2,6 +2,7 @@ import { Account } from 'src/common/entities/account.entity';
 import {
   Column,
   CreateDateColumn,
+  DeleteDateColumn,
   Entity,
   ManyToOne,
   PrimaryGeneratedColumn,
@@ -28,12 +29,20 @@ export class Permission {
   @UpdateDateColumn()
   updated_at: Date;
 
+  @DeleteDateColumn()
+  deleted_at: Date;
+
+  @Column({ type: 'boolean', default: false  })
+  is_deleted: boolean;
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.permission_name !== undefined) this.permission_name = obj.permission_name;
     if (obj.created_by !== undefined) this.created_by = obj.created_by;
     if (obj.updatedBy !== undefined) this.updatedBy = obj.updatedBy;
-
+    if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
+    if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
+    
     return this;
   }
 }

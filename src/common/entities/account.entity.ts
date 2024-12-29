@@ -3,6 +3,7 @@ import { Role } from "src/common/entities/role.entity";
 import {
   Column,
   CreateDateColumn,
+  DeleteDateColumn,
   Entity,
   JoinColumn,
   JoinTable,
@@ -38,6 +39,9 @@ export class Account {
   @Column({ type: 'boolean', default: true })
   is_active: boolean;
 
+  @Column({ type: 'boolean', default: false  })
+  is_deleted: boolean;
+
   @Column({nullable:false})
   language: string;
 
@@ -49,6 +53,9 @@ export class Account {
 
   @UpdateDateColumn()
   updated_at: Date;
+
+  @DeleteDateColumn()
+  deleted_at: Date;
 
 
   @ManyToOne(() => Role, { onDelete: "SET NULL" })
@@ -94,6 +101,8 @@ export class Account {
     if (obj.departments !== undefined) this.departments = obj.departments;
     if (obj.created_by !== undefined) this.created_by = obj.created_by;
     if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;
+    if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
+    if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
 
     return this;
   }

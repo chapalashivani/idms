@@ -3,6 +3,7 @@ import { Permission } from "src/common/entities/permission.entity";
 import {
   Column,
   CreateDateColumn,
+  DeleteDateColumn,
   Entity,
   JoinTable,
   ManyToMany,
@@ -42,11 +43,17 @@ export class Role {
   @UpdateDateColumn()
   updated_at: Date;
 
+  @DeleteDateColumn()
+  deleted_at: Date;
+
   @ManyToOne(() => Account)
   created_by: Account;
 
   @ManyToOne(() => Account)
   updatedBy: Account;
+
+  @Column({ type: 'boolean', default: false  })
+  is_deleted: boolean;
 
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
@@ -55,6 +62,9 @@ export class Role {
     if (obj.gid_number !== undefined) this.gid_number = obj.gid_number;
     if (obj.created_by !== undefined) this.created_by = obj.created_by;
     if (obj.updatedBy !== undefined) this.updatedBy = obj.updatedBy;
+    if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
+    if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
+    
     return this;
   }
 }
