@@ -7,6 +7,7 @@ import { AccountModule } from "./account/account.module";
 import { DepartmentModule } from "./department/department.module";
 import { RoleModule } from "./role/role.module";
 import { PermissionModule } from "./permission/permission.module";
+import { FolderStructureModule } from "./folder-structure/folder-structure.module";
 
 @Module({
   imports: [
@@ -17,7 +18,8 @@ import { PermissionModule } from "./permission/permission.module";
     AccountModule,
     DepartmentModule,
     RoleModule,
-    PermissionModule
+    PermissionModule,
+    FolderStructureModule
   ],
   providers: [],
 })

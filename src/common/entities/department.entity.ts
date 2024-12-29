@@ -36,6 +36,9 @@ export class Department {
 
   @Column({ type: 'boolean', default: true })
   is_active: boolean;
+
+  @Column({ type: 'boolean', default: false  })
+  is_deleted: boolean;
   
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
@@ -45,8 +48,9 @@ export class Department {
     if (obj.createdBy !== undefined) this.createdBy = obj.createdBy;
     if (obj.updatedBy !== undefined) this.updatedBy = obj.updatedBy;
     if (obj.deleted_by !== undefined) this.deleted_by = obj.deleted_by;
-    if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
     if (obj.is_active !== undefined) this.is_active = obj.is_active;
+    if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
+    if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
     return this;
   }
 }

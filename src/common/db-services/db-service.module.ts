@@ -9,27 +9,42 @@ import { Department } from "../entities/department.entity";
 import { DepartmentDbService } from "./department.db-service";
 import { PermissionDbService } from "./permission.db-service";
 import { Permission } from "../entities/permission.entity";
+import { FolderStructureDbService } from "./folder-structure.db-service";
+import { FolderPropertiesTableDbService } from "./folder-properties.db-service";
+import { EntitySettingsTableDbService } from "./entity-settings.db-service";
+import { FolderStructure } from "../entities/folder-structure.entity";
+import { FolderPropertiesTable } from "../entities/folder-properties.entity";
+import { EntitySettingsTable } from "../entities/entity-settings.entity";
 @Module({
     imports: [
         TypeOrmModule.forFeature([
           Account,
           Role,
           Department,
-          Permission
+          Permission,
+          FolderStructure,
+          FolderPropertiesTable,
+          EntitySettingsTable
         ])],
     providers: [
         I18nIdmsService,
         AccountDbService,
         RoleDbService,
         DepartmentDbService,
-        PermissionDbService
+        PermissionDbService,
+        FolderStructureDbService,
+        FolderPropertiesTableDbService,
+        EntitySettingsTableDbService
     ],
     exports: [
         I18nIdmsService,
         AccountDbService,
         RoleDbService,
         DepartmentDbService,
-        PermissionDbService
+        PermissionDbService,
+        FolderStructureDbService,
+        FolderPropertiesTableDbService,
+        EntitySettingsTableDbService
     ],
 })
 export class DbServicesModule { }
