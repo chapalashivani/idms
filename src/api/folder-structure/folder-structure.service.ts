@@ -44,18 +44,18 @@ export class FolderStructureService {
 
             const createRecursive = async (folderData: any, parent: FolderStructure | null = null) => {
                 const folder = new FolderStructure().bind({
-                    folder_name: folderData.name,
+                    folder_name: folderData.folder_name,
                     parent: parent, // Parent entity
                     is_root: parent === null, // Root folder if no parent
                     department: new Department().bind({id:department}),
-                    sub_folder_count: folderData.children && folderData.children.length ? folderData.children.length : null,
+                    sub_folder_count: folderData.sub_folder && folderData.sub_folder.length ? folderData.sub_folder.length : null,
                     created_by: created_by,
                 });
 
                 const savedFolder = await this.folderStructureDbService.save(folder);
 
-                if (folderData.children && folderData.children.length > 0) {
-                    for (const child of folderData.children) {
+                if (folderData.sub_folder && folderData.sub_folder.length > 0) {
+                    for (const child of folderData.sub_folder) {
                         await createRecursive(child, savedFolder);
                     }
                 }
