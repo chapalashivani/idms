@@ -55,8 +55,9 @@ export class FolderStructureController {
   }
 
   @Post("/active-inactive")
-  activeInactive(@Body() body:UpdateActiveOrInactiveDto, @Req() req: Request, @Res() res: Response) {
+  async activeInactive(@Body() body:UpdateActiveOrInactiveDto, @Req() req: Request, @Res() res: Response) {
       return this.folderStructureService.activeInactive(req,res);
   }
+
 
 }

@@ -12,6 +12,8 @@ import { plainToClass, plainToInstance } from "class-transformer";
 import { PaginationResponse } from "src/utility/search/pagination.response";
 import { Department } from "src/common/entities/department.entity";
 import { FolderStructureListResponseDTO } from "./types/folder-structure.types";
+import { In } from "typeorm";
+import { filter } from "rxjs";
 
 
 
@@ -66,7 +68,8 @@ export class FolderStructureService {
                     department: new Department().bind({id:department}),
                     sub_folder_count: folderData.sub_folder && folderData.sub_folder.length ? folderData.sub_folder.length : null,
                     created_by: created_by,
-                    is_active: setActive
+                    is_active: setActive,
+                    is_multiple: folderData.is_multiple
                 });
 
                 const savedFolder = await this.folderStructureDbService.save(folder);
@@ -128,11 +131,18 @@ export class FolderStructureService {
             const order = OrderMapper(param);
             const filter_input = body?.filter ? { ...body.filter } : {};
             filter_input.search_by = "version";
+            filter_input.is_root = true;
+            filter_input.is_deleted = false;
+            if(filter_input?.department) {
+                filter_input.department = {
+                    id:In(filter_input.department)
+                }
+            }
             const filters = FilterMapper(filter_input, param);
-            const rootFolderFilter = { ...filters, is_root: true,is_deleted: false };
+            // const rootFolderFilter = { ...filters, is_root: true,is_deleted: false };
             const { skip, take } = pagination;
             const searchFilter: any = {
-                where: rootFolderFilter,
+                where:filters,
                 skip,
                 take,
                 order,
@@ -235,6 +245,7 @@ export class FolderStructureService {
                     { id: body.id }
                 )
             );
+
         } catch (error) {
             return res.status(400).send(this.i18n.handleError(error?.message, 'en'));
         }
