@@ -1,11 +1,13 @@
-import { Body, Controller, Get, Post, Query, Req, Res, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query, Req, Res, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FolderService } from './folder.service';
 import { FolderDTO } from './dto/folder.dto';
 import { ConfigService } from '@nestjs/config';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { SearchInputDto } from 'src/utility/search/search.input.dto';
+import { AuthGuard } from 'src/guard/auth.guard';
 
 @Controller('folder')
+@UseGuards(AuthGuard)
 export class FolderController {
 
   constructor(
@@ -22,7 +24,7 @@ export class FolderController {
     @Body() body: FolderDTO,
     @UploadedFile() file: Express.Multer.File
   ): Promise<any> {
-    return this.folderService.createFolderStructure(req, res);
+    return this.folderService.createFolder(req, res);
   }
 
 

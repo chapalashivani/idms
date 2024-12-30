@@ -28,10 +28,11 @@ export class FolderService {
     ) { this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");}
 
 
-    async createFolderStructure(req, res): Promise<any> {
+    async createFolder(req, res): Promise<any> {
         try{
 
             const body = req?.body;
+            const created_by = req?.user?.id;
             const root_path = `${body?.claim_number}-${body?.claimant_name}`;
             const findEntity = await this.entitySettingsTableDbService.findOne({
                 where:{
@@ -70,7 +71,8 @@ export class FolderService {
                         claim_number:body?.claim_number,
                         is_root: true,
                         sub_folder_count:1,
-                        entity_type: EntityType?.FOLDER
+                        entity_type: EntityType?.FOLDER,
+                        created_by:created_by
                       }));
 
                     //first Level Folder
@@ -108,7 +110,8 @@ export class FolderService {
                                 claim_number:body?.claim_number,
                                 parent: parent, // Parent entity
                                 is_root: parent === null, // Root folder if no parent
-                                sub_folder_count: folderData.sub_folder && folderData.sub_folder.length ? folderData.sub_folder.length : 0
+                                sub_folder_count: folderData.sub_folder && folderData.sub_folder.length ? folderData.sub_folder.length : 0,
+                                created_by:created_by
                             });
             
                             const savedFolder = await this.folderDbService.save(folder);
