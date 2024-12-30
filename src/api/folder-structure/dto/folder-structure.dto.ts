@@ -1,0 +1,27 @@
+import { Exclude, Expose, Transform } from "class-transformer";
+import { IsNotEmpty, IsObject, IsString } from "class-validator";
+import { DepartmentListResponseDto } from "src/api/department/types/departmentResponse.type";
+
+
+export class FolderStructureDTO {
+
+    @IsNotEmpty({message: 'department must not be empty'})
+    @IsString({message: 'department must be a valid uuid string' })
+    department: string;
+
+    @IsNotEmpty({ message: "Folder tree Structure must not be empty" })
+    @IsObject({ message: "Must be a valid json" })
+    folderTreeData: object;
+}
+
+export class UpdateActiveOrInactiveDto {
+
+    @IsNotEmpty({ message: "id is required" })
+    id: string;
+
+    @IsNotEmpty()
+    is_active: string;
+}
+
+
+

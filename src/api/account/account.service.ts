@@ -1,0 +1,220 @@
+import {
+  HttpException,
+  HttpStatus,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
+import { Account } from "src/common/entities/account.entity";
+import { InjectRepository } from "@nestjs/typeorm";
+import { In, Repository } from "typeorm";
+import {
+  AccountDetailsDTO,
+  CreateAccountDto,
+  EditAccountDTO
+} from "./dto/account.dto";
+import { CustomError, I18nIdmsService } from "../i18n/i18nIdms.service";
+import { plainToInstance } from "class-transformer";
+import { AccountResponseDto } from "./types/accountResponse.type";
+import { Department } from "src/common/entities/department.entity";
+import { FilterMapper } from "src/utility/filter.mapper";
+import { MailService } from "../mail/mail.service";
+import { hash } from "bcrypt";
+import { AccountDbService } from "src/common/db-services/account.db-service";
+import { RoleDbService } from "src/common/db-services/role.db-service";
+import { DepartmentDbService } from "src/common/db-services/department.db-service";
+import { Request,Response } from "express";
+import { SearchInputDto } from "src/utility/search/search.input.dto";
+import { PaginationMapper } from "src/utility/search/pagination.mapper";
+import { OrderMapper } from "src/utility/search/order.mapper";
+import { PaginationResponse } from "src/utility/search/pagination.response";
+
+@Injectable()
+export class AccountService {
+  constructor(
+    private readonly accountDbService: AccountDbService,
+    private readonly roleDbService: RoleDbService,
+    private readonly departmentDbService: DepartmentDbService,
+    private readonly i18n: I18nIdmsService,
+    // private ldapService: LdapService,
+    private mailService: MailService
+  ) {}
+
+  async editAccount(
+    req: Request,
+    res: Response,
+    accountId: string,
+    editAccountDTO: EditAccountDTO
+  ): Promise<any> {
+    try {
+      const account = await this.accountDbService.findOne({
+        where: { id: accountId },
+        relations: ["role", "departments"],
+      });
+
+      if (!account) {
+        throw new CustomError({ code: 11002, source: "Account" });
+      }
+
+      let accountBind = await new Account().bind({
+        ...editAccountDTO,
+        id: accountId,
+        departments: editAccountDTO?.departments.map((d) => {
+          return new Department().bind({ id: d });
+        }),
+      });
+
+      const updatedAccount = await this.accountDbService.save(accountBind);
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess({actions:"update",source:"Account"}, "en", {
+            id: updatedAccount?.id,
+          })
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async getAccount(
+    req: Request,
+    res: Response,
+    accountId: string
+  ): Promise<any> {
+    try {
+      const account = await this.accountDbService.findOne({
+        where: { id: accountId },
+        relations: ["role", "departments"],
+      });
+      if (!account) {
+        throw new CustomError({ code: 11002, source: "Account" });
+      }
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            {actions:"retrived",source:"Account"},
+            "en",
+            plainToInstance(AccountResponseDto, account)
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async listAccounts(req: Request, res: Response, param: SearchInputDto, body) {
+    try {
+      const pagination = PaginationMapper(param);
+      const order = OrderMapper(param);
+      const filter_input = body?.filter ? { ...body.filter } : {};
+      filter_input.search_by = "account_name";
+      const filters = FilterMapper(filter_input, param);
+      const { skip, take } = pagination;
+      const searchFilter: any = {
+        where:filters,
+        skip,
+        take,
+        order,
+        relations: ["role", "departments"],
+      };
+      const [data, total] =
+        await this.accountDbService.findAndCount(searchFilter);
+      const transformedData = plainToInstance(AccountResponseDto, data, {
+        excludeExtraneousValues: true,
+      });
+      const send_data = { data: transformedData, total, pagination };
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            {actions:"retrived",source:"Account"},
+            "en",
+            PaginationResponse(send_data)
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  // async forGotPassword(forgotPasswordDto: ForgotPasswordDto): Promise<any> {
+  //   try {
+  //     const account = await this.accountDbService.findOne({
+  //       where: { email: forgotPasswordDto.email },
+  //     });
+  //     if (!account) {
+  //       throw new NotFoundException(
+  //         this.i18n.getMessage("res.accountFound", "en")
+  //       );
+  //     }
+  //     const otp = this.otpService.generateOtp(forgotPasswordDto.email);
+  //     await this.mailService.sendOtp(account, otp);
+  //     return {
+  //       message: this.i18n.getMessage("res.otpSend", "en"),
+  //       statusCode: HttpStatus.OK,
+  //     };
+  //   } catch (error) {
+  //     throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
+  //   }
+  // }
+
+  // async setPassword(account_id: number, setPasswordDto: SetPasswordDto) {
+  //   try {
+  //     const account = await this.accountDbService.findOne({
+  //       where: { id: account_id },
+  //     });
+  //     if (account) {
+  //       const saved_account = await this.accountDbService.create(account);
+  //       return {
+  //         message: this.i18n.getMessage("res.passwordUpdate", "en"),
+  //         data: plainToInstance(AccountResponseDto, saved_account),
+  //         statusCode: HttpStatus.OK,
+  //       };
+  //     } else {
+  //       throw new NotFoundException(
+  //         this.i18n.getMessage("res.accountFound", "en")
+  //       );
+  //     }
+  //   } catch (error) {
+  //     throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
+  //   }
+  // }
+
+
+  async getUserByUsername(name: string) {
+    return await this.accountDbService.findOne({
+      where: { account_name: name },
+    });
+  }
+
+  private async generateUniqueUsername(fullName: string): Promise<string> {
+    const nameParts = fullName.trim().split(" ");
+    const initials = nameParts
+      .map((part) => part.charAt(0).toUpperCase())
+      .join("");
+    const firstName = nameParts[0];
+
+    let baseUsername = `${initials}${firstName}`;
+    let uniqueUsername = baseUsername;
+    let counter = 1;
+
+    while (await this.usernameExists(uniqueUsername)) {
+      uniqueUsername = `${baseUsername}${counter}`;
+      counter++;
+    }
+
+    return uniqueUsername;
+  }
+
+  private async usernameExists(username: string): Promise<boolean> {
+    const account = await this.accountDbService.findOne({
+      where: { account_name: username },
+    });
+    return !!account;
+  }
+
+  async findAccountByEmail(email: string): Promise<Account> {
+    return await this.accountDbService.findOne({ where: { email: email } });
+  }
+}

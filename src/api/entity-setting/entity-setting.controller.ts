@@ -1,0 +1,49 @@
+import { Body, Controller, Get, Param, Patch, Post, Query, Req, Res, UseGuards } from "@nestjs/common";
+import { SearchInputDto } from "src/utility/search/search.input.dto";
+import { AuthGuard } from "src/guard/auth.guard";
+import { EntitySettingService } from "./entity-setting.service";
+import { EntityCreationDTO, EntityUpdateDTO } from "./dto/entity-setting.dto";
+
+
+@Controller("entity-setting")
+// @UseGuards(AuthGuard)
+export class EntitySettingController {
+  constructor(private entitySettingService: EntitySettingService) {}
+
+  @Post()
+  async createEntitySetting(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: EntityCreationDTO
+  ): Promise<any> {
+    return this.entitySettingService.createEntitySetting(req,res,body);
+  }
+
+  @Get("/:id")
+  async getEntitySetting(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Param("id") id: string): Promise<any> {
+    return this.entitySettingService.getEntitySetting(req,res);
+  }
+
+  @Patch('/:id')
+  async editEntitySetting(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Param("id") id: string,
+    @Body() body: EntityUpdateDTO,
+  ): Promise<any> {
+    return this.entitySettingService.updateEntitySetting(req,res,body);
+  }
+
+  @Post('list')
+  async listEntitySetting(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Query() param: SearchInputDto,
+    @Body() body: any,
+  ) {
+    return this.entitySettingService.listEntitySettings(req,res,param, body);
+  }
+}
