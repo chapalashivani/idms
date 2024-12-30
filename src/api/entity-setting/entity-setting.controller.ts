@@ -6,7 +6,7 @@ import { EntityCreationDTO, EntityUpdateDTO } from "./dto/entity-setting.dto";
 
 
 @Controller("entity-setting")
-// @UseGuards(AuthGuard)
+@UseGuards(AuthGuard)
 export class EntitySettingController {
   constructor(private entitySettingService: EntitySettingService) {}
 

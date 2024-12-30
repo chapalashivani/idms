@@ -2,9 +2,7 @@ import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, Res, Use
 import { FolderStructureService } from "./folder-structure.service";
 import { FolderStructureDTO, UpdateActiveOrInactiveDto } from "./dto/folder-structure.dto";
 import { SearchInputDto } from "src/utility/search/search.input.dto";
-import { AuthGuard } from "@nestjs/passport";
-
-
+import { AuthGuard } from "src/guard/auth.guard";
 @Controller('folder-structure')
 @UseGuards(AuthGuard)
 export class FolderStructureController {
