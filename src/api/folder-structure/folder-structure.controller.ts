@@ -1,10 +1,10 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, Res } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, Res, UseGuards } from "@nestjs/common";
 import { FolderStructureService } from "./folder-structure.service";
 import { FolderStructureDTO, UpdateActiveOrInactiveDto } from "./dto/folder-structure.dto";
 import { SearchInputDto } from "src/utility/search/search.input.dto";
-
-
+import { AuthGuard } from "src/guard/auth.guard";
 @Controller('folder-structure')
+@UseGuards(AuthGuard)
 export class FolderStructureController {
 
   constructor(private readonly folderStructureService: FolderStructureService) { }
@@ -55,8 +55,9 @@ export class FolderStructureController {
   }
 
   @Post("/active-inactive")
-  activeInactive(@Body() body:UpdateActiveOrInactiveDto, @Req() req: Request, @Res() res: Response) {
+  async activeInactive(@Body() body:UpdateActiveOrInactiveDto, @Req() req: Request, @Res() res: Response) {
       return this.folderStructureService.activeInactive(req,res);
   }
+
 
 }

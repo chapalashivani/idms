@@ -12,6 +12,10 @@ export class FolderStructureDTO {
     @IsNotEmpty({ message: "Folder tree Structure must not be empty" })
     @IsObject({ message: "Must be a valid json" })
     folderTreeData: object;
+
+    @IsNotEmpty({ message: 'Version must not be empty' })
+    @IsString({ message: 'Version must a valid string' })
+    version: string;
 }
 
 export class UpdateActiveOrInactiveDto {
