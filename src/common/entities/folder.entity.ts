@@ -14,13 +14,13 @@ import {
   TreeChildren,
   Tree,
 } from "typeorm";
-import { EntitySettingsTable } from "./entity-settings.entity";
+import { EntitySettingsTable, EntityType } from "./entity-settings.entity";
 
 @Entity("tbl_folder")
 @Tree("closure-table")
 export class Folder {
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn("uuid")
+  id: string;
 
   @Column({ nullable: false })
   folder_name: string;
@@ -28,8 +28,14 @@ export class Folder {
   @Column()
   folder_path: string;
 
+  @Column({
+    type: "enum",
+    enum: EntityType,
+  })
+  entity_type: EntityType;
+
   @Column()
-  folder_level: number;
+  sub_folder_count: number;
 
   @Column()
   claim_number: string;
@@ -43,8 +49,14 @@ export class Folder {
   @TreeParent()
   parent: Folder;
 
+  @Column({ type: 'boolean', default: false })
+  is_root: boolean;
+
   @ManyToOne(() => EntitySettingsTable, { onDelete: "SET NULL" })
   entity_setting: EntitySettingsTable;
+
+  @ManyToOne(() => EntitySettingsTable, { onDelete: "SET NULL" })
+  default_entity_setting: EntitySettingsTable;
 
   @Column({ type: 'json', nullable: true })
   folder_properties: any;
@@ -78,12 +90,15 @@ export class Folder {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.folder_name !== undefined) this.folder_name = obj.folder_name;
     if (obj.folder_path !== undefined) this.folder_path = obj.folder_path;
-    if (obj.folder_level !== undefined) this.folder_level = obj.folder_level;
+    if (obj.entity_type !== undefined) this.entity_type = obj.entity_type;
+    if (obj.is_root !== undefined) this.is_root = obj.is_root;
+    if (obj.sub_folder_count !== undefined) this.sub_folder_count = obj.sub_folder_count;
     if (obj.claim_number !== undefined) this.claim_number = obj.claim_number;
     if (obj.sub_claim_number !== undefined) this.sub_claim_number = obj.sub_claim_number;
     if (obj.parent !== undefined) this.parent = obj.parent;
     if (obj.sub_folder !== undefined) this.sub_folder = obj.sub_folder;
     if (obj.entity_setting !== undefined) this.entity_setting = obj.entity_setting;
+    if (obj.default_entity_setting !== undefined) this.default_entity_setting = obj.default_entity_setting;
     if (obj.folder_properties !== undefined) this.folder_properties = obj.folder_properties;
     if (obj.created_by !== undefined) this.created_by = obj.created_by;
     if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;

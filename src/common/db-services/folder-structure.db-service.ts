@@ -34,6 +34,19 @@ export class FolderStructureDbService {
         }
     }
 
+    async findAncestors(query: any): Promise<FolderStructure> {
+        try {
+            let folder = await this.folderStructureRepository.findOne(query);
+            // if(folder) {
+                return await this.folderStructureRepository.findAncestorsTree(folder,{relations:query?.relations});
+            // } else{
+            //     return;
+            // }
+        } catch (err) {
+            throw new CustomError({code:11004,error:err?.message})
+        }
+    }
+
     async find(query: FindManyOptions<FolderStructure>): Promise<any> {
         try {
             return await this.folderStructureRepository.find(query);

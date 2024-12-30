@@ -3,6 +3,9 @@ import { FolderService } from './folder.service';
 import { FolderController } from './folder.controller';
 import { DbServicesModule } from 'src/common/db-services/db-service.module';
 import { I18nIdmsModule } from '../i18n/i18nIdms.module';
+import { AuthService } from '../auth/auth.service';
+import { MailService } from '../mail/mail.service';
+import { JwtService } from '@nestjs/jwt';
 
 @Module({
   imports: [
@@ -10,6 +13,6 @@ import { I18nIdmsModule } from '../i18n/i18nIdms.module';
     I18nIdmsModule
 ],
   controllers: [FolderController],
-  providers: [FolderService],
+  providers: [FolderService,AuthService,MailService,JwtService],
 })
 export class FolderModule {}
