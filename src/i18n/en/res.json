@@ -10,7 +10,8 @@
     "11008": "Unauthorized user",
     "11009": "Invalid folder stucture",
     "110010": "You can't delete active version.Please activate another version under the same department before attempting to delete this version.",
-    "110011":"A folder with claim number ${source} already exists"        
+    "110011":"A folder with claim number ${source} already exists",
+    "110012": "Deactivation is not allowed. Activate another version under same department automatically deactivate this."        
   },
   "success": {
     "create":"{source} created successfully",

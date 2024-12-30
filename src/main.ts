@@ -1,7 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ConfigService } from '@nestjs/config';
-import { ValidationPipe } from '@nestjs/common';
+import { ValidationPipe, VersioningType } from '@nestjs/common';
 import * as express from 'express';
 import * as path from 'path';
 import * as cors from 'cors';
@@ -14,6 +14,11 @@ async function bootstrap() {
   const port = configService.get<number>('BACKEND_PORT') || 3000;
   const frontendUrl = configService.get<string>('REACT_APP_FRONTEND_URL');
   app.setGlobalPrefix("api");
+
+  app.enableVersioning({
+    type: VersioningType.URI,
+    defaultVersion: ["1"],
+  });
 
   // Serve static files with CORS headers
   console.log("fail path", path.join(__dirname, '..', '..', '..',))
