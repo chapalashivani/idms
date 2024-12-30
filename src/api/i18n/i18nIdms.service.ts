@@ -23,7 +23,6 @@ export class I18nIdmsService {
     return responseMessage;
   }
 
-
   handleError(value: any, lang?: string) {
     let responseMessage = {};
     responseMessage['status'] = 'failed';
@@ -43,6 +42,7 @@ export class I18nIdmsService {
     // this.loggerService.error(responseMessage["error"], responseMessage["code"]);
     return responseMessage;
   }
+
 }
 
 export class CustomError extends Error {
