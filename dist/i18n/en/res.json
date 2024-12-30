@@ -1,0 +1,27 @@
+{
+  "errors": {
+    "11001": "Unauthorized Error",
+    "11002": "{source} not found",
+    "11003": "Invalid client",
+    "11004": "Something went wrong. Please try again later.",
+    "11005": "Invalid OTP",
+    "11006": "OTP expired",
+    "11007": "Invalid Token!",
+    "11008": "Unauthorized user",
+    "11009": "Invalid folder stucture",
+    "110010": "You can't delete active version.Please activate another version under the same department before attempting to delete this version.",
+    "110011":"A folder with claim number ${source} already exists"
+                
+  },
+  "success": {
+    "create":"{source} created successfully",
+    "update": "{source} updated successfully",
+    "retrived":"{source} retrived successfully",
+    "deleted" : "{source} Deleted Successfully",
+    "otpSend": "OTP sent successfully",
+    "otpVerified": "OTP verified successfully",
+    "passwordUpdate": "Password updated successfully",
+    "LoggedIn": "User logged in successfully",
+    "logout": "User logged out successfully"
+  }
+}
