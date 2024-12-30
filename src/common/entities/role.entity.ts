@@ -50,7 +50,7 @@ export class Role {
   created_by: Account;
 
   @ManyToOne(() => Account)
-  updatedBy: Account;
+  updated_by: Account;
 
   @Column({ type: 'boolean', default: false  })
   is_deleted: boolean;
@@ -61,7 +61,7 @@ export class Role {
     if (obj.permissions !== undefined) this.permissions = obj.permissions;
     if (obj.gid_number !== undefined) this.gid_number = obj.gid_number;
     if (obj.created_by !== undefined) this.created_by = obj.created_by;
-    if (obj.updatedBy !== undefined) this.updatedBy = obj.updatedBy;
+    if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;
     if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
     if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
     

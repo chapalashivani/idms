@@ -36,7 +36,7 @@ export class FolderStructureService {
             }
 
             const departmentEntity = await this.departmentDbService.findOne({
-                where: { id: department,is_deleted:false  },
+                where: { id: department,is_active:true,is_deleted:false  },
             });
             if (!departmentEntity) {
                 throw new CustomError({ code: 11002, source: 'Department' })

@@ -58,7 +58,7 @@ export class DepartmentService {
 
   async updateDepartment(req,res,body: DepartmentCreationDTO): Promise<any> {
     try {
-      const findDepartment = await this.departmentDbService.findOne({where:{id:req?.params.id}})
+      const findDepartment = await this.departmentDbService.findOne({where:{id:req?.params.id,is_active:true,is_deleted:false}})
 
       if (!findDepartment) {
         throw new CustomError({ code: 11002, source: "Department" });
@@ -90,7 +90,7 @@ export class DepartmentService {
 
   async getDepartment(req,res): Promise<any> {
     try{
-    const findDepartment = await this.departmentDbService.findOne({where:{id:req?.params.id},relations:['created_by']})
+    const findDepartment = await this.departmentDbService.findOne({where:{id:req?.params.id,is_active:true,is_deleted:false},relations:['created_by']})
     return res
         .status(200)
         .send(

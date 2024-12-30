@@ -9,7 +9,8 @@
     "11007": "Invalid Token!",
     "11008": "Unauthorized user",
     "11009": "Invalid folder stucture",
-    "110010": "You can't delete active version.Please activate another version under the same department before attempting to delete this version."
+    "110010": "You can't delete active version.Please activate another version under the same department before attempting to delete this version.",
+    "110011":"A folder with claim number ${source} already exists"
                 
   },
   "success": {

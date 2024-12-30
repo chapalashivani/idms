@@ -19,7 +19,7 @@ export class Department {
   created_by: Account;
 
   @ManyToOne(() => Account, { onDelete: 'SET NULL' })
-  updatedBy: Account;
+  updated_by: Account;
 
   @ManyToOne(() => Account, { nullable: true })
   @JoinColumn()
@@ -46,7 +46,7 @@ export class Department {
     if (obj.code !== undefined) this.code = obj.code;
     if (obj.department_description !== undefined) this.department_description = obj.department_description;
     if (obj.created_by !== undefined) this.created_by = obj.created_by;
-    if (obj.updatedBy !== undefined) this.updatedBy = obj.updatedBy;
+    if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;
     if (obj.deleted_by !== undefined) this.deleted_by = obj.deleted_by;
     if (obj.is_active !== undefined) this.is_active = obj.is_active;
     if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;

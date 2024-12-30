@@ -15,6 +15,8 @@ import { EntitySettingsTableDbService } from "./entity-settings.db-service";
 import { FolderStructure } from "../entities/folder-structure.entity";
 import { FolderPropertiesTable } from "../entities/folder-properties.entity";
 import { EntitySettingsTable } from "../entities/entity-settings.entity";
+import { Folder } from "../entities/folder.entity";
+import { FolderDbService } from "./folder.db-service";
 @Module({
     imports: [
         TypeOrmModule.forFeature([
@@ -24,7 +26,8 @@ import { EntitySettingsTable } from "../entities/entity-settings.entity";
           Permission,
           FolderStructure,
           FolderPropertiesTable,
-          EntitySettingsTable
+          EntitySettingsTable,
+          Folder
         ])],
     providers: [
         I18nIdmsService,
@@ -34,7 +37,8 @@ import { EntitySettingsTable } from "../entities/entity-settings.entity";
         PermissionDbService,
         FolderStructureDbService,
         FolderPropertiesTableDbService,
-        EntitySettingsTableDbService
+        EntitySettingsTableDbService,
+        FolderDbService
     ],
     exports: [
         I18nIdmsService,
@@ -44,7 +48,8 @@ import { EntitySettingsTable } from "../entities/entity-settings.entity";
         PermissionDbService,
         FolderStructureDbService,
         FolderPropertiesTableDbService,
-        EntitySettingsTableDbService
+        EntitySettingsTableDbService,
+        FolderDbService
     ],
 })
 export class DbServicesModule { }
