@@ -42,7 +42,7 @@ export class Account {
   @Column({ type: 'boolean', default: false  })
   is_deleted: boolean;
 
-  @Column({nullable:false})
+  @Column({default:"en"})
   language: string;
 
   @Column({nullable:false})
