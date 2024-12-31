@@ -14,16 +14,38 @@ import { IsArray, IsInt, IsNotEmpty, IsObject, IsOptional, IsString, ValidateNes
     @IsNotEmpty()
     claimant_name: string;
 
+    @IsNotEmpty()
+    value: object;
+
     @IsString()
     @IsNotEmpty()
-    sub_claimant_name: string;
+    file_type: string;
+  
+  }
+
+  export class FileUploadDTO {
+    @IsString()
+    @IsNotEmpty()
+    claim_number: string;
+
+    @IsString()
+    @IsNotEmpty()
+    claimant_name: string;
+
+    @IsString()
+    @IsNotEmpty()
+    sub_claim_number: string;
+
+
+    @IsNotEmpty()
+    value: object;
+
+    @IsString()
+    @IsOptional()
+    name: string;
 
     @IsString()
     @IsNotEmpty()
     file_type: string;
 
-    @IsString()
-    @IsOptional()
-    value: string;
-  
   }

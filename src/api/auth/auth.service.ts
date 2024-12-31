@@ -126,7 +126,10 @@ export class AuthService {
               });
             }
             let accountCreated = await this.accountDbService.save(payload);
-            this.mailService.sendOtp(accountCreated, generateOtp?.otp);
+            const env = this.configService.get<any>("node_env");
+            if(env != 'dev') {
+              this.mailService.sendOtp(userData ? userData : accountCreated, generateOtp?.otp);
+            }
             resolve(accountCreated);
           } catch (error) {
             reject(new HttpException(error.message, HttpStatus.BAD_REQUEST));
