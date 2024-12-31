@@ -110,7 +110,7 @@ export class EntitySettingService {
       const pagination = PaginationMapper(param);
       const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
-      filter_input.search_by = "folder_name";
+      filter_input.search_by = "name";
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
       const searchFilter: any = {
@@ -122,9 +122,12 @@ export class EntitySettingService {
       };
       const [data, total] =
         await this.entitySettingsTableDbService.findAndCount(searchFilter);
-      const transformedData = plainToInstance(EntitySettingListResponseDto, data, {
-        excludeExtraneousValues: true,
-      });
+      const transformedData =data.map((entity) => ({
+        ...plainToInstance(EntitySettingListResponseDto, entity, {
+          excludeExtraneousValues: true,
+        }),
+        structure: entity.structure?.folder_name || null, // Include folder_name explicitly
+      }));
       const send_data = { data: transformedData, total, pagination };
       return res
         .status(200)
@@ -139,7 +142,5 @@ export class EntitySettingService {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
-
-  
 
 }
