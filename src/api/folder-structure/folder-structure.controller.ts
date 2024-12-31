@@ -59,5 +59,9 @@ export class FolderStructureController {
       return this.folderStructureService.activeInactive(req,res);
   }
 
+  @Get('/department/:id')
+  async getActiveFolderStructureByDepartment(@Req() req: Request, @Res() res: Response ){
+    return this.folderStructureService.getFolderStructureByDepartment(req, res);
+  }
 
 }

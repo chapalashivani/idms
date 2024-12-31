@@ -108,19 +108,39 @@ export class FolderStructureService {
 
     async getFolderStructure(req, res): Promise<FolderStructure> {
         try {
-            const findFolder = await this.folderStructureDbService.findOne({ where: { id: req?.params.id,is_deleted:false  }, relations: ['created_by','department'], depth: 2 });
-            if (!findFolder) {
+            const findFolderStructure = await this.folderStructureDbService.findOne({ where: { id: req?.params.id,is_deleted:false  }, relations: ['created_by','department'], depth: 2 });
+            if (!findFolderStructure) {
                 throw new CustomError({ code: 11002, source: "Folder Structure" });
             }
             return res.status(200).send(
                 this.i18n.handleSuccess(
                     { actions: 'retrived', source: 'Folder Structure' },
                     'en',
-                    findFolder
+                    findFolderStructure
                 )
             );
         } catch (error) {
             return res.status(400).send(this.i18n.handleError(error?.message, 'en'));
+        }
+    }
+
+    async getFolderStructureByDepartment( req, res ):Promise<FolderStructure>{
+        try{
+
+            const findFolderStructure = await this.folderStructureDbService.findOne({ where: { department: { id: req?.params.id }, is_active: true, is_root: true }, relations: [ 'created_by', 'department' ], depth: 2 });
+            if(!findFolderStructure){
+                throw new CustomError({ code: 11002, source: 'Folder Structure' });
+            }
+            return res.status(200).send(
+                this.i18n.handleSuccess(
+                    { actions: 'retrived', source: 'Folder Structure' },
+                    'en',
+                    findFolderStructure
+                )
+            );
+
+        }catch(error){
+            return res.status(400).send(this.i18n.handleError(error?.message, 'en'))
         }
     }
 
@@ -138,6 +158,7 @@ export class FolderStructureService {
                     id:In(filter_input.department)
                 }
             }
+            
             const filters = FilterMapper(filter_input, param);
             // const rootFolderFilter = { ...filters, is_root: true,is_deleted: false };
             const { skip, take } = pagination;
