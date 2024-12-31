@@ -28,6 +28,7 @@ export class FolderStructureService {
 
 
     async createFolderStructure(req, res): Promise<any> {
+        
         try {
             const{body}=req;
             const created_by = req?.user?.id
@@ -60,9 +61,13 @@ export class FolderStructureService {
             }
 
             const createRecursive = async (folderData: any, parent: FolderStructure | null = null) => {
+                const fieldName = folderData.folder_name
+                    .toLowerCase() // Convert to lowercase
+                    .replace(/\s+/g, '_');
                 const folder = new FolderStructure().bind({
                     version: version,
                     folder_name: folderData.folder_name,
+                    field_name: fieldName,
                     parent: parent, // Parent entity
                     is_root: parent === null, // Root folder if no parent
                     department: new Department().bind({id:department}),
