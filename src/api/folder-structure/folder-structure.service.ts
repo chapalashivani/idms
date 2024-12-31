@@ -108,15 +108,15 @@ export class FolderStructureService {
 
     async getFolderStructure(req, res): Promise<FolderStructure> {
         try {
-            const findFolder = await this.folderStructureDbService.findOne({ where: { id: req?.params.id,is_deleted:false  }, relations: ['created_by','department'], depth: 2 });
-            if (!findFolder) {
+            const findFolderStructure = await this.folderStructureDbService.findOne({ where: { id: req?.params.id,is_deleted:false  }, relations: ['created_by','department'], depth: 2 });
+            if (!findFolderStructure) {
                 throw new CustomError({ code: 11002, source: "Folder Structure" });
             }
             return res.status(200).send(
                 this.i18n.handleSuccess(
                     { actions: 'retrived', source: 'Folder Structure' },
                     'en',
-                    findFolder
+                    findFolderStructure
                 )
             );
         } catch (error) {
@@ -127,15 +127,15 @@ export class FolderStructureService {
     async getFolderStructureByDepartment( req, res ):Promise<FolderStructure>{
         try{
 
-            const findFolder = await this.folderStructureDbService.findOne({ where: { department: { id: req?.params.id }, is_active: true, is_root: true }, relations: [ 'created_by', 'department' ], depth: 2 });
-            if(!findFolder){
-                throw new CustomError({ code: 11002, source: 'Root folder' });
+            const findFolderStructure = await this.folderStructureDbService.findOne({ where: { department: { id: req?.params.id }, is_active: true, is_root: true }, relations: [ 'created_by', 'department' ], depth: 2 });
+            if(!findFolderStructure){
+                throw new CustomError({ code: 11002, source: 'Folder Structure' });
             }
             return res.status(200).send(
                 this.i18n.handleSuccess(
                     { actions: 'retrived', source: 'Folder Structure' },
                     'en',
-                    findFolder
+                    findFolderStructure
                 )
             );
 
