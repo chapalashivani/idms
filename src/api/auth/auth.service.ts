@@ -101,6 +101,9 @@ export class AuthService {
               });
             const generateOtp = await this.generateOtp();
             const findRole = await this.roleDbService.findOne({where:{role_name:ROLES?.ADMIN}})
+            if(!findRole) {
+              reject(new CustomError({ code: 11002, source: "Role" }));
+            }
             let payload;
             if (!userData) {
               payload = new Account().bind({
@@ -122,9 +125,12 @@ export class AuthService {
                 otp_expired_at:generateOtp?.expiresAt
               });
             }
-            await this.accountDbService.save(payload);
-            await this.mailService.sendOtp(userData, generateOtp?.otp);
-            resolve(userData);
+            let accountCreated = await this.accountDbService.save(payload);
+            const env = this.configService.get<any>("node_env");
+            if(env != 'dev') {
+              this.mailService.sendOtp(userData ? userData : accountCreated, generateOtp?.otp);
+            }
+            resolve(accountCreated);
           } catch (error) {
             reject(new HttpException(error.message, HttpStatus.BAD_REQUEST));
           }

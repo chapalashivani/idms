@@ -34,7 +34,7 @@ export class Folder {
   })
   entity_type: EntityType;
 
-  @Column()
+  @Column({ default:0 })
   sub_folder_count: number;
 
   @Column()

@@ -11,6 +11,9 @@ export class FolderStructure {
     @Column({nullable:false})
     folder_name: string;
 
+    @Column({nullable:true})
+    field_name: string;
+
     @Column({nullable:false,default:"1.0.0"})
     version: string
 
@@ -63,6 +66,7 @@ export class FolderStructure {
     public bind(obj) {
         if (obj.id !== undefined) this.id = obj.id;
         if (obj.folder_name !== undefined) this.folder_name = obj.folder_name;
+        if (obj.field_name !== undefined) this.field_name = obj.field_name;
         if (obj.version !== undefined) this.version = obj.version;
         if (obj.parent !== undefined) this.parent = obj.parent;
         if (obj.sub_folder_count !== undefined) this.sub_folder_count = obj.sub_folder_count;
