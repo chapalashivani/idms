@@ -61,9 +61,13 @@ export class FolderStructureService {
             }
 
             const createRecursive = async (folderData: any, parent: FolderStructure | null = null) => {
-                const fieldName = folderData.folder_name
+                let fieldName;
+                if(folderData.is_multiple) {
+                    fieldName = folderData.folder_name
                     .toLowerCase() // Convert to lowercase
                     .replace(/\s+/g, '_');
+                }
+               
                 const folder = new FolderStructure().bind({
                     version: version,
                     folder_name: folderData.folder_name,

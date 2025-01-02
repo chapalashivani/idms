@@ -1,0 +1,286 @@
+{
+    "department": "7b107ef1-bc34-4633-abfa-850d675d3e7f",
+    "version": "1.0",
+    "folderTreeData": {
+        "folder_name": "File",
+        "sub_folder": [
+            {
+                "folder_name": "New mail",
+                "sub_folder": [
+                    {
+                        "folder_name": "Mail"
+                    }
+                ]
+                
+            },
+            {
+                "folder_name": "Incident detail",
+                "sub_folder": [
+                    {
+                        "folder_name": "Investigation Request"
+                    }
+                ]
+            },
+            {
+                "folder_name": "File Archive"
+            },
+            {
+                "folder_name": "Claimant",
+                "is_multiple":true,
+                "sub_folder": [
+                    {
+                        "folder_name": "No-fault",
+                        "sub_folder": [
+                            {
+                                "folder_name": "Statement of Loss",
+                                "sub_folder":[
+                                    {
+                                        "folder_name": "Service Provider",
+                                        "is_multiple":true,
+                                        "sub_folder":[
+                                            {
+                                                "folder_name": "Medical Bill Package"
+                                            },
+                                            {
+                                                "folder_name": "Medical Records"
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                "folder_name": "Representative"
+                            },
+                            {
+                                "folder_name": "Verification",
+                                "sub_folder":[
+                                    {
+                                        "folder_name": "Claimant EUO"
+                                       
+                                    },
+                                    {
+                                        "folder_name": "Provider EUO"
+                                       
+                                    },
+                                    {
+                                        "folder_name": "Medical Necessity",
+                                        "sub_folder":[
+                                            {
+                                                "folder_name": "IME"
+                                               
+                                            },
+                                            {
+                                                "folder_name": "Peer Review"
+                                               
+                                            },
+                                            {
+                                                "folder_name": "Film Review"
+                                               
+                                            },
+                                            {
+                                                "folder_name": "Audits"
+                                               
+                                            },
+                                            {
+                                                "folder_name": "Intraoperative Color Photo"
+                                               
+                                            },
+                                            {
+                                                "folder_name": "Biomechanical Review"
+                                               
+                                            },
+                                            {
+                                                "folder_name": "Peer Review Request"
+                                               
+                                            }
+                                        ]
+                                       
+                                    },
+                                    {
+                                        "folder_name": "Envelope Intergrity"
+                                       
+                                    }
+                                ]
+                            },
+                            {
+                                "folder_name": "Correspondence"
+                            },
+                            {
+                                "folder_name": "Returned Mails"
+                            },
+                            {
+                                "folder_name": "Payments",
+                                "sub_folder":[
+                                    {
+                                      "folder_name": "Vendor Name"
+                                    }
+                                ]
+                            },
+                            {
+                                "folder_name": "Regulation and Case Law"
+                            },
+                            {
+                                "folder_name": "Dispute and Resolution"
+                            },
+                            {
+                                "folder_name": "Miscellaneous"
+                            },
+                            {
+                                "folder_name": "Archive"
+                            },
+                            {
+                                "folder_name": "BM"
+                            }
+                        ]
+                    },
+                    {
+                        "folder_name": "No fault Legal",
+                        "sub_folder":[
+                            {
+                                "folder_name": "Statement of Loss"
+                            },
+                            {
+                                "folder_name": "Representative"
+                            },{
+                                "folder_name":"Verification"
+                            },
+                            {
+                                "folder_name":"Returned Mails"
+                            },
+                            {
+                                "folder_name":"Payments"
+                            },
+                            {
+                                "folder_name":"Dispute and Resolution"
+                            },{
+                                "folder_name":"DJ"
+                            },
+                            {
+                                "folder_name":"Miscellaneous"
+                            },
+                            {
+                                "folder_name":"Archive"
+                            }
+                        ]
+                    },
+                    {
+                        "folder_name": "Bodily Injury",
+                        "sub_folder":[
+                            {
+                                "folder_name": "Statement of Loss"
+                            },
+                            {
+                                "folder_name": "Representative"
+                            },{
+                                "folder_name":"Verification"
+                            },
+                            {
+                                "folder_name": "Correspondence"
+                            },
+                            {
+                                "folder_name":"Returned Mails"
+                            },
+                            {
+                                "folder_name": "Payments"
+                            },
+                            {
+                                "folder_name": "Regulation and Case Law"
+                            },
+                            {
+                                "folder_name": "Dispute and Resolution"
+                            },
+                            {
+                                "folder_name": "Miscellaneous"
+                            },
+                            {
+                                "folder_name": "Archive"
+                            }
+                        ]
+                    },
+                    {
+                        "folder_name": "Property Damage or Physical Damage",
+                        "sub_folder":[
+                            {
+                                "folder_name": "Galaxy Cyber"
+                            },
+                            {
+                                "folder_name": "Statement of Loss"
+                            }, 
+                            {
+                                "folder_name" : "Representative"
+                            },
+                            {
+                                "folder_name": "Verification"
+                            },
+                            {
+                                "folder_name": "Correspondence"
+                            },
+                            {
+                                "folder_name": "Returned Mails"
+                            },
+                            {
+                                "folder_name": "Payments"
+                            },
+                            {
+                                "folder_name": "Regulation and Case Law"
+                            },
+                            {
+                                "folder_name":"Dispute and Resolution"
+                            },
+                            {
+                                "folder_name": "Miscellaneous"
+                            },
+                            {
+                                "folder_name": "Archive"
+                            }
+                        ]
+                    }, 
+                    {
+                        "folder_name": "CC - Comp and Collision",
+                        "sub_folder":[
+                            {
+                                "folder_name": "Statement of Loss"
+                            }, 
+                            {
+                                "folder_name" : "Representative"
+                            },
+                            {
+                                "folder_name": "Verification"
+                            },
+                            {
+                                "folder_name": "Correspondence",
+                                "sub_folder":[
+                                    {
+                                        "folder_name": "Letter to or from"
+                                    }
+                                ]
+                            },
+                            {
+                                "folder_name": "Returned Mails"
+                            },
+                            {
+                                "folder_name": "Payments"
+                            },
+                            {
+                                "folder_name": "Regulation and Case Law"
+                            },
+                            {
+                                "folder_name":"Dispute and Resolution"
+                            },
+                            {
+                                "folder_name": "Comp and Collision Subro"
+                            },
+                            {
+                                "folder_name": "Miscellaneous"
+                            },
+                            {
+                                "folder_name": "Archive"
+                            }
+                        ]
+                    }
+                ]
+                
+            }
+        ]
+    }
+}
