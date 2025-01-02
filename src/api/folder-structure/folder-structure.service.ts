@@ -67,11 +67,17 @@ export class FolderStructureService {
                     .toLowerCase() // Convert to lowercase
                     .replace(/\s+/g, '_');
                 }
+
+                const folderPath = parent 
+                ? `${parent.folder_path}/${folderData.folder_name}` // Append to parent's path
+                : folderData.folder_name; // Root folder path is its own name
                
+
                 const folder = new FolderStructure().bind({
                     version: version,
                     folder_name: folderData.folder_name,
                     field_name: fieldName,
+                    folder_path: folderPath,
                     parent: parent, // Parent entity
                     is_root: parent === null, // Root folder if no parent
                     department: new Department().bind({id:department}),
