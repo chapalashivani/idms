@@ -130,7 +130,7 @@ export class AuthService {
             if(env != 'dev') {
               this.mailService.sendOtp(userData ? userData : accountCreated, generateOtp?.otp);
             }
-            resolve(accountCreated);
+            resolve(userData ? userData : accountCreated);
           } catch (error) {
             reject(new HttpException(error.message, HttpStatus.BAD_REQUEST));
           }
