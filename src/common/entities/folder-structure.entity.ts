@@ -60,8 +60,6 @@ export class FolderStructure {
     @Column({ type: 'boolean',default:false })
     is_multiple: boolean;
 
-    @Column({nullable:true})
-    field_name: string;
 
     public bind(obj) {
         if (obj.id !== undefined) this.id = obj.id;
@@ -82,7 +80,6 @@ export class FolderStructure {
         if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
         if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
         if (obj.is_multiple !== undefined) this.is_multiple = obj.is_multiple;
-        if (obj.field_name !== undefined) this.field_name = obj.field_name;
         return this;
     }
 }
