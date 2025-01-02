@@ -61,14 +61,18 @@ export class FolderStructureService {
             }
 
             const createRecursive = async (folderData: any, parent: FolderStructure | null = null) => {
-                const fieldName = folderData.folder_name
+                let fieldName;
+                if(folderData.is_multiple) {
+                    fieldName = folderData.folder_name
                     .toLowerCase() // Convert to lowercase
                     .replace(/\s+/g, '_');
+                }
 
                 const folderPath = parent 
                 ? `${parent.folder_path}/${folderData.folder_name}` // Append to parent's path
                 : folderData.folder_name; // Root folder path is its own name
-        
+               
+
                 const folder = new FolderStructure().bind({
                     version: version,
                     folder_name: folderData.folder_name,
@@ -252,34 +256,24 @@ export class FolderStructureService {
             }
 
             if(findFolder.is_active){
-                throw new CustomError({ code: 110012 , source: 'Folder Structure' })
+                throw new CustomError({ code: 110012})
             }
 
             const activeExistingFolder = await this.folderStructureDbService.findOne({ where: { department: { id: findFolder.department.id }, is_root: true, is_active: true } })
-            // if(activeExistingFolder){
-            //     const bindActiveExistingFolder = new FolderStructure().bind({
-            //         is_active: false
-            //     });
-            //     await this.folderStructureDbService.save(bindActiveExistingFolder);
-            // }
-
-            // const folderBinded = new FolderStructure().bind({
-            //     id: body?.id,
-            //     is_active:body?.is_active,
-            //     updated_by:created_by
-            // });
-
-            // await this.folderStructureDbService.save(folderBinded);
             if (activeExistingFolder) {
-                activeExistingFolder.is_active = false;
-                await this.folderStructureDbService.save(activeExistingFolder);
+                let bindFolderStructure = new FolderStructure().bind({
+                    id:activeExistingFolder?.id,
+                    is_active:false
+                })
+                await this.folderStructureDbService.save(bindFolderStructure);
             }
-    
-            // Update the current folder's is_active status
-            findFolder.is_active = !body?.is_active;
-            findFolder.updated_by = created_by;
-    
-            await this.folderStructureDbService.save(findFolder);
+
+            let bindFolderStructure = new FolderStructure().bind({
+                id:findFolder?.id,
+                is_active:!body?.is_active,
+                updated_by:created_by
+            })
+            await this.folderStructureDbService.save(bindFolderStructure);
             return res.status(200).send(
                 this.i18n.handleSuccess(
                     { actions: 'update', source: 'Folder Structure' },
