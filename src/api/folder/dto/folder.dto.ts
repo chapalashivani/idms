@@ -25,19 +25,19 @@ import { IsArray, IsInt, IsNotEmpty, IsObject, IsOptional, IsString, ValidateNes
 
   export class FileUploadDTO {
     @IsString()
-    @IsNotEmpty()
+    @IsOptional()
     claim_number: string;
 
     @IsString()
-    @IsNotEmpty()
+    @IsOptional()
     claimant_name: string;
 
     @IsString()
-    @IsNotEmpty()
+    @IsOptional()
     sub_claim_number: string;
 
 
-    @IsNotEmpty()
+    @IsOptional()
     value: object;
 
     @IsString()
@@ -45,7 +45,7 @@ import { IsArray, IsInt, IsNotEmpty, IsObject, IsOptional, IsString, ValidateNes
     name: string;
 
     @IsString()
-    @IsNotEmpty()
+    @IsOptional()
     file_type: string;
 
   }

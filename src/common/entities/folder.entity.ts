@@ -37,7 +37,7 @@ export class Folder {
   @Column({ default:0 })
   sub_folder_count: number;
 
-  @Column()
+  @Column({ nullable: true })
   claim_number: string;
 
   @Column({ nullable: true })
