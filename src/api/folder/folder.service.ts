@@ -14,6 +14,7 @@ import { plainToClass } from 'class-transformer';
 import { PaginationMapper } from 'src/utility/search/pagination.mapper';
 import { OrderMapper } from 'src/utility/search/order.mapper';
 import { FilterMapper } from 'src/utility/filter.mapper';
+import { randomUUID } from 'crypto';
 
 @Injectable()
 export class FolderService {
@@ -317,19 +318,22 @@ export class FolderService {
   //Upload file to Temp
   async uploadFileTemp(req,body) {
     try {
-      let addBasePath = path.join(this.basePath,'temp');
+      
       const tempFolder = await this.folderDbService.findOne({
         where: { folder_path: "temp" },
       });
+      const newUUID = randomUUID();
+      let addBasePath = path.join(this.basePath,`temp/${newUUID}`);
       if (!fs.existsSync(addBasePath)) {
         fs.mkdirSync(addBasePath, { recursive: true });
       }
       if(tempFolder) {
+     
         await fs.writeFileSync(`${addBasePath}/${req?.file?.originalname}`, Buffer.from(req?.file?.buffer));
         const createDocument = new Folder().bind({
             folder_name: req?.file?.originalname,
             entity_type: EntityType?.DOCUMENT,
-            folder_path: `temp/${req?.file?.originalname}`,
+            folder_path: `temp/${newUUID}/${req?.file?.originalname}`,
             claim_number: body?.claim_number,
             sub_claim_number: body?.sub_claim_number,
             parent: new Folder().bind({ id: tempFolder?.id}),
