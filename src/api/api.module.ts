@@ -10,6 +10,7 @@ import { PermissionModule } from "./permission/permission.module";
 import { FolderStructureModule } from "./folder-structure/folder-structure.module";
 import { EntitySettingModule } from "./entity-setting/entity-setting.module";
 import { FolderModule } from "./folder/folder.module";
+import { ClientModule } from "./client/client.module";
 
 @Module({
   imports: [
@@ -23,7 +24,8 @@ import { FolderModule } from "./folder/folder.module";
     PermissionModule,
     FolderStructureModule,
     EntitySettingModule,
-    FolderModule
+    FolderModule,
+    ClientModule
   ],
   providers: [],
 })

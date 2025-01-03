@@ -39,7 +39,7 @@ export class EntitySettingService {
       const createEntitySetting = await this.entitySettingsTableDbService.save(entityBind);
 
       let  folderPropertiesBind = await Promise.all(body?.folder_properties.map(async (d,) => {
-        return new FolderPropertiesTable().bind({ ...d,created_by: req?.user?.id, entity_setting:createEntitySetting?.id });
+        return new FolderPropertiesTable().bind({ ...d,field_name:d.label.toLowerCase().replace(/\s+/g, '_'),created_by: req?.user?.id, entity_setting:createEntitySetting?.id });
       }));
       await this.folderPropertiesTableDbService.saveMultiple(folderPropertiesBind);
       return res

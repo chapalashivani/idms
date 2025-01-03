@@ -9,7 +9,7 @@ export class FolderPropertiesDTO {
 
     @IsNotEmpty()
     @IsString()
-    field_name: string;
+    label: string;
 
     @IsNotEmpty()
     @IsEnum(FieldType)

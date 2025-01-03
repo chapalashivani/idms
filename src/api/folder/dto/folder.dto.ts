@@ -67,9 +67,12 @@ import { IsArray, IsInt, IsNotEmpty, IsObject, IsOptional, IsString, ValidateNes
   
   export class FolderRenameDto{
     @IsString()
-    @IsOptional()
+    @IsNotEmpty()
     folder_name: string;
-
   }
 
+  export class UpdateFolderPropertiesDTO {
+    @IsNotEmpty()
+    folder_properties:JSON;
+  }
   
