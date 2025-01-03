@@ -28,6 +28,9 @@ export class FolderPropertiesTable {
     @Column({ type: 'varchar' })
     placeholder: string;
 
+    @Column({ type: 'varchar' })
+    label: string;
+
     @Column({ type: 'boolean', default: false })
     is_mandatory: boolean;
 
@@ -76,6 +79,7 @@ export class FolderPropertiesTable {
         if (obj.is_active !== undefined) this.is_active = obj.is_active;
         if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
         if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
+        if( obj.label!==undefined ) this.label=obj.label;
         return this;
     }
 

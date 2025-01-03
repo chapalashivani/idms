@@ -29,6 +29,7 @@ export class EntityCreationDTO {
   @IsNotEmpty()
   @IsString()
   structure: string;
+
 }
 
 export class EntityUpdateDTO {
