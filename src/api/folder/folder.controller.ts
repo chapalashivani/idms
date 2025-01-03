@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Patch, Post, Query, Req, Res, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FolderService } from './folder.service';
-import { FileUploadDTO, FolderDTO, FolderRenameDto } from './dto/folder.dto';
+import { FileUploadDTO, FolderDTO, FolderPropertiesDTO, FolderRenameDto } from './dto/folder.dto';
 import { ConfigService } from '@nestjs/config';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { SearchInputDto } from 'src/utility/search/search.input.dto';
@@ -63,6 +63,14 @@ export class FolderController {
     @Body() body: FolderRenameDto,
   ) {
     return this.folderService.renameFolder(req, res);
+  }
+
+  @Post('folder-properties')
+  async folderProperties(
+  @Req() req:Request,
+  @Res() res:Response,
+  @Body() body:FolderPropertiesDTO){
+    return this.folderService.folderProperties(req,res);
   }
 
  

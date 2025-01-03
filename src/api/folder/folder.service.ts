@@ -497,7 +497,31 @@ async renameFolder(req, res) {
   }
 }
 
+  async folderProperties(req,res){
+    try{
+        const body=req.body;
+        const folder= await this.folderDbService.findOne({where:{ id: body.id }})
 
+        if (!folder) {
+          throw new CustomError({ code: 11002, source: "Folder" });
+        }
+
+        folder.folder_properties=body.folder_properties
+        await this.folderDbService.save(folder) ;
+        return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "create", source: "Folder Properties" },
+            "en",
+            folder
+          )
+        );
+    }
+    catch(e){
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
 
 
 }
