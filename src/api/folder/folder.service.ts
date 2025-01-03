@@ -421,4 +421,77 @@ export class FolderService {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
+
+
+async renameFolder(req, res) {
+  try {
+    const body = req.body;
+
+    const folderRecord = await this.folderDbService.findOne({
+      where: { id: req.params.id },
+      relations: ["sub_folder"],
+    });
+
+    if (!folderRecord) {
+      throw new CustomError({ code: 11002, Source: 'Folder' });
+    }
+
+    const parentPath = folderRecord.folder_path.substring(
+      0,
+      folderRecord.folder_path.lastIndexOf(folderRecord.folder_name)
+    );
+
+    const newFolderPath = path.join(parentPath, body.folder_name);
+
+    // Update the physical folder name
+    const oldFolderPath = path.join(this.basePath, folderRecord.folder_path);
+    const newFullPath = path.join(this.basePath, newFolderPath);
+
+    // Recursive function to update folder paths in memory
+    const updateFolderPaths = (folder, parentPath) => {
+      // Update the current folder's path
+      folder.folder_path = path.join(parentPath, folder.folder_name);
+
+      // Recursively update subfolders
+      folder.sub_folder?.forEach(subFolder => {
+        updateFolderPaths(subFolder, folder.folder_path);
+      });
+    };
+
+    // Update the folder and its subfolders in memory
+    folderRecord.folder_name = body.folder_name;
+    folderRecord.folder_path = newFolderPath;
+    updateFolderPaths(folderRecord, parentPath);
+
+    const flattenFolders = (folder: Folder, list: Folder[] = []): Folder[] => {
+      list.push(folder);
+      folder.sub_folder?.forEach((subFolder) => flattenFolders(subFolder, list));
+      return list;
+    };
+
+    // Flatten the hierarchy into a list for saving
+    const foldersToSave: Folder[] = flattenFolders(folderRecord);
+    await Promise.all(
+      foldersToSave.map(folder => this.folderDbService.save(folder)) // Save each folder in parallel
+    );
+
+    fs.renameSync(oldFolderPath, newFullPath);
+
+    return res
+      .status(200)
+      .send(
+        this.i18n.handleSuccess(
+          { actions: "rename", source: "Folder" },
+          "en",
+          folderRecord
+        )
+      );
+  } catch (e) {
+    return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+  }
+}
+
+
+
+
 }
