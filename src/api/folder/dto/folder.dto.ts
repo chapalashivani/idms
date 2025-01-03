@@ -57,4 +57,13 @@ import { IsArray, IsInt, IsNotEmpty, IsObject, IsOptional, IsString, ValidateNes
 
   }
 
+  export class FolderPropertiesDTO{
+    @IsOptional()
+    @IsString()
+    id:string;
+
+    @IsOptional()
+    @IsOptional()
+    folder_properties:JSON;
+  }
   
