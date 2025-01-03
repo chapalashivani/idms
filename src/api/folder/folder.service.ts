@@ -400,7 +400,7 @@ export class FolderService {
         skip,
         take,
         order,
-        relations: ["created_by", "children.children"],
+        relations: ["created_by", "sub_folder.sub_folder"],
       };
       const [data, total] =
         await this.folderDbService.findAndCount(searchFilter);
