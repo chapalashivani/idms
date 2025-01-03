@@ -60,6 +60,9 @@ export class FolderStructure {
     @Column({ type: 'boolean',default:false })
     is_multiple: boolean;
 
+    @Column()
+    folder_path: string;
+
 
     public bind(obj) {
         if (obj.id !== undefined) this.id = obj.id;
@@ -80,6 +83,7 @@ export class FolderStructure {
         if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
         if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
         if (obj.is_multiple !== undefined) this.is_multiple = obj.is_multiple;
+        if (obj.folder_path !== undefined) this.folder_path = obj.folder_path;
         return this;
     }
 }

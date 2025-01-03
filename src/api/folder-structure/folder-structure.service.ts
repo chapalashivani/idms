@@ -75,32 +75,32 @@ export class FolderStructureService {
         setActive = !setActive;
       }
 
-      const createRecursive = async (
-        folderData: any,
-        parent: FolderStructure | null = null
-      ) => {
-        let fieldName;
-        if (folderData.is_multiple) {
-          fieldName = folderData.folder_name
-            .toLowerCase() // Convert to lowercase
-            .replace(/\s+/g, "_");
-        }
+            const createRecursive = async (folderData: any, parent: FolderStructure | null = null) => {
+                let fieldName;
+                if(folderData.is_multiple) {
+                    fieldName = folderData.folder_name
+                    .toLowerCase() // Convert to lowercase
+                    .replace(/\s+/g, '_');
+                }
 
-        const folder = new FolderStructure().bind({
-          version: version,
-          folder_name: folderData.folder_name,
-          field_name: fieldName,
-          parent: parent, // Parent entity
-          is_root: parent === null, // Root folder if no parent
-          department: new Department().bind({ id: department }),
-          sub_folder_count:
-            folderData.sub_folder && folderData.sub_folder.length
-              ? folderData.sub_folder.length
-              : null,
-          created_by: created_by,
-          is_active: setActive,
-          is_multiple: folderData.is_multiple,
-        });
+                const folderPath = parent 
+                ? `${parent.folder_path}/${folderData.folder_name}` // Append to parent's path
+                : folderData.folder_name; // Root folder path is its own name
+               
+
+                const folder = new FolderStructure().bind({
+                    version: version,
+                    folder_name: folderData.folder_name,
+                    field_name: fieldName,
+                    folder_path: folderPath,
+                    parent: parent, // Parent entity
+                    is_root: parent === null, // Root folder if no parent
+                    department: new Department().bind({id:department}),
+                    sub_folder_count: folderData.sub_folder && folderData.sub_folder.length ? folderData.sub_folder.length : null,
+                    created_by: created_by,
+                    is_active: setActive,
+                    is_multiple: folderData.is_multiple
+                });
 
         const savedFolder = await this.folderStructureDbService.save(folder);
 

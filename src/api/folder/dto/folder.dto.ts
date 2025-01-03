@@ -56,3 +56,12 @@ import { IsArray, IsInt, IsNotEmpty, IsObject, IsOptional, IsString, ValidateNes
     folder_name: string;
 
 }
+  
+  export class FolderRenameDto{
+    @IsString()
+    @IsOptional()
+    folder_name: string;
+
+  }
+
+  

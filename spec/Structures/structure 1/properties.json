@@ -1,0 +1,50 @@
+{
+    //File Folder
+    "structure": "0e4842fa-9ad7-4ef9-968a-00078eea3a4b",
+    "name": "No-fault",
+    "entity_type": "folder",
+    "folder_properties": [
+        {
+            "field_name": "Document Date",
+            "field_type": "Datetime",
+            "placeholder": "Document Date",
+            "is_mandatory": true
+        },
+        {
+            "field_name": "Received Date",
+            "field_type": "Datetime",
+            "placeholder": "Received Date",
+            "is_mandatory": true
+        },
+        {
+            "field_name": "Document type",
+            "field_type": "Textbox",
+            "placeholder": "Document type",
+            "is_mandatory": true
+        },
+        {
+            "field_name": "Document description",
+            "field_type": "Textbox",
+            "placeholder": "Document description",
+            "is_mandatory": true
+        },
+        {
+            "field_name": "Envelope ID",
+            "field_type": "Textbox",
+            "placeholder": "Envelope ID",
+            "is_mandatory": true
+        },
+        {
+            "field_name": "ReferNum",
+            "field_type": "Textbox",
+            "placeholder": "ReferNum",
+            "is_mandatory": true
+        },
+        {
+            "field_name": "BR Number",
+            "field_type": "Textbox",
+            "placeholder": "BR Number",
+            "is_mandatory": true
+        }
+    ]
+}

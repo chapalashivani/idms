@@ -1,6 +1,6 @@
-import { Body, Controller, Get, Post, Query, Req, Res, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Get, Patch, Post, Query, Req, Res, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FolderService } from './folder.service';
-import { FileUploadDTO, FolderDTO } from './dto/folder.dto';
+import { FileUploadDTO, FolderDTO, FolderRenameDto } from './dto/folder.dto';
 import { ConfigService } from '@nestjs/config';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { SearchInputDto } from 'src/utility/search/search.input.dto';
@@ -64,6 +64,18 @@ async createNewFolder(
   ) {
     return this.folderService.listFolders(req, res);
   }
+
+
+  @Post('rename/:id')
+  async renameFolder(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: FolderRenameDto,
+  ) {
+    return this.folderService.renameFolder(req, res);
+  }
+
+ 
 }
 
 

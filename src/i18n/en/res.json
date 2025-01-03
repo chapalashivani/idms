@@ -22,6 +22,7 @@
     "otpVerified": "OTP verified successfully",
     "passwordUpdate": "Password updated successfully",
     "LoggedIn": "User logged in successfully",
-    "logout": "User logged out successfully"
+    "logout": "User logged out successfully",
+    "rename":"{source} renamed successfully"
   }
 }
