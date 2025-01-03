@@ -49,3 +49,10 @@ import { IsArray, IsInt, IsNotEmpty, IsObject, IsOptional, IsString, ValidateNes
     file_type: string;
 
   }
+
+  export class CreateFolderDto {
+
+    @IsNotEmpty({ message: "Folder name is required" })
+    folder_name: string;
+
+}

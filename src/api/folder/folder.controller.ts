@@ -25,6 +25,16 @@ export class FolderController {
     return this.folderService.createFolder(req, res);
   }
 
+
+  @Post("/create-new-folder")
+async createNewFolder(
+  @Req() req: Request,
+  @Res() res: Response,
+  @Body() body: FolderDTO
+): Promise<any> {
+  return this.folderService.createNewFolder(req, res);
+}
+
   @Post('upload-file')
   @UseInterceptors(FileInterceptor("file"))
   async uploadFile(
@@ -55,3 +65,5 @@ export class FolderController {
     return this.folderService.listFolders(req, res);
   }
 }
+
+

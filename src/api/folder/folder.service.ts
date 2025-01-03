@@ -15,6 +15,7 @@ import { PaginationMapper } from 'src/utility/search/pagination.mapper';
 import { OrderMapper } from 'src/utility/search/order.mapper';
 import { FilterMapper } from 'src/utility/filter.mapper';
 import { randomUUID } from 'crypto';
+import { Account } from 'src/common/entities/account.entity';
 
 @Injectable()
 export class FolderService {
@@ -421,4 +422,125 @@ export class FolderService {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
+
+  
+  async createNewFolder(req, res): Promise<any> {
+    try {
+      const { folder_name, parent, entity_type, claim_number } = req.body;
+      const created_by = req?.user?.id;
+
+      // Validate folder name
+      if (!folder_name) {
+        throw new CustomError({
+          code: 11009,
+          message: "Folder name is required",
+        });
+      }
+
+      // Check if parent folder exists (if provided)
+      if (parent) {
+        const parentFolder = await this.folderDbService.findOne({
+          where: { folder_name: parent },
+        });
+        if (!parentFolder) {
+          throw new CustomError({
+            code: 11002,
+            message: "Parent folder does not exist",
+          });
+        }
+      }
+
+      // Generate folder ID and create entity
+      const newFolder = new Folder();
+      const folder = this.folderDbService.save({
+        folder_name: "",
+        id: '',
+        folder_path: '',
+        entity_type: EntityType?.FOLDER,
+        sub_folder_count: 0,
+        claim_number: '',
+        sub_claim_number: '',
+        sub_folder: [],
+        parent: new Folder,
+        is_root: false,
+        entity_setting: new EntitySettingsTable,
+        default_entity_setting: new EntitySettingsTable,
+        folder_properties: undefined,
+        created_by: new Account,
+        updated_by: new Account,
+        deleted_by: new Account,
+        created_at: undefined,
+        updated_at: undefined,
+        deleted_at: undefined,
+        is_active: false,
+        is_deleted: false,
+        bind: function (obj: any): Folder {
+          throw new Error('Function not implemented.');
+        }
+      });
+
+      // Save folder to the database
+      await this.folderDbService.save(await folder);
+
+      // Build and set folder path
+      const folderPath = this.buildFullFolderPath(
+        
+        folder_name,
+        parent
+      );
+      fs.mkdirSync(folderPath, { recursive: true });
+
+      // Update folder with its path
+       await this.folderDbService.save(newFolder);
+
+      // Return success response
+      return res.status(201).json({
+        message: "Folder created successfully", 
+        
+         buildFullFolderPath(
+
+          folder_name: string,
+          parent?: string
+        ): string {
+          const basePath = "/root"; // Replace with your desired root path
+          if (!parent) return `${basePath}/${folder_name}`;
+      
+          const parentFolderPath = this.getParentFolderPath(parent);
+          return `${parentFolderPath}/${folder_name}`;
+        }
+      
+        // private getParentFolderPath(parentId: string): string {
+        //   // Logic to fetch parent folder path (simplified here)
+        //   return `/root/parentFolderPath`; // Replace with actual logic
+        // }
+        
+      });
+    } catch (error) {
+      // Handle errors
+      return res
+        .status(400)
+        .json({ error: error.message || "Error creating folder" });
+    }
+  }
+
+  private buildFullFolderPath(
+
+    folder_name: string,
+    parent?: string
+  ): string {
+    const basePath = "/root"; // Replace with your desired root path
+    if (!parent) return `${basePath}/${folder_name}`;
+
+    const parentFolderPath = this.getParentFolderPath(parent);
+    return `${parentFolderPath}/${folder_name}`;
+  }
+
+  private getParentFolderPath(parentId: string): string {
+    // Logic to fetch parent folder path (simplified here)
+    return `/root/parentFolderPath`; // Replace with actual logic
+  }
+
 }
+
+
+

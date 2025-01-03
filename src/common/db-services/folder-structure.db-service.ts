@@ -6,6 +6,9 @@ import { FolderStructure } from "../entities/folder-structure.entity";
 import { TreeRepository } from 'typeorm';
 @Injectable()
 export class FolderStructureDbService {
+    update(arg0: { folderId: any; }, arg1: { folderPath: string; }) {
+        throw new Error("Method not implemented.");
+    }
     constructor(
         private readonly i18n: I18nIdmsService,
         @InjectRepository(FolderStructure)
