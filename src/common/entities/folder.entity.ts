@@ -52,6 +52,11 @@ export class Folder {
   @Column({ type: 'boolean', default: false })
   is_root: boolean;
 
+  
+  @Column({type:'boolean',default:false})
+  is_manual:boolean;
+
+
   @ManyToOne(() => EntitySettingsTable, { onDelete: "SET NULL" })
   entity_setting: EntitySettingsTable;
 

@@ -499,22 +499,25 @@ async renameFolder(req, res) {
   
   async createNewFolder(req, res): Promise<any> {
     try {
-      const { folder_name, parent, entity_type, claim_number } = req.body;
+      const { folder_name, parent_id, entity_type,  } = req.body;
       const created_by = req?.user?.id;
 
       // Validate folder name
-      if (!folder_name) {
-        throw new CustomError({
-          code: 11009,
-          message: "Folder name is required",
-        });
-      }
+      // if (!folder_name) {
+      //   throw new CustomError({
+      //     code: 11009,
+      //     message: "Folder name is required",
+      //   });
+      // }
+      let parentPath = '';
 
       // Check if parent folder exists (if provided)
-      if (parent) {
+      if (parent_id) {
         const parentFolder = await this.folderDbService.findOne({
-          where: { folder_name: parent },
+          where: { id: parent_id },
         });
+        parentPath = parentFolder.folder_path;
+        console.log('parentFoldr: ', parentFolder)
         if (!parentFolder) {
           throw new CustomError({
             code: 11002,
@@ -524,69 +527,35 @@ async renameFolder(req, res) {
       }
 
       // Generate folder ID and create entity
-      const newFolder = new Folder();
-      const folder = this.folderDbService.save({
-        folder_name: "",
-        id: '',
-        folder_path: '',
-        entity_type: EntityType?.FOLDER,
+      // const newFolder = new Folder ();
+       
+      const folder = new Folder().bind({
+        folder_name: folder_name,
+        entity_type: entity_type,
+        folder_path: path.join(parentPath, folder_name) ,
+        parent: new Folder().bind({id:parent_id}), // Parent entity
+        is_root: parent_id === null, // Root folder if no parent
         sub_folder_count: 0,
-        claim_number: '',
-        sub_claim_number: '',
-        sub_folder: [],
-        parent: new Folder,
-        is_root: false,
-        entity_setting: new EntitySettingsTable,
-        default_entity_setting: new EntitySettingsTable,
-        folder_properties: undefined,
-        created_by: new Account,
-        updated_by: new Account,
-        deleted_by: new Account,
-        created_at: undefined,
-        updated_at: undefined,
-        deleted_at: undefined,
-        is_active: false,
-        is_deleted: false,
-        bind: function (obj: any): Folder {
-          throw new Error('Function not implemented.');
-        }
+        created_by: created_by,
       });
+     
+      const savedFolder = await this.folderDbService.save(folder);
 
-      // Save folder to the database
-      await this.folderDbService.save(await folder);
+      console.log('saveFolder----------',savedFolder)
+      
+      await this.folderDbService.save(savedFolder);
 
-      // Build and set folder path
-      const folderPath = this.buildFullFolderPath(
-        
-        folder_name,
-        parent
-      );
+     // Build and set folder path
+      const folderPath = `${this.basePath}/${parentPath}/${folder_name}`
+    
       fs.mkdirSync(folderPath, { recursive: true });
 
       // Update folder with its path
-       await this.folderDbService.save(newFolder);
+      //  await this.folderDbService.save(Folder);
 
       // Return success response
       return res.status(201).json({
-        message: "Folder created successfully", 
-        
-         buildFullFolderPath(
-
-          folder_name: string,
-          parent?: string
-        ): string {
-          const basePath = "/root"; // Replace with your desired root path
-          if (!parent) return `${basePath}/${folder_name}`;
-      
-          const parentFolderPath = this.getParentFolderPath(parent);
-          return `${parentFolderPath}/${folder_name}`;
-        }
-      
-        // private getParentFolderPath(parentId: string): string {
-        //   // Logic to fetch parent folder path (simplified here)
-        //   return `/root/parentFolderPath`; // Replace with actual logic
-        // }
-        
+        message: "Folder created successfully"
       });
     } catch (error) {
       // Handle errors
@@ -596,22 +565,23 @@ async renameFolder(req, res) {
     }
   }
 
-  private buildFullFolderPath(
+  // private buildFullFolderPath(
 
-    folder_name: string,
-    parent?: string
-  ): string {
-    const basePath = "/root"; // Replace with your desired root path
-    if (!parent) return `${basePath}/${folder_name}`;
+  //   folder_name: string,
+  //   parent?: string
+  // ): string {
+  //    // Replace with your desired root path
+  //   if (!parent) return `${this.basePath}}/${folder_name}`;
 
-    const parentFolderPath = this.getParentFolderPath(parent);
-    return `${parentFolderPath}/${folder_name}`;
-  }
+  //   const parentFolderPath = this.getParentFolderPath(parent);
+  //   return `${parentFolderPath}/${folder_name}`;
+  // }
 
-  private getParentFolderPath(parentId: string): string {
-    // Logic to fetch parent folder path (simplified here)
-    return `/root/parentFolderPath`; // Replace with actual logic
-  }
+  // private getParentFolderPath(parentId: string): string {
+  //   // Logic to fetch parent folder path (simplified here)
+  //   return  ; // Replace with actual logic
+  // }
+
 
 }
 
