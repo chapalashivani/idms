@@ -52,6 +52,9 @@ export class Folder {
   @Column({ type: 'boolean', default: false })
   is_root: boolean;
 
+  @Column({ type: 'boolean', default: false })
+  is_manual: boolean;
+
   @ManyToOne(() => EntitySettingsTable, { onDelete: "SET NULL" })
   entity_setting: EntitySettingsTable;
 
@@ -92,6 +95,7 @@ export class Folder {
     if (obj.folder_path !== undefined) this.folder_path = obj.folder_path;
     if (obj.entity_type !== undefined) this.entity_type = obj.entity_type;
     if (obj.is_root !== undefined) this.is_root = obj.is_root;
+    if (obj.is_manual !== undefined) this.is_manual = obj.is_manual;
     if (obj.sub_folder_count !== undefined) this.sub_folder_count = obj.sub_folder_count;
     if (obj.claim_number !== undefined) this.claim_number = obj.claim_number;
     if (obj.sub_claim_number !== undefined) this.sub_claim_number = obj.sub_claim_number;

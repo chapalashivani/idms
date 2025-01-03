@@ -15,6 +15,7 @@ import { PaginationMapper } from 'src/utility/search/pagination.mapper';
 import { OrderMapper } from 'src/utility/search/order.mapper';
 import { FilterMapper } from 'src/utility/filter.mapper';
 import { randomUUID } from 'crypto';
+import { Not } from 'typeorm';
 
 @Injectable()
 export class FolderService {
@@ -387,12 +388,13 @@ export class FolderService {
 
   async listFolders(req, res) {
     try {
-      const { param, body } = req;
-      const pagination = PaginationMapper(param);
-      const order = OrderMapper(param);
+      const { query, body } = req;
+      const pagination = PaginationMapper(query);
+      const order = OrderMapper(query);
       const filter_input = body?.filter ? { ...body.filter } : {};
-      filter_input.search_by = "version";
-      const filters = FilterMapper(filter_input, param);
+      filter_input.search_by = "folder_name,claim_number";
+      filter_input.folder_name =Not('temp')
+      const filters = FilterMapper(filter_input, query);
       const rootFolderFilter = { ...filters, is_root: true, is_deleted: false };
       const { skip, take } = pagination;
       const searchFilter: any = {
@@ -404,10 +406,17 @@ export class FolderService {
       };
       const [data, total] =
         await this.folderDbService.findAndCount(searchFilter);
+        let tempFolder;
+        if(query?.page == 1) {
+          tempFolder = await this.folderDbService.findOne({
+            where: { folder_path: "temp" },
+            relations:['sub_folder']
+          });
+        }
       // const transformedData = plainToClass(FolderStructureListResponseDTO, data, {
       //     excludeExtraneousValues: true,
       // });
-      const send_data = { data: data, total, pagination };
+      const send_data = { data: [tempFolder,...data], total, pagination };
       return res
         .status(200)
         .send(
@@ -425,57 +434,54 @@ export class FolderService {
 
 async renameFolder(req, res) {
   try {
-    const body = req.body;
+    const user = req?.user
+    const {body } = req;
 
     const folderRecord = await this.folderDbService.findOne({
-      where: { id: req.params.id },
+      where: { id: req.params.id,is_manual:true },
       relations: ["sub_folder"],
+      depth:0
     });
 
     if (!folderRecord) {
       throw new CustomError({ code: 11002, Source: 'Folder' });
     }
+    const regex = new RegExp(`${folderRecord?.folder_name}`, 'gi');
+    let pathName = folderRecord?.folder_path.replace(regex,body?.folder_name)
 
-    const parentPath = folderRecord.folder_path.substring(
-      0,
-      folderRecord.folder_path.lastIndexOf(folderRecord.folder_name)
-    );
+    let fullPath = path.join(this.basePath,folderRecord?.folder_path);
 
-    const newFolderPath = path.join(parentPath, body.folder_name);
+    const newPath =  path.join(this.basePath,pathName);
+  
+   await fs.renameSync(fullPath, newPath);
+    const folderUpdate = new Folder().bind({
+      id:folderRecord?.id,
+      folder_name:body?.folder_name,
+      folder_path:pathName,
+      updated_by:user?.id
+    })
+    const folderRenamed = await this.folderDbService.save(folderUpdate)
 
-    // Update the physical folder name
-    const oldFolderPath = path.join(this.basePath, folderRecord.folder_path);
-    const newFullPath = path.join(this.basePath, newFolderPath);
-
-    // Recursive function to update folder paths in memory
-    const updateFolderPaths = (folder, parentPath) => {
+    // Recursive function to update folder paths
+    const updateFolderPaths = async (folder,regex,body) => {
       // Update the current folder's path
-      folder.folder_path = path.join(parentPath, folder.folder_name);
+      let pathName = folder?.folder_path.replace(regex,body?.folder_name)
 
+      const folderUpdate = new Folder().bind({
+        id:folder?.id,
+        folder_path:pathName,
+        updated_by:user?.id
+      })
+      await this.folderDbService.save(folderUpdate)
       // Recursively update subfolders
       folder.sub_folder?.forEach(subFolder => {
-        updateFolderPaths(subFolder, folder.folder_path);
+        updateFolderPaths(subFolder,regex,body);
       });
     };
 
-    // Update the folder and its subfolders in memory
-    folderRecord.folder_name = body.folder_name;
-    folderRecord.folder_path = newFolderPath;
-    updateFolderPaths(folderRecord, parentPath);
-
-    const flattenFolders = (folder: Folder, list: Folder[] = []): Folder[] => {
-      list.push(folder);
-      folder.sub_folder?.forEach((subFolder) => flattenFolders(subFolder, list));
-      return list;
-    };
-
-    // Flatten the hierarchy into a list for saving
-    const foldersToSave: Folder[] = flattenFolders(folderRecord);
-    await Promise.all(
-      foldersToSave.map(folder => this.folderDbService.save(folder)) // Save each folder in parallel
-    );
-
-    fs.renameSync(oldFolderPath, newFullPath);
+    if(folderRecord?.sub_folder && folderRecord?.sub_folder.length) {
+      updateFolderPaths(folderRecord?.sub_folder,regex,body);
+    }
 
     return res
       .status(200)
@@ -483,7 +489,7 @@ async renameFolder(req, res) {
         this.i18n.handleSuccess(
           { actions: "rename", source: "Folder" },
           "en",
-          folderRecord
+          folderRenamed
         )
       );
   } catch (e) {
