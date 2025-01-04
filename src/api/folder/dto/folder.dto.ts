@@ -49,6 +49,21 @@ import { IsArray, IsInt, IsNotEmpty, IsObject, IsOptional, IsString, ValidateNes
     file_type: string;
 
   }
+
+  export class CreateFolderDto {
+   
+    @IsNotEmpty()
+    folder_name: string;
+
+    @IsNotEmpty()
+    @IsString()
+    parent_id: string;
+
+    
+
+
+
+}
   
   export class FolderRenameDto{
     @IsString()

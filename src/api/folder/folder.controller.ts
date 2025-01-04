@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Patch, Post, Query, Req, Res, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FolderService } from './folder.service';
-import { FileUploadDTO, FolderDTO, FolderRenameDto, UpdateFolderPropertiesDTO } from './dto/folder.dto';
+import { CreateFolderDto, FileUploadDTO, FolderDTO, FolderRenameDto } from './dto/folder.dto';
+import { UpdateFolderPropertiesDTO } from './dto/folder.dto';
 import { ConfigService } from '@nestjs/config';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { SearchInputDto } from 'src/utility/search/search.input.dto';
@@ -24,6 +25,16 @@ export class FolderController {
   ): Promise<any> {
     return this.folderService.createFolder(req, res);
   }
+
+
+  @Post("/create-new-folder")
+async createNewFolder(
+  @Req() req: Request,
+  @Res() res: Response,
+  @Body() body: CreateFolderDto
+): Promise<any> {
+  return this.folderService.createNewFolder(req, res);
+}
 
   @Post('upload-file')
   @UseInterceptors(FileInterceptor("file"))
@@ -75,3 +86,5 @@ export class FolderController {
   }
  
 }
+
+
