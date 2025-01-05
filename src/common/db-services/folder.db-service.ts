@@ -21,6 +21,14 @@ export class FolderDbService {
         }
     }
 
+    async saveMultiple(payload: Folder[]): Promise<Folder[]> {
+        try {
+            return await this.FolderRepository.save(payload);
+        } catch (err) {
+            throw new CustomError({code:11004,error:err?.message})
+        }
+    }
+
     async findOne(query: any): Promise<Folder> {
         try {
             let folder = await this.FolderRepository.findOne(query);

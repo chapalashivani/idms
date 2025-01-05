@@ -1,14 +1,14 @@
-import { Body, Controller, Get, Patch, Post, Query, Req, Res, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Get, Patch, Post, Query, Req, Res, UploadedFile, UploadedFiles, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FolderService } from './folder.service';
-import { CreateFolderDto, FileUploadDTO, FolderDTO, FolderRenameDto } from './dto/folder.dto';
+import { CreateFolderDto, CreateManualFolderDto, FileUploadDTO, FolderRenameDto } from './dto/folder.dto';
 import { UpdateFolderPropertiesDTO } from './dto/folder.dto';
 import { ConfigService } from '@nestjs/config';
-import { FileInterceptor } from '@nestjs/platform-express';
+import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import { SearchInputDto } from 'src/utility/search/search.input.dto';
 import { AuthGuard } from 'src/guard/auth.guard';
 
 @Controller('folder')
-@UseGuards(AuthGuard)
+// @UseGuards(AuthGuard)
 export class FolderController {
 
   constructor(
@@ -21,20 +21,22 @@ export class FolderController {
   async createFolder(
     @Req() req: Request,
     @Res() res: Response,
-    @Body() body: FolderDTO,
+    @Body() body: CreateFolderDto,
   ): Promise<any> {
     return this.folderService.createFolder(req, res);
   }
 
 
-  @Post("/create-new-folder")
-async createNewFolder(
-  @Req() req: Request,
-  @Res() res: Response,
-  @Body() body: CreateFolderDto
-): Promise<any> {
-  return this.folderService.createNewFolder(req, res);
-}
+  @Post("/manual-folder")
+  @UseInterceptors(FilesInterceptor('files', 10))
+  async createNewFolder(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: CreateManualFolderDto,
+    @UploadedFiles() files?: Array<Express.Multer.File>
+  ): Promise<any> {
+    return this.folderService.createManualFolder(req, res);
+  }
 
   @Post('upload-file')
   @UseInterceptors(FileInterceptor("file"))

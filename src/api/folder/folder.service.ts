@@ -531,74 +531,82 @@ async renameFolder(req, res) {
     }
   }
 
-
-
-  
-  async createNewFolder(req, res): Promise<any> {
+  async createManualFolder(req, res): Promise<any> {
     try {
-      const { folder_name, parent_id, entity_type,  } = req.body;
+      const { folder_name, parent_id, entity_type } = req.body;
       const created_by = req?.user?.id;
 
-      // Validate folder name
-      // if (!folder_name) {
-      //   throw new CustomError({
-      //     code: 11009,
-      //     message: "Folder name is required",
-      //   });
-      // }
-      let parentPath = '';
+      if (entity_type === EntityType?.DOCUMENT && (!req?.files || req?.files.length === 0)) {
+        throw new Error("Files required")
+      }
 
-      // Check if parent folder exists (if provided)
-      if (parent_id) {
-        const parentFolder = await this.folderDbService.findOne({
-          where: { id: parent_id },
+      let parentFolder;
+      if(parent_id) {
+        parentFolder = await this.folderDbService.findOne({
+          where: { id: parent_id,is_active:true,is_deleted:false },
         });
-        parentPath = parentFolder.folder_path;
-        console.log('parentFoldr: ', parentFolder)
+
         if (!parentFolder) {
           throw new CustomError({
             code: 11002,
-            message: "Parent folder does not exist",
+            message: "Folder"
           });
         }
       }
-
-      // Generate folder ID and create entity
-      // const newFolder = new Folder ();
-       
-      const folder = new Folder().bind({
-        folder_name: folder_name,
-        entity_type: entity_type,
-        folder_path: path.join(parentPath, folder_name) ,
-        parent: new Folder().bind({id:parent_id}), // Parent entity
-        is_root: parent_id === null, // Root folder if no parent
-        sub_folder_count: 0,
-        created_by: created_by,
-      });
-     
-      const savedFolder = await this.folderDbService.save(folder);
-
-      console.log('saveFolder----------',savedFolder)
       
-      await this.folderDbService.save(savedFolder);
+     
+      // Generate folder ID and create entity
+      let savedFolder;
+       if(entity_type === EntityType?.FOLDER) {
+        const folderBind = new Folder().bind({
+          folder_name: folder_name,
+          entity_type: entity_type,
+          folder_path: parentFolder ? path.join(parentFolder?.folder_path, folder_name) : folder_name,
+          parent: parent_id ? new Folder().bind({id:parent_id}) : null,
+          is_root: parent_id === null,
+          sub_folder_count: 0,
+          created_by: created_by,
+        });
+        savedFolder = await this.folderDbService.saveMultiple([folderBind]);
+        const folderPath = parent_id ? path.join(this.basePath,`/${parentFolder?.folder_path}/${folder_name}`): path.join(this.basePath,folder_name)
+        fs.mkdirSync(folderPath, { recursive: true });
+       } else {
+          let documentBind=[]
+          for(let i=0;i<req?.files.length;i++) {
+            let obj=req?.files[i];
+            documentBind.push(new Folder().bind({
+                folder_name: obj.originalname,
+                entity_type: EntityType?.DOCUMENT,
+                folder_path: parentFolder ? path.join(parentFolder?.folder_path, obj.originalname) : obj.originalname,
+                parent: parent_id ? new Folder().bind({id:parent_id}) : null,
+                created_by: req?.user?.id,
+            }))
+            const folderPath = parent_id ? path.join(this.basePath,`/${parentFolder?.folder_path}/${obj.originalname}`): path.join(this.basePath,obj.originalname)
+            await fs.writeFileSync(folderPath, Buffer.from(obj.buffer));
+          }
+          savedFolder = await this.folderDbService.saveMultiple(documentBind);
+       }
+      if(parent_id) {
+        let parentFolderBind = new Folder().bind({
+          id:parentFolder?.id,
+          sub_folder_count: parentFolder.sub_folder_count+savedFolder?.length,
+          updated_by: created_by,
+        });
+        await this.folderDbService.save(parentFolderBind);
+      }
+      
 
-     // Build and set folder path
-      const folderPath = `${this.basePath}/${parentPath}/${folder_name}`
-    
-      fs.mkdirSync(folderPath, { recursive: true });
-
-      // Update folder with its path
-      //  await this.folderDbService.save(Folder);
-
-      // Return success response
-      return res.status(201).json({
-        message: "Folder created successfully"
-      });
-    } catch (error) {
-      // Handle errors
       return res
-        .status(400)
-        .json({ error: error.message || "Error creating folder" });
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "create", source: "Folder" },
+            'en',
+            savedFolder
+          )
+        );
+    } catch (error) {
+      return res.status(400).send(this.i18n.handleError(error?.message,'en'));
     }
   }
 
