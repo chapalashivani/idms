@@ -119,14 +119,22 @@ export class FolderController {
   }
 
 
-  @Post('/download')
-  async downloadFolder(
+  @Post('/download_file')
+  async downloadFile(
   @Req() req: Request, 
   @Res() res: Response,
   @Body() body:DownloadFolderDto
   ): Promise<any> {
     return await this.folderService.handleDownloadRequest(req, res);
   }
+
+  @Post("/download_folder")
+  async downloadFolder(
+    @Req() req:Request,
+    @Res() res:Response,
+    @Body() body: DownloadFolderDto): Promise<any> {
+      await this.folderService.zipFolderAndSendResponse(req, res);
+    }
 
  
 }
