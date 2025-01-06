@@ -1,7 +1,8 @@
 import { Type } from "class-transformer";
-import { IsArray, IsInt, IsNotEmpty, IsObject, IsOptional, IsString, ValidateNested } from "class-validator";
+import { IsArray, IsEnum, IsInt, IsNotEmpty, IsObject, IsOptional, IsString, ValidateIf, ValidateNested } from "class-validator";
+import { EntityType } from "src/common/entities/entity-settings.entity";
 
-  export class FolderDTO {
+  export class CreateFolderDto {
     @IsString()
     @IsNotEmpty()
     claim_number: string;
@@ -50,19 +51,19 @@ import { IsArray, IsInt, IsNotEmpty, IsObject, IsOptional, IsString, ValidateNes
 
   }
 
-  export class CreateFolderDto {
+  export class CreateManualFolderDto {
    
+    @ValidateIf((o) => o.entity_type === EntityType.FOLDER)
     @IsNotEmpty()
     folder_name: string;
 
     @IsNotEmpty()
+    @IsEnum(EntityType)
+    entity_type: EntityType;
+
+    @IsOptional()
     @IsString()
     parent_id: string;
-
-    
-
-
-
 }
   
   export class FolderRenameDto{
@@ -74,5 +75,15 @@ import { IsArray, IsInt, IsNotEmpty, IsObject, IsOptional, IsString, ValidateNes
   export class UpdateFolderPropertiesDTO {
     @IsNotEmpty()
     folder_properties:JSON;
+  }
+
+  export class MoveDto{
+    @IsArray()
+    @IsNotEmpty()
+    folders: string[];
+
+    @IsOptional()
+    @IsString()
+    parent_id: string;
   }
   
