@@ -37,7 +37,7 @@ export class ElasticService {
         query: {
           multi_match: {
             query: body.search,
-            fields: ["claim_no", "doc_data", "id", "file_name"],
+            fields: ["claim_no", "doc_data", "doc_type", "id", "file_name"],
           },
         },
         highlight: {
@@ -63,7 +63,7 @@ export class ElasticService {
 
           const fileDetails = await this.folderDbService.findOne({
             where: {
-              file_name: documentSource.file_name,
+              folder_name: documentSource.file_name,
               claim_number: documentSource.claim_no,
             },
           });
