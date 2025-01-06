@@ -76,4 +76,14 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsNotEmpty()
     folder_properties:JSON;
   }
+
+  export class MoveDto{
+    @IsArray()
+    @IsNotEmpty()
+    folders: string[];
+
+    @IsOptional()
+    @IsString()
+    parent_id: string;
+  }
   
