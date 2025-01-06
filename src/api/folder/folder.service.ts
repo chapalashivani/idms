@@ -148,18 +148,21 @@ export class FolderService {
               relations: ["structure.department"],
             });
             let newFolderPath;
-            let subClaimNumber
+            let subClaimNumber;
+            let folder_name;
             if (!folderData?.is_multiple && body?.value) {
               newFolderPath = path.join(
                 current_path,
                 folderData.folder_name
               );
+              folder_name=folderData.folder_name
             } else {
               newFolderPath = path.join(
                 current_path,
                 `${folderData.folder_name}-${body?.value[folderData?.field_name]}`
               );
               subClaimNumber = body?.sub_claim_number;
+              folder_name=`${body?.value[folderData?.field_name]}`
             }
 
             // Folder creation in server
@@ -168,7 +171,7 @@ export class FolderService {
               fs.mkdirSync(folderPath, { recursive: true });
             }
             const folder = new Folder().bind({
-              folder_name: folderData.folder_name,
+              folder_name: folder_name,
               entity_type: EntityType?.FOLDER,
               folder_path: newFolderPath,
               sub_claim_number:subClaimNumber,
@@ -471,7 +474,7 @@ export class FolderService {
         if(is_temp) {
           tempFolder = await this.folderDbService.findOne({
             where: { folder_name: "temp" },
-            relations:["sub_folder.sub_folder"],
+            relations:["sub_folder"],
             depth:2
           });
           send_data = { data: [tempFolder,...data], total, pagination };
