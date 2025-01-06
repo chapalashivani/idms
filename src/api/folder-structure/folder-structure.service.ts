@@ -14,51 +14,66 @@ import { Department } from "src/common/entities/department.entity";
 import { FolderStructureListResponseDTO } from "./types/folder-structure.types";
 import { In } from "typeorm";
 import { filter } from "rxjs";
-
-
+import { v4 as uuidv4 } from "uuid";
+import * as fs from "fs";
 
 @Injectable()
 export class FolderStructureService {
+  folderInfoRepository: any;
+  createNewFolder(req: Request, res: Response): any {
+    throw new Error("Method not implemented.");
+  }
 
-    constructor(
-        private readonly folderStructureDbService: FolderStructureDbService,
-        private readonly departmentDbService: DepartmentDbService,
-        private readonly i18n: I18nIdmsService,
-    ) { }
+  constructor(
+    private readonly folderStructureDbService: FolderStructureDbService,
+    private readonly departmentDbService: DepartmentDbService,
+    private readonly i18n: I18nIdmsService
+  ) {}
 
+  async createFolderStructure(req, res): Promise<any> {
+    try {
+      const { body } = req;
+      const created_by = req?.user?.id;
+      const { department, folderTreeData, version } = body;
+      let setActive = false;
 
-    async createFolderStructure(req, res): Promise<any> {
-        
-        try {
-            const{body}=req;
-            const created_by = req?.user?.id
-            const { department, folderTreeData, version } = body;
-            let setActive = false;
+      if (!folderTreeData || typeof folderTreeData !== "object") {
+        throw new CustomError({ code: 11009 });
+      }
 
-            if (!folderTreeData || typeof folderTreeData !== "object") {
-                throw new CustomError({ code: 11009 })
-            }
+      const departmentEntity = await this.departmentDbService.findOne({
+        where: { id: department, is_active: true, is_deleted: false },
+      });
+      if (!departmentEntity) {
+        throw new CustomError({ code: 11002, source: "Department" });
+      }
 
-            const departmentEntity = await this.departmentDbService.findOne({
-                where: { id: department,is_active:true, is_deleted: false  },
-            });
-            if (!departmentEntity) {
-                throw new CustomError({ code: 11002, source: 'Department' })
-            }
+      const existingFolderStructureSameVersion =
+        await this.folderStructureDbService.findOne({
+          where: {
+            version: version,
+            is_root: true,
+            is_deleted: false,
+            department: { id: department },
+          },
+        });
+      if (existingFolderStructureSameVersion) {
+        throw new Error(
+          `Version name already exists under this department. Try new version name.`
+        );
+      }
 
-            const existingFolderStructureSameVersion = await this.folderStructureDbService.findOne({
-                where: { version: version, is_root: true, is_deleted: false, department: { id: department } }
-            });
-            if(existingFolderStructureSameVersion){
-                throw new Error(`Version name already exists under this department. Try new version name.`)
-            }
-
-            const existingActiveFolderStructure = await this.folderStructureDbService.findOne({
-                where: { is_root: true, is_active: true, department: { id: department } }
-            });
-            if(!existingActiveFolderStructure){
-                setActive = !setActive;
-            }
+      const existingActiveFolderStructure =
+        await this.folderStructureDbService.findOne({
+          where: {
+            is_root: true,
+            is_active: true,
+            department: { id: department },
+          },
+        });
+      if (!existingActiveFolderStructure) {
+        setActive = !setActive;
+      }
 
             const createRecursive = async (folderData: any, parent: FolderStructure | null = null) => {
                 let fieldName;
@@ -87,204 +102,243 @@ export class FolderStructureService {
                     is_multiple: folderData.is_multiple
                 });
 
-                const savedFolder = await this.folderStructureDbService.save(folder);
+        const savedFolder = await this.folderStructureDbService.save(folder);
 
-                if (folderData.sub_folder && folderData.sub_folder.length > 0) {
-                    for (const child of folderData.sub_folder) {
-                        await createRecursive(child, savedFolder);
-                    }
-                }
-                return savedFolder;
-            };
-
-            const folder = await createRecursive(folderTreeData);
-            return res.status(200).send(
-                this.i18n.handleSuccess(
-                    { actions: 'create', source: 'Folder Structure' },
-                    'en',
-                    folder
-                )
-            );
-        } catch (error) {
-            return res.status(400).send(this.i18n.handleError(error?.message, 'en'));
+        if (folderData.sub_folder && folderData.sub_folder.length > 0) {
+          for (const child of folderData.sub_folder) {
+            await createRecursive(child, savedFolder);
+          }
         }
-    }
+        return savedFolder;
+      };
 
-    async updateFolderStructure(req, res): Promise<any> {
-        try {
-            const findFolder = await this.folderStructureDbService.findOne({ where: { id: req?.params.id,is_deleted:false,is_root:true }, relations: ['created_by','department'], depth: 2 });
-            if (!findFolder) {
-                throw new CustomError({ code: 11002, source: "Folder Structure" });
-            }
-        } catch (error) {
-            return res.status(400).send(this.i18n.handleError(error?.message, 'en'));
+      const folder = await createRecursive(folderTreeData);
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "create", source: "Folder Structure" },
+            "en",
+            folder
+          )
+        );
+    } catch (error) {
+      return res.status(400).send(this.i18n.handleError(error?.message, "en"));
+    }
+  }
+
+  async updateFolderStructure(req, res): Promise<any> {
+    try {
+      const findFolder = await this.folderStructureDbService.findOne({
+        where: { id: req?.params.id, is_deleted: false, is_root: true },
+        relations: ["created_by", "department"],
+        depth: 2,
+      });
+      if (!findFolder) {
+        throw new CustomError({ code: 11002, source: "Folder Structure" });
+      }
+    } catch (error) {
+      return res.status(400).send(this.i18n.handleError(error?.message, "en"));
+    }
+  }
+
+  async getFolderStructure(req, res): Promise<FolderStructure> {
+    try {
+      const findFolderStructure = await this.folderStructureDbService.findOne({
+        where: { id: req?.params.id, is_deleted: false },
+        relations: ["created_by", "department"],
+        depth: 2,
+      });
+      if (!findFolderStructure) {
+        throw new CustomError({ code: 11002, source: "Folder Structure" });
+      }
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Folder Structure" },
+            "en",
+            findFolderStructure
+          )
+        );
+    } catch (error) {
+      return res.status(400).send(this.i18n.handleError(error?.message, "en"));
+    }
+  }
+
+  async getFolderStructureByDepartment(req, res): Promise<FolderStructure> {
+    try {
+      const findFolderStructure = await this.folderStructureDbService.findOne({
+        where: {
+          department: { id: req?.params.id },
+          is_active: true,
+          is_root: true,
+        },
+        relations: ["created_by", "department"],
+        depth: 2,
+      });
+      if (!findFolderStructure) {
+        throw new CustomError({ code: 11002, source: "Folder Structure" });
+      }
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Folder Structure" },
+            "en",
+            findFolderStructure
+          )
+        );
+    } catch (error) {
+      return res.status(400).send(this.i18n.handleError(error?.message, "en"));
+    }
+  }
+
+  async listFolderStructures(req, res) {
+    try {
+      const { param, body } = req;
+      const pagination = PaginationMapper(param);
+      const order = OrderMapper(param);
+      const filter_input = body?.filter ? { ...body.filter } : {};
+      filter_input.search_by = "version";
+      filter_input.is_root = true;
+      filter_input.is_deleted = false;
+      if (filter_input?.department) {
+        filter_input.department = {
+          id: In(filter_input.department),
+        };
+      }
+
+      const filters = FilterMapper(filter_input, param);
+      // const rootFolderFilter = { ...filters, is_root: true,is_deleted: false };
+      const { skip, take } = pagination;
+      const searchFilter: any = {
+        where: filters,
+        skip,
+        take,
+        order,
+        relations: ["created_by", "department"],
+      };
+      const [data, total] =
+        await this.folderStructureDbService.findAndCount(searchFilter);
+      const transformedData = plainToClass(
+        FolderStructureListResponseDTO,
+        data,
+        {
+          excludeExtraneousValues: true,
         }
+      );
+      const send_data = { data: transformedData, total, pagination };
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Folder Structure" },
+            "en",
+            PaginationResponse(send_data)
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
+  }
 
-    async getFolderStructure(req, res): Promise<FolderStructure> {
-        try {
-            const findFolderStructure = await this.folderStructureDbService.findOne({ where: { id: req?.params.id,is_deleted:false  }, relations: ['created_by','department'], depth: 2 });
-            if (!findFolderStructure) {
-                throw new CustomError({ code: 11002, source: "Folder Structure" });
-            }
-            return res.status(200).send(
-                this.i18n.handleSuccess(
-                    { actions: 'retrived', source: 'Folder Structure' },
-                    'en',
-                    findFolderStructure
-                )
-            );
-        } catch (error) {
-            return res.status(400).send(this.i18n.handleError(error?.message, 'en'));
-        }
+  async deleteFolderStructure(req, res): Promise<FolderStructure> {
+    try {
+      const created_by = req?.user?.id;
+      const findFolder = await this.folderStructureDbService.findOne({
+        where: {
+          id: req?.params.id,
+          is_deleted: false,
+          is_root: true,
+        },
+        relations: ["created_by", "department"],
+      });
+      if (!findFolder) {
+        throw new CustomError({ code: 11002, source: "Folder Structure" });
+      }
+
+      if (findFolder.is_active) {
+        throw new CustomError({ code: 110010 });
+      }
+
+      const folderBinded = new FolderStructure().bind({
+        id: req?.params.id,
+        is_active: false,
+        is_deleted: true,
+        deleted_at: new Date(),
+        deleted_by: created_by,
+      });
+
+      const deletedFolder =
+        await this.folderStructureDbService.save(folderBinded);
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "deleted", source: "Folder Structure" },
+            "en",
+            { id: deletedFolder?.id }
+          )
+        );
+    } catch (error) {
+      return res.status(400).send(this.i18n.handleError(error?.message, "en"));
     }
+  }
 
-    async getFolderStructureByDepartment( req, res ):Promise<FolderStructure>{
-        try{
+  async activeInactive(req, res): Promise<FolderStructure> {
+    try {
+      const created_by = req?.user?.id;
+      const { body } = req;
+      const findFolder = await this.folderStructureDbService.findOne({
+        where: { id: body.id, is_deleted: false, is_root: true },
+        relations: ["created_by", "department"],
+        depth: 2,
+      });
+      if (!findFolder) {
+        throw new CustomError({ code: 11002, source: "Folder Structure" });
+      }
 
-            const findFolderStructure = await this.folderStructureDbService.findOne({ where: { department: { id: req?.params.id }, is_active: true, is_root: true }, relations: [ 'created_by', 'department' ], depth: 2 });
-            if(!findFolderStructure){
-                throw new CustomError({ code: 11002, source: 'Folder Structure' });
-            }
-            return res.status(200).send(
-                this.i18n.handleSuccess(
-                    { actions: 'retrived', source: 'Folder Structure' },
-                    'en',
-                    findFolderStructure
-                )
-            );
+      if (findFolder.is_active) {
+        throw new CustomError({ code: 110012 });
+      }
 
-        }catch(error){
-            return res.status(400).send(this.i18n.handleError(error?.message, 'en'))
-        }
+      const activeExistingFolder = await this.folderStructureDbService.findOne({
+        where: {
+          department: { id: findFolder.department.id },
+          is_root: true,
+          is_active: true,
+        },
+      });
+      if (activeExistingFolder) {
+        let bindFolderStructure = new FolderStructure().bind({
+          id: activeExistingFolder?.id,
+          is_active: false,
+        });
+        await this.folderStructureDbService.save(bindFolderStructure);
+      }
+
+      let bindFolderStructure = new FolderStructure().bind({
+        id: findFolder?.id,
+        is_active: !body?.is_active,
+        updated_by: created_by,
+      });
+      await this.folderStructureDbService.save(bindFolderStructure);
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "update", source: "Folder Structure" },
+            "en",
+            { id: body.id }
+          )
+        );
+    } catch (error) {
+      return res.status(400).send(this.i18n.handleError(error?.message, "en"));
     }
+  }
 
-    async listFolderStructures(req, res) {
-        try {
-            const {query,body}=req;
-            const pagination = PaginationMapper(query);
-            const order = OrderMapper(query);
-            const filter_input = body?.filter ? { ...body.filter } : {};
-            filter_input.search_by = "version";
-            filter_input.is_root = true;
-            filter_input.is_deleted = false;
-            if(filter_input?.department) {
-                filter_input.department = {
-                    id:In(filter_input.department)
-                }
-            }
-            
-            const filters = FilterMapper(filter_input, query);
-            // const rootFolderFilter = { ...filters, is_root: true,is_deleted: false };
-            const { skip, take } = pagination;
-            const searchFilter: any = {
-                where:filters,
-                skip,
-                take,
-                order,
-                relations: ["created_by", "department"],
-            };
-            const [data, total] =
-                await this.folderStructureDbService.findAndCount(searchFilter);
-            const transformedData = plainToClass(FolderStructureListResponseDTO, data, {
-                excludeExtraneousValues: true,
-            });
-            const send_data = { data: transformedData, total, pagination };
-            return res
-                .status(200)
-                .send(
-                    this.i18n.handleSuccess(
-                        { actions: "retrived", source: "Folder Structure" },
-                        "en",
-                        PaginationResponse(send_data)
-                    )
-                );
-        } catch (e) {
-            return res.status(400).send(this.i18n.handleError(e?.message, "en"));
-        }
-    }
+ 
 
-    async deleteFolderStructure(req, res): Promise<FolderStructure> {
-        try {
-            const created_by = req?.user?.id
-            const findFolder = await this.folderStructureDbService.findOne(
-                {
-                    where: {
-                        id: req?.params.id,
-                        is_deleted: false,
-                        is_root: true
-                    },
-                    relations: ['created_by', 'department']
-                }
-            );
-            if (!findFolder) {
-                throw new CustomError({ code: 11002, source: "Folder Structure" });
-            }
-
-            if (findFolder.is_active) {
-                throw new CustomError({ code: 110010 });
-            }
-
-            const folderBinded = new FolderStructure().bind({
-                id: req?.params.id,
-                is_active: false,
-                is_deleted: true,
-                deleted_at: new Date(),
-                deleted_by: created_by
-            })
-
-            const deletedFolder = await this.folderStructureDbService.save(folderBinded);
-            return res.status(200).send(
-                this.i18n.handleSuccess(
-                    { actions: 'deleted', source: 'Folder Structure' },
-                    'en',
-                    { id: deletedFolder?.id }
-                )
-            );
-        } catch (error) {
-            return res.status(400).send(this.i18n.handleError(error?.message, 'en'));
-        }
-    }
-
-    async activeInactive(req, res): Promise<FolderStructure> {
-        try {
-            const created_by = req?.user?.id
-            const {body}= req;
-            const findFolder = await this.folderStructureDbService.findOne({ where: { id: body.id,is_deleted:false,is_root:true }, relations: ['created_by','department'], depth: 2 });
-            if (!findFolder) {
-                throw new CustomError({ code: 11002, source: "Folder Structure" });
-            }
-
-            if(findFolder.is_active){
-                throw new CustomError({ code: 110012})
-            }
-
-            const activeExistingFolder = await this.folderStructureDbService.findOne({ where: { department: { id: findFolder.department.id }, is_root: true, is_active: true } })
-            if (activeExistingFolder) {
-                let bindFolderStructure = new FolderStructure().bind({
-                    id:activeExistingFolder?.id,
-                    is_active:false
-                })
-                await this.folderStructureDbService.save(bindFolderStructure);
-            }
-
-            let bindFolderStructure = new FolderStructure().bind({
-                id:findFolder?.id,
-                is_active:!body?.is_active,
-                updated_by:created_by
-            })
-            await this.folderStructureDbService.save(bindFolderStructure);
-            return res.status(200).send(
-                this.i18n.handleSuccess(
-                    { actions: 'update', source: 'Folder Structure' },
-                    'en',
-                    { id: body.id }
-                )
-            );
-
-        } catch (error) {
-            return res.status(400).send(this.i18n.handleError(error?.message, 'en'));
-        }
-    }
 
 }

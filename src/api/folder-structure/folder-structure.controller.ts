@@ -18,6 +18,9 @@ export class FolderStructureController {
     return this.folderStructureService.createFolderStructure(req, res);
   }
 
+
+
+
   @Get('/:id')
   async getStructureInfo(
     @Req() req: Request,
@@ -65,3 +68,4 @@ export class FolderStructureController {
   }
 
 }
+

@@ -18,6 +18,7 @@
     "update": "{source} updated successfully",
     "retrived":"{source} retrived successfully",
     "deleted" : "{source} Deleted Successfully",
+    "paste":"{source} pasted successfully",
     "otpSend": "OTP sent successfully",
     "otpVerified": "OTP verified successfully",
     "passwordUpdate": "Password updated successfully",
