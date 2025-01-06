@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import { DepartmentDbService } from 'src/common/db-services/department.db-service';
 import { FolderDbService } from 'src/common/db-services/folder.db-service';
 import { CustomError, I18nIdmsService } from '../i18n/i18nIdms.service';
@@ -17,6 +17,7 @@ import { FilterMapper } from 'src/utility/filter.mapper';
 import { randomUUID } from 'crypto';
 import { Account } from 'src/common/entities/account.entity';
 import { In, Not } from 'typeorm';
+const archiver = require('archiver');
 
 @Injectable()
 export class FolderService {
@@ -526,7 +527,7 @@ async renameFolder(req, res) {
         .status(200)
         .send(
           this.i18n.handleSuccess(
-            { actions: "Update", source: "Folder" },
+            { actions: "update", source: "Folder" },
             user?.language,
             folder
           )
@@ -836,6 +837,130 @@ async renameFolder(req, res) {
       return res.status(400).send(this.i18n.handleError(error?.message, 'en'));
     }
   }
+
+  async zipFolderAndSendResponse(
+    req,
+    res
+  ): Promise<void> {
+    const user = req?.user;
+    try {
+      const{body}=req;
+      if (!body.folderIds || !Array.isArray(body.folderIds) || body.folderIds.length === 0) {
+        throw new CustomError({ code: 11002, source: "Folder" });
+      }
+
+      const folderPaths: string[] = [];
+
+      for (const folderId of body.folderIds) {
+        const folder = await this.folderDbService.findOne({
+          where: { id: folderId },
+          
+        });
+
+        if (!folder || !folder.folder_path) {
+          throw new CustomError({ code: 11002, source: "Folder" });
+        }
+
+        // folderPaths.push(folder.folder_path);
+        const fullPath = path.join(this.basePath, folder.folder_path);
+        folderPaths.push(fullPath);
+        
+      }
+
+      const archive = archiver("zip", { zlib: { level: 9 } });
+
+      const zipName = "downloaded-folders";
+      res.setHeader("Content-Type", "application/zip");
+      res.setHeader(
+        "Content-Disposition",
+        `attachment; filename=${zipName}.zip`
+      );
+
+      archive.pipe(res);
+
+      for (const folderPath of folderPaths) {
+        const folderName = path.basename(folderPath);
+        if (fs.existsSync(folderPath)) {
+          const stats = fs.statSync(folderPath);
+          if (stats.isDirectory()) {
+            archive.directory(folderPath, folderName);
+            if (fs.readdirSync(folderPath).length === 0) {
+              archive.append(null, { name: `${folderName}/` });
+            }
+          } else if (stats.isFile()) {
+            archive.file(folderPath, { name: folderName });
+          }
+        } else {
+          console.error(`Path does not exist: ${folderPath}`);
+        }
+      }
+      archive.on("error", (err) => {
+        res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
+          message: "Error creating ZIP archive",
+          error: err.message,
+        });
+      });
+
+      await archive.finalize();
+
+    }
+    catch(e){
+      return res.status(400).send(this.i18n.handleError(e?.message,user?.language));
+    }
+  }
+
+
+
+  async getFilePathById(id: number): Promise<any> {
+    return await this.folderDbService.findOne({
+      where: { id: id },
+    });
+  }
+
+
+  async handleDownloadRequest(req, res): Promise<void> {
+    const user = req?.user;
+    try {
+      const { body } = req;
+      // Case 1: Single File
+      if (body.folderIds && body.folderIds.length === 1) {
+        const fileId = body.folderIds[0]; // Extract the single file ID
+        const file = await this.getFilePathById(fileId); // Fetch file details
+  
+        if (!file || !file.folder_path) {
+          throw new CustomError({ code: 11002, Source: 'File' });
+        }
+  
+        const filePath = path.join(this.basePath, file.folder_path);
+        const pdfBytes = fs.readFileSync(filePath); // Read the file content
+  
+        res.setHeader("Content-Type", "application/pdf");
+        res.setHeader(
+          "Content-Disposition",
+          `attachment; filename="${file.folder_name || "downloaded-file"}.pdf"`
+        );
+  
+        return res.send(pdfBytes); 
+      }
+  
+      // Case 2: Multiple Files or Folders
+      if (body.folderIds && body.folderIds.length > 1) {
+  
+        await this.zipFolderAndSendResponse(req, res);
+      } else {
+        throw new CustomError({
+          code: 11002,
+          Source: "Files"
+        });
+      }
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message,user?.language));
+    }
+  }
+  
+
+
+
 
 }
 

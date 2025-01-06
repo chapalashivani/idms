@@ -1,5 +1,5 @@
 import { Type } from "class-transformer";
-import { IsArray, IsEnum, IsInt, IsNotEmpty, IsObject, IsOptional, IsString, ValidateIf, ValidateNested } from "class-validator";
+import { IsArray, IsBoolean, IsEnum, IsInt, IsNotEmpty, IsObject, IsOptional, IsString, ValidateIf, ValidateNested } from "class-validator";
 import { EntityType } from "src/common/entities/entity-settings.entity";
 
   export class CreateFolderDto {
@@ -85,5 +85,13 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsOptional()
     @IsString()
     parent_id: string;
+  }
+  export class DownloadFolderDto{
+    @IsNotEmpty()
+    folderIds:string[];
+
+    @IsBoolean({message: 'isAnnotation must be a boolean value'})
+    isAnnotations:boolean
+
   }
   
