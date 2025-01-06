@@ -338,7 +338,4 @@ export class FolderStructureService {
     }
   }
 
- 
-
-
 }

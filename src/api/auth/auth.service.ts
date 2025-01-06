@@ -43,7 +43,7 @@ export class AuthService {
       !client ||
       !["ATIC", "ATRMS", "BM2", "agiratech", "agira"].includes(client)
     ) {
-      throw new CustomError({ code: 11003});
+      throw new CustomError({code: 11003});
     }
 
     const ldapClient = ldap.createClient({

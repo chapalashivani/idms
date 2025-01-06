@@ -32,6 +32,57 @@ export class FolderService {
     this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");
   }
 
+  async findFieldNames(req, res): Promise<any> {
+    try { 
+      const body = req?.body;
+      const findEntity = await this.entitySettingsTableDbService.findOne({
+        where: {
+          name: body?.file_type,
+          entity_type: EntityType?.DOCUMENT,
+          is_active: true,
+        },
+        relations: ["structure.department"],
+      });
+      if(!findEntity) {
+        throw new CustomError({code:11002,source:"Entity"})
+      }
+      let folderStructure = await this.folderStructureDbService.findOne({
+        where: {
+          is_active: true,
+          department: { id: findEntity?.structure?.department?.id },
+          is_root: true,
+        }
+      });
+      let values=[];
+      const extractLatValues = async (
+        obj
+      ) => {
+        if(obj?.field_name) {
+          values.push(obj?.field_name)
+        }
+        if (obj.sub_folder && obj.sub_folder.length > 0) {
+          for (const child of obj.sub_folder) {
+            await extractLatValues(child);
+          }
+        }
+        
+      }
+      await extractLatValues(folderStructure);
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Folder Field Name" },
+            "en",
+            values
+          )
+        );
+    }catch(err){
+      return res.status(400).send(this.i18n.handleError(err?.message, "en"));
+    }
+  }
+
+
   async createFolder(req, res): Promise<any> {
     try {
       const body = req?.body;
@@ -420,7 +471,8 @@ export class FolderService {
         if(is_temp) {
           tempFolder = await this.folderDbService.findOne({
             where: { folder_name: "temp" },
-            relations:['sub_folder']
+            relations:["sub_folder.sub_folder"],
+            depth:2
           });
           send_data = { data: [tempFolder,...data], total, pagination };
         } else {
