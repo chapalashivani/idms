@@ -394,8 +394,14 @@ export class FolderService {
       const order = OrderMapper(query);
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.search_by = "folder_name,claim_number";
-      if(query?.per_page == 5) {
-        filter_input.folder_name = Not('temp')
+      let is_temp;
+      if(filter_input?.is_temp) {
+        filter_input.folder_name = Not('temp');
+        is_temp = filter_input?.is_temp
+        delete filter_input?.is_temp;
+      } else {
+        is_temp = filter_input?.is_temp
+        delete filter_input?.is_temp;
       }
       filter_input.is_root =true
       filter_input.is_deleted =false
@@ -411,7 +417,7 @@ export class FolderService {
       const [data, total] =await this.folderDbService.findAndCount(searchFilter);
         let tempFolder;
         let send_data;
-        if(query?.page == 1 && query?.per_page == 5) {
+        if(is_temp) {
           tempFolder = await this.folderDbService.findOne({
             where: { folder_name: "temp" },
             relations:['sub_folder']
@@ -761,17 +767,17 @@ async renameFolder(req, res) {
       }
 
       
-      const copyFolders = async (folderData: any, parent_id?:string, is_child?: boolean) => {
-        let movePath;
+      const copyFolders = async (folderData: any, parent_id?:string,folder_path?:string,is_child?: boolean) => {
+        let copyPath;
         if(is_child) {
-          movePath = parent_id
-          ? `${folderData?.parent?.folder_path}/${folderData?.folder_name}`
+          copyPath = parent_id
+          ? `${folder_path}/${folderData?.folder_name}`
           : `${folderData?.folder_name}`;
         } else {
-          movePath = parent_id
+          copyPath = parent_id
           ? `${findFolder?.folder_name}/${folderData?.folder_name}`
           : `${folderData?.folder_name}`;
-          const destPath = path.join(this.basePath, movePath);
+          const destPath = path.join(this.basePath, copyPath);
           const sourcePath = path.join(this.basePath, folderData?.folder_path);
           // Move the folder
           // fs.renameSync(sourcePath, destPath);
@@ -783,7 +789,7 @@ async renameFolder(req, res) {
         // Create a Folder instance and bind data
         const folderBinded = new Folder().bind({
           folder_name:folderData?.folder_name,
-          folder_path:movePath,
+          folder_path:copyPath,
           claim_number:folderData?.claim_number,
           sub_claim_number:folderData?.sub_claim_number,
           is_root:folderData?.is_root,
@@ -800,7 +806,7 @@ async renameFolder(req, res) {
         // Recursively process subfolders
         if (folderData.sub_folder && folderData.sub_folder.length > 0) {
           for (const child of folderData.sub_folder) {
-            await copyFolders(child, folder.id,true);
+            await copyFolders(child, folder.id,folder?.folder_path,true);
           }
         }
       

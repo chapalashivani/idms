@@ -27,7 +27,7 @@ import { SearchInputDto } from "src/utility/search/search.input.dto";
 import { AuthGuard } from "src/guard/auth.guard";
 
 @Controller("folder")
-// @UseGuards(AuthGuard)
+@UseGuards(AuthGuard)
 export class FolderController {
   constructor(private readonly folderService: FolderService) {}
 
