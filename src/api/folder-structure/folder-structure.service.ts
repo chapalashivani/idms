@@ -196,11 +196,11 @@ export class FolderStructureService {
 
   async listFolderStructures(req, res) {
     try {
-      const { param, body } = req;
-      const pagination = PaginationMapper(param);
-      const order = OrderMapper(param);
+      const { query, body } = req;
+      const pagination = PaginationMapper(query);
+      const order = OrderMapper(query);
       const filter_input = body?.filter ? { ...body.filter } : {};
-      filter_input.search_by = "version";
+      filter_input.search_by = "version,department.department_name";
       filter_input.is_root = true;
       filter_input.is_deleted = false;
       if (filter_input?.department) {
@@ -209,7 +209,7 @@ export class FolderStructureService {
         };
       }
 
-      const filters = FilterMapper(filter_input, param);
+      const filters = FilterMapper(filter_input, query);
       // const rootFolderFilter = { ...filters, is_root: true,is_deleted: false };
       const { skip, take } = pagination;
       const searchFilter: any = {

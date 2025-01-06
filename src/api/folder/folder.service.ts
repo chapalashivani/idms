@@ -394,30 +394,36 @@ export class FolderService {
       const order = OrderMapper(query);
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.search_by = "folder_name,claim_number";
-      filter_input.folder_name =Not('temp')
+      if(query?.per_page == 5) {
+        filter_input.folder_name = Not('temp')
+      }
+      filter_input.is_root =true
+      filter_input.is_deleted =false
       const filters = FilterMapper(filter_input, query);
-      const rootFolderFilter = { ...filters, is_root: true, is_deleted: false };
       const { skip, take } = pagination;
       const searchFilter: any = {
-        where: rootFolderFilter,
+        where: filters,
         skip,
         take,
         order,
         relations: ["created_by", "sub_folder.sub_folder"],
       };
-      const [data, total] =
-        await this.folderDbService.findAndCount(searchFilter);
+      const [data, total] =await this.folderDbService.findAndCount(searchFilter);
         let tempFolder;
-        if(query?.page == 1) {
+        let send_data;
+        if(query?.page == 1 && query?.per_page == 5) {
           tempFolder = await this.folderDbService.findOne({
-            where: { folder_path: "temp" },
+            where: { folder_name: "temp" },
             relations:['sub_folder']
           });
+          send_data = { data: [tempFolder,...data], total, pagination };
+        } else {
+          send_data = { data: data, total, pagination };
         }
       // const transformedData = plainToClass(FolderStructureListResponseDTO, data, {
       //     excludeExtraneousValues: true,
       // });
-      const send_data = { data: [tempFolder,...data], total, pagination };
+      
       return res
         .status(200)
         .send(

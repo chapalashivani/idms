@@ -1,12 +1,12 @@
-import { ILike } from 'typeorm';
-import { SearchInputDto } from './search/search.input.dto';
+import { ILike } from "typeorm";
+import { SearchInputDto } from "./search/search.input.dto";
 let _ = require('lodash');
 
 export const FilterMapper = (
-  filter_input: any = {},
-  searchInputDto : SearchInputDto,
+  filter_input: any,
+  search_input: SearchInputDto
 ) => {
-  let { search, search_by } = searchInputDto;
+  let { search, search_by } = search_input;
   let { sort_by, sort, ...rest } = filter_input;
   if (filter_input?.search) {
     search = filter_input.search;
@@ -19,6 +19,11 @@ export const FilterMapper = (
   let searchFilter: any = { ...rest };
   let searchBy = search_by ? search_by : "name" ;
   let serachProps = searchBy.split(',');
+
+  // let filter: any = search
+  //   ? { [searchBy]: ILike("%" + search + "%"), ...searchFilter }
+  //   : { ...searchFilter };
+  // return filter;
 
   let filters = []
 
