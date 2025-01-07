@@ -9,7 +9,7 @@ import { AcceptLanguageResolver, HeaderResolver, I18nModule, QueryResolver } fro
 import * as path from 'path';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import configServiceConfig from './config/configService.config';
-import { ElasticSearchModule } from './api/elastic_search/elasticsearch.module';
+import { ElasticSearchModule } from './api/elastic-search/elasticsearch.module';
 // import { MongodbDataModule } from './api/mongodb-data/mongodb-data.module';
 
 @Module({
