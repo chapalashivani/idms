@@ -27,7 +27,7 @@ import { ElasticSearchModule } from "./elastic_search/elasticsearch.module";
     EntitySettingModule,
     FolderModule,
     ClientModule,
-    ElasticSearchModule
+    // ElasticSearchModule
   ],
   providers: [],
 })
