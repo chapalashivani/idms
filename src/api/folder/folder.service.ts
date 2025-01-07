@@ -902,26 +902,31 @@ async renameFolder(req, res) {
   }
 
 
-  async downloadFolder(req, res): Promise<void> {
+  async downloadFolder(req, res,entity_type): Promise<void> {
     const user = req?.user;
     try {
-      const { body } = req;
-      if (!body.folderIds || !Array.isArray(body.folderIds) || body.folderIds.length === 0) {
+      const { folderIds } = req?.body;
+      if (!folderIds || !Array.isArray(folderIds) || folderIds.length === 0) {
         throw new CustomError({ code: 11002, source: "Folder", message: "No folder IDs provided." });
       }
   
       const folders = await this.folderDbService.find({
-        where: { id: In(body.folderIds) }, 
+        where: { id: In(folderIds),entity_type:entity_type,is_active:true,is_deleted:false  }, 
       });
   
       // Identify invalid folder IDs
       const validFolderPaths = folders.map((folder) => path.join(this.basePath, folder.folder_path));
-      const validFolderIds = folders.map((folder) => folder.id);
-      const invalidFolderIds = body.folderIds.filter((id) => !validFolderIds.includes(id));
-  
-      if (invalidFolderIds.length > 0) {
-        throw new CustomError({ code: 110013, source: "Folder",folderId:invalidFolderIds });
+      console.log("valid folder paths",validFolderPaths)
+      if(folders.length) {
+        const validFolderIds = folders.map((folder) => folder.id);
+        const invalidFolderIds = folderIds.filter((id) => !validFolderIds.includes(id));
+        if (invalidFolderIds.length > 0) {
+          throw new Error(`Invalid Document are ${invalidFolderIds}`)
+        }
+      } else {
+        throw new CustomError({ code: 11002, source: "File"})
       }
+  
   
       const archive = archiver("zip", { zlib: { level: 9 } });
       const zipName = `downloaded-folders-${Date.now()}`;
@@ -948,6 +953,7 @@ async renameFolder(req, res) {
           }
         } else {
           console.error(`Path does not exist: ${folderPath}`);
+         
         }
       }
   
@@ -1004,7 +1010,7 @@ async renameFolder(req, res) {
         res.setHeader("X-Success-Message", "File downloaded successfully");
         return res.send(pdfBytes); 
     } else {
-      await this.downloadFolder(req, res);
+      await this.downloadFolder(req, res,EntityType.DOCUMENT);
     }
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message,user?.language));

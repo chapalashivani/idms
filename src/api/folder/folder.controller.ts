@@ -28,6 +28,7 @@ import { ConfigService } from "@nestjs/config";
 import { FileInterceptor, FilesInterceptor } from "@nestjs/platform-express";
 import { SearchInputDto } from "src/utility/search/search.input.dto";
 import { AuthGuard } from "src/guard/auth.guard";
+import { EntityType } from "src/common/entities/entity-settings.entity";
 
 @Controller("folder")
 @UseGuards(AuthGuard)
@@ -144,7 +145,7 @@ export class FolderController {
     @Req() req:Request,
     @Res() res:Response,
     @Body() body: DownloadFolderDto): Promise<any> {
-      await this.folderService.downloadFolder(req, res);
+      await this.folderService.downloadFolder(req, res,EntityType.FOLDER);
     }
 
 }
