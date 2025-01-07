@@ -450,7 +450,7 @@ export class FolderService {
       const pagination = PaginationMapper(query);
       const order = OrderMapper(query);
       const filter_input = body?.filter ? { ...body.filter } : {};
-      filter_input.search_by = "folder_name,claim_number";
+      filter_input.search_by = "claim_number";
       let is_temp;
       if(filter_input?.is_temp) {
         filter_input.folder_name = Not('temp');
