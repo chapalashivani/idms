@@ -902,7 +902,7 @@ async renameFolder(req, res) {
   }
 
 
-  async downloadFolder(req, res,entity_type): Promise<void> {
+  async downloadFolder(req, res,entity_type) {
     const user = req?.user;
     try {
       const { folderIds } = req?.body;
@@ -916,7 +916,6 @@ async renameFolder(req, res) {
   
       // Identify invalid folder IDs
       const validFolderPaths = folders.map((folder) => path.join(this.basePath, folder.folder_path));
-      console.log("valid folder paths",validFolderPaths)
       if(folders.length) {
         const validFolderIds = folders.map((folder) => folder.id);
         const invalidFolderIds = folderIds.filter((id) => !validFolderIds.includes(id));
@@ -953,6 +952,7 @@ async renameFolder(req, res) {
           }
         } else {
           console.error(`Path does not exist: ${folderPath}`);
+          throw new CustomError({ code: 110014, source: "Folder"});
          
         }
       }
@@ -970,7 +970,7 @@ async renameFolder(req, res) {
   
 
 
-  async downloadFile(req, res): Promise<void> {
+  async downloadFile(req, res) {
     const user = req?.user;
     try {
       const { folderIds } = req?.body;
