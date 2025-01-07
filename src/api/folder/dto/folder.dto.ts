@@ -91,6 +91,7 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     folderIds:string[];
 
     @IsBoolean({message: 'isAnnotation must be a boolean value'})
+    @IsOptional()
     isAnnotations:boolean
 
   }

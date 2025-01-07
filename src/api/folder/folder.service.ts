@@ -844,47 +844,40 @@ async renameFolder(req, res) {
     }
   }
 
-  async zipFolderAndSendResponse(
-    req,
-    res
-  ): Promise<void> {
+
+  async downloadFolder(req, res): Promise<void> {
     const user = req?.user;
     try {
-      const{body}=req;
+      const { body } = req;
       if (!body.folderIds || !Array.isArray(body.folderIds) || body.folderIds.length === 0) {
-        throw new CustomError({ code: 11002, source: "Folder" });
+        throw new CustomError({ code: 11002, source: "Folder", message: "No folder IDs provided." });
       }
-
-      const folderPaths: string[] = [];
-
-      for (const folderId of body.folderIds) {
-        const folder = await this.folderDbService.findOne({
-          where: { id: folderId },
-          
-        });
-
-        if (!folder || !folder.folder_path) {
-          throw new CustomError({ code: 11002, source: "Folder" });
-        }
-
-        // folderPaths.push(folder.folder_path);
-        const fullPath = path.join(this.basePath, folder.folder_path);
-        folderPaths.push(fullPath);
-        
+  
+      const folders = await this.folderDbService.find({
+        where: { id: In(body.folderIds) }, 
+      });
+  
+      // Identify invalid folder IDs
+      const validFolderPaths = folders.map((folder) => path.join(this.basePath, folder.folder_path));
+      const validFolderIds = folders.map((folder) => folder.id);
+      const invalidFolderIds = body.folderIds.filter((id) => !validFolderIds.includes(id));
+  
+      if (invalidFolderIds.length > 0) {
+        throw new CustomError({ code: 110013, source: "Folder",folderId:invalidFolderIds });
       }
-
+  
       const archive = archiver("zip", { zlib: { level: 9 } });
-
-      const zipName = "downloaded-folders";
+      const zipName = `downloaded-folders-${Date.now()}`;
       res.setHeader("Content-Type", "application/zip");
       res.setHeader(
         "Content-Disposition",
         `attachment; filename=${zipName}.zip`
       );
-
+  
       archive.pipe(res);
-
-      for (const folderPath of folderPaths) {
+  
+      // Add folders and files to the archive
+      for (const folderPath of validFolderPaths) {
         const folderName = path.basename(folderPath);
         if (fs.existsSync(folderPath)) {
           const stats = fs.statSync(folderPath);
@@ -900,20 +893,18 @@ async renameFolder(req, res) {
           console.error(`Path does not exist: ${folderPath}`);
         }
       }
-      archive.on("error", (err) => {
-        res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
-          message: "Error creating ZIP archive",
-          error: err.message,
-        });
+  
+      archive.on("error", (e) => {
+        return res.status(400).send(this.i18n.handleError(e?.message, "en"));
       });
-
+  
       await archive.finalize();
-
-    }
-    catch(e){
-      return res.status(400).send(this.i18n.handleError(e?.message,user?.language));
+  
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, user?.language));
     }
   }
+  
 
 
 
@@ -924,18 +915,35 @@ async renameFolder(req, res) {
   }
 
 
-  async handleDownloadRequest(req, res): Promise<void> {
+  async downloadFile(req, res): Promise<void> {
     const user = req?.user;
     try {
       const { body } = req;
+      const folderIds = body.folderIds;
+
       // Case 1: Single File
-      if (body.folderIds && body.folderIds.length === 1) {
-        const fileId = body.folderIds[0]; // Extract the single file ID
-        const file = await this.getFilePathById(fileId); // Fetch file details
-  
-        if (!file || !file.folder_path) {
-          throw new CustomError({ code: 11002, Source: 'File' });
-        }
+    if (!folderIds || folderIds.length === 0) {
+      throw new CustomError({ code: 11001, Source: "Folder", message: "No folder IDs provided." });
+    }
+
+    const allFolders = await this.folderDbService.find({
+      where: { id: In(folderIds) }, // Fetch all matching folder IDs from the database
+    });
+    const validFolderIds = allFolders.map((folder) => folder.id);
+    const invalidFolderIds = folderIds.filter((id) => !validFolderIds.includes(id));
+
+    if (invalidFolderIds.length > 0) {
+      return res
+        .status(400)
+        .send(
+          this.i18n.handleError({code:"110013",folderId:invalidFolderIds})
+        );
+    }
+
+    // Case 1: Single File
+    if (folderIds.length === 1) {
+      const fileId = folderIds[0];
+      const file = await this.getFilePathById(fileId);
   
         const filePath = path.join(this.basePath, file.folder_path);
         const pdfBytes = fs.readFileSync(filePath); // Read the file content
@@ -945,14 +953,14 @@ async renameFolder(req, res) {
           "Content-Disposition",
           `attachment; filename="${file.folder_name || "downloaded-file"}.pdf"`
         );
-  
+        res.setHeader("X-Success-Message", "File downloaded successfully");
         return res.send(pdfBytes); 
       }
   
       // Case 2: Multiple Files or Folders
       if (body.folderIds && body.folderIds.length > 1) {
   
-        await this.zipFolderAndSendResponse(req, res);
+        await this.downloadFolder(req, res);
       } else {
         throw new CustomError({
           code: 11002,
