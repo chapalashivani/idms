@@ -11,6 +11,7 @@ import { FolderStructureModule } from "./folder-structure/folder-structure.modul
 import { EntitySettingModule } from "./entity-setting/entity-setting.module";
 import { FolderModule } from "./folder/folder.module";
 import { ClientModule } from "./client/client.module";
+import { ElasticSearchModule } from "./elastic_search/elasticsearch.module";
 
 @Module({
   imports: [
@@ -25,7 +26,8 @@ import { ClientModule } from "./client/client.module";
     FolderStructureModule,
     EntitySettingModule,
     FolderModule,
-    ClientModule
+    ClientModule,
+    // ElasticSearchModule
   ],
   providers: [],
 })

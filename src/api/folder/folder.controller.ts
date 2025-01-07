@@ -18,6 +18,7 @@ import {
   CreateManualFolderDto,
   DownloadFolderDto,
   FileUploadDTO,
+  FindFieldDto,
   FolderRenameDto,
   MoveDto,
 } from "./dto/folder.dto";
@@ -40,6 +41,15 @@ export class FolderController {
     @Body() body: CreateFolderDto
   ): Promise<any> {
     return this.folderService.createFolder(req, res);
+  }
+
+  @Post("field-list")
+  async findField(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: FindFieldDto
+  ): Promise<any> {
+    return this.folderService.findFieldNames(req, res);
   }
 
   @Post("upload-file")

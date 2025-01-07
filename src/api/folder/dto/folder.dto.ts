@@ -24,6 +24,12 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
   
   }
 
+  export class FindFieldDto {
+    @IsString()
+    @IsNotEmpty()
+    file_type: string;
+  }
+
   export class FileUploadDTO {
     @IsString()
     @IsOptional()
