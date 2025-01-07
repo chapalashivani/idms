@@ -16,6 +16,7 @@ import { FolderService } from "./folder.service";
 import {
   CreateFolderDto,
   CreateManualFolderDto,
+  DownloadDocumentDto,
   DownloadFolderDto,
   FileUploadDTO,
   FindFieldDto,
@@ -133,7 +134,7 @@ export class FolderController {
   async downloadFile(
   @Req() req: Request, 
   @Res() res: Response,
-  @Body() body:DownloadFolderDto
+  @Body() body:DownloadDocumentDto
   ): Promise<any> {
     return await this.folderService.downloadFile(req, res);
   }
@@ -146,7 +147,6 @@ export class FolderController {
       await this.folderService.downloadFolder(req, res);
     }
 
- 
 }
 
 

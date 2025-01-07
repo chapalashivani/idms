@@ -964,43 +964,34 @@ async renameFolder(req, res) {
   
 
 
-
-  async getFilePathById(id: number): Promise<any> {
-    return await this.folderDbService.findOne({
-      where: { id: id },
-    });
-  }
-
-
   async downloadFile(req, res): Promise<void> {
     const user = req?.user;
     try {
-      const { body } = req;
-      const folderIds = body.folderIds;
-
+      const { folderIds } = req?.body;
       // Case 1: Single File
     if (!folderIds || folderIds.length === 0) {
       throw new CustomError({ code: 11001, Source: "Folder", message: "No folder IDs provided." });
     }
 
     const allFolders = await this.folderDbService.find({
-      where: { id: In(folderIds) }, // Fetch all matching folder IDs from the database
+      where: { id: In(folderIds),entity_type:EntityType?.DOCUMENT,is_active:true,is_deleted:false }, // Fetch all matching folder IDs from the database
     });
-    const validFolderIds = allFolders.map((folder) => folder.id);
-    const invalidFolderIds = folderIds.filter((id) => !validFolderIds.includes(id));
-
-    if (invalidFolderIds.length > 0) {
-      return res
-        .status(400)
-        .send(
-          this.i18n.handleError({code:"110013",folderId:invalidFolderIds})
-        );
+    if(allFolders.length) {
+      const validFolderIds = allFolders.map((folder) => folder.id);
+      const invalidFolderIds = folderIds.filter((id) => !validFolderIds.includes(id));
+      if (invalidFolderIds.length > 0) {
+        throw new Error(`Invalid Document are ${invalidFolderIds}`)
+      }
+    } else {
+      throw new CustomError({ code: 11002, source: "File"})
     }
+   
+
+    
 
     // Case 1: Single File
     if (folderIds.length === 1) {
-      const fileId = folderIds[0];
-      const file = await this.getFilePathById(fileId);
+      const file = allFolders[0];
   
         const filePath = path.join(this.basePath, file.folder_path);
         const pdfBytes = fs.readFileSync(filePath); // Read the file content
@@ -1012,27 +1003,14 @@ async renameFolder(req, res) {
         );
         res.setHeader("X-Success-Message", "File downloaded successfully");
         return res.send(pdfBytes); 
-      }
-  
-      // Case 2: Multiple Files or Folders
-      if (body.folderIds && body.folderIds.length > 1) {
-  
-        await this.downloadFolder(req, res);
-      } else {
-        throw new CustomError({
-          code: 11002,
-          Source: "Files"
-        });
-      }
+    } else {
+      await this.downloadFolder(req, res);
+    }
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message,user?.language));
     }
   }
   
-
-
-
-
 }
 
 

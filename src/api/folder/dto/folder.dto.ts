@@ -1,5 +1,5 @@
 import { Type } from "class-transformer";
-import { IsArray, IsBoolean, IsEnum, IsInt, IsNotEmpty, IsObject, IsOptional, IsString, ValidateIf, ValidateNested } from "class-validator";
+import { ArrayNotEmpty, IsArray, IsBoolean, IsEnum, IsInt, IsNotEmpty, IsObject, IsOptional, IsString, ValidateIf, ValidateNested } from "class-validator";
 import { EntityType } from "src/common/entities/entity-settings.entity";
 
   export class CreateFolderDto {
@@ -93,7 +93,21 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     parent_id: string;
   }
   export class DownloadFolderDto{
-    @IsNotEmpty()
+    @IsArray()
+    @ArrayNotEmpty({ message: 'No folder have added' })
+    @IsString({ each: true })
+    folderIds:string[];
+
+    @IsBoolean({message: 'isAnnotation must be a boolean value'})
+    @IsOptional()
+    isAnnotations:boolean
+
+  }
+
+  export class DownloadDocumentDto{
+    @IsArray()
+    @ArrayNotEmpty({ message: 'No Document have added' })
+    @IsString({ each: true })
     folderIds:string[];
 
     @IsBoolean({message: 'isAnnotation must be a boolean value'})
