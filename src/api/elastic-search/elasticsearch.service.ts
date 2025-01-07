@@ -6,6 +6,7 @@ import { SearchResultDto } from "./types/elasticsearchResponse.type";
 import { DocumentSource } from "src/utility/document.interface";
 import { I18nIdmsService } from "../i18n/i18nIdms.service";
 import { FolderDbService } from "src/common/db-services/folder.db-service";
+import { SearchInputDto } from "./dto/elasticsearch.dto";
 
 @Injectable()
 export class ElasticService {
@@ -15,28 +16,36 @@ export class ElasticService {
     private readonly i18n: I18nIdmsService
   ) {}
 
-  async insertData(index: string, data: any): Promise<any> {
-    const id = uuidv4();
-    const currentTime = new Date().toISOString();
-    const documentWithTimestamps = {
-      ...data,
-      created_at: currentTime,
-    };
-    const response = await this.elasticsearchService.index({
-      index,
-      id,
-      body: documentWithTimestamps,
-    });
+  async insertData(req, res, index: string, data: any): Promise<any> {
+    try {
+      const id = uuidv4();
+      const currentTime = new Date().toISOString();
+      const documentWithTimestamps = {
+        ...data,
+        created_at: currentTime,
+      };
+      const response = await this.elasticsearchService.index({
+        index,
+        id,
+        body: documentWithTimestamps,
+      });
 
-    return response;
+      return res.status(200).send(
+        this.i18n.handleSuccess({ actions: "create", source: "Elastic search data" }, "en", {
+          id: response._id,
+        })
+      );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
   }
 
-  async search(index: string, body: any): Promise<any> {
+  async search(req, res, index: string, searchInputDto: SearchInputDto): Promise<any> {
     try {
       const searchQuery = {
         query: {
           multi_match: {
-            query: body.search,
+            query: searchInputDto.search,
             fields: ["claim_no", "doc_data", "doc_type", "id", "file_name"],
           },
         },
@@ -91,13 +100,17 @@ export class ElasticService {
         })
       );
 
-      return {
-        message: this.i18n.getMessage("res.accountFound", "en"),
-        data: formattedResponse,
-        statusCode: HttpStatus.OK,
-      };
-    } catch (error) {
-      throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Elastic search data" },
+            "en",
+            formattedResponse
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
 }
