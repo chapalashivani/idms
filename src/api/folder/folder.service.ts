@@ -314,14 +314,13 @@ export class FolderService {
                       created_by: created_by,
                   });
                   await this.folderDbService.save(createDocument);
-  
-                  const updateParentCount = new Folder().bind({
-                      id:savedFolder ? savedFolder?.id: existingClaimFolder?.id,
-                      sub_folder_count: savedFolder? savedFolder?.sub_folder_count+1 : existingClaimFolder?.sub_folder_count+1,
-                      updated_by: created_by,
-                  });
-                  await this.folderDbService.save(updateParentCount);
               }
+              const updateParentCount = new Folder().bind({
+                id:savedFolder ? savedFolder?.id: existingClaimFolder?.id,
+                sub_folder_count: savedFolder? savedFolder?.sub_folder_count+1 : existingClaimFolder?.sub_folder_count+1,
+                updated_by: created_by,
+              });
+              await this.folderDbService.save(updateParentCount);
           }
           return res
             .status(200)
