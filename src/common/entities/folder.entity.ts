@@ -89,6 +89,12 @@ export class Folder {
   @Column({ type: 'boolean', default: false })
   is_deleted: boolean;
 
+  @Column({ type: 'boolean', default: false })
+  is_duplicate: boolean;
+
+  @Column({ nullable: true })
+  duplicate_description: string;
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.folder_name !== undefined) this.folder_name = obj.folder_name;
@@ -112,6 +118,8 @@ export class Folder {
     if (obj.is_active !== undefined) this.is_active = obj.is_active;
     if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
     if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
+    if (obj.is_duplicate !== undefined) this.is_duplicate = obj.is_duplicate;
+    if (obj.duplicate_description !== undefined) this.duplicate_description = obj.duplicate_description;
     return this;
   }
 }
