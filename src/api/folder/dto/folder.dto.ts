@@ -91,5 +91,18 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsOptional()
     @IsString()
     parent_id: string;
+
   }
+
+    export class shareFolderDtO{
+      @IsNotEmpty()
+      email:string
+
+      @IsNotEmpty()
+      link:string
+
+      @IsNotEmpty()
+      message:string
+    }
+  
   

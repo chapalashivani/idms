@@ -17,6 +17,7 @@ import { FilterMapper } from 'src/utility/filter.mapper';
 import { randomUUID } from 'crypto';
 import { Account } from 'src/common/entities/account.entity';
 import { In, Not } from 'typeorm';
+import { MailService } from "../mail/mail.service";
 
 @Injectable()
 export class FolderService {
@@ -27,7 +28,8 @@ export class FolderService {
     private readonly folderStructureDbService: FolderStructureDbService,
     private readonly departmentDbService: DepartmentDbService,
     private readonly entitySettingsTableDbService: EntitySettingsTableDbService,
-    private readonly i18n: I18nIdmsService
+    private readonly i18n: I18nIdmsService,
+    private mailService: MailService,
   ) {
     this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");
   }
@@ -897,6 +899,27 @@ async renameFolder(req, res) {
         );
     } catch (error) {
       return res.status(400).send(this.i18n.handleError(error?.message, 'en'));
+    }
+  }
+
+  async shareFolder(req,res){
+    try{
+      const { email, link, message}=req.body
+      console.log("body",req.body)
+      console.log("user",req?.user.user_name)
+      const shareFolder=await this.mailService.shareFolder(req.user.user_name,email,message,link)
+      console.log("Folder========>",shareFolder)
+      return res
+      .status(200)
+      .send(
+        this.i18n.handleSuccess(
+          { actions: "shareFolder", source: "Folder" },
+          'en',
+        )
+      );
+    }
+    catch(e){
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
 

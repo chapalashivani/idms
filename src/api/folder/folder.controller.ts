@@ -20,6 +20,7 @@ import {
   FindFieldDto,
   FolderRenameDto,
   MoveDto,
+  shareFolderDtO,
 } from "./dto/folder.dto";
 import { UpdateFolderPropertiesDTO } from "./dto/folder.dto";
 import { ConfigService } from "@nestjs/config";
@@ -124,6 +125,15 @@ export class FolderController {
     @Body() body: UpdateFolderPropertiesDTO
   ): Promise<any> {
     return this.folderService.folderProperties(req, res);
+  }
+
+  @Post('/share-folder')
+  async shareFolder(
+    @Req() req:Request,
+    @Res() res:Response,
+    @Body() body: shareFolderDtO
+  ):Promise<any>{
+    return this.folderService.shareFolder(req,res)
   }
 
 
