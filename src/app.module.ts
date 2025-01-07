@@ -48,7 +48,7 @@ import { ElasticSearchModule } from './api/elastic-search/elasticsearch.module';
     ApiModule,
     I18nIdmsModule,
     EventEmitterModule.forRoot(),
-    // ElasticSearchModule
+    ElasticSearchModule
     // MongodbDataModule
   ],
   controllers: [AppController],
