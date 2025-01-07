@@ -15,7 +15,7 @@ export class OcrDetailsDto {
 
   @IsNotEmpty()
   @IsString()
-  id: string;
+  temp_id: string;
 
 
   @IsNotEmpty()

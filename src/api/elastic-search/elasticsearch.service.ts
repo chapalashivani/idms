@@ -60,7 +60,7 @@ export class ElasticService {
         query: {
           multi_match: {
             query: searchInputDto.search,
-            fields: ["claim_no", "doc_data", "doc_type", "id", "file_name"],
+            fields: ["claim_no", "doc_data", "doc_type", "temp_id", "file_name"],
           },
         },
         highlight: {
