@@ -24,12 +24,13 @@ export default () => ({
   jwt:{
     secret:process.env.JWT_SECRET,
     encrypt_key:process.env.JWT_ENCRYPTION_KEY,
-    expiresin:process.env.JWT_EXPIRES_IN
+    expiresin:process.env.JWT_EXPIRES_IN,
   },
   elastic:{
     node:process.env.ELASTICSEARCH_NODE,
     username:process.env.ELASTICSEARCH_USERNAME,
-    password:process.env.ELASTICSEARCH_PASSWORD
+    password:process.env.ELASTICSEARCH_PASSWORD,
+    index: process.env.ELASTICSEARCH_INDEX
   },
   file:{
     size_limit:process.env.FILE_SIZE_LIMIT

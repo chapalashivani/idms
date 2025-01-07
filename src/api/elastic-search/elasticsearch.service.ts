@@ -7,17 +7,21 @@ import { DocumentSource } from "src/utility/document.interface";
 import { I18nIdmsService } from "../i18n/i18nIdms.service";
 import { FolderDbService } from "src/common/db-services/folder.db-service";
 import { SearchInputDto } from "./dto/elasticsearch.dto";
+import { ConfigService } from "@nestjs/config";
 
 @Injectable()
 export class ElasticService {
   constructor(
     private readonly elasticsearchService: ElasticsearchService,
     private readonly folderDbService: FolderDbService,
-    private readonly i18n: I18nIdmsService
+    private readonly i18n: I18nIdmsService,
+    private readonly configService: ConfigService
   ) {}
 
-  async insertData(req, res, index: string, data: any): Promise<any> {
+  async insertData(req, res, data: any): Promise<any> {
     try {
+      const elastic_search = this.configService.get("elastic");
+      const index = elastic_search?.index;
       const id = uuidv4();
       const currentTime = new Date().toISOString();
       const documentWithTimestamps = {
@@ -31,17 +35,27 @@ export class ElasticService {
       });
 
       return res.status(200).send(
-        this.i18n.handleSuccess({ actions: "create", source: "Elastic search data" }, "en", {
-          id: response._id,
-        })
+        this.i18n.handleSuccess(
+          { actions: "create", source: "Elastic search data" },
+          "en",
+          {
+            id: response._id,
+          }
+        )
       );
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
 
-  async search(req, res, index: string, searchInputDto: SearchInputDto): Promise<any> {
+  async search(
+    req,
+    res,
+    searchInputDto: SearchInputDto
+  ): Promise<any> {
     try {
+      const elastic_search = this.configService.get("elastic");
+      const index = elastic_search?.index;
       const searchQuery = {
         query: {
           multi_match: {

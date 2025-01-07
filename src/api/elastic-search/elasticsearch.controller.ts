@@ -2,12 +2,13 @@ import { Controller, Post, Body, UseGuards, Req, Res } from "@nestjs/common";
 import { ElasticService } from "./elasticsearch.service";
 import { OcrDetailsDto, SearchInputDto } from "./dto/elasticsearch.dto";
 import { AuthGuard } from "src/guard/auth.guard";
-// import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 
 @UseGuards(AuthGuard)
 @Controller("elastic-search")
 export class ElasticSearchController {
-  constructor(private readonly elasticService: ElasticService) {}
+  constructor(
+    private readonly elasticService: ElasticService,
+  ) {}
 
   @Post("")
   async insertData(
@@ -15,8 +16,8 @@ export class ElasticSearchController {
     @Res() res: Response,
     @Body() ocrDetailsDto: OcrDetailsDto
   ): Promise<any> {
-    const index = "ocr_details";
-    return await this.elasticService.insertData(req, res, index, ocrDetailsDto);
+
+    return await this.elasticService.insertData(req, res, ocrDetailsDto);
   }
 
   @Post("search")
@@ -25,7 +26,6 @@ export class ElasticSearchController {
     @Res() res: Response,
     @Body() searchInputDto: SearchInputDto
   ): Promise<any> {
-    const index = "ocr_details";
-    return await this.elasticService.search(req, res, index, searchInputDto);
+    return await this.elasticService.search(req, res, searchInputDto);
   }
 }
