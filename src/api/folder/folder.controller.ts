@@ -16,20 +16,23 @@ import { FolderService } from "./folder.service";
 import {
   CreateFolderDto,
   CreateManualFolderDto,
+  DownloadDocumentDto,
+  DownloadFolderDto,
   FileUploadDTO,
   FindFieldDto,
   FolderRenameDto,
   MoveDto,
   shareFolderDtO,
+  saveLinkedFolderDto,
 } from "./dto/folder.dto";
 import { UpdateFolderPropertiesDTO } from "./dto/folder.dto";
 import { ConfigService } from "@nestjs/config";
 import { FileInterceptor, FilesInterceptor } from "@nestjs/platform-express";
 import { SearchInputDto } from "src/utility/search/search.input.dto";
 import { AuthGuard } from "src/guard/auth.guard";
+import { EntityType } from "src/common/entities/entity-settings.entity";
 
 @Controller("folder")
-@UseGuards(AuthGuard)
 export class FolderController {
   constructor(private readonly folderService: FolderService) {}
 
@@ -63,6 +66,7 @@ export class FolderController {
   }
 
   @Post("move")
+  @UseGuards(AuthGuard)
   async moveFilesOrFolder(
     @Req() req: Request,
     @Res() res: Response,
@@ -72,6 +76,7 @@ export class FolderController {
   }
 
   @Post("copy")
+  @UseGuards(AuthGuard)
   async copyFilesOrFolder(
     @Req() req: Request,
     @Res() res: Response,
@@ -81,11 +86,13 @@ export class FolderController {
   }
 
   @Get("/:id")
+  @UseGuards(AuthGuard)
   async getFolderInfo(@Req() req: Request, @Res() res: Response) {
     return this.folderService.getFolderInfo(req, res);
   }
 
   @Post("list")
+  @UseGuards(AuthGuard)
   async listFolder(
     @Req() req: Request,
     @Res() res: Response,
@@ -95,8 +102,31 @@ export class FolderController {
     return this.folderService.listFolders(req, res);
   }
 
+
+  @Post("linked-folder/list")
+  @UseGuards(AuthGuard)
+  async linkedFolderList(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Query() param: SearchInputDto,
+    @Body() body: any
+  ) {
+    return this.folderService.linkedFolderLists(req, res);
+  }
+
+  @Post("save-linked-folder")
+  @UseGuards(AuthGuard)
+  async saveLinkedFolder(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: saveLinkedFolderDto
+  ) {
+    return this.folderService.saveLinkedFolder(req, res);
+  }
+
   // Rename Folder and Document
   @Post("rename/:id")
+  @UseGuards(AuthGuard)
   async renameFolder(
     @Req() req: Request,
     @Res() res: Response,
@@ -107,6 +137,7 @@ export class FolderController {
 
   // Create Manual Folder and Document
   @Post("/manual-folder")
+  @UseGuards(AuthGuard)
   @UseInterceptors(FilesInterceptor("files", 10))
   async createNewFolder(
     @Req() req: Request,
@@ -119,6 +150,7 @@ export class FolderController {
 
   // update folder properties for folder and document
   @Patch("/:id")
+  @UseGuards(AuthGuard)
   async updateFolder(
     @Req() req: Request,
     @Res() res: Response,
@@ -136,5 +168,24 @@ export class FolderController {
     return this.folderService.shareFolder(req,res)
   }
 
+  @Post('/download-file')
+  async downloadFile(
+  @Req() req: Request, 
+  @Res() res: Response,
+  @Body() body:DownloadDocumentDto
+  ): Promise<any> {
+    return await this.folderService.downloadFile(req, res);
+  }
+
+  @Post("/download-folder")
+  async downloadFolder(
+    @Req() req:Request,
+    @Res() res:Response,
+    @Body() body: DownloadFolderDto): Promise<any> {
+      await this.folderService.downloadFolder(req, res,EntityType.FOLDER);
+    }
 
 }
+
+
+

@@ -11,7 +11,9 @@
     "11009": "Invalid folder stucture",
     "110010": "You can't delete active version.Please activate another version under the same department before attempting to delete this version.",
     "110011":"A folder with claim number ${source} already exists",
-    "110012": "Deactivation is not allowed. Activate another version under same department automatically deactivate this."
+    "110012": "Deactivation is not allowed. Activate another version under same department automatically deactivate this.",
+    "110013":" folder Id {folderId} are invalid",
+    "110014":"path does not exist"
   },
   "success": {
     "create":"{source} created successfully",
@@ -25,6 +27,8 @@
     "LoggedIn": "User logged in successfully",
     "logout": "User logged out successfully",
     "rename":"{source} renamed successfully",
-    "shareFolder":"{source} shared successfully"
+    "shareFolder":"{source} shared successfully",
+    "linked":"{source} linked successfully",
+    "downloaded":"{source} downloaded successfully "
   }
 }

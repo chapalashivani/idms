@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import { DepartmentDbService } from 'src/common/db-services/department.db-service';
 import { FolderDbService } from 'src/common/db-services/folder.db-service';
 import { CustomError, I18nIdmsService } from '../i18n/i18nIdms.service';
@@ -16,8 +16,10 @@ import { OrderMapper } from 'src/utility/search/order.mapper';
 import { FilterMapper } from 'src/utility/filter.mapper';
 import { randomUUID } from 'crypto';
 import { Account } from 'src/common/entities/account.entity';
-import { In, Not } from 'typeorm';
 import { MailService } from "../mail/mail.service";
+import { Between, In, Like, Not } from 'typeorm';
+import { startOfDay, endOfDay } from 'date-fns';
+const archiver = require('archiver');
 
 @Injectable()
 export class FolderService {
@@ -425,6 +427,7 @@ export class FolderService {
           "created_by",
           "entity_setting",
           "entity_setting.folder_properties",
+          "linked_files"
         ],
         depth: 2,
       });
@@ -470,7 +473,7 @@ export class FolderService {
         skip,
         take,
         order,
-        relations: ["created_by", "sub_folder.sub_folder"],
+        relations: ["created_by", "sub_folder.sub_folder","linked_files.sub_folder.sub_folder"],
       };
       const [data, total] =await this.folderDbService.findAndCount(searchFilter);
         let tempFolder;
@@ -501,6 +504,121 @@ export class FolderService {
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
+  }
+
+  async linkedFolderLists(req, res) {
+    try {
+      const { query, body } = req;
+      const pagination = PaginationMapper(query);
+      const order = OrderMapper(query);
+      const filter_input = body?.filter ? { ...body.filter } : {};
+      filter_input.search_by = "claim_number";
+      filter_input.is_root =true
+      filter_input.is_deleted =false
+
+      if (filter_input.start_date && filter_input.end_date) {
+
+        const startDate = new Date(filter_input.start_date);
+        const endDate = new Date(filter_input.end_date);
+        if (startDate > endDate) {
+          throw new Error('end_date should be greather than start_date')
+        }
+        filter_input.created_at = Between(startOfDay(new Date(filter_input.start_date)), endOfDay(new Date(filter_input.end_date)));
+        delete filter_input.start_date;
+        delete filter_input.end_date;
+      }
+      if (filter_input.folder_type) {
+        filter_input.folder_type = {
+          id:filter_input.folder_type
+        }
+      }
+
+      if (filter_input.claim_number) {
+        filter_input.claim_number = filter_input.claim_number
+      }
+
+      if (filter_input.department) {
+        filter_input.department = {
+          id:filter_input.department
+        }
+      }
+
+      if (filter_input.folder_name) {
+        filter_input.folder_name = Like(`%${filter_input.folder_name}%`)
+      }
+      const filters = FilterMapper(filter_input, query);
+      const { skip, take } = pagination;
+      const searchFilter: any = {
+        where: filters,
+        skip,
+        take,
+        order,
+        relations: ["created_by", "sub_folder.sub_folder","linked_files.sub_folder.sub_folder"],
+      };
+      const [data, total] =await this.folderDbService.findAndCount(searchFilter);
+       
+      const send_data = { data: data, total, pagination }; 
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Folder Structure" },
+            "en",
+            PaginationResponse(send_data)
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async saveLinkedFolder(req, res) {
+    const user = req?.user;
+    try {
+      const { body } = req;
+
+      const findFolder = await this.folderDbService.findOne({
+        where: { id: body?.parent_id, is_active: true, is_deleted: false },
+        relations:['linked_files']
+      });
+      if (!findFolder) {
+        throw new CustomError({ code: 11002, source: "Folder" });
+      }
+
+      const findFolders = await this.folderDbService.find({ where: { id: In(body?.folders),is_active: true, is_deleted: false}})
+
+      const invalidFolderIds = body?.folders.filter(id => !findFolders.map(i => i.id).includes(id));
+      if (invalidFolderIds.length) {
+        throw new Error(`Invalid Folder are ${invalidFolderIds}`);
+      }
+
+      const folderBind = new Folder().bind({
+        id:body?.parent_id,
+        linked_files:body?.folders.map((d) => {
+          return new Folder().bind({ id: d });
+        }),
+      })
+      const reverseFolderBind = await Promise.all(body?.folders.map(i=>{
+        return new Folder().bind({
+          id:i,
+          linked_files:[new Folder().bind({ id:findFolder?.id })]
+        })
+      }))
+      // await this.folderDbService.save(reverseFolderBind)
+      const saveFolder = await this.folderDbService.saveMultiple([folderBind,...reverseFolderBind])
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "linked", source: "Folder" },
+            'en',
+            { id:findFolder?.id}
+          )
+        );
+    } catch (error) {
+      return res.status(400).send(this.i18n.handleError(error?.message, 'en'));
+    }
+
   }
 
 
@@ -591,7 +709,7 @@ async renameFolder(req, res) {
         .status(200)
         .send(
           this.i18n.handleSuccess(
-            { actions: "Update", source: "Folder" },
+            { actions: "update", source: "Folder" },
             user?.language,
             folder
           )
@@ -848,6 +966,7 @@ async renameFolder(req, res) {
         // Create a Folder instance and bind data
         const folderBinded = new Folder().bind({
           folder_name:folderData?.folder_name,
+          entity_type:folderData?.entity_type,
           folder_path:copyPath,
           claim_number:folderData?.claim_number,
           sub_claim_number:folderData?.sub_claim_number,
@@ -927,6 +1046,122 @@ async renameFolder(req, res) {
     }
   }
 
+
+  async downloadFolder(req, res,entity_type) {
+    const user = req?.user;
+    try {
+      const { folderIds } = req?.body;
+      if (!folderIds || !Array.isArray(folderIds) || folderIds.length === 0) {
+        throw new CustomError({ code: 11002, source: "Folder", message: "No folder IDs provided." });
+      }
+  
+      const folders = await this.folderDbService.find({
+        where: { id: In(folderIds),entity_type:entity_type,is_active:true,is_deleted:false  }, 
+      });
+  
+      // Identify invalid folder IDs
+      const validFolderPaths = folders.map((folder) => path.join(this.basePath, folder.folder_path));
+      if(folders.length) {
+        const validFolderIds = folders.map((folder) => folder.id);
+        const invalidFolderIds = folderIds.filter((id) => !validFolderIds.includes(id));
+        if (invalidFolderIds.length > 0) {
+          throw new Error(`Invalid Document are ${invalidFolderIds}`)
+        }
+      } else {
+        throw new CustomError({ code: 11002, source: "File"})
+      }
+  
+  
+      const archive = archiver("zip", { zlib: { level: 9 } });
+      const zipName = `downloaded-folders-${Date.now()}`;
+      res.setHeader("Content-Type", "application/zip");
+      res.setHeader(
+        "Content-Disposition",
+        `attachment; filename=${zipName}.zip`
+      );
+  
+      archive.pipe(res);
+  
+      // Add folders and files to the archive
+      for (const folderPath of validFolderPaths) {
+        const folderName = path.basename(folderPath);
+        if (fs.existsSync(folderPath)) {
+          const stats = fs.statSync(folderPath);
+          if (stats.isDirectory()) {
+            archive.directory(folderPath, folderName);
+            if (fs.readdirSync(folderPath).length === 0) {
+              archive.append(null, { name: `${folderName}/` });
+            }
+          } else if (stats.isFile()) {
+            archive.file(folderPath, { name: folderName });
+          }
+        } else {
+          console.error(`Path does not exist: ${folderPath}`);
+          throw new CustomError({ code: 110014, source: "Folder"});
+         
+        }
+      }
+  
+      archive.on("error", (e) => {
+        return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+      });
+  
+      await archive.finalize();
+  
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, user?.language));
+    }
+  }
+  
+
+
+  async downloadFile(req, res) {
+    const user = req?.user;
+    try {
+      const { folderIds } = req?.body;
+      // Case 1: Single File
+    if (!folderIds || folderIds.length === 0) {
+      throw new CustomError({ code: 11001, Source: "Folder", message: "No folder IDs provided." });
+    }
+
+    const allFolders = await this.folderDbService.find({
+      where: { id: In(folderIds),entity_type:EntityType?.DOCUMENT,is_active:true,is_deleted:false }, // Fetch all matching folder IDs from the database
+    });
+    if(allFolders.length) {
+      const validFolderIds = allFolders.map((folder) => folder.id);
+      const invalidFolderIds = folderIds.filter((id) => !validFolderIds.includes(id));
+      if (invalidFolderIds.length > 0) {
+        throw new Error(`Invalid Document are ${invalidFolderIds}`)
+      }
+    } else {
+      throw new CustomError({ code: 11002, source: "File"})
+    }
+   
+
+    
+
+    // Case 1: Single File
+    if (folderIds.length === 1) {
+      const file = allFolders[0];
+  
+        const filePath = path.join(this.basePath, file.folder_path);
+        const pdfBytes = fs.readFileSync(filePath); // Read the file content
+  
+        res.setHeader("Content-Type", "application/pdf");
+        res.setHeader(
+          "Content-Disposition",
+          `attachment; filename="${file.folder_name || "downloaded-file"}.pdf"`
+        );
+        res.setHeader("X-Success-Message", "File downloaded successfully");
+        return res.send(pdfBytes); 
+    } else {
+      await this.downloadFolder(req, res,EntityType.DOCUMENT);
+    }
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message,user?.language));
+    }
+  }
+  
 }
 
 
