@@ -13,6 +13,7 @@ import { FolderModule } from "./folder/folder.module";
 import { ClientModule } from "./client/client.module";
 import { ElasticSearchModule } from "./elastic-search/elasticsearch.module";
 import { MongodbDataModule } from "./mongodb-data/mongodb-data.module";
+import { SqlModule } from "./sql/sql.module";
 
 @Module({
   imports: [
@@ -29,7 +30,8 @@ import { MongodbDataModule } from "./mongodb-data/mongodb-data.module";
     FolderModule,
     ClientModule,
     ElasticSearchModule,
-    MongodbDataModule
+    SqlModule,
+    // MongodbDataModule
   ],
   providers: [],
 })
