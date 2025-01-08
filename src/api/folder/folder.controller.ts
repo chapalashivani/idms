@@ -127,7 +127,7 @@ export class FolderController {
     return this.folderService.folderProperties(req, res);
   }
 
-  @Post('/share-folder')
+  @Post('/share-folder/:id')
   async shareFolder(
     @Req() req:Request,
     @Res() res:Response,

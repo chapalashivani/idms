@@ -904,16 +904,20 @@ async renameFolder(req, res) {
 
   async shareFolder(req,res){
     try{
+      const{params}=req;
       const { email, link, message}=req.body
-      console.log("body",req.body)
-      console.log("user",req?.user.user_name)
-      const shareFolder=await this.mailService.shareFolder(req.user.user_name,email,message,link)
-      console.log("Folder========>",shareFolder)
+      const folderRecord = await this.folderDbService.findOne({ where: { id: params.id } })
+      if (!folderRecord) {
+        throw new CustomError({ code: 11002, source: "Folder" });
+      }
+      
+      const folderOrDocument = folderRecord.entity_type === "folder" ? "Folder" : "Document";
+      const sharedfolder=await this.mailService.shareFolder(req.user.user_name,email,message,link,folderOrDocument)
       return res
       .status(200)
       .send(
         this.i18n.handleSuccess(
-          { actions: "shareFolder", source: "Folder" },
+          { actions: "shareFolder", source:folderOrDocument },
           'en',
         )
       );

@@ -25,6 +25,6 @@
     "LoggedIn": "User logged in successfully",
     "logout": "User logged out successfully",
     "rename":"{source} renamed successfully",
-    "shareFolder":"Folder shared successfully"
+    "shareFolder":"{source} shared successfully"
   }
 }
