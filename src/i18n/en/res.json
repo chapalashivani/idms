@@ -27,6 +27,7 @@
     "LoggedIn": "User logged in successfully",
     "logout": "User logged out successfully",
     "rename":"{source} renamed successfully",
+    "linked":"{source} linked successfully",
     "downloaded":"{source} downloaded successfully "
   }
 }

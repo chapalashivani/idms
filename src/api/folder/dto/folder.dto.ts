@@ -92,6 +92,18 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsString()
     parent_id: string;
   }
+  
+  export class saveLinkedFolderDto {
+
+    @IsArray()
+    @ArrayNotEmpty({ message: 'No Linked Folder have added' })
+    @IsString({ each: true })
+    folders: string[];
+
+    @IsNotEmpty()
+    @IsString()
+    parent_id: string;
+  }
   export class DownloadFolderDto{
     @IsArray()
     @ArrayNotEmpty({ message: 'No folder have added' })
