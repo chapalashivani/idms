@@ -16,6 +16,8 @@ import { FolderService } from "./folder.service";
 import {
   CreateFolderDto,
   CreateManualFolderDto,
+  DownloadDocumentDto,
+  DownloadFolderDto,
   FileUploadDTO,
   FindFieldDto,
   FolderRenameDto,
@@ -26,9 +28,11 @@ import { ConfigService } from "@nestjs/config";
 import { FileInterceptor, FilesInterceptor } from "@nestjs/platform-express";
 import { SearchInputDto } from "src/utility/search/search.input.dto";
 import { AuthGuard } from "src/guard/auth.guard";
+import { EntityType } from "src/common/entities/entity-settings.entity";
 
 @Controller("folder")
 @UseGuards(AuthGuard)
+
 export class FolderController {
   constructor(private readonly folderService: FolderService) {}
 
@@ -127,4 +131,24 @@ export class FolderController {
   }
 
 
+  @Post('/download-file')
+  async downloadFile(
+  @Req() req: Request, 
+  @Res() res: Response,
+  @Body() body:DownloadDocumentDto
+  ): Promise<any> {
+    return await this.folderService.downloadFile(req, res);
+  }
+
+  @Post("/download-folder")
+  async downloadFolder(
+    @Req() req:Request,
+    @Res() res:Response,
+    @Body() body: DownloadFolderDto): Promise<any> {
+      await this.folderService.downloadFolder(req, res,EntityType.FOLDER);
+    }
+
 }
+
+
+
