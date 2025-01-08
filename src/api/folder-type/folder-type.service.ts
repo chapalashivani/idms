@@ -1,0 +1,70 @@
+import { Injectable } from "@nestjs/common";
+import { I18nIdmsService } from "../i18n/i18nIdms.service";
+import { EventEmitter2 } from "@nestjs/event-emitter";
+import { FolderTypeDbService } from "src/common/db-services/folder-type.db-service";
+import { PaginationMapper } from "src/utility/search/pagination.mapper";
+import { SearchInputDto } from "src/utility/search/search.input.dto";
+import { OrderMapper } from "src/utility/search/order.mapper";
+import { FilterMapper } from "src/utility/filter.mapper";
+import { PaginationResponse } from "src/utility/search/pagination.response";
+
+@Injectable()
+export class FolderTypeService {
+  constructor(
+    private readonly folderTypeDbService: FolderTypeDbService,
+    private eventEmitter: EventEmitter2,
+    private readonly i18n: I18nIdmsService
+  ) {}
+  async getFolderType(req, res): Promise<any> {
+    try {
+      const findFolderType = await this.folderTypeDbService.findOne({
+        where: { id: req?.params.id },
+        relations: ["created_by"],
+      });
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Folder Type" },
+            "en",
+            findFolderType
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async listFolderType(req, res, param: SearchInputDto, body) {
+    try {
+      const pagination = PaginationMapper(param);
+      const order = OrderMapper(param);
+      const filter_input = body?.filter ? { ...body.filter } : {};
+      filter_input.search_by = "name";
+      const filters = FilterMapper(filter_input, param);
+      const { skip, take } = pagination;
+      const searchFilter: any = {
+        where: filters,
+        skip,
+        take,
+        order,
+        relations: ["created_by"],
+      };
+      const [data, total] =
+        await this.folderTypeDbService.findAndCount(searchFilter);
+      const transformedData = data;
+      const send_data = { data: transformedData, total, pagination };
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Folder Type" },
+            "en",
+            PaginationResponse(send_data)
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+}
