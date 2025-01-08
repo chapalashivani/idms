@@ -16,7 +16,8 @@ import { OrderMapper } from 'src/utility/search/order.mapper';
 import { FilterMapper } from 'src/utility/filter.mapper';
 import { randomUUID } from 'crypto';
 import { Account } from 'src/common/entities/account.entity';
-import { In, Not } from 'typeorm';
+import { Between, In, Like, Not } from 'typeorm';
+import { startOfDay, endOfDay } from 'date-fns';
 
 @Injectable()
 export class FolderService {
@@ -423,6 +424,7 @@ export class FolderService {
           "created_by",
           "entity_setting",
           "entity_setting.folder_properties",
+          "linked_files"
         ],
         depth: 2,
       });
@@ -468,7 +470,7 @@ export class FolderService {
         skip,
         take,
         order,
-        relations: ["created_by", "sub_folder.sub_folder"],
+        relations: ["created_by", "sub_folder.sub_folder","linked_files.sub_folder.sub_folder"],
       };
       const [data, total] =await this.folderDbService.findAndCount(searchFilter);
         let tempFolder;
@@ -499,6 +501,121 @@ export class FolderService {
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
+  }
+
+  async linkedFolderLists(req, res) {
+    try {
+      const { query, body } = req;
+      const pagination = PaginationMapper(query);
+      const order = OrderMapper(query);
+      const filter_input = body?.filter ? { ...body.filter } : {};
+      filter_input.search_by = "claim_number";
+      filter_input.is_root =true
+      filter_input.is_deleted =false
+
+      if (filter_input.start_date && filter_input.end_date) {
+
+        const startDate = new Date(filter_input.start_date);
+        const endDate = new Date(filter_input.end_date);
+        if (startDate > endDate) {
+          throw new Error('end_date should be greather than start_date')
+        }
+        filter_input.created_at = Between(startOfDay(new Date(filter_input.start_date)), endOfDay(new Date(filter_input.end_date)));
+        delete filter_input.start_date;
+        delete filter_input.end_date;
+      }
+      if (filter_input.folder_type) {
+        filter_input.folder_type = {
+          id:filter_input.folder_type
+        }
+      }
+
+      if (filter_input.claim_number) {
+        filter_input.claim_number = filter_input.claim_number
+      }
+
+      if (filter_input.department) {
+        filter_input.department = {
+          id:filter_input.department
+        }
+      }
+
+      if (filter_input.folder_name) {
+        filter_input.folder_name = Like(`%${filter_input.folder_name}%`)
+      }
+      const filters = FilterMapper(filter_input, query);
+      const { skip, take } = pagination;
+      const searchFilter: any = {
+        where: filters,
+        skip,
+        take,
+        order,
+        relations: ["created_by", "sub_folder.sub_folder","linked_files.sub_folder.sub_folder"],
+      };
+      const [data, total] =await this.folderDbService.findAndCount(searchFilter);
+       
+      const send_data = { data: data, total, pagination }; 
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Folder Structure" },
+            "en",
+            PaginationResponse(send_data)
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async saveLinkedFolder(req, res) {
+    const user = req?.user;
+    try {
+      const { body } = req;
+
+      const findFolder = await this.folderDbService.findOne({
+        where: { id: body?.parent_id, is_active: true, is_deleted: false },
+        relations:['linked_files']
+      });
+      if (!findFolder) {
+        throw new CustomError({ code: 11002, source: "Folder" });
+      }
+
+      const findFolders = await this.folderDbService.find({ where: { id: In(body?.folders),is_active: true, is_deleted: false}})
+
+      const invalidFolderIds = body?.folders.filter(id => !findFolders.map(i => i.id).includes(id));
+      if (invalidFolderIds.length) {
+        throw new Error(`Invalid Folder are ${invalidFolderIds}`);
+      }
+
+      const folderBind = new Folder().bind({
+        id:body?.parent_id,
+        linked_files:body?.folders.map((d) => {
+          return new Folder().bind({ id: d });
+        }),
+      })
+      const reverseFolderBind = await Promise.all(body?.folders.map(i=>{
+        return new Folder().bind({
+          id:i,
+          linked_files:[new Folder().bind({ id:findFolder?.id })]
+        })
+      }))
+      // await this.folderDbService.save(reverseFolderBind)
+      const saveFolder = await this.folderDbService.saveMultiple([folderBind,...reverseFolderBind])
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "linked", source: "Folder" },
+            'en',
+            { id:findFolder?.id}
+          )
+        );
+    } catch (error) {
+      return res.status(400).send(this.i18n.handleError(error?.message, 'en'));
+    }
+
   }
 
 
@@ -846,6 +963,7 @@ async renameFolder(req, res) {
         // Create a Folder instance and bind data
         const folderBinded = new Folder().bind({
           folder_name:folderData?.folder_name,
+          entity_type:folderData?.entity_type,
           folder_path:copyPath,
           claim_number:folderData?.claim_number,
           sub_claim_number:folderData?.sub_claim_number,

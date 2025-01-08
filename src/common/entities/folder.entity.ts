@@ -13,8 +13,13 @@ import {
   TreeParent,
   TreeChildren,
   Tree,
+  ManyToMany,
+  JoinTable,
 } from "typeorm";
 import { EntitySettingsTable, EntityType } from "./entity-settings.entity";
+import { FolderType } from "./folder-type.entity";
+import { DefaultEntitySettingsTable } from "./default-entity-settings.entity";
+import { Department } from "./department.entity";
 
 @Entity("tbl_folder")
 @Tree("closure-table")
@@ -34,6 +39,9 @@ export class Folder {
   })
   entity_type: EntityType;
 
+  @ManyToOne(() => FolderType, { onDelete: "SET NULL" })
+  folder_type: FolderType;
+
   @Column({ default:0 })
   sub_folder_count: number;
 
@@ -49,6 +57,23 @@ export class Folder {
   @TreeParent()
   parent: Folder;
 
+  // @ManyToMany(() => Folder, (folder) => folder.id)
+  // @JoinTable({
+  //   name: 'tbl_linked_files',
+  //   joinColumn: {
+  //     name: 'folder_id',
+  //     referencedColumnName: 'id',
+  //   },
+  //   inverseJoinColumn: {
+  //     name: 'linked_folder_id',
+  //     referencedColumnName: 'id',
+  //   },
+  // })
+  // linked_files: Folder[];
+  @ManyToMany(() => Folder, (folder) => folder.linked_files)
+  @JoinTable({name: 'tbl_linked_files'})
+  linked_files: Folder[];
+
   @Column({ type: 'boolean', default: false })
   is_root: boolean;
 
@@ -58,8 +83,11 @@ export class Folder {
   @ManyToOne(() => EntitySettingsTable, { onDelete: "SET NULL" })
   entity_setting: EntitySettingsTable;
 
-  @ManyToOne(() => EntitySettingsTable, { onDelete: "SET NULL" })
-  default_entity_setting: EntitySettingsTable;
+  @ManyToOne(() => Department, { onDelete: 'SET NULL' })
+  department: Department;
+
+  @ManyToOne(() => DefaultEntitySettingsTable, { onDelete: "SET NULL" })
+  default_entity_setting: DefaultEntitySettingsTable;
 
   @Column({ type: 'json', nullable: true })
   folder_properties: any;
@@ -109,6 +137,7 @@ export class Folder {
     if (obj.sub_folder !== undefined) this.sub_folder = obj.sub_folder;
     if (obj.entity_setting !== undefined) this.entity_setting = obj.entity_setting;
     if (obj.default_entity_setting !== undefined) this.default_entity_setting = obj.default_entity_setting;
+    if (obj.department !== undefined) this.department = obj.department;
     if (obj.folder_properties !== undefined) this.folder_properties = obj.folder_properties;
     if (obj.created_by !== undefined) this.created_by = obj.created_by;
     if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;
@@ -120,6 +149,7 @@ export class Folder {
     if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
     if (obj.is_duplicate !== undefined) this.is_duplicate = obj.is_duplicate;
     if (obj.duplicate_description !== undefined) this.duplicate_description = obj.duplicate_description;
+    if (obj.linked_files !== undefined) this.linked_files = obj.linked_files;
     return this;
   }
 }
