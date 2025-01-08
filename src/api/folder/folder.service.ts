@@ -812,7 +812,7 @@ async renameFolder(req, res) {
         if (!findFolder) {
           throw new CustomError({
             code: 11002,
-            message: "Folder"
+            source: "Folder"
           });
         }
       }
@@ -854,7 +854,7 @@ async renameFolder(req, res) {
           : `${folderData?.folder_name}`;
         } else {
           movePath = parent_id
-          ? `${findFolder?.folder_name}/${folderData?.folder_name}`
+          ? `${folderData?.parent?.folder_path}/${folderData?.folder_name}`
           : `${folderData?.folder_name}`;
           const destPath = path.join(this.basePath, movePath);
           const sourcePath = path.join(this.basePath, folderData?.folder_path);
