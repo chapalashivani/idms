@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import { DepartmentDbService } from 'src/common/db-services/department.db-service';
 import { FolderDbService } from 'src/common/db-services/folder.db-service';
 import { CustomError, I18nIdmsService } from '../i18n/i18nIdms.service';
@@ -18,6 +18,7 @@ import { randomUUID } from 'crypto';
 import { Account } from 'src/common/entities/account.entity';
 import { Between, In, Like, Not } from 'typeorm';
 import { startOfDay, endOfDay } from 'date-fns';
+const archiver = require('archiver');
 
 @Injectable()
 export class FolderService {
@@ -706,7 +707,7 @@ async renameFolder(req, res) {
         .status(200)
         .send(
           this.i18n.handleSuccess(
-            { actions: "Update", source: "Folder" },
+            { actions: "update", source: "Folder" },
             user?.language,
             folder
           )
@@ -1018,6 +1019,122 @@ async renameFolder(req, res) {
     }
   }
 
+
+  async downloadFolder(req, res,entity_type) {
+    const user = req?.user;
+    try {
+      const { folderIds } = req?.body;
+      if (!folderIds || !Array.isArray(folderIds) || folderIds.length === 0) {
+        throw new CustomError({ code: 11002, source: "Folder", message: "No folder IDs provided." });
+      }
+  
+      const folders = await this.folderDbService.find({
+        where: { id: In(folderIds),entity_type:entity_type,is_active:true,is_deleted:false  }, 
+      });
+  
+      // Identify invalid folder IDs
+      const validFolderPaths = folders.map((folder) => path.join(this.basePath, folder.folder_path));
+      if(folders.length) {
+        const validFolderIds = folders.map((folder) => folder.id);
+        const invalidFolderIds = folderIds.filter((id) => !validFolderIds.includes(id));
+        if (invalidFolderIds.length > 0) {
+          throw new Error(`Invalid Document are ${invalidFolderIds}`)
+        }
+      } else {
+        throw new CustomError({ code: 11002, source: "File"})
+      }
+  
+  
+      const archive = archiver("zip", { zlib: { level: 9 } });
+      const zipName = `downloaded-folders-${Date.now()}`;
+      res.setHeader("Content-Type", "application/zip");
+      res.setHeader(
+        "Content-Disposition",
+        `attachment; filename=${zipName}.zip`
+      );
+  
+      archive.pipe(res);
+  
+      // Add folders and files to the archive
+      for (const folderPath of validFolderPaths) {
+        const folderName = path.basename(folderPath);
+        if (fs.existsSync(folderPath)) {
+          const stats = fs.statSync(folderPath);
+          if (stats.isDirectory()) {
+            archive.directory(folderPath, folderName);
+            if (fs.readdirSync(folderPath).length === 0) {
+              archive.append(null, { name: `${folderName}/` });
+            }
+          } else if (stats.isFile()) {
+            archive.file(folderPath, { name: folderName });
+          }
+        } else {
+          console.error(`Path does not exist: ${folderPath}`);
+          throw new CustomError({ code: 110014, source: "Folder"});
+         
+        }
+      }
+  
+      archive.on("error", (e) => {
+        return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+      });
+  
+      await archive.finalize();
+  
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, user?.language));
+    }
+  }
+  
+
+
+  async downloadFile(req, res) {
+    const user = req?.user;
+    try {
+      const { folderIds } = req?.body;
+      // Case 1: Single File
+    if (!folderIds || folderIds.length === 0) {
+      throw new CustomError({ code: 11001, Source: "Folder", message: "No folder IDs provided." });
+    }
+
+    const allFolders = await this.folderDbService.find({
+      where: { id: In(folderIds),entity_type:EntityType?.DOCUMENT,is_active:true,is_deleted:false }, // Fetch all matching folder IDs from the database
+    });
+    if(allFolders.length) {
+      const validFolderIds = allFolders.map((folder) => folder.id);
+      const invalidFolderIds = folderIds.filter((id) => !validFolderIds.includes(id));
+      if (invalidFolderIds.length > 0) {
+        throw new Error(`Invalid Document are ${invalidFolderIds}`)
+      }
+    } else {
+      throw new CustomError({ code: 11002, source: "File"})
+    }
+   
+
+    
+
+    // Case 1: Single File
+    if (folderIds.length === 1) {
+      const file = allFolders[0];
+  
+        const filePath = path.join(this.basePath, file.folder_path);
+        const pdfBytes = fs.readFileSync(filePath); // Read the file content
+  
+        res.setHeader("Content-Type", "application/pdf");
+        res.setHeader(
+          "Content-Disposition",
+          `attachment; filename="${file.folder_name || "downloaded-file"}.pdf"`
+        );
+        res.setHeader("X-Success-Message", "File downloaded successfully");
+        return res.send(pdfBytes); 
+    } else {
+      await this.downloadFolder(req, res,EntityType.DOCUMENT);
+    }
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message,user?.language));
+    }
+  }
+  
 }
 
 
