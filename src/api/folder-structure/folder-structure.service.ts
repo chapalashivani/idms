@@ -75,32 +75,32 @@ export class FolderStructureService {
         setActive = !setActive;
       }
 
-            const createRecursive = async (folderData: any, parent: FolderStructure | null = null) => {
-                let fieldName;
-                if(folderData.is_multiple) {
-                    fieldName = folderData.folder_name
-                    .toLowerCase() // Convert to lowercase
-                    .replace(/\s+/g, '_');
-                }
+      const createRecursive = async (folderData: any, parent: FolderStructure | null = null) => {
+        let fieldName;
+        if(folderData.is_multiple) {
+            fieldName = folderData.folder_name
+            .toLowerCase() // Convert to lowercase
+            .replace(/\s+/g, '_');
+        }
 
-                const folderPath = parent 
-                ? `${parent.folder_path}/${folderData.folder_name}` // Append to parent's path
-                : folderData.folder_name; // Root folder path is its own name
-               
+        const folderPath = parent
+        ? `${parent.folder_path}/${folderData.folder_name}` // Append to parent's path
+        : folderData.folder_name; // Root folder path is its own name
+        
 
-                const folder = new FolderStructure().bind({
-                    version: version,
-                    folder_name: folderData.folder_name,
-                    field_name: fieldName,
-                    folder_path: folderPath,
-                    parent: parent, // Parent entity
-                    is_root: parent === null, // Root folder if no parent
-                    department: new Department().bind({id:department}),
-                    sub_folder_count: folderData.sub_folder && folderData.sub_folder.length ? folderData.sub_folder.length : null,
-                    created_by: created_by,
-                    is_active: setActive,
-                    is_multiple: folderData.is_multiple
-                });
+        const folder = new FolderStructure().bind({
+            version: version,
+            folder_name: folderData.folder_name,
+            field_name: fieldName,
+            folder_path: folderPath,
+            parent: parent, // Parent entity
+            is_root: parent === null, // Root folder if no parent
+            department: new Department().bind({id:department}),
+            sub_folder_count: folderData.sub_folder && folderData.sub_folder.length ? folderData.sub_folder.length : null,
+            created_by: created_by,
+            is_active: setActive,
+            is_multiple: folderData.is_multiple
+        });
 
         const savedFolder = await this.folderStructureDbService.save(folder);
 
@@ -243,98 +243,142 @@ export class FolderStructureService {
     }
   }
 
-  async deleteFolderStructure(req, res): Promise<FolderStructure> {
+  async deleteFolderStructure(req, res): Promise<any> {
     try {
-      const created_by = req?.user?.id;
-      const findFolder = await this.folderStructureDbService.findOne({
-        where: {
-          id: req?.params.id,
-          is_deleted: false,
-          is_root: true,
-        },
-        relations: ["created_by", "department"],
-      });
-      if (!findFolder) {
-        throw new CustomError({ code: 11002, source: "Folder Structure" });
-      }
+        const created_by = req?.user?.id;
+        const findFolder = await this.folderStructureDbService.findOne({
+            where: {
+                id: req?.params.id,
+                is_deleted: false,
+                is_root: true,
+            },
+            relations: ["created_by", "department", "sub_folder"],
+        });
 
-      if (findFolder.is_active) {
-        throw new CustomError({ code: 110010 });
-      }
+        if (!findFolder) {
+            throw new CustomError({ code: 11002, source: "Folder Structure" });
+        }
 
-      const folderBinded = new FolderStructure().bind({
-        id: req?.params.id,
-        is_active: false,
-        is_deleted: true,
-        deleted_at: new Date(),
-        deleted_by: created_by,
-      });
+        if (findFolder.is_active) {
+            throw new CustomError({ code: 110010 });
+        }
 
-      const deletedFolder =
-        await this.folderStructureDbService.save(folderBinded);
-      return res
-        .status(200)
-        .send(
-          this.i18n.handleSuccess(
-            { actions: "deleted", source: "Folder Structure" },
-            "en",
-            { id: deletedFolder?.id }
-          )
-        );
+        // Recursive function to update subfolders
+        const markAsDeleted = async (folder: FolderStructure) => {
+            const folderBinded = new FolderStructure().bind({
+                id: folder.id,
+                is_active: false,
+                is_deleted: true,
+                deleted_at: new Date(),
+                deleted_by: created_by,
+            });
+            await this.folderStructureDbService.save(folderBinded);
+
+            // Process subfolders recursively
+            if (folder.sub_folder && folder.sub_folder.length > 0) {
+                for (const child of folder.sub_folder) {
+                    await markAsDeleted(child);
+                }
+            }
+        };
+
+        await markAsDeleted(findFolder);
+
+        return res
+            .status(200)
+            .send(
+                this.i18n.handleSuccess(
+                    { actions: "deleted", source: "Folder Structure" },
+                    "en",
+                    { id: findFolder.id }
+                )
+            );
     } catch (error) {
-      return res.status(400).send(this.i18n.handleError(error?.message, "en"));
+        return res.status(400).send(this.i18n.handleError(error?.message, "en"));
     }
   }
 
-  async activeInactive(req, res): Promise<FolderStructure> {
+  async activeInactive(req, res): Promise<any> {
     try {
-      const created_by = req?.user?.id;
-      const { body } = req;
-      const findFolder = await this.folderStructureDbService.findOne({
-        where: { id: body.id, is_deleted: false, is_root: true },
-        relations: ["created_by", "department"],
-        depth: 2,
-      });
-      if (!findFolder) {
-        throw new CustomError({ code: 11002, source: "Folder Structure" });
-      }
+        const created_by = req?.user?.id;
+        const { body } = req;
 
-      if (findFolder.is_active) {
-        throw new CustomError({ code: 110012 });
-      }
-
-      const activeExistingFolder = await this.folderStructureDbService.findOne({
-        where: {
-          department: { id: findFolder.department.id },
-          is_root: true,
-          is_active: true,
-        },
-      });
-      if (activeExistingFolder) {
-        let bindFolderStructure = new FolderStructure().bind({
-          id: activeExistingFolder?.id,
-          is_active: false,
+        // Fetch the folder to be activated
+        const findFolder = await this.folderStructureDbService.findOne({
+            where: { id: body.id, is_deleted: false, is_root: true },
+            relations: ["created_by", "department", "sub_folder"]
         });
-        await this.folderStructureDbService.save(bindFolderStructure);
-      }
 
-      let bindFolderStructure = new FolderStructure().bind({
-        id: findFolder?.id,
-        is_active: !body?.is_active,
-        updated_by: created_by,
-      });
-      await this.folderStructureDbService.save(bindFolderStructure);
-      return res
-        .status(200)
-        .send(
-          this.i18n.handleSuccess(
-            { actions: "update", source: "Folder Structure" },
-            "en",
-            { id: body.id }
-          )
-        );
+        if (!findFolder) {
+            throw new CustomError({ code: 11002, source: "Folder Structure" });
+        }
+
+        if (findFolder.is_active) {
+            throw new CustomError({ code: 110012 });
+        }
+
+        // Find the currently active root folder in the same department
+        const activeExistingFolder = await this.folderStructureDbService.findOne({
+            where: {
+                department: { id: findFolder.department.id },
+                is_root: true,
+                is_active: true,
+            },
+            relations: ["sub_folder"]
+        });
+
+        // Recursive function to deactivate a folder and its subfolders
+        const deactivateRecursive = async (folder: FolderStructure) => {
+            const deactivateFolder = new FolderStructure().bind({
+                id: folder.id,
+                is_active: false,
+            });
+            await this.folderStructureDbService.save(deactivateFolder);
+
+            // Deactivate all subfolders recursively
+            if (folder.sub_folder && folder.sub_folder.length > 0) {
+                for (const child of folder.sub_folder) {
+                    await deactivateRecursive(child);
+                }
+            }
+        };
+
+        // Deactivate the current active folder and its subfolders
+        if (activeExistingFolder) {
+            await deactivateRecursive(activeExistingFolder);
+        }
+
+        // Recursive function to activate a folder and its subfolders
+        const activateRecursive = async (folder: FolderStructure) => {
+            const activateFolder = new FolderStructure().bind({
+                id: folder.id,
+                is_active: true,
+                updated_by: created_by,
+            });
+            await this.folderStructureDbService.save(activateFolder);
+
+            // Activate all subfolders recursively
+            if (folder.sub_folder && folder.sub_folder.length > 0) {
+                for (const child of folder.sub_folder) {
+                    await activateRecursive(child);
+                }
+            }
+        };
+
+        // Activate the new folder and its subfolders
+        await activateRecursive(findFolder);
+
+        return res
+            .status(200)
+            .send(
+                this.i18n.handleSuccess(
+                    { actions: "update", source: "Folder Structure" },
+                    "en",
+                    { id: body.id }
+                )
+            );
     } catch (error) {
-      return res.status(400).send(this.i18n.handleError(error?.message, "en"));
+        return res.status(400).send(this.i18n.handleError(error?.message, "en"));
     }
   }
 
