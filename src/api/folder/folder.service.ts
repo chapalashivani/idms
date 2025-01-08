@@ -1031,7 +1031,7 @@ async renameFolder(req, res) {
       }
       
       const folderOrDocument = folderRecord.entity_type === "folder" ? "Folder" : "Document";
-      const sharedfolder=await this.mailService.shareFolder(req.user.user_name,email,message,link,folderOrDocument)
+      const sharedfolder=await this.mailService.shareFolder(req?.user.user_name,email,message,link,folderOrDocument)
       return res
       .status(200)
       .send(

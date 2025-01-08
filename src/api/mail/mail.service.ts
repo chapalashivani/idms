@@ -98,7 +98,7 @@ export class MailService {
         html: html,
       });
   
-      const action = `Folder shared via email to ${email} by ${user.user_name}`;
+      //const action = `Folder shared via email to ${email} by ${user}`;
       // this.eventEmitter.emit("event.data.mailAudit", {
       //   action: action,
       //   account: user,

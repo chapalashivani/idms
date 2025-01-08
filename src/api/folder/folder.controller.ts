@@ -159,16 +159,10 @@ export class FolderController {
     return this.folderService.folderProperties(req, res);
   }
 
-  @Post('/share-folder/:id')
-  async shareFolder(
-    @Req() req:Request,
-    @Res() res:Response,
-    @Body() body: shareFolderDtO
-  ):Promise<any>{
-    return this.folderService.shareFolder(req,res)
-  }
+ 
 
   @Post('/download-file')
+  @UseGuards(AuthGuard)
   async downloadFile(
   @Req() req: Request, 
   @Res() res: Response,
@@ -178,11 +172,22 @@ export class FolderController {
   }
 
   @Post("/download-folder")
+  @UseGuards(AuthGuard)
   async downloadFolder(
     @Req() req:Request,
     @Res() res:Response,
     @Body() body: DownloadFolderDto): Promise<any> {
       await this.folderService.downloadFolder(req, res,EntityType.FOLDER);
+    }
+
+    @Post('/share-folder/:id')
+    @UseGuards(AuthGuard)
+    async shareFolder(
+      @Req() req:Request,
+      @Res() res:Response,
+      @Body() body: shareFolderDtO
+    ):Promise<any>{
+      return this.folderService.shareFolder(req,res)
     }
 
 }
