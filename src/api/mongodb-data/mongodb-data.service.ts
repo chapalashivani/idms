@@ -37,12 +37,7 @@ export class MongodbDataService {
         throw new CustomError({ code: 11002 ,source:"File" });
 
       }
-      // const documentName=result.document_name
-
-      // if (!result.document_name) {
-      //   throw new CustomError({ code: 110022 ,documentName:`${documentName}` });
-      // }
-
+     
       // Return the document_name property
       return result.document_name;
     } catch (e) {
@@ -58,18 +53,19 @@ export class MongodbDataService {
       // Validate inputs
       console.log("req.query:", req.query);
       const { filename,claim_number,temp_id } = req?.query;
-      // if (!filename) {
-      //   throw new CustomError({ code: 110015 });
-      // }
+      if (!filename) {
+        throw new CustomError({ code: 110015 });
+      }
 
-      // if (!temp_id && !claim_number) {
-      //   throw new CustomError({ code: 110016 });
-      // }
+      if (!temp_id && !claim_number) {
+        throw new CustomError({ code: 110016 });
+      }
       const db = this.connection.db;
       // Fetch the document_name
       const documentName = await this.getDocumentNameFromCollectionType(req,res);
+      let collectionName;
       if (documentName) {
-        const collectionName = this.configService.getCollectionName(documentName);
+        collectionName = this.configService.getCollectionName(documentName);
 
         if (!collectionName) {
           throw new CustomError({ code: 11002, source: `${documentName}` });
@@ -78,8 +74,6 @@ export class MongodbDataService {
         throw new CustomError({code:11002,source:"Collection"})
       }
      
-      
-
       const collection = db.collection(collectionName);
 
 
