@@ -3,7 +3,6 @@ import { ElasticService } from "./elasticsearch.service";
 import { OcrDetailsDto, SearchInputDto } from "./dto/elasticsearch.dto";
 import { AuthGuard } from "src/guard/auth.guard";
 
-@UseGuards(AuthGuard)
 @Controller("elastic-search")
 export class ElasticSearchController {
   constructor(
