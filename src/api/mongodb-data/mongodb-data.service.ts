@@ -61,7 +61,6 @@ export class MongodbDataService {
         throw new CustomError({ code: 110016 });
       }
       const db = this.connection.db;
-      let collectionName;
       // Fetch the document_name
       const documentName = await this.getDocumentNameFromCollectionType(req,res);
       let collectionName;
