@@ -96,12 +96,15 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
 
     export class shareFolderDtO{
       @IsNotEmpty()
+      @IsString()
       email:string
 
       @IsNotEmpty()
+      @IsString()
       link:string
 
       @IsNotEmpty()
+      @IsString()
       message:string
     }
   

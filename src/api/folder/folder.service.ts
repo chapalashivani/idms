@@ -1049,27 +1049,28 @@ async renameFolder(req, res) {
     }
   }
 
-  async shareFolder(req,res){
-    try{
-      const{params}=req;
-      const { email, link, message}=req.body
+  async shareFolder(req, res) {
+    try {
+      const { params } = req;
+      const { email, link, message } = req.body
+      
       const folderRecord = await this.folderDbService.findOne({ where: { id: params.id } })
       if (!folderRecord) {
         throw new CustomError({ code: 11002, source: "Folder" });
       }
-      
+
       const folderOrDocument = folderRecord.entity_type === "folder" ? "Folder" : "Document";
-      const sharedfolder=await this.mailService.shareFolder(req?.user.user_name,email,message,link,folderOrDocument)
+      const sharedfolder = await this.mailService.shareFolder(req?.user.account_name, email, message, link, folderOrDocument)
       return res
-      .status(200)
-      .send(
-        this.i18n.handleSuccess(
-          { actions: "shareFolder", source:folderOrDocument },
-          'en',
-        )
-      );
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "shareFolder", source: folderOrDocument },
+            'en',
+          )
+        );
     }
-    catch(e){
+    catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
