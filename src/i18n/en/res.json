@@ -13,7 +13,15 @@
     "110011":"A folder with claim number ${source} already exists",
     "110012": "Deactivation is not allowed. Activate another version under same department automatically deactivate this.",
     "110013":" folder Id {folderId} are invalid",
-    "110014":"path does not exist"
+    "110014":"path does not exist",
+    "110015":"File Name is mandatory. Please provide a File Name.",
+    "110016":"Either Temp ID or Claim Number must be provided",
+    "110017":"Document name {source} not found in configuration",
+    "110018":"Document not found. Please check the provided File Name, Claim Number or Temp Id.",
+    "110019":"Extracted data is not available for the provided Details",
+    "110020":"No Collection available with name {collectionType}.",
+    "110021":"No matching document found in {collectionType}",
+    "110022":"Document does not contain {documentName} property."
   },
   "success": {
     "create":"{source} created successfully",
