@@ -1,4 +1,4 @@
-{
+[{
     "department": "7b107ef1-bc34-4633-abfa-850d675d3e7f",
     "version": "1.0",
     "folderTreeData": {
@@ -284,3 +284,39 @@
         ]
     }
 }
+,
+{
+    "department": "7b107ef1-bc34-4633-abfa-850d675d3e7f",
+    "version": "1.0",
+    "folderTreeData": {
+      "folder_name": "File Number",
+      "sub_folder": [
+        {
+          "folder_name": "New mail"
+        },
+        {
+            "folder_name": "Claimant",
+            "sub_folder": [
+                {
+                    "folder_name": "No-fault-F2",
+                    "sub_folder": [
+                        {
+                            "folder_name": "Statement of Loss",
+                            "sub_folder": [{
+                                "folder_name": "Service Provider"
+                            }]
+                        }
+                    ]
+                },
+                {
+                    "folder_name": "Representative"
+                }
+            ]
+        },
+        {
+            "folder_name": "Incident detail"
+        }
+      ]
+    }
+}
+]

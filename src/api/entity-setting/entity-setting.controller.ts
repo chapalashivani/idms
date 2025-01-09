@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Query, Req, Res, UseGuards } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, Res, UseGuards } from "@nestjs/common";
 import { SearchInputDto } from "src/utility/search/search.input.dto";
 import { AuthGuard } from "src/guard/auth.guard";
 import { EntitySettingService } from "./entity-setting.service";
@@ -46,4 +46,14 @@ export class EntitySettingController {
   ) {
     return this.entitySettingService.listEntitySettings(req,res,param, body);
   }
+
+  @Delete('/:id')
+  async deleteEntitySetting(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Param("id") id: string
+  ):Promise<any>{
+    return this.entitySettingService.deleteEntitySetting(req, res)
+  }
+
 }
