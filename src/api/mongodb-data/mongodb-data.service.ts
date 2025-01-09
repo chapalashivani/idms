@@ -58,18 +58,19 @@ export class MongodbDataService {
       // Validate inputs
       console.log("req.query:", req.query);
       const { filename,claim_number,temp_id } = req?.query;
-      // if (!filename) {
-      //   throw new CustomError({ code: 110015 });
-      // }
+      if (!filename) {
+        throw new CustomError({ code: 110015 });
+      }
 
-      // if (!temp_id && !claim_number) {
-      //   throw new CustomError({ code: 110016 });
-      // }
+      if (!temp_id && !claim_number) {
+        throw new CustomError({ code: 110016 });
+      }
       const db = this.connection.db;
+      let collectionName;
       // Fetch the document_name
       const documentName = await this.getDocumentNameFromCollectionType(req,res);
       if (documentName) {
-        const collectionName = this.configService.getCollectionName(documentName);
+        collectionName = this.configService.getCollectionName(documentName);
 
         if (!collectionName) {
           throw new CustomError({ code: 11002, source: `${documentName}` });
