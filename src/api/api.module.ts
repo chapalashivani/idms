@@ -31,7 +31,7 @@ import { SqlModule } from "./sql/sql.module";
     ClientModule,
     ElasticSearchModule,
     SqlModule,
-    // MongodbDataModule
+    MongodbDataModule
   ],
   providers: [],
 })

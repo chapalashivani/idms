@@ -50,7 +50,7 @@ import { MongodbDataModule } from './api/mongodb-data/mongodb-data.module';
     I18nIdmsModule,
     EventEmitterModule.forRoot(),
     ElasticSearchModule,
-    // MongodbDataModule
+    MongodbDataModule
   ],
   controllers: [AppController],
   providers: [AppService],
