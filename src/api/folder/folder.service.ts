@@ -16,6 +16,7 @@ import { OrderMapper } from 'src/utility/search/order.mapper';
 import { FilterMapper } from 'src/utility/filter.mapper';
 import { randomUUID } from 'crypto';
 import { Account } from 'src/common/entities/account.entity';
+import { MailService } from "../mail/mail.service";
 import { Between, In, Like, Not } from 'typeorm';
 import { startOfDay, endOfDay } from 'date-fns';
 const archiver = require('archiver');
@@ -29,7 +30,8 @@ export class FolderService {
     private readonly folderStructureDbService: FolderStructureDbService,
     private readonly departmentDbService: DepartmentDbService,
     private readonly entitySettingsTableDbService: EntitySettingsTableDbService,
-    private readonly i18n: I18nIdmsService
+    private readonly i18n: I18nIdmsService,
+    private mailService: MailService,
   ) {
     this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");
   }
@@ -153,11 +155,20 @@ export class FolderService {
             let subClaimNumber;
             let folder_name;
             if (!folderData?.is_multiple && body?.value) {
-              newFolderPath = path.join(
-                current_path,
-                folderData.folder_name
-              );
-              folder_name=folderData.folder_name
+              if(folderData?.is_root) {
+                newFolderPath = path.join(
+                  current_path,
+                  `${folderData.folder_name}-${root_path}`
+                );
+                folder_name=`${folderData.folder_name}-${root_path}`
+              } else {
+                newFolderPath = path.join(
+                  current_path,
+                  folderData.folder_name
+                );
+                folder_name=folderData.folder_name
+              }
+              
             } else {
               newFolderPath = path.join(
                 current_path,
@@ -259,8 +270,14 @@ export class FolderService {
                   temp = path.join(temp,`${obj?.folder_name}-${value[obj?.field_name]}`);
                   folder_name=`${obj?.folder_name}-${value[obj?.field_name]}`;
               } else {
+                if(obj?.is_root) {
+                  folder_name=`${obj?.folder_name}-${root_path}`;
+                  temp = path.join(temp,folder_name)
+                  
+                } else {
                   temp = path.join(temp,obj?.folder_name)
                   folder_name=obj?.folder_name;
+                }
               }
               const existingClaimFolder = await this.folderDbService.findOne({
                   where: { folder_path: temp },
@@ -626,7 +643,7 @@ async renameFolder(req, res) {
     const {body } = req;
 
     const folderRecord = await this.folderDbService.findOne({
-      where: { id: req.params.id,is_manual:true,is_active:true,is_deleted:false },
+      where: { id: req.params.id,is_active:true,is_deleted:false },
       relations: ["sub_folder"],
       depth:0
     });
@@ -1029,6 +1046,32 @@ async renameFolder(req, res) {
         );
     } catch (error) {
       return res.status(400).send(this.i18n.handleError(error?.message, 'en'));
+    }
+  }
+
+  async shareFolder(req, res) {
+    try {
+      const { params } = req;
+      const { email, link, message } = req.body
+      
+      const folderRecord = await this.folderDbService.findOne({ where: { id: params.id } })
+      if (!folderRecord) {
+        throw new CustomError({ code: 11002, source: "Folder" });
+      }
+
+      const folderOrDocument = folderRecord.entity_type === "folder" ? "Folder" : "Document";
+      const sharedfolder = await this.mailService.shareFolder(req?.user.account_name, email, message, link, folderOrDocument)
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "shareFolder", source: folderOrDocument },
+            'en',
+          )
+        );
+    }
+    catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
 

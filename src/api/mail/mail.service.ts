@@ -79,4 +79,40 @@ export class MailService {
       throw error;
     }
   }
+
+  async shareFolder(user:any, email, message, link,folderOrDocument) {
+    try {
+      const templatePath = path.join(
+        __dirname,
+        "../../",
+        "templates",
+        "shareFolder.hbs"
+      );
+      const source = fs.readFileSync(templatePath, "utf8");
+      const template = handlebars.compile(source);
+      const html = template({ user,link,email,message,folderOrDocument });
+  
+      const info = await this.mailerService.sendMail({
+        to: email,
+        subject: `${folderOrDocument} Shared With You`,
+        html: html,
+      });
+  
+      //const action = `Folder shared via email to ${email} by ${user}`;
+      // this.eventEmitter.emit("event.data.mailAudit", {
+      //   action: action,
+      //   account: user,
+      // });
+  
+      return info;
+    } catch (error) {
+      const action = `Error sharing folder email: ${error}`;
+      this.eventEmitter.emit("event.data.mailAudit", {
+        action: action,
+        account: user,
+      });
+      throw error;
+    }
+  }
+
 }
