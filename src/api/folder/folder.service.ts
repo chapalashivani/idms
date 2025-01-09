@@ -153,11 +153,20 @@ export class FolderService {
             let subClaimNumber;
             let folder_name;
             if (!folderData?.is_multiple && body?.value) {
-              newFolderPath = path.join(
-                current_path,
-                folderData.folder_name
-              );
-              folder_name=folderData.folder_name
+              if(folderData?.is_root) {
+                newFolderPath = path.join(
+                  current_path,
+                  `${folderData.folder_name}-${root_path}`
+                );
+                folder_name=`${folderData.folder_name}-${root_path}`
+              } else {
+                newFolderPath = path.join(
+                  current_path,
+                  folderData.folder_name
+                );
+                folder_name=folderData.folder_name
+              }
+              
             } else {
               newFolderPath = path.join(
                 current_path,
@@ -259,8 +268,14 @@ export class FolderService {
                   temp = path.join(temp,`${obj?.folder_name}-${value[obj?.field_name]}`);
                   folder_name=`${obj?.folder_name}-${value[obj?.field_name]}`;
               } else {
+                if(obj?.is_root) {
+                  folder_name=`${obj?.folder_name}-${root_path}`;
+                  temp = path.join(temp,folder_name)
+                  
+                } else {
                   temp = path.join(temp,obj?.folder_name)
                   folder_name=obj?.folder_name;
+                }
               }
               const existingClaimFolder = await this.folderDbService.findOne({
                   where: { folder_path: temp },
@@ -626,7 +641,7 @@ async renameFolder(req, res) {
     const {body } = req;
 
     const folderRecord = await this.folderDbService.findOne({
-      where: { id: req.params.id,is_manual:true,is_active:true,is_deleted:false },
+      where: { id: req.params.id,is_active:true,is_deleted:false },
       relations: ["sub_folder"],
       depth:0
     });
