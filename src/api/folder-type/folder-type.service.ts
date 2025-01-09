@@ -7,6 +7,8 @@ import { SearchInputDto } from "src/utility/search/search.input.dto";
 import { OrderMapper } from "src/utility/search/order.mapper";
 import { FilterMapper } from "src/utility/filter.mapper";
 import { PaginationResponse } from "src/utility/search/pagination.response";
+import { plainToInstance } from "class-transformer";
+import { FolderTypeListResponseDTO } from "./types/folder-type.types";
 
 @Injectable()
 export class FolderTypeService {
@@ -52,7 +54,9 @@ export class FolderTypeService {
       };
       const [data, total] =
         await this.folderTypeDbService.findAndCount(searchFilter);
-      const transformedData = data;
+      const transformedData = plainToInstance(FolderTypeListResponseDTO, data, {
+        excludeExtraneousValues: true,
+      });
       const send_data = { data: transformedData, total, pagination };
       return res
         .status(200)
@@ -77,7 +81,7 @@ export class FolderTypeService {
           this.i18n.handleSuccess(
             { actions: "retrived", source: "Folder Type" },
             "en",
-            result
+            plainToInstance(FolderTypeListResponseDTO, result)
           )
         );
     } catch (e) {
