@@ -46,4 +46,12 @@ export class DepartmentController {
   ) {
     return this.departmentService.listDepartments(req,res,param, body);
   }
+
+  @Post('list-all')
+  async listAllDepartments(
+    @Req() req: Request,
+    @Res() res: Response,
+  ): Promise<any> {
+    return this.departmentService.listAllDepartments(req,res)
+  }
 }

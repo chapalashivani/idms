@@ -67,4 +67,21 @@ export class FolderTypeService {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
+
+  async listAllFolderType(req, res): Promise<any> {
+    try {
+      const result = await this.folderTypeDbService.findAll();
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Folder Type" },
+            "en",
+            result
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
 }

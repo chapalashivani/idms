@@ -136,4 +136,20 @@ export class DepartmentService {
     }
   }
 
+  async listAllDepartments(req, res): Promise<any> {
+    try {
+      const result = await this.departmentDbService.findAll();
+      return res.status(200).send(
+        this.i18n.handleSuccess(
+          { actions: "retrived", source: "Department" },
+          "en",
+          plainToInstance(DepartmentListResponseDto, result, {
+            excludeExtraneousValues: true,
+          })
+        )
+      );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
 }

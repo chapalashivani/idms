@@ -36,4 +36,12 @@ export class FolderTypeController {
   ) {
     return await this.folderTypeService.listFolderType(req, res, param, body);
   }
+
+  @Post("/list-all")
+  async listAllFolderType(
+    @Req() req: Request,
+    @Res() res: Response
+  ): Promise<any> {
+    return await this.folderTypeService.listAllFolderType(req, res);
+  }
 }

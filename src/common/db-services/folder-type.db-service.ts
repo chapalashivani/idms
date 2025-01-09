@@ -50,6 +50,14 @@ export class FolderTypeDbService {
         }
     }
 
+    async findAll(): Promise<any> {
+        try {
+            return await this.FolderTypeRepository.find()
+        } catch (err) {
+            throw new CustomError({code:11004,error:err?.message})
+        }
+    }
+
     async findAndCount(query: FindManyOptions<FolderType>): Promise<any> {
         try {
             return await this.FolderTypeRepository.findAndCount(query);
