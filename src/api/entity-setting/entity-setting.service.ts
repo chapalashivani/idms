@@ -89,6 +89,54 @@ export class EntitySettingService {
     }
   }
 
+  async deleteEntitySetting(req, res ):Promise<any>{
+    try{
+
+      const entityId = req?.params.id;
+      const findEntitySetting =  await this.entitySettingsTableDbService.findOne({
+        where:{id:entityId},
+        relations: ['folder_properties']
+      });
+
+      if (!findEntitySetting) {
+        throw new CustomError({ code: 11002, source: "Entity" });
+      }
+
+      const deletedEntitySetting = await this.entitySettingsTableDbService.save(
+        new EntitySettingsTable().bind({
+            ...findEntitySetting,
+            is_deleted: true,
+            is_active: false,
+            deleted_at: new Date(),
+            deleted_by: req?.user?.id,
+        })
+      );
+
+      const folderPropertiesBind = findEntitySetting.folder_properties.map((folderProperty) =>
+        new FolderPropertiesTable().bind({
+            ...folderProperty,
+            is_deleted: true,
+            is_active: false,
+            deleted_at: new Date(),
+            deleted_by: req?.user?.id,
+        })
+      );
+
+      await this.folderPropertiesTableDbService.saveMultiple(folderPropertiesBind);
+
+      return res
+          .status(200)
+          .send(
+              this.i18n.handleSuccess({ actions: "delete", source: 'Entity' }, "en", {
+                  id: deletedEntitySetting?.id,
+              })
+      );
+
+    }catch(e){
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
   async getEntitySetting(req,res): Promise<any> {
     try{
     const findEntitySetting = await this.entitySettingsTableDbService.findOne({where:{id:req?.params.id},relations:['created_by','folder_properties','structure']})

@@ -85,7 +85,7 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
 
   export class MoveDto{
     @IsArray()
-    @IsNotEmpty()
+    @ArrayNotEmpty({ message: 'No Folder have added' })
     folders: string[];
 
     @IsOptional()

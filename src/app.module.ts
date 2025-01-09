@@ -10,6 +10,7 @@ import * as path from 'path';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import configServiceConfig from './config/configService.config';
 import { ElasticSearchModule } from './api/elastic-search/elasticsearch.module';
+import { MongodbDataModule } from './api/mongodb-data/mongodb-data.module';
 // import { MongodbDataModule } from './api/mongodb-data/mongodb-data.module';
 
 @Module({
@@ -48,8 +49,8 @@ import { ElasticSearchModule } from './api/elastic-search/elasticsearch.module';
     ApiModule,
     I18nIdmsModule,
     EventEmitterModule.forRoot(),
-    ElasticSearchModule
-    // MongodbDataModule
+    ElasticSearchModule,
+    MongodbDataModule
   ],
   controllers: [AppController],
   providers: [AppService],
