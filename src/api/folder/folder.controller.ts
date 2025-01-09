@@ -22,6 +22,7 @@ import {
   FindFieldDto,
   FolderRenameDto,
   MoveDto,
+  shareFolderDtO,
   saveLinkedFolderDto,
 } from "./dto/folder.dto";
 import { UpdateFolderPropertiesDTO } from "./dto/folder.dto";
@@ -33,7 +34,7 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
 
 @Controller("folder")
 export class FolderController {
-  constructor(private readonly folderService: FolderService) {}
+  constructor(private readonly folderService: FolderService) { }
 
   @Post()
   async createFolder(
@@ -158,22 +159,36 @@ export class FolderController {
     return this.folderService.folderProperties(req, res);
   }
 
+
+
   @Post('/download-file')
+  @UseGuards(AuthGuard)
   async downloadFile(
-  @Req() req: Request, 
-  @Res() res: Response,
-  @Body() body:DownloadDocumentDto
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: DownloadDocumentDto
   ): Promise<any> {
     return await this.folderService.downloadFile(req, res);
   }
 
   @Post("/download-folder")
+  @UseGuards(AuthGuard)
   async downloadFolder(
-    @Req() req:Request,
-    @Res() res:Response,
+    @Req() req: Request,
+    @Res() res: Response,
     @Body() body: DownloadFolderDto): Promise<any> {
-      await this.folderService.downloadFolder(req, res,EntityType.FOLDER);
-    }
+    await this.folderService.downloadFolder(req, res, EntityType.FOLDER);
+  }
+
+  @Post('/share-folder/:id')
+  @UseGuards(AuthGuard)
+  async shareFolder(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: shareFolderDtO
+  ): Promise<any> {
+    return this.folderService.shareFolder(req, res)
+  }
 
 }
 
