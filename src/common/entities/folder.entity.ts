@@ -150,6 +150,7 @@ export class Folder {
     if (obj.is_duplicate !== undefined) this.is_duplicate = obj.is_duplicate;
     if (obj.duplicate_description !== undefined) this.duplicate_description = obj.duplicate_description;
     if (obj.linked_files !== undefined) this.linked_files = obj.linked_files;
+    if (obj.folder_type !== undefined) this.folder_type = obj.folder_type;
     return this;
   }
 }

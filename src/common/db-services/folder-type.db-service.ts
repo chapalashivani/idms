@@ -31,12 +31,8 @@ export class FolderTypeDbService {
 
     async findOne(query: any): Promise<FolderType> {
         try {
-            let folder = await this.FolderTypeRepository.findOne(query);
-            if(folder) {
-                return await this.FolderTypeRepository.findDescendantsTree(folder,{relations:query?.relations,depth:query?.depth});
-            } else{
-                return;
-            }
+            let folderType = await this.FolderTypeRepository.findOne(query);
+            return folderType;
         } catch (err) {
             throw new CustomError({code:11004,error:err?.message})
         }

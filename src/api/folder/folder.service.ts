@@ -19,6 +19,8 @@ import { Account } from 'src/common/entities/account.entity';
 import { MailService } from "../mail/mail.service";
 import { Between, Equal, In, LessThan, Like, MoreThan, Not } from 'typeorm';
 import { startOfDay, endOfDay } from 'date-fns';
+import { Department } from 'src/common/entities/department.entity';
+import { FolderTypeDbService } from 'src/common/db-services/folder-type.db-service';
 const archiver = require('archiver');
 
 @Injectable()
@@ -32,6 +34,7 @@ export class FolderService {
     private readonly entitySettingsTableDbService: EntitySettingsTableDbService,
     private readonly i18n: I18nIdmsService,
     private mailService: MailService,
+    private folderTypeDbService: FolderTypeDbService
   ) {
     this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");
   }
@@ -122,6 +125,8 @@ export class FolderService {
             fs.mkdirSync(folderPath, { recursive: true });
           }
 
+          //Folder type
+          let folder_type = await this.folderTypeDbService.findOne({ where: { name: 'Claim' } })
           //Root folder saved
           rootFolder = await this.folderDbService.save(
             new Folder().bind({
@@ -132,6 +137,8 @@ export class FolderService {
               sub_folder_count: 1,
               entity_type: EntityType?.FOLDER,
               created_by: created_by,
+              department:new Department().bind({id:findEntity?.structure?.department?.id}),
+              folder_type:folder_type?.id
             })
           );
 
