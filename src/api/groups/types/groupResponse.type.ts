@@ -6,13 +6,13 @@ class PermissionDto {
   id: string;
 
   @Expose()
-  permission_name: string;
+  user_name: string;
 
   @Expose()
-  created_at: Date;
+  account_name: string;
 
   @Expose()
-  updated_at: Date;
+  email: string;
 }
 
 Exclude()
@@ -25,7 +25,7 @@ export class GroupResponseDto {
 
   @Expose()
   @Type(() => PermissionDto)
-  permissions: PermissionDto[];
+  users: PermissionDto[];
 
   @Expose()
   created_at: Date;

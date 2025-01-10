@@ -18,6 +18,7 @@ import { OrderMapper } from "src/utility/search/order.mapper";
 import { PaginationResponse } from "src/utility/search/pagination.response";
 import { PermissionDbService } from "src/common/db-services/permission.db-service";
 import { Permission } from "src/common/entities/permission.entity";
+import { In } from "typeorm";
 
 @Injectable()
 export class RoleService {
@@ -29,6 +30,18 @@ export class RoleService {
   ) {}
   async createRole(req,res,body: RoleCreateDTO): Promise<any> {
     try {
+
+      // group name already exit check
+      const findRoles = await this.roleDbService.findOne({where:{role_name:req?.body.role_name}})
+      if (findRoles) {
+        throw new CustomError({ code: 11015, source: "Role" });
+      }
+
+      // permission exits checking
+      const checkingPermissions = await this.permissionDbService.find({where:{id: In(body?.permissions)}});
+      if (checkingPermissions.length !== body?.permissions?.length) {
+        throw new CustomError({ code: 11002, source: "Permissions Ids" });
+      }
 
       let roleBind = await new Role().bind({
         ...body,
@@ -78,6 +91,13 @@ export class RoleService {
       if (!findRole) {
         throw new CustomError({ code: 11002, source: "Role" });
       }
+
+      // permission exits checking
+      const checkingPermissions = await this.permissionDbService.find({where:{id: In(body?.permissions)}});
+      if (checkingPermissions.length !== body?.permissions?.length) {
+        throw new CustomError({ code: 11002, source: "Permissions Ids" });
+      }
+
 
       let roleBind = await new Role().bind({
         ...body,
