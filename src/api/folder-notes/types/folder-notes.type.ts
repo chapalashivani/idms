@@ -7,6 +7,7 @@ import {
 } from "class-transformer";
 import { AccountResponseDto } from "src/api/account/types/accountResponse.type";
 import { DepartmentListResponseDto } from "src/api/department/types/departmentResponse.type";
+import { FolderResponseDto } from "src/api/folder/types/folderResponse.type";
 
 @Exclude()
 export class FolderNotesListResponseDto {
@@ -28,5 +29,6 @@ export class FolderNotesListResponseDto {
   department: DepartmentListResponseDto;
 
   @Expose()
-  folder: any;
+  @Type(() => FolderResponseDto)
+  folder: FolderResponseDto;
 }

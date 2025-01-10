@@ -10,7 +10,7 @@ import { EntitySettingsTableDbService } from 'src/common/db-services/entity-sett
 import { Folder } from 'src/common/entities/folder.entity';
 import { EntitySettingsTable, EntityType } from 'src/common/entities/entity-settings.entity';
 import { PaginationResponse } from 'src/utility/search/pagination.response';
-import { plainToClass } from 'class-transformer';
+import { plainToClass, plainToInstance } from 'class-transformer';
 import { PaginationMapper } from 'src/utility/search/pagination.mapper';
 import { OrderMapper } from 'src/utility/search/order.mapper';
 import { FilterMapper } from 'src/utility/filter.mapper';
@@ -21,6 +21,7 @@ import { Between, Equal, In, LessThan, Like, MoreThan, Not } from 'typeorm';
 import { startOfDay, endOfDay } from 'date-fns';
 import { Department } from 'src/common/entities/department.entity';
 import { FolderTypeDbService } from 'src/common/db-services/folder-type.db-service';
+import { FolderResponseDto } from './types/folderResponse.type';
 const archiver = require('archiver');
 
 @Injectable()
@@ -497,21 +498,26 @@ export class FolderService {
         order,
         relations: ["created_by", "sub_folder.sub_folder", "linked_files.sub_folder.sub_folder", "folder_type", "department"],
       };
-      const [data, total] = await this.folderDbService.findAndCount(searchFilter);
-      let tempFolder;
-      let send_data;
-      // if(is_temp) {
-      if (!query?.search && query?.search != "temp") {
-        tempFolder = await this.folderDbService.findOne({
-          where: { folder_name: "temp" },
-          relations: ["sub_folder"],
-          depth: 2
-        });
-        send_data = { data: [tempFolder, ...data], total, pagination };
-      }
-      else {
-        send_data = { data: data, total, pagination };
-      }
+      const [data, total] =await this.folderDbService.findAndCount(searchFilter);
+        let tempFolder;
+        let send_data;
+        const transformedData = Array.isArray(data)
+    ? plainToClass(FolderResponseDto, data, {
+        excludeExtraneousValues: true,
+      })
+    : [];
+    // if(is_temp) {
+    if (!query?.search && query?.search != "temp") {
+          tempFolder = await this.folderDbService.findOne({
+            where: { folder_name: "temp" },
+            relations:["sub_folder"],
+            depth:2
+          });
+          send_data = { data: [tempFolder, ...transformedData], total, pagination };
+        } else {
+          send_data = { data: transformedData, total, pagination };
+        }
+        
       // const transformedData = plainToClass(FolderStructureListResponseDTO, data, {
       //     excludeExtraneousValues: true,
       // });
