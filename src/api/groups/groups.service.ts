@@ -19,13 +19,14 @@ import { Permission } from "src/common/entities/permission.entity";
 import { GroupDbService } from "src/common/db-services/group.db-service";
 import { Groups } from "src/common/entities/group.entity";
 import { In } from "typeorm";
-
-
+import { Account } from "src/common/entities/account.entity";
+import { AccountDbService } from "src/common/db-services/account.db-service";
 @Injectable()
 export class GroupsService {
   constructor(
     private readonly groupDbService: GroupDbService,
     private readonly permissionDbService: PermissionDbService,
+    private readonly accountDbService: AccountDbService,
     private readonly i18n: I18nIdmsService
   ) {}
   async createGroup(req,res,body: GroupCreateDTO): Promise<any> {
@@ -38,16 +39,16 @@ export class GroupsService {
       }
 
       // permission exits checking
-      const checkingPermissions = await this.permissionDbService.find({where:{id: In(body?.permissions)}});
-      if (checkingPermissions.length !== body?.permissions?.length) {
-        throw new CustomError({ code: 11002, source: "Permissions Ids" });
+      const checkingUsers = await this.accountDbService.find({where:{id: In(body?.users)}});
+      if (checkingUsers.length !== body?.users?.length) {
+        throw new CustomError({ code: 11002, source: "Users Ids" });
       }
 
       let groupBind = await new Groups().bind({
         ...body,
         created_by: req?.user?.id,
-        permissions:body?.permissions.map((d) => {
-          return new Permission().bind({ id: d });
+        users:body?.users.map((d) => {
+          return new Account().bind({ id: d });
         }),
       });
       const createGroups = await this.groupDbService.save(groupBind);
@@ -92,17 +93,18 @@ export class GroupsService {
         throw new CustomError({ code: 11002, source: "Group" });
       }
 
-      const checkingPermissions = await this.permissionDbService.find({where:{id: In(body?.permissions)}});
-      if (checkingPermissions.length !== body?.permissions?.length) {
-        throw new CustomError({ code: 11002, source: "Permissions Ids" });
+      // permission exits checking
+      const checkingUsers = await this.accountDbService.find({where:{id: In(body?.users)}});
+      if (checkingUsers.length !== body?.users?.length) {
+        throw new CustomError({ code: 11002, source: "Users Ids" });
       }
 
       let groupBind = await new Groups().bind({
         ...body,
         id:req?.params.id,
         created_by: req?.user?.id,
-        permissions:body?.permissions.map((d) => {
-          return new Permission().bind({ id: d });
+        users:body?.users.map((d) => {
+          return new Account().bind({ id: d });
         }),
       });
       const updateGroup = await this.groupDbService.save(groupBind);
@@ -120,7 +122,7 @@ export class GroupsService {
 
   async getGroup(req,res): Promise<any> {
     try{
-    const findGroups = await this.groupDbService.findOne({where:{id:req?.params.id},relations:['created_by','permissions']})
+    const findGroups = await this.groupDbService.findOne({where:{id:req?.params.id},relations:['created_by','users']})
     return res
         .status(200)
         .send(
@@ -144,7 +146,7 @@ export class GroupsService {
         skip,
         take,
         order,
-        relations: ["created_by","permissions"],
+        relations: ["created_by","users"],
       };
       const [data, total] =
         await this.groupDbService.findAndCount(searchFilter);

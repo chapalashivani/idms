@@ -20,19 +20,19 @@ export class Groups {
   @Column()
   group_name: string;
 
-  @ManyToMany(() => Permission)
+  @ManyToMany(() => Account)
   @JoinTable({ 
-    name: 'tbl_group_permissions',
+    name: 'tbl_group_users',
     joinColumn: {
       name: 'group_id',
       referencedColumnName: 'id',
     },
     inverseJoinColumn: {
-      name: 'permission_id',
+      name: 'user_id',
       referencedColumnName: 'id',
     },
   })
-  permissions: Permission[];
+  users: Account[];
 
   @CreateDateColumn()
   created_at: Date;
@@ -55,7 +55,7 @@ export class Groups {
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.group_name !== undefined) this.group_name = obj.group_name;
-    if (obj.permissions !== undefined) this.permissions = obj.permissions;
+    if (obj.users !== undefined) this.users = obj.users;
     if (obj.created_by !== undefined) this.created_by = obj.created_by;
     if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;
     if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;

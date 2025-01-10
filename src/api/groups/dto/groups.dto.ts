@@ -6,9 +6,9 @@ export class GroupCreateDTO {
   group_name: string;
 
   @IsArray()
-  @ArrayNotEmpty({ message: 'No permission have added' })
+  @ArrayNotEmpty({ message: 'No users have added' })
   @IsString({ each: true })
-  permissions: string[];
+  users: string[];
 }
 
 export class GroupEditDTO {
@@ -18,7 +18,7 @@ export class GroupEditDTO {
 
   @IsOptional()
   @IsString({ each: true })
-  permissions: string[];
+  users: string[];
 
 }
 
