@@ -6,7 +6,7 @@ class PermissionDto {
   id: string;
 
   @Expose()
-  group_name: string;
+  permission_name: string;
 
   @Expose()
   created_at: Date;
@@ -28,7 +28,7 @@ export class RoleResponseDto {
 
   @Expose()
   @Type(() => PermissionDto)
-  groups: PermissionDto[];
+  permissions: PermissionDto[];
 
   @Expose()
   created_at: Date;
