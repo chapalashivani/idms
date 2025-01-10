@@ -54,7 +54,7 @@ export class FolderNotesService {
   async edit(req, res, editFolderNotesDto: EditFolderNotesDto): Promise<any> {
     try {
       const findFolderNotes = await this.folderNotesTableDbService.findOne({
-        where: { id: req?.params.id },
+        where: { id: req?.params.id, is_active: true },
       });
       if (!findFolderNotes) {
         throw new CustomError({ code: 11002, source: "Folder Note" });
@@ -85,12 +85,13 @@ export class FolderNotesService {
       const pagination = PaginationMapper(param);
       const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
-      if(filter_input?.folderIds) {
+      if (filter_input?.folderIds) {
         filter_input.folder = {
-          id: In(filter_input?.folderIds)
-        }
+          id: In(filter_input?.folderIds),
+        };
         delete filter_input.folderIds;
       }
+      filter_input.is_active = true;
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
       const searchFilter: any = {
@@ -102,7 +103,6 @@ export class FolderNotesService {
       };
       const [data, total] =
         await this.folderNotesTableDbService.findAndCount(searchFilter);
-      // console.log(data);
       const transformedData = plainToInstance(
         FolderNotesListResponseDto,
         data,
@@ -128,7 +128,7 @@ export class FolderNotesService {
   async getFolderNotes(req, res): Promise<any> {
     try {
       const findFolderNotes = await this.folderNotesTableDbService.findOne({
-        where: { id: req?.params.id },
+        where: { id: req?.params.id, is_active: true },
         relations: ["created_by", "department"],
       });
       return res
@@ -140,6 +140,40 @@ export class FolderNotesService {
             plainToInstance(FolderNotesListResponseDto, findFolderNotes)
           )
         );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async deleteFolderNotes(req, res): Promise<any> {
+    try {
+      const folderNoteId = req?.params.id;
+      const findFolderNotes = await this.folderNotesTableDbService.findOne({
+        where: { id: folderNoteId },
+      });
+
+      if (!findFolderNotes) {
+        throw new CustomError({ code: 11002, source: "Folder note" });
+      }
+
+      const deletedFolderNote = await this.folderNotesTableDbService.save(
+        new FolderNotes().bind({
+          ...findFolderNotes,
+          is_deleted: true,
+          is_active: false,
+          deleted_at: new Date(),
+          deleted_by: req?.user?.id,
+        })
+      );
+      return res.status(200).send(
+        this.i18n.handleSuccess(
+          { actions: "deleted", source: "Folder note" },
+          "en",
+          {
+            id: deletedFolderNote?.id,
+          }
+        )
+      );
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
