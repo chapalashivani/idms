@@ -12,4 +12,4 @@ import { FolderTypeService } from "./folder-type.service";
   controllers: [FolderTypeController],
   providers: [FolderTypeService, AuthService, MailService, JwtService],
 })
-export class folderTypeModule {}
+export class FolderTypeModule {}
