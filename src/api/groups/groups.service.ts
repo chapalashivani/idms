@@ -153,7 +153,7 @@ export class GroupsService {
       const transformedData = plainToInstance(GroupResponseDto, data, {
         excludeExtraneousValues: true,
       });
-      const send_data = { data: transformedData, total, pagination };
+      const send_data = { data: data, total, pagination };
       return res
         .status(200)
         .send(
