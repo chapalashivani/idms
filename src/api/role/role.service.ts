@@ -18,38 +18,23 @@ import { OrderMapper } from "src/utility/search/order.mapper";
 import { PaginationResponse } from "src/utility/search/pagination.response";
 import { PermissionDbService } from "src/common/db-services/permission.db-service";
 import { Permission } from "src/common/entities/permission.entity";
-import { Groups } from "src/common/entities/group.entity";
-import { GroupDbService } from "src/common/db-services/group.db-service";
-import { In } from "typeorm";
 
 @Injectable()
 export class RoleService {
   constructor(
     private readonly roleDbService: RoleDbService,
     private readonly permissionDbService: PermissionDbService,
-    private readonly groupDbService: GroupDbService,
     private eventEmitter: EventEmitter2,
     private readonly i18n: I18nIdmsService
   ) {}
   async createRole(req,res,body: RoleCreateDTO): Promise<any> {
     try {
 
-       // role name already exit check
-       const findRoles = await this.roleDbService.findOne({where:{role_name:req?.body?.role_name}})
-       if (findRoles) {
-         throw new CustomError({ code: 11015, source: "Role" });
-       }
-
-      const checkingPermissions = await this.groupDbService.find({where:{id: In(body?.groups)}});
-      if (checkingPermissions.length !== body?.groups?.length) {
-        throw new CustomError({ code: 11002, source: "Groups Ids" });
-      }
-
       let roleBind = await new Role().bind({
         ...body,
         created_by: req?.user?.id,
-        groups:body?.groups.map((d) => {
-          return new Groups().bind({ id: d });
+        permissions:body?.permissions.map((d) => {
+          return new Permission().bind({ id: d });
         }),
       });
       const createRole = await this.roleDbService.save(roleBind);
@@ -94,17 +79,12 @@ export class RoleService {
         throw new CustomError({ code: 11002, source: "Role" });
       }
 
-      const checkingPermissions = await this.groupDbService.find({where:{id: In(body?.groups)}});
-      if (checkingPermissions.length !== body?.groups?.length) {
-        throw new CustomError({ code: 11002, source: "Groups Ids" });
-      }
-
       let roleBind = await new Role().bind({
         ...body,
         id:req?.params.id,
         created_by: req?.user?.id,
-        groups:body?.groups.map((d) => {
-          return new Groups().bind({ id: d });
+        permissions:body?.permissions.map((d) => {
+          return new Permission().bind({ id: d });
         }),
       });
       const updateRole = await this.roleDbService.save(roleBind);
@@ -122,7 +102,7 @@ export class RoleService {
 
   async getRole(req,res): Promise<any> {
     try{
-    const findRole = await this.roleDbService.findOne({where:{id:req?.params.id},relations:['created_by','groups']})
+    const findRole = await this.roleDbService.findOne({where:{id:req?.params.id},relations:['created_by','permissions']})
     return res
         .status(200)
         .send(
@@ -146,7 +126,7 @@ export class RoleService {
         skip,
         take,
         order,
-        relations: ["created_by","groups"],
+        relations: ["created_by","permissions"],
       };
       const [data, total] =
         await this.roleDbService.findAndCount(searchFilter);

@@ -11,7 +11,6 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from "typeorm";
-import { Groups } from "src/common/entities/group.entity";
 
 @Entity("tbl_role")
 export class Role {
@@ -24,19 +23,19 @@ export class Role {
   @Column()
   gid_number: number;
 
-  @ManyToMany(() => Groups)
+  @ManyToMany(() => Permission)
   @JoinTable({ 
-    name: 'tbl_role_group',
+    name: 'tbl_role_permissions',
     joinColumn: {
       name: 'role_id',
       referencedColumnName: 'id',
     },
     inverseJoinColumn: {
-      name: 'group_id',
+      name: 'permission_id',
       referencedColumnName: 'id',
     },
   })
-  groups: Groups[];
+  permissions: Permission[];
 
   @CreateDateColumn()
   created_at: Date;
@@ -59,7 +58,7 @@ export class Role {
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.role_name !== undefined) this.role_name = obj.role_name;
-    if (obj.groups !== undefined) this.groups = obj.groups;
+    if (obj.permissions !== undefined) this.permissions = obj.permissions;
     if (obj.gid_number !== undefined) this.gid_number = obj.gid_number;
     if (obj.created_by !== undefined) this.created_by = obj.created_by;
     if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;
