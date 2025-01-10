@@ -10,6 +10,11 @@ export class RoleCreateDTO {
   @IsString({ each: true })
   permissions: string[];
 
+  @IsArray()
+  @ArrayNotEmpty({ message: 'No groups have added' })
+  @IsString({ each: true })
+  groups: string[];
+
   @IsNotEmpty()
   @IsNumber()
   gid_number:number;
@@ -23,6 +28,10 @@ export class RoleEditDTO {
   @IsOptional()
   @IsString({ each: true })
   permissions: string[];
+
+  @IsOptional()
+  @IsString({ each: true })
+  groups: string[];
 
   @IsOptional()
   @IsNumber()
