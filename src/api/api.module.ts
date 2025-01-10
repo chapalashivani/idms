@@ -14,8 +14,9 @@ import { ClientModule } from "./client/client.module";
 import { ElasticSearchModule } from "./elastic-search/elasticsearch.module";
 import { MongodbDataModule } from "./mongodb-data/mongodb-data.module";
 import { SqlModule } from "./sql/sql.module";
+import { FolderNotesModule } from "./folder-notes/folder-notes.module";
+import { FolderTypeModule } from "./folder-type/folder-type.module";
 import { GroupsModule } from './groups/groups.module';
-import { folderTypeModule } from "./folder-type/folder-type.module";
 
 @Module({
   imports: [
@@ -33,9 +34,10 @@ import { folderTypeModule } from "./folder-type/folder-type.module";
     ClientModule,
     ElasticSearchModule,
     SqlModule,
-    MongodbDataModule,
+    FolderNotesModule,
+    FolderTypeModule,
     GroupsModule,
-    folderTypeModule,
+    FolderTypeModule,
     MongodbDataModule
   ],
   providers: [],

@@ -19,6 +19,8 @@ import { Folder } from "../entities/folder.entity";
 import { FolderDbService } from "./folder.db-service";
 import { Client } from "../entities/client.entity";
 import { ClientDbService } from "./client.db-service";
+import { FolderNotes } from "../entities/folder-notes.entity";
+import { FolderNotesTableDbService } from "./folder-notes.db-service";
 import { GroupDbService } from "./group.db-service";
 import { Groups } from "../entities/group.entity";
 import { FolderType } from "../entities/folder-type.entity";
@@ -35,6 +37,7 @@ import { FolderTypeDbService } from "./folder-type.db-service";
           EntitySettingsTable,
           Folder,
           Client,
+          FolderNotes,
           Groups,
           FolderType
         ])],
@@ -49,6 +52,7 @@ import { FolderTypeDbService } from "./folder-type.db-service";
         EntitySettingsTableDbService,
         FolderDbService,
         ClientDbService,
+        FolderNotesTableDbService,
         GroupDbService,
         FolderTypeDbService
     ],
@@ -63,6 +67,7 @@ import { FolderTypeDbService } from "./folder-type.db-service";
         EntitySettingsTableDbService,
         FolderDbService,
         ClientDbService,
+        FolderNotesTableDbService,
         GroupDbService,
         FolderTypeDbService
     ],
