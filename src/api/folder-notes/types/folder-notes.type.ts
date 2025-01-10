@@ -26,4 +26,7 @@ export class FolderNotesListResponseDto {
   @Expose()
   @Type(() => DepartmentListResponseDto)
   department: DepartmentListResponseDto;
+
+  @Expose()
+  folder: any;
 }

@@ -14,6 +14,7 @@ import { FilterMapper } from "src/utility/filter.mapper";
 import { PaginationResponse } from "src/utility/search/pagination.response";
 import { plainToInstance } from "class-transformer";
 import { FolderNotesListResponseDto } from "./types/folder-notes.type";
+import { In } from "typeorm";
 
 @Injectable()
 export class FolderNotesService {
@@ -38,7 +39,7 @@ export class FolderNotesService {
 
       return res.status(200).send(
         this.i18n.handleSuccess(
-          { actions: "create", source: "Folder note" },
+          { actions: "create", source: "Folder Note" },
           "en",
           {
             id: createFolderNotes?.id,
@@ -56,7 +57,7 @@ export class FolderNotesService {
         where: { id: req?.params.id },
       });
       if (!findFolderNotes) {
-        throw new CustomError({ code: 11002, source: "Folder note" });
+        throw new CustomError({ code: 11002, source: "Folder Note" });
       }
       let folderNotesBind = await new FolderNotes().bind({
         ...editFolderNotesDto,
@@ -84,6 +85,12 @@ export class FolderNotesService {
       const pagination = PaginationMapper(param);
       const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
+      if(filter_input?.folderIds) {
+        filter_input.folder = {
+          id: In(filter_input?.folderIds)
+        }
+        delete filter_input.folderIds;
+      }
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
       const searchFilter: any = {
@@ -95,7 +102,7 @@ export class FolderNotesService {
       };
       const [data, total] =
         await this.folderNotesTableDbService.findAndCount(searchFilter);
-      console.log(data);
+      // console.log(data);
       const transformedData = plainToInstance(
         FolderNotesListResponseDto,
         data,
@@ -108,7 +115,7 @@ export class FolderNotesService {
         .status(200)
         .send(
           this.i18n.handleSuccess(
-            { actions: "retrived", source: "Folder notes" },
+            { actions: "retrived", source: "Folder Notes" },
             "en",
             PaginationResponse(send_data)
           )
@@ -128,7 +135,7 @@ export class FolderNotesService {
         .status(200)
         .send(
           this.i18n.handleSuccess(
-            { actions: "retrived", source: "Folder notes" },
+            { actions: "retrived", source: "Folder Note" },
             "en",
             plainToInstance(FolderNotesListResponseDto, findFolderNotes)
           )
