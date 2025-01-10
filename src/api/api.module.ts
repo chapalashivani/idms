@@ -16,6 +16,7 @@ import { MongodbDataModule } from "./mongodb-data/mongodb-data.module";
 import { SqlModule } from "./sql/sql.module";
 import { FolderNotesModule } from "./folder-notes/folder-notes.module";
 import { FolderTypeModule } from "./folder-type/folder-type.module";
+import { GroupsModule } from './groups/groups.module';
 
 @Module({
   imports: [
@@ -34,6 +35,9 @@ import { FolderTypeModule } from "./folder-type/folder-type.module";
     ElasticSearchModule,
     SqlModule,
     FolderNotesModule,
+    FolderTypeModule,
+    MongodbDataModule,
+    GroupsModule,
     FolderTypeModule,
     MongodbDataModule
   ],
