@@ -30,6 +30,9 @@ export class Folder {
   @Column({ nullable: false })
   folder_name: string;
 
+  @Column({ nullable: true })
+  insured_name: string;
+
   @Column()
   folder_path: string;
 
@@ -126,6 +129,7 @@ export class Folder {
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.folder_name !== undefined) this.folder_name = obj.folder_name;
+    if (obj.insured_name !== undefined) this.insured_name = obj.insured_name;
     if (obj.folder_path !== undefined) this.folder_path = obj.folder_path;
     if (obj.entity_type !== undefined) this.entity_type = obj.entity_type;
     if (obj.is_root !== undefined) this.is_root = obj.is_root;

@@ -131,6 +131,7 @@ export class FolderService {
           rootFolder = await this.folderDbService.save(
             new Folder().bind({
               folder_name: root_path,
+              insured_name:body?.claimant_name,
               folder_path: root_path,
               claim_number: body?.claim_number,
               is_root: true,
@@ -495,7 +496,7 @@ export class FolderService {
         skip,
         take,
         order,
-        relations: ["created_by", "sub_folder.sub_folder","linked_files.sub_folder.sub_folder"],
+        relations: ["created_by", "sub_folder.sub_folder","linked_files.sub_folder.sub_folder","folder_type","department"],
       };
       const [data, total] =await this.folderDbService.findAndCount(searchFilter);
         let tempFolder;
