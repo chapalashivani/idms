@@ -19,6 +19,7 @@ import { PaginationResponse } from "src/utility/search/pagination.response";
 import { PermissionDbService } from "src/common/db-services/permission.db-service";
 import { Permission } from "src/common/entities/permission.entity";
 import { In } from "typeorm";
+import { Groups } from "src/common/entities/group.entity";
 
 @Injectable()
 export class RoleService {
@@ -48,6 +49,9 @@ export class RoleService {
         created_by: req?.user?.id,
         permissions:body?.permissions.map((d) => {
           return new Permission().bind({ id: d });
+        }),
+        groups:body?.groups.map((d) => {
+          return new Groups().bind({ id: d });
         }),
       });
       const createRole = await this.roleDbService.save(roleBind);
@@ -103,6 +107,9 @@ export class RoleService {
         ...body,
         id:req?.params.id,
         created_by: req?.user?.id,
+        groups:body?.groups.map((d) => {
+          return new Groups().bind({ id: d });
+        }),
         permissions:body?.permissions.map((d) => {
           return new Permission().bind({ id: d });
         }),
@@ -122,7 +129,7 @@ export class RoleService {
 
   async getRole(req,res): Promise<any> {
     try{
-    const findRole = await this.roleDbService.findOne({where:{id:req?.params.id},relations:['created_by','permissions']})
+    const findRole = await this.roleDbService.findOne({where:{id:req?.params.id},relations:['created_by','permissions','groups']})
     return res
         .status(200)
         .send(
@@ -146,7 +153,7 @@ export class RoleService {
         skip,
         take,
         order,
-        relations: ["created_by","permissions"],
+        relations: ["created_by","permissions","groups"],
       };
       const [data, total] =
         await this.roleDbService.findAndCount(searchFilter);
