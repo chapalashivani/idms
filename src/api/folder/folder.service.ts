@@ -16,8 +16,11 @@ import { OrderMapper } from 'src/utility/search/order.mapper';
 import { FilterMapper } from 'src/utility/filter.mapper';
 import { randomUUID } from 'crypto';
 import { Account } from 'src/common/entities/account.entity';
-import { Between, In, Like, Not } from 'typeorm';
+import { MailService } from "../mail/mail.service";
+import { Between, Equal, In, LessThan, Like, MoreThan, Not } from 'typeorm';
 import { startOfDay, endOfDay } from 'date-fns';
+import { Department } from 'src/common/entities/department.entity';
+import { FolderTypeDbService } from 'src/common/db-services/folder-type.db-service';
 const archiver = require('archiver');
 
 @Injectable()
@@ -29,7 +32,9 @@ export class FolderService {
     private readonly folderStructureDbService: FolderStructureDbService,
     private readonly departmentDbService: DepartmentDbService,
     private readonly entitySettingsTableDbService: EntitySettingsTableDbService,
-    private readonly i18n: I18nIdmsService
+    private readonly i18n: I18nIdmsService,
+    private mailService: MailService,
+    private folderTypeDbService: FolderTypeDbService
   ) {
     this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");
   }
@@ -120,16 +125,21 @@ export class FolderService {
             fs.mkdirSync(folderPath, { recursive: true });
           }
 
+          //Folder type
+          let folder_type = await this.folderTypeDbService.findOne({ where: { name: 'Claim' } })
           //Root folder saved
           rootFolder = await this.folderDbService.save(
             new Folder().bind({
               folder_name: root_path,
+              insured_name:body?.claimant_name,
               folder_path: root_path,
               claim_number: body?.claim_number,
               is_root: true,
               sub_folder_count: 1,
               entity_type: EntityType?.FOLDER,
               created_by: created_by,
+              department:new Department().bind({id:findEntity?.structure?.department?.id}),
+              folder_type:folder_type?.id
             })
           );
 
@@ -486,7 +496,7 @@ export class FolderService {
         skip,
         take,
         order,
-        relations: ["created_by", "sub_folder.sub_folder","linked_files.sub_folder.sub_folder"],
+        relations: ["created_by", "sub_folder.sub_folder","linked_files.sub_folder.sub_folder","folder_type","department"],
       };
       const [data, total] =await this.folderDbService.findAndCount(searchFilter);
         let tempFolder;
@@ -529,17 +539,16 @@ export class FolderService {
       filter_input.is_root =true
       filter_input.is_deleted =false
 
-      if (filter_input.start_date && filter_input.end_date) {
-
-        const startDate = new Date(filter_input.start_date);
-        const endDate = new Date(filter_input.end_date);
-        if (startDate > endDate) {
-          throw new Error('end_date should be greather than start_date')
+      if (filter_input.start_date) {
+        if(filter_input.start_date_type == 'one_or_more') {
+          filter_input.created_at = MoreThan(startOfDay(new Date(filter_input.start_date))) || Equal(startOfDay(new Date(filter_input.start_date)));
+        } else if (filter_input.start_date_type == 'before') {
+          filter_input.created_at = LessThan(startOfDay(new Date(filter_input.start_date)))
         }
-        filter_input.created_at = Between(startOfDay(new Date(filter_input.start_date)), endOfDay(new Date(filter_input.end_date)));
         delete filter_input.start_date;
-        delete filter_input.end_date;
+        delete filter_input.start_date_type;
       }
+      
       if (filter_input.folder_type) {
         filter_input.folder_type = {
           id:filter_input.folder_type
@@ -1044,6 +1053,32 @@ async renameFolder(req, res) {
         );
     } catch (error) {
       return res.status(400).send(this.i18n.handleError(error?.message, 'en'));
+    }
+  }
+
+  async shareFolder(req, res) {
+    try {
+      const { params } = req;
+      const { email, link, message } = req.body
+      
+      const folderRecord = await this.folderDbService.findOne({ where: { id: params.id } })
+      if (!folderRecord) {
+        throw new CustomError({ code: 11002, source: "Folder" });
+      }
+
+      const folderOrDocument = folderRecord.entity_type === "folder" ? "Folder" : "Document";
+      const sharedfolder = await this.mailService.shareFolder(req?.user.account_name, email, message, link, folderOrDocument)
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "shareFolder", source: folderOrDocument },
+            'en',
+          )
+        );
+    }
+    catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
 

@@ -21,6 +21,8 @@ import { Client } from "../entities/client.entity";
 import { ClientDbService } from "./client.db-service";
 import { FolderNotes } from "../entities/folder-notes.entity";
 import { FolderNotesTableDbService } from "./folder-notes.db-service";
+import { FolderType } from "../entities/folder-type.entity";
+import { FolderTypeDbService } from "./folder-type.db-service";
 @Module({
     imports: [
         TypeOrmModule.forFeature([
@@ -33,7 +35,8 @@ import { FolderNotesTableDbService } from "./folder-notes.db-service";
           EntitySettingsTable,
           Folder,
           Client,
-          FolderNotes
+          FolderNotes,
+          FolderType
         ])],
     providers: [
         I18nIdmsService,
@@ -46,7 +49,8 @@ import { FolderNotesTableDbService } from "./folder-notes.db-service";
         EntitySettingsTableDbService,
         FolderDbService,
         ClientDbService,
-        FolderNotesTableDbService
+        FolderNotesTableDbService,
+        FolderTypeDbService
     ],
     exports: [
         I18nIdmsService,
@@ -59,7 +63,8 @@ import { FolderNotesTableDbService } from "./folder-notes.db-service";
         EntitySettingsTableDbService,
         FolderDbService,
         ClientDbService,
-        FolderNotesTableDbService
+        FolderNotesTableDbService,
+        FolderTypeDbService
     ],
 })
 export class DbServicesModule { }

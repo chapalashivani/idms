@@ -2,7 +2,7 @@ import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/mongoose';
 import { log } from 'console';
 import { Connection } from 'mongoose';
-import { I18nIdmsService } from "../i18n/i18nIdms.service";
+import { CustomError, I18nIdmsService } from '../i18n/i18nIdms.service';
 import { ConfiggService } from '../config/config.service';
 
 @Injectable()
@@ -12,16 +12,13 @@ export class MongodbDataService {
     private readonly configService: ConfiggService,) { }
 
 
-  private async getDocumentNameFromCollectionType(
-    filename: string,
-    claim_number?: string,
-    temp_id?: string
-  ): Promise<string> {
+  private async getDocumentNameFromCollectionType(req,res){
     try {
+      const { filename, claim_number, temp_id } = req.query
       const db = this.connection.db; // Get the database connection
       const collectionDocumentType = db.collection('collection_document_type');
       if (!collectionDocumentType) {
-        throw new Error('No Collection available named collection_document_type.');
+        throw new CustomError({ code: 110020 ,collectionType:`${collectionDocumentType}` });
       }
 
       // Build the query object
@@ -37,61 +34,46 @@ export class MongodbDataService {
       const result = await collectionDocumentType.findOne(query);
 
       if (!result) {
-        throw new Error('No matching document found in collection_document_type.');
-      }
+        throw new CustomError({ code: 11002 ,source:"File" });
 
-      if (!result.document_name) {
-        throw new Error('Document does not contain a document_name property.');
       }
-
+     
       // Return the document_name property
       return result.document_name;
-    } catch (error) {
-      console.error('Error fetching document_name:', error.message);
-      throw new Error('Failed to fetch document_name from collection_document_type.');
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
 
 
 
 
-  async getExtractedData(
-    filename: string,
-    claim_number: string,
-    temp_id: string
-  ): Promise<any> {
+  async getExtractedData(req,res) {
     try {
       // Validate inputs
+      console.log("req.query:", req.query);
+      const { filename,claim_number,temp_id } = req?.query;
       if (!filename) {
-        throw new HttpException(
-          'File Name is mandatory. Please provide a File Name.',
-          HttpStatus.BAD_REQUEST
-        );
+        throw new CustomError({ code: 110015 });
       }
 
       if (!temp_id && !claim_number) {
-        throw new HttpException(
-          'Either Temp ID or Claim Number must be provided.',
-          HttpStatus.BAD_REQUEST
-        );
+        throw new CustomError({ code: 110016 });
       }
       const db = this.connection.db;
       // Fetch the document_name
-      const documentName = await this.getDocumentNameFromCollectionType(
-        filename,
-        claim_number,
-        temp_id
-      );
+      const documentName = await this.getDocumentNameFromCollectionType(req,res);
+      let collectionName;
+      if (documentName) {
+        collectionName = this.configService.getCollectionName(documentName);
 
-
-      const collectionName = this.configService.getCollectionName(documentName);
-      console.log("collect Nameee", collectionName);
-
-      if (!collectionName) {
-        throw new HttpException(`Document name "${documentName}" not found in configuration.`, HttpStatus.BAD_REQUEST);
+        if (!collectionName) {
+          throw new CustomError({ code: 11002, source: `${documentName}` });
+        }
+      } else {
+        throw new CustomError({code:11002,source:"Collection"})
       }
-
-
+     
       const collection = db.collection(collectionName);
 
 
@@ -110,26 +92,25 @@ export class MongodbDataService {
 
       // Proceed with further operations using the documentName
       if (!result) {
-        throw new HttpException('Document not found. Please check the provided File Name, Claim Number or Temp Id.', HttpStatus.NOT_FOUND);
+        throw new CustomError({ code: 110018, source: File });
       }
 
       const extractedData = result.extracted_data;
 
       if (!extractedData) {
-        throw new HttpException('Extracted data is not available for the provided Details.', HttpStatus.NOT_FOUND);
+        throw new CustomError({ code: 110019, source: File });
       }
-
-      // Return the successful response
-      return {
-        message: this.i18n.getMessage('res.ExtratctedData', 'en'),
-        data: extractedData,
-        statusCode: HttpStatus.OK,
-      };
+    return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess({actions:"retrived",source:'Extracted data'}, "en",extractedData)
+        );
     }
-    catch (error) {
-      throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
+    catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
+  
 }
 
 
