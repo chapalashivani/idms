@@ -18,6 +18,14 @@ import { SearchInputDto } from "src/utility/search/search.input.dto";
 export class FolderTypeController {
   constructor(private readonly folderTypeService: FolderTypeService) {}
 
+  @Get("/list-all")
+  async listAllFolderType(
+    @Req() req: Request,
+    @Res() res: Response
+  ): Promise<any> {
+    return await this.folderTypeService.listAllFolderType(req, res);
+  }
+
   @Get("/:id")
   async getPermission(
     @Req() req: Request,
@@ -37,11 +45,5 @@ export class FolderTypeController {
     return await this.folderTypeService.listFolderType(req, res, param, body);
   }
 
-  @Post("/list-all")
-  async listAllFolderType(
-    @Req() req: Request,
-    @Res() res: Response
-  ): Promise<any> {
-    return await this.folderTypeService.listAllFolderType(req, res);
-  }
+ 
 }

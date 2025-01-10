@@ -19,6 +19,14 @@ export class DepartmentController {
     return this.departmentService.createDepartment(req,res,body);
   }
 
+  @Get('list-all')
+  async listAllDepartments(
+    @Req() req: Request,
+    @Res() res: Response,
+  ): Promise<any> {
+    return this.departmentService.listAllDepartments(req,res)
+  }
+
   @Get("/:id")
   async getDepartment(
     @Req() req: Request,
@@ -47,11 +55,5 @@ export class DepartmentController {
     return this.departmentService.listDepartments(req,res,param, body);
   }
 
-  @Post('list-all')
-  async listAllDepartments(
-    @Req() req: Request,
-    @Res() res: Response,
-  ): Promise<any> {
-    return this.departmentService.listAllDepartments(req,res)
-  }
+
 }
