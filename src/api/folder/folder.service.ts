@@ -480,14 +480,19 @@ export class FolderService {
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.search_by = "claim_number";
 
-      if (query?.search && query?.search != "temp") {
-        filter_input.folder_name = Not('temp');
-        delete filter_input?.is_temp;
-      } else if (!query?.search) {
+      // if (query?.search && query?.search != "temp") {
+      //   filter_input.folder_name = Not('temp');
+      //   delete filter_input?.is_temp;
+      // } else if (!query?.search) {
+      //   filter_input.folder_name = Not('temp');
+      //   delete filter_input?.is_temp;
+      // }
+      if (query?.search != "temp") {
         filter_input.folder_name = Not('temp');
         delete filter_input?.is_temp;
       }
       filter_input.is_root = true
+      filter_input.is_manual = false
       filter_input.is_deleted = false
       const filters = FilterMapper(filter_input, query);
       const { skip, take } = pagination;
@@ -501,26 +506,19 @@ export class FolderService {
       const [data, total] =await this.folderDbService.findAndCount(searchFilter);
         let tempFolder;
         let send_data;
-        const transformedData = Array.isArray(data)
-    ? plainToClass(FolderResponseDto, data, {
-        excludeExtraneousValues: true,
-      })
-    : [];
-    // if(is_temp) {
-    if (!query?.search && query?.search != "temp") {
+   
+      if (!query?.search && query?.search != "temp") {
           tempFolder = await this.folderDbService.findOne({
-            where: { folder_name: "temp" },
-            relations:["sub_folder"],
+            where: { folder_name: "temp",is_root:1,is_manual:false },
+            relations:["folder_type", "department","sub_folder"],
             depth:2
           });
-          send_data = { data: [tempFolder, ...transformedData], total, pagination };
+          send_data = { data: [tempFolder, ...data], total, pagination };
         } else {
-          send_data = { data: transformedData, total, pagination };
+          send_data = { data: data, total, pagination };
         }
         
-      // const transformedData = plainToClass(FolderStructureListResponseDTO, data, {
-      //     excludeExtraneousValues: true,
-      // });
+      
 
       return res
         .status(200)
