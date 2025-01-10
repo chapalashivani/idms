@@ -575,7 +575,7 @@ export class FolderService {
         skip,
         take,
         order,
-        relations: ["created_by", "sub_folder.sub_folder","linked_files.sub_folder.sub_folder"],
+        relations: ["created_by", "sub_folder.sub_folder","linked_files.sub_folder.sub_folder","folder_type","department"],
       };
       const [data, total] =await this.folderDbService.findAndCount(searchFilter);
        

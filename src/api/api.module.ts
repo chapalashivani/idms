@@ -36,7 +36,6 @@ import { GroupsModule } from './groups/groups.module';
     SqlModule,
     FolderNotesModule,
     FolderTypeModule,
-    MongodbDataModule,
     GroupsModule,
     FolderTypeModule,
     MongodbDataModule
