@@ -14,6 +14,7 @@
     "110012": "Deactivation is not allowed. Activate another version under same department automatically deactivate this.",
     "110013":" folder Id {folderId} are invalid",
     "110014":"path does not exist",
+    "11015": "{source} name already exit",
     "110015":"File Name is mandatory. Please provide a File Name.",
     "110016":"Either Temp ID or Claim Number must be provided",
     "110017":"Document name {source} not found in configuration",
