@@ -17,7 +17,7 @@ export class Permission {
   @Column()
   permission_name: string;
 
-  @Column()
+  @Column({nullable:true})
   permission_description: string;
 
   @ManyToOne(() => Account, { onDelete: 'SET NULL' })

@@ -18,6 +18,8 @@ import { PermissionDbService } from "src/common/db-services/permission.db-servic
 import { Permission } from "src/common/entities/permission.entity";
 import { GroupDbService } from "src/common/db-services/group.db-service";
 import { Groups } from "src/common/entities/group.entity";
+import { In } from "typeorm";
+
 
 @Injectable()
 export class GroupsService {
@@ -28,10 +30,17 @@ export class GroupsService {
   ) {}
   async createGroup(req,res,body: GroupCreateDTO): Promise<any> {
     try {
+
       // group name already exit check
       const findGroups = await this.groupDbService.findOne({where:{group_name:req?.body.group_name}})
       if (findGroups) {
         throw new CustomError({ code: 11015, source: "Group" });
+      }
+
+      // permission exits checking
+      const checkingPermissions = await this.permissionDbService.find({where:{id: In(body?.permissions)}});
+      if (checkingPermissions.length !== body?.permissions?.length) {
+        throw new CustomError({ code: 11002, source: "Permissions Ids" });
       }
 
       let groupBind = await new Groups().bind({
@@ -81,6 +90,11 @@ export class GroupsService {
       const findGroups = await this.groupDbService.findOne({where:{id:req?.params.id}})
       if (!findGroups) {
         throw new CustomError({ code: 11002, source: "Group" });
+      }
+
+      const checkingPermissions = await this.permissionDbService.find({where:{id: In(body?.permissions)}});
+      if (checkingPermissions.length !== body?.permissions?.length) {
+        throw new CustomError({ code: 11002, source: "Permissions Ids" });
       }
 
       let groupBind = await new Groups().bind({

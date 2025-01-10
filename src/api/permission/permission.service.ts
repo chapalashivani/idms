@@ -27,7 +27,10 @@ export class PermissionService {
   ) {}
   async createPermission(req,res,body: PermissionCreateDTO): Promise<any> {
     try {
-
+      const findPermission = await this.permissionDbService.findOne({where:{permission_name:req?.body?.permission_name}})
+      if (findPermission) {
+        throw new CustomError({ code: 11015, source: "Permission name" });
+      }
       let permissionBind = await new Permission().bind({
         ...body,
         created_by: req?.user?.id,

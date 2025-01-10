@@ -19,12 +19,15 @@ import { PaginationResponse } from "src/utility/search/pagination.response";
 import { PermissionDbService } from "src/common/db-services/permission.db-service";
 import { Permission } from "src/common/entities/permission.entity";
 import { Groups } from "src/common/entities/group.entity";
+import { GroupDbService } from "src/common/db-services/group.db-service";
+import { In } from "typeorm";
 
 @Injectable()
 export class RoleService {
   constructor(
     private readonly roleDbService: RoleDbService,
     private readonly permissionDbService: PermissionDbService,
+    private readonly groupDbService: GroupDbService,
     private eventEmitter: EventEmitter2,
     private readonly i18n: I18nIdmsService
   ) {}
@@ -36,6 +39,11 @@ export class RoleService {
        if (findRoles) {
          throw new CustomError({ code: 11015, source: "Role" });
        }
+
+      const checkingPermissions = await this.groupDbService.find({where:{id: In(body?.groups)}});
+      if (checkingPermissions.length !== body?.groups?.length) {
+        throw new CustomError({ code: 11002, source: "Groups Ids" });
+      }
 
       let roleBind = await new Role().bind({
         ...body,
@@ -84,6 +92,11 @@ export class RoleService {
       const findRole = await this.roleDbService.findOne({where:{id:req?.params.id}})
       if (!findRole) {
         throw new CustomError({ code: 11002, source: "Role" });
+      }
+
+      const checkingPermissions = await this.groupDbService.find({where:{id: In(body?.groups)}});
+      if (checkingPermissions.length !== body?.groups?.length) {
+        throw new CustomError({ code: 11002, source: "Groups Ids" });
       }
 
       let roleBind = await new Role().bind({
