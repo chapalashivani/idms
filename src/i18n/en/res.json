@@ -13,7 +13,8 @@
     "110011":"A folder with claim number ${source} already exists",
     "110012": "Deactivation is not allowed. Activate another version under same department automatically deactivate this.",
     "110013":" folder Id {folderId} are invalid",
-    "110014":"path does not exist"
+    "110014":"path does not exist",
+    "11015": "{source} name already exit"
   },
   "success": {
     "create":"{source} created successfully",

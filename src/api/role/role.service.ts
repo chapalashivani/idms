@@ -18,6 +18,7 @@ import { OrderMapper } from "src/utility/search/order.mapper";
 import { PaginationResponse } from "src/utility/search/pagination.response";
 import { PermissionDbService } from "src/common/db-services/permission.db-service";
 import { Permission } from "src/common/entities/permission.entity";
+import { Groups } from "src/common/entities/group.entity";
 
 @Injectable()
 export class RoleService {
@@ -30,11 +31,17 @@ export class RoleService {
   async createRole(req,res,body: RoleCreateDTO): Promise<any> {
     try {
 
+       // role name already exit check
+       const findRoles = await this.roleDbService.findOne({where:{role_name:req?.body?.role_name}})
+       if (findRoles) {
+         throw new CustomError({ code: 11015, source: "Role" });
+       }
+
       let roleBind = await new Role().bind({
         ...body,
         created_by: req?.user?.id,
-        permissions:body?.permissions.map((d) => {
-          return new Permission().bind({ id: d });
+        groups:body?.groups.map((d) => {
+          return new Groups().bind({ id: d });
         }),
       });
       const createRole = await this.roleDbService.save(roleBind);
@@ -83,8 +90,8 @@ export class RoleService {
         ...body,
         id:req?.params.id,
         created_by: req?.user?.id,
-        permissions:body?.permissions.map((d) => {
-          return new Permission().bind({ id: d });
+        groups:body?.groups.map((d) => {
+          return new Groups().bind({ id: d });
         }),
       });
       const updateRole = await this.roleDbService.save(roleBind);
@@ -102,7 +109,7 @@ export class RoleService {
 
   async getRole(req,res): Promise<any> {
     try{
-    const findRole = await this.roleDbService.findOne({where:{id:req?.params.id},relations:['created_by','permissions']})
+    const findRole = await this.roleDbService.findOne({where:{id:req?.params.id},relations:['created_by','groups']})
     return res
         .status(200)
         .send(
@@ -126,7 +133,7 @@ export class RoleService {
         skip,
         take,
         order,
-        relations: ["created_by","permissions"],
+        relations: ["created_by","groups"],
       };
       const [data, total] =
         await this.roleDbService.findAndCount(searchFilter);

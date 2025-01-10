@@ -225,9 +225,10 @@ export class AuthService {
 
   async checkUserStatus(valid) {
     try {
+
       const account = await this.accountDbService.findOne({
         where: { email: valid.email },
-        relations: ["role", "role.permissions"],
+        relations: ["role"],
       });
       if (!account.is_active) {
         throw new HttpException(
@@ -245,7 +246,7 @@ export class AuthService {
     try {
       const account = await this.accountDbService.findOne({
         where: { email: req?.user?.email},
-        relations: ["role"],
+        relations: ["role","role.groups", "role.groups.permissions"],
       });
       if (!account.is_active) {
        throw new CustomError({code:11008})

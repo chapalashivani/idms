@@ -1,0 +1,154 @@
+import {
+  HttpException,
+  HttpStatus,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
+import { CustomError, I18nIdmsService } from "../i18n/i18nIdms.service";
+import { plainToInstance } from "class-transformer";
+import { GroupResponseDto } from "./types/groupResponse.type";
+import { FilterMapper } from "src/utility/filter.mapper";
+import { EventEmitter2 } from "@nestjs/event-emitter";
+import { GroupCreateDTO, GroupEditDTO } from "./dto/groups.dto";
+import { SearchInputDto } from "src/utility/search/search.input.dto";
+import { PaginationMapper } from "src/utility/search/pagination.mapper";
+import { OrderMapper } from "src/utility/search/order.mapper";
+import { PaginationResponse } from "src/utility/search/pagination.response";
+import { PermissionDbService } from "src/common/db-services/permission.db-service";
+import { Permission } from "src/common/entities/permission.entity";
+import { GroupDbService } from "src/common/db-services/group.db-service";
+import { Groups } from "src/common/entities/group.entity";
+
+@Injectable()
+export class GroupsService {
+  constructor(
+    private readonly groupDbService: GroupDbService,
+    private readonly permissionDbService: PermissionDbService,
+    private readonly i18n: I18nIdmsService
+  ) {}
+  async createGroup(req,res,body: GroupCreateDTO): Promise<any> {
+    try {
+      // group name already exit check
+      const findGroups = await this.groupDbService.findOne({where:{group_name:req?.body.group_name}})
+      if (findGroups) {
+        throw new CustomError({ code: 11015, source: "Group" });
+      }
+
+      let groupBind = await new Groups().bind({
+        ...body,
+        created_by: req?.user?.id,
+        permissions:body?.permissions.map((d) => {
+          return new Permission().bind({ id: d });
+        }),
+      });
+      const createGroups = await this.groupDbService.save(groupBind);
+     
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess({actions:"create",source:'Group'}, "en", {
+            id: createGroups?.id,
+          })
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+  
+  async createPermission(req,res,body: GroupCreateDTO): Promise<any> {
+    try {
+
+      let groupBind = await new Permission().bind({
+        ...body,
+        created_by: req?.user?.id
+      });
+      const createGroups = await this.permissionDbService.save(groupBind);
+     
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess({actions:"create",source:'Department'}, "en", {
+            id: createGroups?.id,
+          })
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async updateGroup(req,res,body: GroupEditDTO): Promise<any> {
+    try {
+      const findGroups = await this.groupDbService.findOne({where:{id:req?.params.id}})
+      if (!findGroups) {
+        throw new CustomError({ code: 11002, source: "Group" });
+      }
+
+      let groupBind = await new Groups().bind({
+        ...body,
+        id:req?.params.id,
+        created_by: req?.user?.id,
+        permissions:body?.permissions.map((d) => {
+          return new Permission().bind({ id: d });
+        }),
+      });
+      const updateGroup = await this.groupDbService.save(groupBind);
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess({actions:"update",source:'Group'}, "en", {
+            id: updateGroup?.id,
+          })
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async getGroup(req,res): Promise<any> {
+    try{
+    const findGroups = await this.groupDbService.findOne({where:{id:req?.params.id},relations:['created_by','permissions']})
+    return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess({actions:"retrived",source:'Group'}, "en",plainToInstance(GroupResponseDto,findGroups))
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async listGroup(req,res,param: SearchInputDto, body) {
+    try {
+      const pagination = PaginationMapper(param);
+      const order = OrderMapper(param);
+      const filter_input = body?.filter ? { ...body.filter } : {};
+      filter_input.search_by = "group_name";
+      const filters = FilterMapper(filter_input, param);
+      const { skip, take } = pagination;
+      const searchFilter: any = {
+        where:filters,
+        skip,
+        take,
+        order,
+        relations: ["created_by","permissions"],
+      };
+      const [data, total] =
+        await this.groupDbService.findAndCount(searchFilter);
+      const transformedData = plainToInstance(GroupResponseDto, data, {
+        excludeExtraneousValues: true,
+      });
+      const send_data = { data: transformedData, total, pagination };
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            {actions:"retrived",source:"Group"},
+            "en",
+            PaginationResponse(send_data)
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+}

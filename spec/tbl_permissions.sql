@@ -1,0 +1,37 @@
+
+
+INSERT INTO tbl_permission 
+(id, permission_name, created_at, updated_at, deleted_at, is_deleted, createdById, updatedById, permission_description) 
+VALUES
+('e012a3f4-cf0f-11ef-b49d-f077c31df141', 'view_user_management', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'View User Management'),
+('e012a724-cf0f-11ef-b49d-f077c31df141', 'edit_user', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'Edit User'),
+('e012a7cf-cf0f-11ef-b49d-f077c31df141', 'view_roles', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'View Roles'),
+('e012a833-cf0f-11ef-b49d-f077c31df141', 'edit_roles', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'Edit Roles'),
+('e012a891-cf0f-11ef-b49d-f077c31df141', 'delete_roles', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'Delete Roles'),
+('e012a95c-cf0f-11ef-b49d-f077c31df141', 'view_department', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'View Department'),
+('e012a9b7-cf0f-11ef-b49d-f077c31df141', 'edit_department', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'Edit Department'),
+('e012aa08-cf0f-11ef-b49d-f077c31df141', 'super_admin', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'Super Admin'),
+('e012aa60-cf0f-11ef-b49d-f077c31df141', 'view_all_task', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'View All Task'),
+('e012aab5-cf0f-11ef-b49d-f077c31df141', 'edit_task', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'Edit Task'),
+('e012ab34-cf0f-11ef-b49d-f077c31df141', 'export_task', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'Export Task'),
+('e012ab93-cf0f-11ef-b49d-f077c31df141', 'view_task_history', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'View Task History'),
+('e012abeb-cf0f-11ef-b49d-f077c31df141', 'export_task_history', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'Export Task History'),
+('e012ac42-cf0f-11ef-b49d-f077c31df141', 'view_dashboard', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'View Dashboard'),
+('e012ac95-cf0f-11ef-b49d-f077c31df141', 'view_timeline', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'View Timeline'),
+('e012ace5-cf0f-11ef-b49d-f077c31df141', 'view_documents', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'View Documents'),
+('e012ad37-cf0f-11ef-b49d-f077c31df141', 'import_documents', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'Import Documents'),
+('e012ad8a-cf0f-11ef-b49d-f077c31df141', 'export_documents', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'Export Documents'),
+('e012addc-cf0f-11ef-b49d-f077c31df141', 'scan_documents', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'Scan Documents'),
+('e012ae2c-cf0f-11ef-b49d-f077c31df141', 'create_new_folder', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'Create New Folder'),
+('e012ae7e-cf0f-11ef-b49d-f077c31df141', 'rename_file', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'Rename File'),
+('e012aecd-cf0f-11ef-b49d-f077c31df141', 'share_file', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'Share File'),
+('e012af1d-cf0f-11ef-b49d-f077c31df141', 'create_task', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'Create Task'),
+('e012af6d-cf0f-11ef-b49d-f077c31df141', 'view_audit_file', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'View Audit File'),
+('e012afc3-cf0f-11ef-b49d-f077c31df141', 'view_properties', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'View Properties'),
+('e012b014-cf0f-11ef-b49d-f077c31df141', 'edit_properties', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'Edit Properties'),
+('e012b0b3-cf0f-11ef-b49d-f077c31df141', 'edit_documents', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'Edit Documents'),
+('e012b102-cf0f-11ef-b49d-f077c31df141', 'view_general_settings', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'View General Settings'),
+('e012b152-cf0f-11ef-b49d-f077c31df141', 'edit_general_settings', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'Edit General Settings'),
+('e012b1a4-cf0f-11ef-b49d-f077c31df141', 'view_advanced_settings', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'View Advanced Settings'),
+('e012b1f2-cf0f-11ef-b49d-f077c31df141', 'edit_advanced_settings', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'Edit Advanced Settings'),
+('e012b061-cf0f-11ef-b49d-f077c31df141', 'add_note', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'Add Note');
