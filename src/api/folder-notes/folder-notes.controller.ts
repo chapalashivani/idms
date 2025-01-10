@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Patch,
   Post,
@@ -56,4 +57,12 @@ export class FolderNotesController {
 	): Promise<any> {
 		return await this.folderNotesService.getFolderNotes(req,res)
 	}
+
+  @Delete("/:id")
+  async deleteFolderNotes(
+    @Req() req: Request,
+    @Res() res: Response
+  ): Promise<any> {
+    return await this.folderNotesService.deleteFolderNotes(req,res)
+  }
 }

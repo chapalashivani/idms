@@ -10,7 +10,7 @@ import { EntitySettingsTableDbService } from 'src/common/db-services/entity-sett
 import { Folder } from 'src/common/entities/folder.entity';
 import { EntitySettingsTable, EntityType } from 'src/common/entities/entity-settings.entity';
 import { PaginationResponse } from 'src/utility/search/pagination.response';
-import { plainToClass } from 'class-transformer';
+import { plainToClass, plainToInstance } from 'class-transformer';
 import { PaginationMapper } from 'src/utility/search/pagination.mapper';
 import { OrderMapper } from 'src/utility/search/order.mapper';
 import { FilterMapper } from 'src/utility/filter.mapper';
@@ -21,6 +21,7 @@ import { Between, Equal, In, LessThan, Like, MoreThan, Not } from 'typeorm';
 import { startOfDay, endOfDay } from 'date-fns';
 import { Department } from 'src/common/entities/department.entity';
 import { FolderTypeDbService } from 'src/common/db-services/folder-type.db-service';
+import { FolderResponseDto } from './types/folderResponse.type';
 const archiver = require('archiver');
 
 @Injectable()
@@ -479,14 +480,19 @@ export class FolderService {
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.search_by = "claim_number";
 
-      if (query?.search && query?.search != "temp") {
-        filter_input.folder_name = Not('temp');
-        delete filter_input?.is_temp;
-      } else if (!query?.search) {
+      // if (query?.search && query?.search != "temp") {
+      //   filter_input.folder_name = Not('temp');
+      //   delete filter_input?.is_temp;
+      // } else if (!query?.search) {
+      //   filter_input.folder_name = Not('temp');
+      //   delete filter_input?.is_temp;
+      // }
+      if (query?.search != "temp") {
         filter_input.folder_name = Not('temp');
         delete filter_input?.is_temp;
       }
       filter_input.is_root = true
+      filter_input.is_manual = false
       filter_input.is_deleted = false
       const filters = FilterMapper(filter_input, query);
       const { skip, take } = pagination;
@@ -497,24 +503,22 @@ export class FolderService {
         order,
         relations: ["created_by", "sub_folder.sub_folder", "linked_files.sub_folder.sub_folder", "folder_type", "department"],
       };
-      const [data, total] = await this.folderDbService.findAndCount(searchFilter);
-      let tempFolder;
-      let send_data;
-      // if(is_temp) {
+      const [data, total] =await this.folderDbService.findAndCount(searchFilter);
+        let tempFolder;
+        let send_data;
+   
       if (!query?.search && query?.search != "temp") {
-        tempFolder = await this.folderDbService.findOne({
-          where: { folder_name: "temp" },
-          relations: ["sub_folder"],
-          depth: 2
-        });
-        send_data = { data: [tempFolder, ...data], total, pagination };
-      }
-      else {
-        send_data = { data: data, total, pagination };
-      }
-      // const transformedData = plainToClass(FolderStructureListResponseDTO, data, {
-      //     excludeExtraneousValues: true,
-      // });
+          tempFolder = await this.folderDbService.findOne({
+            where: { folder_name: "temp",is_root:1,is_manual:false },
+            relations:["folder_type", "department","sub_folder"],
+            depth:2
+          });
+          send_data = { data: [tempFolder, ...data], total, pagination };
+        } else {
+          send_data = { data: data, total, pagination };
+        }
+        
+      
 
       return res
         .status(200)
