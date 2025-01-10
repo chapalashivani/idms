@@ -37,6 +37,14 @@ export class DepartmentDbService {
         }
     }
 
+    async findAll(): Promise<any> {
+        try {
+            return await this.departmentRepository.find();
+        } catch (err) {
+            throw new CustomError({code:11004,error:err?.message})
+        }
+    }
+
     async findAndCount(query: FindManyOptions<Department>): Promise<any> {
         try {
             return await this.departmentRepository.findAndCount(query);

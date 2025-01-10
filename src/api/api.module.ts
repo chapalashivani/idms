@@ -15,6 +15,7 @@ import { ElasticSearchModule } from "./elastic-search/elasticsearch.module";
 import { MongodbDataModule } from "./mongodb-data/mongodb-data.module";
 import { SqlModule } from "./sql/sql.module";
 import { GroupsModule } from './groups/groups.module';
+import { folderTypeModule } from "./folder-type/folder-type.module";
 
 @Module({
   imports: [
@@ -32,8 +33,10 @@ import { GroupsModule } from './groups/groups.module';
     ClientModule,
     ElasticSearchModule,
     SqlModule,
-    // MongodbDataModule,
-    GroupsModule
+    MongodbDataModule,
+    GroupsModule,
+    folderTypeModule,
+    MongodbDataModule
   ],
   providers: [],
 })
