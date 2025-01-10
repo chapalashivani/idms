@@ -6,4 +6,7 @@ export class PermissionResponseDto {
 
   @Expose()
   permission_name: string;
+
+  @Expose()
+  permission_description: string;
 }
