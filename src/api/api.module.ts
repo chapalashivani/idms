@@ -17,6 +17,7 @@ import { SqlModule } from "./sql/sql.module";
 import { FolderNotesModule } from "./folder-notes/folder-notes.module";
 import { FolderTypeModule } from "./folder-type/folder-type.module";
 import { GroupsModule } from './groups/groups.module';
+import { UploadsModule } from "./uploads/uploads.module";
 
 @Module({
   imports: [
@@ -38,7 +39,8 @@ import { GroupsModule } from './groups/groups.module';
     FolderTypeModule,
     GroupsModule,
     FolderTypeModule,
-    MongodbDataModule
+    MongodbDataModule,
+    UploadsModule
   ],
   providers: [],
 })
