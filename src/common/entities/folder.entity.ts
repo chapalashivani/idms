@@ -36,7 +36,7 @@ export class Folder {
   @Column()
   folder_path: string;
 
-  @Column({ nullable: false })
+  @Column({ nullable: true })
   annotations_document_path: string;
 
 

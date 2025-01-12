@@ -44,7 +44,7 @@ export class FolderDbService {
 
     async find(query: FindManyOptions<Folder>): Promise<any> {
         try {
-            return await this.FolderRepository.find(query);
+            await this.FolderRepository.find(query);
         } catch (err) {
             throw new CustomError({code:11004,error:err?.message})
         }
@@ -55,6 +55,26 @@ export class FolderDbService {
             return await this.FolderRepository.findAndCount(query);
         } catch (err) {
             throw new CustomError({code:11004,error:err?.message})
+        }
+    }
+
+    async findAndCountTree(query: FindManyOptions<Folder>,filter?:boolean): Promise<any> {
+        try {
+           
+            if(!filter) {
+                let [data, count] = await this.FolderRepository.findAndCount(query);
+                let data1 = await Promise.all(
+                    data.map(async (i) => {
+                        const ancestors = await this.FolderRepository.findAncestors(i);
+                        return ancestors.find((ancestor) => ancestor.is_root);
+                    })
+                );
+                return [data1, count];
+            } else {
+                return await this.FolderRepository.findAndCount(query);
+            }
+        } catch (err) {
+            throw new CustomError({ code: 11004, error: err?.message })
         }
     }
 }
