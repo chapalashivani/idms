@@ -1,0 +1,62 @@
+import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { CustomError, I18nIdmsService } from '../i18n/i18nIdms.service';
+import * as path from "path";
+import * as fs from "fs";
+import { FolderDbService } from 'src/common/db-services/folder.db-service';
+import { Folder } from 'src/common/entities/folder.entity';
+import { EntityType } from 'src/common/entities/entity-settings.entity';
+
+@Injectable()
+export class UploadsService {
+
+    private readonly basePath: string;
+    constructor(
+        private readonly i18n: I18nIdmsService,
+        private readonly configService: ConfigService,
+        private readonly folderDbService: FolderDbService
+    ) {
+        this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");
+    }
+
+
+    async uploadFile(req, res): Promise<any> {
+        let user = req?.user;
+        try {
+
+            const { body } = req
+            let findFolder = await this.folderDbService.findOne({ where: { folder_path: body?.folder_path } })
+            if (!findFolder) {
+                throw new CustomError({ code: 11002, source: "Folder" })
+            }
+            let removeLastPath = body?.folder_path.replace(/\/[^\/]+$/, '')
+            let addBasePath = path.join(this.basePath, removeLastPath);
+
+            if (!fs.existsSync(addBasePath)) {
+                fs.mkdirSync(addBasePath, { recursive: true });
+            }
+            if (req?.file) {
+                await fs.writeFileSync(`${addBasePath}/${req?.file?.originalname}`, Buffer.from(req?.file?.buffer));
+            }
+
+            const updateDocument = new Folder().bind({
+                id: findFolder?.id,
+                annotations_document_path: path.join(removeLastPath, req?.file?.originalname),
+                updated_by: user?.id,
+            });
+            await this.folderDbService.save(updateDocument);
+            return res
+                .status(200)
+                .send(
+                    this.i18n.handleSuccess(
+                        { actions: "update", source: "Folder" },
+                        user?.language,
+                        { id: findFolder?.id }
+                    )
+                );
+        } catch (err) {
+            return res.status(400).send(this.i18n.handleError(err?.message, user?.language));
+        }
+    }
+}
+

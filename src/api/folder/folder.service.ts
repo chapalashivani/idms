@@ -233,7 +233,7 @@ export class FolderService {
             )
           );
       } else {
-        throw new CustomError({ code: 11002, Source: 'Entity' })
+        throw new CustomError({ code: 11002, source: 'Entity' })
       }
     } catch (error) {
       return res.status(400).send(this.i18n.handleError(error?.message, "en"));

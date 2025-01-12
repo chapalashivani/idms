@@ -36,6 +36,10 @@ export class Folder {
   @Column()
   folder_path: string;
 
+  @Column({ nullable: false })
+  annotations_document_path: string;
+
+
   @Column({
     type: "enum",
     enum: EntityType,
@@ -131,6 +135,7 @@ export class Folder {
     if (obj.folder_name !== undefined) this.folder_name = obj.folder_name;
     if (obj.insured_name !== undefined) this.insured_name = obj.insured_name;
     if (obj.folder_path !== undefined) this.folder_path = obj.folder_path;
+    if (obj.annotations_document_path !== undefined) this.annotations_document_path = obj.annotations_document_path;
     if (obj.entity_type !== undefined) this.entity_type = obj.entity_type;
     if (obj.is_root !== undefined) this.is_root = obj.is_root;
     if (obj.is_manual !== undefined) this.is_manual = obj.is_manual;
