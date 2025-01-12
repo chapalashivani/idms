@@ -555,7 +555,7 @@ export class FolderService {
       filter_input.search_by = "claim_number";
       filter_input.is_root = true
       filter_input.is_deleted = false
-      filter_input.folder_name = Not('temp');
+
 
       if (filter_input.start_date) {
         if (filter_input.start_date_type == 'one_or_more') {
@@ -586,6 +586,7 @@ export class FolderService {
       if (filter_input.folder_name) {
         filter_input.folder_name = Like(`%${filter_input.folder_name}%`)
       }
+      // filter_input.folder_name = Not('temp');
       const filters = FilterMapper(filter_input, query);
       const { skip, take } = pagination;
       const searchFilter: any = {
@@ -602,7 +603,7 @@ export class FolderService {
         .status(200)
         .send(
           this.i18n.handleSuccess(
-            { actions: "retrived", source: "Folder Structure" },
+            { actions: "retrived", source: "Folder" },
             "en",
             PaginationResponse(send_data)
           )
