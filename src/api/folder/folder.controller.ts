@@ -24,6 +24,7 @@ import {
   MoveDto,
   shareFolderDtO,
   saveLinkedFolderDto,
+  AdvanceSearchDto,
 } from "./dto/folder.dto";
 import { UpdateFolderPropertiesDTO } from "./dto/folder.dto";
 import { ConfigService } from "@nestjs/config";
@@ -112,6 +113,17 @@ export class FolderController {
     @Body() body: any
   ) {
     return this.folderService.linkedFolderLists(req, res);
+  }
+
+  @Post("advance-search/list")
+  @UseGuards(AuthGuard)
+  async advanceSearchFolder(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Query() param: SearchInputDto,
+    @Body() body: AdvanceSearchDto
+  ) {
+    return this.folderService.advanceSearch(req, res);
   }
 
   @Post("save-linked-folder")

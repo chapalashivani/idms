@@ -1,5 +1,5 @@
 import { Type } from "class-transformer";
-import { ArrayNotEmpty, IsArray, IsBoolean, IsEnum, IsInt, IsNotEmpty, IsObject, IsOptional, IsString, ValidateIf, ValidateNested } from "class-validator";
+import { ArrayNotEmpty, IsArray, IsBoolean, IsEnum, IsInt, IsNotEmpty, IsNotEmptyObject, IsObject, IsOptional, IsString, ValidateIf, ValidateNested } from "class-validator";
 import { EntityType } from "src/common/entities/entity-settings.entity";
 
   export class CreateFolderDto {
@@ -143,5 +143,11 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsOptional()
     isAnnotations:boolean
 
+  }
+
+  export class AdvanceSearchDto {
+
+    @IsNotEmptyObject()
+    filter:object
   }
   

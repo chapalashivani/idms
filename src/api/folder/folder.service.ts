@@ -17,7 +17,7 @@ import { FilterMapper } from 'src/utility/filter.mapper';
 import { randomUUID } from 'crypto';
 import { Account } from 'src/common/entities/account.entity';
 import { MailService } from "../mail/mail.service";
-import { Between, Equal, In, LessThan, Like, MoreThan, Not } from 'typeorm';
+import { Between, Equal, In, LessThan, Like, MoreThan, Not, Raw } from 'typeorm';
 import { startOfDay, endOfDay } from 'date-fns';
 import { Department } from 'src/common/entities/department.entity';
 import { FolderTypeDbService } from 'src/common/db-services/folder-type.db-service';
@@ -201,6 +201,10 @@ export class FolderService {
                 ? new EntitySettingsTable().bind({ id: entity?.id })
                 : null,
               claim_number: body?.claim_number,
+              folder_properties:{
+                folder_type: entity?.name,
+                folder_description:entity?.description
+              },
               parent: parent, // Parent entity
               is_root: parent === null, // Root folder if no parent
               sub_folder_count:
@@ -320,6 +324,10 @@ export class FolderService {
                 entity_setting: entity
                   ? new EntitySettingsTable().bind({ id: entity?.id })
                   : null,
+                folder_properties: {
+                  folder_type: entity?.name,
+                  folder_description: entity?.description
+                },
                 claim_number: body?.claim_number,
                 sub_claim_number: findParentFolder?.sub_claim_number,
                 parent: new Folder().bind({ id: findParentFolder?.id }),
@@ -336,6 +344,10 @@ export class FolderService {
                 entity_setting: findEntity
                   ? new EntitySettingsTable().bind({ id: findEntity?.id })
                   : null,
+                folder_properties: {
+                  document_type: findEntity?.name,
+                  document_description: findEntity?.description
+                },
                 claim_number: body?.claim_number,
                 sub_claim_number: body?.sub_claim_number,
                 parent: new Folder().bind({ id: savedFolder ? savedFolder?.id : existingClaimFolder?.id }),
@@ -543,6 +555,7 @@ export class FolderService {
       filter_input.search_by = "claim_number";
       filter_input.is_root = true
       filter_input.is_deleted = false
+      filter_input.folder_name = Not('temp');
 
       if (filter_input.start_date) {
         if (filter_input.start_date_type == 'one_or_more') {
@@ -1200,6 +1213,147 @@ export class FolderService {
       }
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, user?.language));
+    }
+  }
+
+  async advanceSearch(req, res) {
+    try {
+      const { query, body } = req;
+      const pagination = PaginationMapper(query);
+      const order = OrderMapper(query);
+      const filter_input = body?.filter ? { ...body.filter } : {};
+      filter_input.search_by = "claim_number";
+
+      filter_input.is_deleted = false
+
+      if(filter_input?.file) {
+        filter_input.is_root = true;
+        filter_input.folder_name = Not('temp');
+          //File Type
+        if (filter_input?.file.folder_type) {
+          filter_input.folder_type = {
+            id: filter_input?.file.folder_type
+          }
+        }
+
+        //File number
+        if (filter_input?.file.claim_number) {
+          filter_input.claim_number = filter_input?.file.claim_number
+        }
+
+        //File Name
+        if (filter_input?.file.folder_name) {
+          filter_input.folder_name = Like(`%${filter_input?.file.folder_name}%`);
+        }
+
+        if (filter_input?.file.start_date && filter_input?.file.end_date) {
+          filter_input.created_at = Between(startOfDay(new Date(filter_input?.file.start_date)), endOfDay(new Date(filter_input?.file.end_date)))
+        }
+
+        if (filter_input?.file.department) {
+          filter_input.department = {
+            id:filter_input?.file.department
+          }
+        }
+        delete filter_input?.file;
+      }
+      
+
+      //Folder Type
+      if (filter_input.file_type) {
+        filter_input.sub_folder = {
+          entity_type: EntityType?.FOLDER,
+          folder_properties: Raw(
+            alias => `JSON_EXTRACT(${alias}, '$.folder_type') = :folder_type`,
+            { folder_type: filter_input.file_type }
+          ),
+        }
+        delete filter_input.file_type;
+      }
+
+      //Folder description
+      if (filter_input.file_desc) {
+        filter_input.sub_folder = {
+          entity_type: EntityType?.FOLDER,
+          folder_properties: Raw(
+            alias => `JSON_EXTRACT(${alias}, '$.folder_description') = :folder_description`,
+            { folder_description: filter_input.file_desc }
+          ),
+        }
+        delete filter_input.file_desc;
+      }
+
+      //document Type
+      if (filter_input.doc_desc) {
+        filter_input.sub_folder = {
+          entity_type: EntityType?.DOCUMENT,
+          folder_properties: Raw(
+            alias => `JSON_EXTRACT(${alias}, '$.document_description') = :document_description`,
+            { document_description: filter_input.doc_desc }
+          ),
+        }
+        delete filter_input.doc_desc;
+      }
+
+      //document description
+      if (filter_input.doc_type) {
+        filter_input.sub_folder = {
+          entity_type: EntityType?.DOCUMENT,
+          folder_properties: Raw(
+            alias => `JSON_EXTRACT(${alias}, '$.document_type') = :document_type`,
+            { document_type: filter_input.doc_type }
+          ),
+        }
+        delete filter_input.doc_type;
+      }
+
+      if (filter_input.captured_date) {
+        filter_input.sub_folder = {
+          entity_type: EntityType?.DOCUMENT,
+          created_at: Between(startOfDay(new Date(filter_input.captured_date)), endOfDay(new Date(filter_input.captured_date)))
+        }
+        delete filter_input.captured_date;
+      }
+
+      if (filter_input.updated_at) {
+        filter_input.sub_folder = {
+          entity_type: EntityType?.DOCUMENT,
+          updated_at: Between(startOfDay(new Date(filter_input.updated_at)), endOfDay(new Date(filter_input.updated_at)))
+        }
+        delete filter_input.updated_at;
+      }
+
+      const filters = FilterMapper(filter_input, query);
+      const { skip, take } = pagination;
+      const searchFilter: any = {
+        where: filters,
+        skip,
+        take,
+        order,
+        relations: ["created_by", "folder_type", "department"],
+      };
+      let send_data;
+      if(filter_input?.file) {
+        let [data,total]  = await this.folderDbService.findAndCountTree(searchFilter,true);
+        send_data = { data: data, total, pagination };
+      } else {
+        let [data,total] = await this.folderDbService.findAndCountTree(searchFilter);
+        send_data = { data: data, total, pagination };
+      }
+      
+
+     
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Folder Structure" },
+            "en",
+            PaginationResponse(send_data)
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
 
