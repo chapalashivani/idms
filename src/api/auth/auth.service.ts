@@ -242,6 +242,34 @@ export class AuthService {
     }
   }
 
+  async reSendOtp(username: string, req, res): Promise<any> {
+    try {
+      const userData: Account = await this.accountDbService.findOne({ where: { user_name: username } });
+      if (userData) {
+        const generatedOTP = await this.generateOtp();
+        const env = this.configService.get<any>("node_env");
+        if (env != 'dev') {
+          this.mailService.sendOtp(userData ? userData : userData, generatedOTP.otp);
+        }
+        const payload = new Account().bind({
+          ...userData,
+          otp:generatedOTP.otp,
+          otp_expired_at: generatedOTP.expiresAt,
+        });
+        await this.accountDbService.save(payload);
+        return res
+          .status(200)
+          .send(
+            this.i18n.handleSuccess({ actions: "reSendOtpSend" }, "en", payload)
+          );
+      } else {
+        throw new CustomError({ code: 110014, source: "User" });
+      }
+    } catch (error) {
+      throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
+    }
+  }
+
   async getProfile(req,res) {
     try {
       const account = await this.accountDbService.findOne({
