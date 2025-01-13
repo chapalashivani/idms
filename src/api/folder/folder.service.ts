@@ -633,20 +633,23 @@ export class FolderService {
         throw new Error(`Invalid Folder are ${invalidFolderIds}`);
       }
 
-      const folderBind = new Folder().bind({
-        id: body?.parent_id,
-        linked_files: body?.folders.map((d) => {
-          return new Folder().bind({ id: d });
-        }),
-      })
-      const reverseFolderBind = await Promise.all(body?.folders.map(i => {
-        return new Folder().bind({
-          id: i,
-          linked_files: [new Folder().bind({ id: findFolder?.id })]
+      if(findFolders.length) {
+        const folderBind = new Folder().bind({
+          id: body?.parent_id,
+          linked_files: body?.folders.map((d) => {
+            return new Folder().bind({ id: d });
+          }),
         })
-      }))
-      // await this.folderDbService.save(reverseFolderBind)
-      const saveFolder = await this.folderDbService.saveMultiple([folderBind, ...reverseFolderBind])
+        const reverseFolderBind = await Promise.all(body?.folders.map(i => {
+          return new Folder().bind({
+            id: i,
+            linked_files: [new Folder().bind({ id: findFolder?.id })]
+          })
+        }))
+        // await this.folderDbService.save(reverseFolderBind)
+        await this.folderDbService.saveMultiple([folderBind, ...reverseFolderBind])
+      }
+     
       return res
         .status(200)
         .send(
