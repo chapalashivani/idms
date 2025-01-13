@@ -34,4 +34,10 @@ VALUES
 ('e012b152-cf0f-11ef-b49d-f077c31df141', 'edit_general_settings', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'Edit General Settings'),
 ('e012b1a4-cf0f-11ef-b49d-f077c31df141', 'view_advanced_settings', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'View Advanced Settings'),
 ('e012b1f2-cf0f-11ef-b49d-f077c31df141', 'edit_advanced_settings', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'Edit Advanced Settings'),
+('e012a724-cf12-11ef-b49d-f077c31df141', 'no_fault_department', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'No Fault'),
+('e012a724-cf13-11ef-b49d-f077c31df141', 'body_injury_department', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'Bodily Injury'),
+('e012a724-cf14-11ef-b49d-f077c31df141', 'property_damage_department', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'Property Damage'),
+('e012a724-cf15-11ef-b49d-f077c31df141', 'legal_department', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'Legal'),
+('e012a724-cf16-11ef-b49d-f077c31df141', 'subrogation_department', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'Subrogation'),
+('e012a724-cf17-11ef-b49d-f077c31df141', 'customer_support_department', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'Customer support'),
 ('e012b061-cf0f-11ef-b49d-f077c31df141', 'add_note', '2025-01-10 10:30:56.254999', '2025-01-10 10:30:56.254999', NULL, 0, NULL, NULL, 'Add Note');
