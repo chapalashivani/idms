@@ -463,7 +463,9 @@ export class FolderService {
           "created_by",
           "entity_setting",
           "entity_setting.folder_properties",
-          "linked_files"
+          "linked_files",
+          "linked_files.folder_type",
+          "linked_files.department",
         ],
         depth: 2,
       });
