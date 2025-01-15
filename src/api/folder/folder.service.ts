@@ -22,7 +22,10 @@ import { startOfDay, endOfDay } from 'date-fns';
 import { Department } from 'src/common/entities/department.entity';
 import { FolderTypeDbService } from 'src/common/db-services/folder-type.db-service';
 import { FolderResponseDto } from './types/folderResponse.type';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { AuditType } from 'src/common/entities/audit.entity';
 const archiver = require('archiver');
+
 
 @Injectable()
 export class FolderService {
@@ -35,7 +38,8 @@ export class FolderService {
     private readonly entitySettingsTableDbService: EntitySettingsTableDbService,
     private readonly i18n: I18nIdmsService,
     private mailService: MailService,
-    private folderTypeDbService: FolderTypeDbService
+    private folderTypeDbService: FolderTypeDbService,
+    private eventEmitter: EventEmitter2,
   ) {
     this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");
   }
@@ -227,6 +231,14 @@ export class FolderService {
           await createRecursive(folderStructure, root_path, rootFolder);
         }
 
+        const action = 'Claim folder created'
+        this.eventEmitter.emit('event.data.audit', {
+          action: action,
+          created_by: created_by,
+          audit_type: AuditType.FOLDER,
+          folder: rootFolder?.id ? rootFolder?.id : existingClaimFolder?.id,
+        });
+
         return res
           .status(200)
           .send(
@@ -362,6 +374,13 @@ export class FolderService {
             });
             await this.folderDbService.save(updateParentCount);
           }
+          const action = 'File uploaded in the claim folder'
+          this.eventEmitter.emit('event.data.audit', {
+            action: action,
+            created_by: created_by,
+            audit_type: existingClaimFolder.entity_type,
+            folder: existingClaimFolder.id,
+          });
           return res
             .status(200)
             .send(
@@ -373,6 +392,13 @@ export class FolderService {
             );
         } else {
           let data = await this.uploadFileTemp(req, body)
+          const action = 'File uploaded in the temp folder'
+          this.eventEmitter.emit('event.data.audit', {
+            action: action,
+            created_by: created_by,
+            audit_type: AuditType.DOCUMENT,
+            folder: data.id,
+          });
           return res
             .status(200)
             .send(
@@ -385,6 +411,13 @@ export class FolderService {
         }
       } else {
         let data = await this.uploadFileTemp(req, body)
+        const action = 'File uploaded in the temp folder'
+        this.eventEmitter.emit('event.data.audit', {
+          action: action,
+          created_by: created_by,
+          audit_type: AuditType.DOCUMENT,
+          folder: data.id,
+        });
         return res
           .status(200)
           .send(
@@ -647,6 +680,14 @@ export class FolderService {
       }))
       // await this.folderDbService.save(reverseFolderBind)
       const saveFolder = await this.folderDbService.saveMultiple([folderBind, ...reverseFolderBind])
+      const action = 'Linked files added'
+      this.eventEmitter.emit('event.data.audit', {
+        action: action,
+        created_by: user,
+        audit_type: findFolder.entity_type,
+        folder: findFolder.id,
+      });
+
       return res
         .status(200)
         .send(
@@ -714,6 +755,14 @@ export class FolderService {
         updateFolderPaths(folderRecord?.sub_folder, regex, body);
       }
 
+      const action = 'Folder renamed'
+      this.eventEmitter.emit('event.data.audit', {
+        action: action,
+        created_by: req?.user?.id,
+        audit_type: folderRenamed.entity_type,
+        folder: req?.params.id,
+      });
+
       return res
         .status(200)
         .send(
@@ -746,6 +795,13 @@ export class FolderService {
       })
 
       await this.folderDbService.save(folderBind);
+      const action = 'Folder Properties updated'
+      this.eventEmitter.emit('event.data.audit', {
+        action: action,
+        created_by: user,
+        audit_type: folder.entity_type,
+        folder: folder.id,
+      });
       return res
         .status(200)
         .send(
@@ -828,7 +884,13 @@ export class FolderService {
         await this.folderDbService.save(parentFolderBind);
       }
 
-
+      const action = 'Folder created'
+      this.eventEmitter.emit('event.data.audit', {
+        action: action,
+        created_by: req?.user?.id,
+        audit_type: savedFolder.entity_type,
+        folder: req?.params.id,
+      });
       return res
         .status(200)
         .send(
@@ -958,6 +1020,16 @@ export class FolderService {
         await this.folderDbService.save(parentBind)
       }
 
+      for(const folder of findFolders) {
+        const action = 'Folder moved'
+        this.eventEmitter.emit('event.data.audit', {
+          action: action,
+          created_by: created_by,
+          audit_type: folder.entity_type,
+          folder: folder.id,
+        });
+      }
+
       return res
         .status(200)
         .send(
@@ -1061,6 +1133,16 @@ export class FolderService {
         await this.folderDbService.save(parentBind)
       }
 
+      for(const folder of findFolders) {
+        const action = 'Folder Copy'
+        this.eventEmitter.emit('event.data.audit', {
+          action: action,
+          created_by: created_by,
+          audit_type: folder.entity_type,
+          folder: folder.id,
+        });
+      }
+
       return res
         .status(200)
         .send(
@@ -1087,6 +1169,13 @@ export class FolderService {
 
       const folderOrDocument = folderRecord.entity_type === "folder" ? "Folder" : "Document";
       const sharedfolder = await this.mailService.shareFolder(req?.user.account_name, email, message, link, folderOrDocument)
+      const action = 'Folder shared'
+      this.eventEmitter.emit('event.data.audit', {
+        action: action,
+        created_by: req?.user?.id,
+        audit_type: folderRecord.entity_type,
+        folder: req?.params.id,
+      });
       return res
         .status(200)
         .send(
@@ -1157,6 +1246,16 @@ export class FolderService {
         }
       }
 
+      for(const folder of folders) {
+        const action = 'Folder downloaded'
+        this.eventEmitter.emit('event.data.audit', {
+          action: action,
+          created_by: user,
+          audit_type: folder.entity_type,
+          folder: folder,
+        });
+      }
+
       archive.on("error", (e) => {
         return res.status(400).send(this.i18n.handleError(e?.message, "en"));
       });
@@ -1202,6 +1301,13 @@ export class FolderService {
         const filePath = path.join(this.basePath, file.folder_path);
         const pdfBytes = fs.readFileSync(filePath); // Read the file content
 
+        const action = 'Folder Downloaded'
+        this.eventEmitter.emit('event.data.audit', {
+          action: action,
+          created_by: user,
+          audit_type: file.entity_type,
+          folder: file.id,
+        });
         res.setHeader("Content-Type", "application/pdf");
         res.setHeader(
           "Content-Disposition",

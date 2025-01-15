@@ -21,6 +21,8 @@ import { ROLES } from "src/utility/constants.utils";
 import { Role } from "src/common/entities/role.entity";
 import { randomBytes } from "crypto";
 import { toHexString } from "pdf-lib";
+import { AuditType } from "src/common/entities/audit.entity";
+import { EventEmitter2 } from "@nestjs/event-emitter";
 
 @Injectable()
 export class AuthService {
@@ -30,7 +32,8 @@ export class AuthService {
     private mailService: MailService,
     private readonly i18n: I18nIdmsService,
     private readonly jwtService: JwtService,
-    private readonly configService: ConfigService
+    private readonly configService: ConfigService,
+    private eventEmitter: EventEmitter2
   ) {}
 
   async sendOtp(
@@ -174,6 +177,12 @@ export class AuthService {
         role: account.role.role_name,
       };
       const token = await this.generateToken(payload);
+      const action = `${account.account_name} is signed in`
+      this.eventEmitter.emit('event.data.audit', {
+        action: action,
+        created_by: account.id,
+        audit_type: AuditType.LOGIN
+      });
       return res
       .status(200)
       .send(
