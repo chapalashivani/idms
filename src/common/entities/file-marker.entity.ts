@@ -34,6 +34,9 @@ export class FileMarks {
   @Column({ type: "boolean", default: true })
   is_active: boolean;
 
+  @Column({ type: "boolean", default: false })
+  is_deleted: boolean;
+
   
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
@@ -43,6 +46,7 @@ export class FileMarks {
     if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;
     if (obj.deleted_by !== undefined) this.deleted_by = obj.deleted_by;
     if (obj.is_active !== undefined) this.is_active = obj.deleted_by;
+    if (obj.is_deleted!==undefined) this.is_deleted=obj.is_deleted
    
     return this;
   }

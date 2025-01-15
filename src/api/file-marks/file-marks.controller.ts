@@ -37,7 +37,7 @@ import {
     return this.fileMarksService.createFileMark(req,res);
   }
 
-  @Get()
+  @Post('/list')
   async listFileMarks(
     @Req() req:Request,
     @Res() res:Response,

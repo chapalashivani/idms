@@ -29,7 +29,7 @@ import { OrderMapper } from "src/utility/search/order.mapper";
       try {
         const {marker_label,marker_color}=req.body
   
-        let fileMarksBind = await new FileMarks().bind({
+        let fileMarksBind =  new FileMarks().bind({
           marker_label:marker_label,
           marker_color: marker_color,
           created_by:req?.user.id
@@ -77,7 +77,7 @@ import { OrderMapper } from "src/utility/search/order.mapper";
 
     async editFileMark(req,res,body){
       try{
-        const fileMark=await this.FileMarksDbService.findOne({where:{id:req?.param.id}})
+        const fileMark=await this.FileMarksDbService.findOne({where:{id:req?.param.id, is_active:true,is_deleted:false}})
 
         if(!fileMark){
           throw new CustomError({ code: 11002, source: "File Mark" });
@@ -105,7 +105,7 @@ import { OrderMapper } from "src/utility/search/order.mapper";
 
     async deleteFileMark(req,res){
       try{
-        const existingFileMark = await this.FileMarksDbService.findOne({ where: {id:req?.params?.id} });
+        const existingFileMark = await this.FileMarksDbService.findOne({ where: {id:req?.params?.id,is_active:true,is_deleted:false} });
       
         if (!existingFileMark) {
           throw new CustomError({ code: 11002, source: "File Mark" });
