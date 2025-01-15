@@ -475,7 +475,8 @@ export class FolderService {
           "entity_setting.folder_properties",
           "linked_files",
           "linked_files.folder_type",
-          "linked_files.department"
+          "linked_files.department",
+          "marked_page"
         ],
         depth: 2,
       });
