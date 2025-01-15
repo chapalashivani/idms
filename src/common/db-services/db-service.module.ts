@@ -25,6 +25,8 @@ import { GroupDbService } from "./group.db-service";
 import { Groups } from "../entities/group.entity";
 import { FolderType } from "../entities/folder-type.entity";
 import { FolderTypeDbService } from "./folder-type.db-service";
+import { MarkedFiles } from "../entities/marked-files.entity";
+import { MarkedFileDbService } from "./marked-files.db-service";
 import { FileMarksDbService } from "./file-marks.db-service";
 import { FileMarks } from "../entities/file-marker.entity";
 @Module({
@@ -42,6 +44,7 @@ import { FileMarks } from "../entities/file-marker.entity";
           FolderNotes,
           Groups,
           FolderType,
+          MarkedFiles,
           FileMarks
         ])],
     providers: [
@@ -58,6 +61,7 @@ import { FileMarks } from "../entities/file-marker.entity";
         FolderNotesTableDbService,
         GroupDbService,
         FolderTypeDbService,
+        MarkedFileDbService,
         FileMarksDbService
     ],
     exports: [
@@ -74,6 +78,7 @@ import { FileMarks } from "../entities/file-marker.entity";
         FolderNotesTableDbService,
         GroupDbService,
         FolderTypeDbService,
+        MarkedFileDbService,
         FileMarksDbService
     ],
 })

@@ -1,6 +1,5 @@
 import { Account } from 'src/common/entities/account.entity';
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, CreateDateColumn, UpdateDateColumn, JoinColumn, OneToMany, ManyToMany, JoinTable } from 'typeorm';
-
 @Entity('tbl_marker_master')
 export class FileMarks {
   @PrimaryGeneratedColumn("uuid")
