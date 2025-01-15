@@ -475,8 +475,7 @@ export class FolderService {
           "entity_setting.folder_properties",
           "linked_files",
           "linked_files.folder_type",
-          "linked_files.department",
-          "marked_page"
+          "linked_files.department"
         ],
         depth: 2,
       });
@@ -1426,9 +1425,8 @@ export class FolderService {
 
   async getMarkedPages(req, res): Promise<any> {
     try {
-      const { body } = req;
       const existingClaimFolder = await this.folderDbService.findOne({
-        where: { id: req?.param?.id },
+        where: { id: req?.params?.id },
       });
 
       if (!existingClaimFolder) {
@@ -1438,7 +1436,7 @@ export class FolderService {
       const findMarkedPage = await this.markedPageDbService.find({
         where: {
           folder: {
-            claim_number:body?.claim_number
+            claim_number:existingClaimFolder?.claim_number
           },
           is_marked:true,
           is_active: true,
