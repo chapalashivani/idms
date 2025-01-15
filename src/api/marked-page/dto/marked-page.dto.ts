@@ -1,7 +1,7 @@
 import { IsNotEmpty, IsNumber, IsString } from "class-validator";
 
 
-export class MarkedFileCreateDTO {
+export class MarkedPageCreateDTO {
     @IsNotEmpty()
     @IsNumber()
     page_number: number;
@@ -15,9 +15,16 @@ export class MarkedFileCreateDTO {
     folder: string;
 }
 
-export class MarkedFileDTO {
+export class MarkedPageDTO {
     
     @IsNotEmpty()
     @IsString()
     folder: string;
+}
+
+export class UpdateMarkedPageDTO {
+
+    @IsNotEmpty()
+    @IsString()
+    page_mark:string;
 }

@@ -9,10 +9,10 @@ import {
   JoinColumn,
 } from "typeorm";
 import { Folder } from "./folder.entity";
-import { FileMarks } from "./file-marker.entity";
+import { PageMarker } from "./page-marker.entity";
 
-@Entity("tbl_marked_files")
-export class MarkedFiles {
+@Entity("tbl_marked_page")
+export class MarkedPage {
     @PrimaryGeneratedColumn("uuid")
     id: string;
 
@@ -25,8 +25,8 @@ export class MarkedFiles {
     @Column('longblob')
     page_buffer: Buffer;
 
-    @ManyToOne(() => FileMarks, { onDelete: 'SET NULL' })
-    file_mark: FileMarks;
+    @ManyToOne(() => PageMarker, { onDelete: 'SET NULL' })
+    page_mark: PageMarker;
 
     @Column({ type: 'boolean', default: false })
     is_marked: boolean;
@@ -64,7 +64,7 @@ export class MarkedFiles {
         if (obj.page_number !== undefined) this.page_number = obj.page_number;
         if (obj.page_name !== undefined) this.page_name = obj.page_name;
         if (obj.page_buffer !== undefined) this.page_buffer = obj.page_buffer;
-        if (obj.file_mark !== undefined) this.file_mark = obj.file_mark;
+        if (obj.page_mark !== undefined) this.page_mark = obj.page_mark;
         if (obj.is_marked !== undefined) this.is_marked = obj.is_marked;
         if (obj.folder !== undefined) this.folder = obj.folder;
         if (obj.created_by !== undefined) this.created_by = obj.created_by;

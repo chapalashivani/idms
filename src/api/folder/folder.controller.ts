@@ -25,6 +25,7 @@ import {
   shareFolderDtO,
   saveLinkedFolderDto,
   AdvanceSearchDto,
+  AddFileMarkerDto
 } from "./dto/folder.dto";
 import { UpdateFolderPropertiesDTO } from "./dto/folder.dto";
 import { ConfigService } from "@nestjs/config";
@@ -53,6 +54,14 @@ export class FolderController {
     @Body() body: FindFieldDto
   ): Promise<any> {
     return this.folderService.findFieldNames(req, res);
+  }
+
+  @Get("marked-page/:id")
+  async findMarkedPage(
+    @Req() req: Request,
+    @Res() res: Response
+  ): Promise<any> {
+    return this.folderService.getMarkedPages(req, res);
   }
 
   @Post("upload-file")
@@ -202,6 +211,15 @@ export class FolderController {
     return this.folderService.shareFolder(req, res)
   }
 
+  @Post('/add-file-mark/:id')
+  @UseGuards(AuthGuard)
+  async addFileMark(
+    @Req() req:Request,
+    @Res() res:Response,
+    @Body() body:AddFileMarkerDto
+  ):Promise<any>{
+    return this.folderService.addFileMarkerToFolder(req,res);
+  }
 }
 
 
