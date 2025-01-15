@@ -27,6 +27,8 @@ import { FolderType } from "../entities/folder-type.entity";
 import { FolderTypeDbService } from "./folder-type.db-service";
 import { AuditDbService } from "./audit.db-service";
 import { Audit } from "../entities/audit.entity";
+import { FileMarksDbService } from "./file-marks.db-service";
+import { FileMarks } from "../entities/file-marker.entity";
 @Module({
     imports: [
         TypeOrmModule.forFeature([
@@ -42,7 +44,8 @@ import { Audit } from "../entities/audit.entity";
           FolderNotes,
           Groups,
           FolderType,
-          Audit
+          Audit,
+          FileMarks
         ])],
     providers: [
         I18nIdmsService,
@@ -58,7 +61,8 @@ import { Audit } from "../entities/audit.entity";
         FolderNotesTableDbService,
         GroupDbService,
         FolderTypeDbService,
-        AuditDbService
+        AuditDbService,
+        FileMarksDbService
     ],
     exports: [
         I18nIdmsService,
@@ -74,7 +78,8 @@ import { Audit } from "../entities/audit.entity";
         FolderNotesTableDbService,
         GroupDbService,
         FolderTypeDbService,
-        AuditDbService
+        AuditDbService,
+        FileMarksDbService
     ],
 })
 export class DbServicesModule { }

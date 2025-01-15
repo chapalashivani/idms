@@ -496,7 +496,9 @@ export class FolderService {
           "created_by",
           "entity_setting",
           "entity_setting.folder_properties",
-          "linked_files"
+          "linked_files",
+          "linked_files.folder_type",
+          "linked_files.department",
         ],
         depth: 2,
       });
@@ -536,6 +538,11 @@ export class FolderService {
         filter_input.folder_name = Not('temp');
         delete filter_input?.is_temp;
       }
+
+      if(filter_input.folder_ids) {
+        filter_input.id = In(filter_input.folder_ids);
+        delete filter_input.folder_ids;
+      }
       filter_input.is_root = true
       filter_input.is_manual = false
       filter_input.is_deleted = false
@@ -552,7 +559,7 @@ export class FolderService {
         let tempFolder;
         let send_data;
    
-      if (!query?.search && query?.search != "temp") {
+      if (!query?.search && query?.search != "temp" && !filter_input.id) {
           tempFolder = await this.folderDbService.findOne({
             where: { folder_name: "temp",is_root:1,is_manual:false },
             relations:["folder_type", "department","sub_folder"],

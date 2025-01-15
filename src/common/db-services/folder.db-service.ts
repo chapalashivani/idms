@@ -44,7 +44,7 @@ export class FolderDbService {
 
     async find(query: FindManyOptions<Folder>): Promise<any> {
         try {
-            await this.FolderRepository.find(query);
+            return await this.FolderRepository.find(query);
         } catch (err) {
             throw new CustomError({code:11004,error:err?.message})
         }

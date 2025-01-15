@@ -19,6 +19,7 @@ import { FolderTypeModule } from "./folder-type/folder-type.module";
 import { GroupsModule } from "./groups/groups.module";
 import { UploadsModule } from "./uploads/uploads.module";
 import { AuditModule } from "./audit/audit.module";
+import { FileMarksModule } from "./file-marks/file-marks.module";
 
 @Module({
   imports: [
@@ -43,6 +44,7 @@ import { AuditModule } from "./audit/audit.module";
     MongodbDataModule,
     UploadsModule,
     AuditModule,
+    FileMarksModule
   ],
   providers: [],
 })

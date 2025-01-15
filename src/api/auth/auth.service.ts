@@ -9,7 +9,7 @@ import { Request,Response } from 'express';
 import * as ldap from "ldapjs";
 import { promisify } from "util";
 import { Account } from "src/common/entities/account.entity";
-import { Repository } from "typeorm";
+import { In, Repository } from "typeorm";
 import { MailService } from "../mail/mail.service";
 import { CustomError, I18nIdmsService } from "../i18n/i18nIdms.service";
 import { JwtService } from "@nestjs/jwt";
@@ -23,7 +23,7 @@ import { randomBytes } from "crypto";
 import { toHexString } from "pdf-lib";
 import { AuditType } from "src/common/entities/audit.entity";
 import { EventEmitter2 } from "@nestjs/event-emitter";
-
+import { GroupDbService } from "src/common/db-services/group.db-service";
 @Injectable()
 export class AuthService {
   constructor(
@@ -33,7 +33,9 @@ export class AuthService {
     private readonly i18n: I18nIdmsService,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
-    private eventEmitter: EventEmitter2
+    private eventEmitter: EventEmitter2,
+    private readonly groupDbService: GroupDbService,
+    private readonly configService: ConfigService
   ) {}
 
   async sendOtp(
@@ -251,19 +253,60 @@ export class AuthService {
     }
   }
 
+  async reSendOtp(username: string, req, res): Promise<any> {
+    try {
+      const userData: Account = await this.accountDbService.findOne({ where: { user_name: username } });
+      if (userData) {
+        const generatedOTP = await this.generateOtp();
+        const env = this.configService.get<any>("node_env");
+        if (env != 'dev') {
+          this.mailService.sendOtp(userData ? userData : userData, generatedOTP.otp);
+        }
+        const payload = new Account().bind({
+          ...userData,
+          otp:generatedOTP.otp,
+          otp_expired_at: generatedOTP.expiresAt,
+        });
+        await this.accountDbService.save(payload);
+        return res
+          .status(200)
+          .send(
+            this.i18n.handleSuccess({ actions: "reSendOtpSend" }, "en", payload)
+          );
+      } else {
+        throw new CustomError({ code: 110014, source: "User" });
+      }
+    } catch (error) {
+      throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
+    }
+  }
+
   async getProfile(req,res) {
     try {
       const account = await this.accountDbService.findOne({
         where: { email: req?.user?.email},
-        relations: ["role","role.permissions"],
       });
+      const groups_list = await this.groupDbService.find({
+        where: {
+          users: { id: account?.id },
+        },
+      });
+      const group_ids = groups_list.map(group => group.id);
+      const roles_list = await this.roleDbService.find({
+        where: {
+          groups: { id:In(group_ids)},
+        },
+        relations: ["permissions"]
+      });
+
       if (!account.is_active) {
        throw new CustomError({code:11008})
       }
+      const final_data = {...account,roles_list,groups_list}
       return res
       .status(200)
       .send(
-        this.i18n.handleSuccess({actions:"LoggedIn"}, "en",account)
+        this.i18n.handleSuccess({actions:"LoggedIn"}, "en",final_data)
       );
     } catch (error) {
       throw new HttpException(error.message, HttpStatus.BAD_REQUEST);

@@ -31,6 +31,7 @@
     "deleted" : "{source} Deleted Successfully",
     "paste":"{source} pasted successfully",
     "otpSend": "OTP sent successfully",
+    "reSendOtpSend": "Resend OTP sent successfully",
     "otpVerified": "OTP verified successfully",
     "passwordUpdate": "Password updated successfully",
     "LoggedIn": "User logged in successfully",

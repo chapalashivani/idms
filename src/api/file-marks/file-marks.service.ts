@@ -1,0 +1,173 @@
+import {
+    HttpException,
+    HttpStatus,
+    Injectable,
+    NotFoundException,
+  } from "@nestjs/common";
+  import { InjectRepository } from "@nestjs/typeorm";
+  import { Repository } from "typeorm";
+import { CustomError, I18nIdmsService } from "../i18n/i18nIdms.service";
+import { FileMarksDbService } from "src/common/db-services/file-marks.db-service";
+import { FileMarks } from "src/common/entities/file-marker.entity";
+import { log } from "console";
+import { PaginationMapper } from "src/utility/search/pagination.mapper";
+import { SearchInputDto } from "src/utility/search/search.input.dto";
+import { PaginationResponse } from "src/utility/search/pagination.response";
+import { plainToInstance } from "class-transformer";
+import { FileMarkerListResponseDto } from "./types/file-marks.type";
+import { OrderMapper } from "src/utility/search/order.mapper";
+import { FilterMapper } from "src/utility/filter.mapper";
+
+  @Injectable()
+  export class FileMarksService {
+
+    constructor(
+      private readonly FileMarksDbService: FileMarksDbService,
+      private readonly i18n: I18nIdmsService
+    ) {}
+
+    async createFileMark(req,res) {
+      try {
+        const {marker_label,marker_color}=req.body
+  
+        let fileMarksBind =  new FileMarks().bind({
+          marker_label:marker_label,
+          marker_color: marker_color,
+          created_by:req?.user.id
+        });
+        const fileMarks = await this.FileMarksDbService.save(fileMarksBind);
+        return res
+          .status(200)
+          .send(
+            this.i18n.handleSuccess({actions:"create",source:'File Marks'}, "en", {
+              id: fileMarksBind?.id,
+            })
+          );
+      } catch (e) {
+        return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+      }
+    }
+
+    async listFileMarks(req,res,param: SearchInputDto, body): Promise<any>{
+      try{
+        const pagination = PaginationMapper(param);
+        const { skip, take } = pagination;
+        const filter_input = body?.filter ? { ...body.filter } : {};
+        filter_input.search_by = "marker_label";
+        const filters = FilterMapper(filter_input, param);
+        const order = OrderMapper(param);
+        const searchFilter: any = {
+          where:filters,
+          skip,
+          take,
+          order,
+          relations: ["created_by"],
+        };
+       const [data,total]=await this.FileMarksDbService.findAndCount(searchFilter);
+       const transformedData =  plainToInstance(FileMarkerListResponseDto, data, {   excludeExtraneousValues: true})
+       const send_data = { data: transformedData, total, pagination };
+    
+       return res
+          .status(200)
+          .send(
+            this.i18n.handleSuccess({actions:"retrived",source:'File Marks'}, "en", 
+              PaginationResponse(send_data)
+            )
+          );
+      }
+      catch(e){
+        return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+      }
+    }
+
+
+   
+    async editFileMark(req,res,body){
+      try{
+        const fileMark=await this.FileMarksDbService.findOne({where:{id:req?.param.id, is_active:true,is_deleted:false}})
+
+        if(!fileMark){
+          throw new CustomError({ code: 11002, source: "File Mark" });
+        }
+
+        let fileMarksBind = new FileMarks().bind({
+          ...body,
+          id:req?.params.id,
+          updated_by: req?.user?.id
+        });
+        const updateFileMarks = await this.FileMarksDbService.save(fileMarksBind);
+
+        return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess({actions:"update",source:'File Mark'}, "en", {
+            id: updateFileMarks?.id,
+          })
+        );
+      }
+      catch(e){
+        return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+      }
+    }
+
+    async deleteFileMark(req,res){
+      try{
+        const existingFileMark = await this.FileMarksDbService.findOne({ where: {id:req?.params?.id,is_active:true,is_deleted:false} });
+      
+        if (!existingFileMark) {
+          throw new CustomError({ code: 11002, source: "File Mark" });
+        }
+
+        let fileMarksBind =  new FileMarks().bind({
+          id:req?.params.id,
+          is_active:false,
+          is_deleted:true,
+          deleted_by: req?.user?.id,
+          deleted_at: new Date()
+        });
+        
+      await this.FileMarksDbService.save(fileMarksBind)
+      
+        return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess({actions:"deleted",source:'File Mark'}, "en", {
+            id: existingFileMark?.id,
+          })
+        );
+      }
+      catch(e){
+        return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+      }
+    }
+
+    async getFileMark(req,res){
+      try{
+       const fileMark=await this.FileMarksDbService.findOne({ where: {id:req?.params?.id,is_active:true,is_deleted:false} })
+       if(!fileMark){
+        throw new CustomError({ code: 11002, source: "File Mark" });
+       }
+        return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess({actions:"retrived",source:'File Mark'}, "en", {
+            fileMark,
+          })
+        );
+      }
+      catch(e){
+        return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+      }
+    }
+
+  
+ 
+  
+ 
+  
+    
+  
+ 
+  
+   
+  }
