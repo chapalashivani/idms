@@ -14,6 +14,9 @@ export class FolderStructureListResponseDTO {
   id: string;
 
   @Expose()
+  folder_name: string;
+
+  @Expose()
   version: string;
 
   @Expose()

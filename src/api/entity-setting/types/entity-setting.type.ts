@@ -7,6 +7,7 @@ import {
 } from "class-transformer";
 import { AccountResponseDto } from "src/api/account/types/accountResponse.type";
 import { FolderPropertiesListResponseDto } from "src/api/folder-properties/types/folder-properties.type";
+import { FolderStructureListResponseDTO } from "src/api/folder-structure/types/folder-structure.types";
 
 @Exclude()
 export class EntitySettingListResponseDto {
@@ -24,7 +25,8 @@ export class EntitySettingListResponseDto {
   folder_properties: FolderPropertiesListResponseDto;
 
   @Expose()
-  structure: any;
+  @Type(() => FolderStructureListResponseDTO)
+  structure: FolderStructureListResponseDTO;
 
 
   @Expose()

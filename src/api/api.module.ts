@@ -18,6 +18,8 @@ import { FolderNotesModule } from "./folder-notes/folder-notes.module";
 import { FolderTypeModule } from "./folder-type/folder-type.module";
 import { GroupsModule } from './groups/groups.module';
 import { UploadsModule } from "./uploads/uploads.module";
+import { FileMarksModule } from "./file-marks/file-marks.module";
+import { MarkedFileModule } from "./marked-file/marked-file.module";
 
 @Module({
   imports: [
@@ -39,8 +41,12 @@ import { UploadsModule } from "./uploads/uploads.module";
     FolderTypeModule,
     GroupsModule,
     FolderTypeModule,
+    UploadsModule,
     MongodbDataModule,
-    UploadsModule
+    UploadsModule,
+    FileMarksModule,
+    UploadsModule,
+    MarkedFileModule
   ],
   providers: [],
 })
