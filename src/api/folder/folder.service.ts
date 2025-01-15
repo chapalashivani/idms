@@ -1368,6 +1368,32 @@ export class FolderService {
     }
   }
 
+  async chronologicalOrder(req, res): Promise<any> {
+    try {
+      const rootFolder = await this.folderDbService.findOne({
+        where: { id: req?.params.id, is_active: true, is_root: true },
+        relations: ["sub_folder", "sub_folder.sub_folder", "created_by"],
+      });
+
+      let files
+      if (rootFolder.claim_number) {
+        files = await this.folderDbService.find({where: {claim_number: rootFolder.claim_number, entity_type: EntityType.DOCUMENT}, order: { created_at: 'DESC' }})
+      } else {
+        files = await this.folderDbService.find({where: {claim_number: null, entity_type: EntityType.DOCUMENT}, order: { created_at: 'DESC' }})
+      }
+  
+      return res.status(200).send(
+        this.i18n.handleSuccess(
+          { actions: "retrived", source: "Folder" },
+          "en",
+          files
+        )
+      );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
 }
 
 
