@@ -22,6 +22,7 @@ import { startOfDay, endOfDay } from 'date-fns';
 import { Department } from 'src/common/entities/department.entity';
 import { FolderTypeDbService } from 'src/common/db-services/folder-type.db-service';
 import { FolderResponseDto } from './types/folderResponse.type';
+import { MarkedFileService } from '../marked-file/marked-file.service';
 const archiver = require('archiver');
 
 @Injectable()
@@ -35,7 +36,8 @@ export class FolderService {
     private readonly entitySettingsTableDbService: EntitySettingsTableDbService,
     private readonly i18n: I18nIdmsService,
     private mailService: MailService,
-    private folderTypeDbService: FolderTypeDbService
+    private folderTypeDbService: FolderTypeDbService,
+    private readonly markedFileService: MarkedFileService,
   ) {
     this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");
   }
@@ -337,7 +339,7 @@ export class FolderService {
             }
             if (obj?.folder_name == findEntity?.structure?.folder_name) {
               await fs.writeFileSync(`${addBasePath}/${req?.file?.originalname}`, Buffer.from(req?.file?.buffer));
-              const createDocument = new Folder().bind({
+              const createDocumentBind = new Folder().bind({
                 folder_name: req?.file?.originalname,
                 entity_type: EntityType?.DOCUMENT,
                 folder_path: `${temp}/${req?.file?.originalname}`,
@@ -353,7 +355,8 @@ export class FolderService {
                 parent: new Folder().bind({ id: savedFolder ? savedFolder?.id : existingClaimFolder?.id }),
                 created_by: created_by,
               });
-              await this.folderDbService.save(createDocument);
+              let createDocument = await this.folderDbService.save(createDocumentBind);
+              await this.markedFileService.uploadFileToSplit(req?.file,createDocument?.id)
             }
             const updateParentCount = new Folder().bind({
               id: savedFolder ? savedFolder?.id : existingClaimFolder?.id,
@@ -465,7 +468,7 @@ export class FolderService {
           "entity_setting.folder_properties",
           "linked_files",
           "linked_files.folder_type",
-          "linked_files.department",
+          "linked_files.department"
         ],
         depth: 2,
       });
@@ -601,7 +604,7 @@ export class FolderService {
         skip,
         take,
         order,
-        relations: ["created_by", "sub_folder.sub_folder", "linked_files.sub_folder.sub_folder", "folder_type", "department"],
+        relations: ["created_by", "sub_folder.sub_folder", "linked_files.sub_folder.sub_folder","linked_files.linked_files","folder_type", "department"],
       };
       const [data, total] = await this.folderDbService.findAndCount(searchFilter);
 

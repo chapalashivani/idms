@@ -17,13 +17,19 @@ export class MarkedFiles {
     id: string;
 
     @Column()
-    page_number: string;
+    page_number: Number;
 
     @Column()
-    page_buffer: string;
+    page_name: string;
+
+    @Column('longblob')
+    page_buffer: Buffer;
 
     @ManyToOne(() => FileMarks, { onDelete: 'SET NULL' })
     file_mark: FileMarks;
+
+    @Column({ type: 'boolean', default: false })
+    is_marked: boolean;
 
     @ManyToOne(() => Folder, { onDelete: 'SET NULL' })
     folder: Folder;
@@ -56,8 +62,10 @@ export class MarkedFiles {
     public bind(obj) {
         if (obj.id !== undefined) this.id = obj.id;
         if (obj.page_number !== undefined) this.page_number = obj.page_number;
+        if (obj.page_name !== undefined) this.page_name = obj.page_name;
         if (obj.page_buffer !== undefined) this.page_buffer = obj.page_buffer;
         if (obj.file_mark !== undefined) this.file_mark = obj.file_mark;
+        if (obj.is_marked !== undefined) this.is_marked = obj.is_marked;
         if (obj.folder !== undefined) this.folder = obj.folder;
         if (obj.created_by !== undefined) this.created_by = obj.created_by;
         if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;
@@ -67,6 +75,7 @@ export class MarkedFiles {
         if (obj.is_active !== undefined) this.is_active = obj.is_active;
         if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
         if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
+      return this;
     }
   
 }
