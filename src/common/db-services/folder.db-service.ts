@@ -4,6 +4,7 @@ import { FindManyOptions, FindOneOptions, Repository } from "typeorm";
 import { CustomError, I18nIdmsService } from "src/api/i18n/i18nIdms.service";
 import { Folder } from "../entities/folder.entity";
 import { TreeRepository } from 'typeorm';
+import { EntityType } from "../entities/entity-settings.entity";
 @Injectable()
 export class FolderDbService {
     constructor(
@@ -73,14 +74,6 @@ export class FolderDbService {
             } else {
                 return await this.FolderRepository.findAndCount(query);
             }
-        } catch (err) {
-            throw new CustomError({ code: 11004, error: err?.message })
-        }
-    }
-
-    async findDescendants(payload: Folder): Promise<any> {
-        try {
-            return await this.FolderRepository.findDescendants(payload);
         } catch (err) {
             throw new CustomError({ code: 11004, error: err?.message })
         }
