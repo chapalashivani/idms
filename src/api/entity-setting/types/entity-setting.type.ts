@@ -26,6 +26,10 @@ export class EntitySettingListResponseDto {
   @Expose()
   structure: any;
 
+
+  @Expose()
+  permissions: any;
+
   @Expose()
   @Type(() => AccountResponseDto)
   created_by: AccountResponseDto;

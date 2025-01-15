@@ -24,7 +24,7 @@ export class EntityCreationDTO {
   @IsOptional()
   @ValidateNested({ each: true })
   @Type(() => FolderPropertiesDTO)
-  folder_properties:FolderPropertiesDTO[]
+  folder_properties: FolderPropertiesDTO[]
 
   @IsNotEmpty()
   @IsString()
@@ -32,6 +32,16 @@ export class EntityCreationDTO {
 
 }
 
+export class EntityPermissionsUpdateDTO {
+  @IsArray()
+  @ArrayNotEmpty({ message: 'No permission have added' })
+  @IsString({ each: true })
+  permissions: string[];
+
+  @IsNotEmpty()
+  @IsString()
+  entity_id: string;
+}
 export class EntityUpdateDTO {
 
   @IsString()
@@ -45,7 +55,7 @@ export class EntityUpdateDTO {
   @IsOptional()
   @ValidateNested({ each: true })
   @Type(() => FolderPropertiesDTO)
-  folder_properties:FolderPropertiesDTO[]
+  folder_properties: FolderPropertiesDTO[]
 
   @IsOptional()
   @IsString()
