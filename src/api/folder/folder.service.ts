@@ -1430,7 +1430,7 @@ export class FolderService {
       });
 
       if (!existingClaimFolder) {
-        throw new CustomError({ code: 11002, source: "Claim Number" });
+        throw new CustomError({ code: 11002, source: "Root Folder" });
       }
 
       const findMarkedPage = await this.markedPageDbService.find({
@@ -1473,6 +1473,10 @@ export class FolderService {
         where: { id: req?.params.id, is_active: true, is_root: true },
         relations: ["sub_folder", "sub_folder.sub_folder", "created_by"],
       });
+
+      if (!rootFolder) {
+        throw new CustomError({ code: 11002, source: "Root Folder" });
+      }
 
       let files
       if (rootFolder.claim_number) {
