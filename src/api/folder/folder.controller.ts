@@ -220,6 +220,16 @@ export class FolderController {
   ):Promise<any>{
     return this.folderService.addFileMarkerToFolder(req,res);
   }
+  
+  @Get('chronological-order/:id')
+  @UseGuards(AuthGuard)
+  async chronologicalOrder(
+    @Req() req: Request,
+    @Res() res: Response,
+  ): Promise<any> {
+    return this.folderService.chronologicalOrder(req, res)
+  }
+
 }
 
 

@@ -1375,49 +1375,27 @@ export class FolderService {
     }
   }
 
-  async addFileMarkerToFolder(req, res) {
+  async chronologicalOrder(req, res): Promise<any> {
     try {
-      const { folderMarkIds } = req.body;  // Extract file marker ID from request body
-
-      const folder = await this.folderDbService.findOne({
-        where: { id: req?.params.id, is_active: true, is_deleted: false, parent_id: null },
-        relations: ["file_marks"],
+      const rootFolder = await this.folderDbService.findOne({
+        where: { id: req?.params.id, is_active: true, is_root: true },
+        relations: ["sub_folder", "sub_folder.sub_folder", "created_by"],
       });
 
-      if (!folder) {
-        throw new CustomError({ code: 11002, source: "Folder" });
+      let files
+      if (rootFolder.claim_number) {
+        files = await this.folderDbService.find({where: {claim_number: rootFolder.claim_number, entity_type: EntityType.DOCUMENT}, order: { created_at: 'DESC' }})
+      } else {
+        files = await this.folderDbService.find({where: {claim_number: null, entity_type: EntityType.DOCUMENT}, order: { created_at: 'DESC' }})
       }
-
-      // Fetch the file marker
-      const fileMarkers = await this.fileMarkerDbService.find({
-        where: { id: In(folderMarkIds), is_active: true, is_deleted: false },
-      });
-
-      if (!fileMarkers || fileMarkers.length === 0) {
-        throw new CustomError({ code: 11002, source: "File Marker" });
-      }
-
-      // Add unique markers to the folder
-     let folderBind = new Folder().bind({
-      id:req?.params.id,
-      file_marks: folderMarkIds.map((d) => {
-        return new FileMarks().bind({ id: d });
-      }),
-     })
-
-      await this.folderDbService.save(folderBind);
-
-      return res
-        .status(200)
-        .send(
-          this.i18n.handleSuccess(
-            { actions: "added", source: "File Marker" },
-            "en",
-            {
-              id:req?.params?.id
-            }
-          )
-        );
+  
+      return res.status(200).send(
+        this.i18n.handleSuccess(
+          { actions: "retrived", source: "Folder" },
+          "en",
+          files
+        )
+      );
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
