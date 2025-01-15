@@ -173,8 +173,7 @@ export class EntitySettingService {
       const transformedData =data.map((entity) => ({
         ...plainToInstance(EntitySettingListResponseDto, entity, {
           excludeExtraneousValues: true,
-        }),
-        structure: entity.structure?.folder_name || null, // Include folder_name explicitly
+        })
       }));
       const send_data = { data: transformedData, total, pagination };
       return res
