@@ -1365,6 +1365,42 @@ export class FolderService {
     }
   }
 
+  async chronologicalOrder(req, res): Promise<any> {
+    try {
+      const rootFolder = await this.folderDbService.findOne({
+        where: { id: req?.params.id, is_active: true },
+      });
+
+      if (!rootFolder) {
+        throw new Error('Folder not found or is inactive/deleted.');
+      }
+
+      const descendants = await this.folderDbService.findDescendants(rootFolder);
+
+      const documentFolders = descendants.filter(
+        (folder) =>
+          folder.entity_type === EntityType.DOCUMENT &&
+          folder.is_active === true
+      );
+
+      const sortedDocumentFolders = documentFolders.sort(
+        (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+      );
+
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Folder" },
+            "en",
+            sortedDocumentFolders
+          )
+       );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
 }
 
 
