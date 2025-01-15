@@ -76,7 +76,7 @@ export class EntitySettingController {
   async updateEntityFolderPermissions(
     @Req() req: Request,
     @Res() res: Response,
-    @Body() body: EntityPermissionsUpdateDTO,
+    @Body() body
   ) {
     return this.entitySettingService.updateEntityFolderPermissions(req,res, body);
   }
