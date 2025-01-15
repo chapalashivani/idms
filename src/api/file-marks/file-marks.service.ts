@@ -16,6 +16,7 @@ import { PaginationResponse } from "src/utility/search/pagination.response";
 import { plainToInstance } from "class-transformer";
 import { FileMarkerListResponseDto } from "./types/file-marks.type";
 import { OrderMapper } from "src/utility/search/order.mapper";
+import { FilterMapper } from "src/utility/filter.mapper";
 
   @Injectable()
   export class FileMarksService {
@@ -47,17 +48,21 @@ import { OrderMapper } from "src/utility/search/order.mapper";
       }
     }
 
-    async listFileMarks(req,res,param: SearchInputDto): Promise<any>{
+    async listFileMarks(req,res,param: SearchInputDto, body): Promise<any>{
       try{
         const pagination = PaginationMapper(param);
         const { skip, take } = pagination;
+        const filter_input = body?.filter ? { ...body.filter } : {};
+        filter_input.search_by = "marker_label";
+        const filters = FilterMapper(filter_input, param);
         const order = OrderMapper(param);
         const searchFilter: any = {
+          where:filters,
           skip,
+          take,
           order,
-          take
+          relations: ["created_by"],
         };
-
        const [data,total]=await this.FileMarksDbService.findAndCount(searchFilter);
        const transformedData =  plainToInstance(FileMarkerListResponseDto, data, {   excludeExtraneousValues: true})
        const send_data = { data: transformedData, total, pagination };
@@ -75,6 +80,8 @@ import { OrderMapper } from "src/utility/search/order.mapper";
       }
     }
 
+
+   
     async editFileMark(req,res,body){
       try{
         const fileMark=await this.FileMarksDbService.findOne({where:{id:req?.param.id, is_active:true,is_deleted:false}})
@@ -115,7 +122,8 @@ import { OrderMapper } from "src/utility/search/order.mapper";
           id:req?.params.id,
           is_active:false,
           is_deleted:true,
-          deleted_by: req?.user?.id
+          deleted_by: req?.user?.id,
+          deleted_at: new Date()
         });
         
       await this.FileMarksDbService.save(fileMarksBind)

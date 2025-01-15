@@ -48,8 +48,9 @@ import {
   async listFileMarks(
     @Req() req:Request,
     @Res() res:Response,
-    @Query() param: SearchInputDto):Promise<any>{
-    return this.fileMarksService.listFileMarks(req,res,param);
+    @Query() param: SearchInputDto,
+    @Body() body: any):Promise<any>{
+    return this.fileMarksService.listFileMarks(req,res,param,body);
   }
 
   @Patch('/:id')
