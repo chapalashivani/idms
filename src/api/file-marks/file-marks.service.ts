@@ -126,6 +126,26 @@ import { OrderMapper } from "src/utility/search/order.mapper";
         return res.status(400).send(this.i18n.handleError(e?.message, "en"));
       }
     }
+
+    async getFileMark(req,res){
+      try{
+       const fileMark=await this.FileMarksDbService.findOne({ where: {id:req?.params?.id,is_active:true,is_deleted:false} })
+       if(!fileMark){
+        throw new CustomError({ code: 11002, source: "File Mark" });
+       }
+        return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess({actions:"retrived",source:'File Mark'}, "en", {
+            fileMark,
+          })
+        );
+      }
+      catch(e){
+        return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+      }
+    }
+
   
  
   

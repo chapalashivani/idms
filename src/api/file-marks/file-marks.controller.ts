@@ -37,6 +37,13 @@ import {
     return this.fileMarksService.createFileMark(req,res);
   }
 
+  @Get("/:id")
+  async getFileMark(
+   @Req() req: Request,
+   @Res() res: Response):Promise<any> {
+    return this.fileMarksService.getFileMark(req, res);
+  }
+
   @Post('/list')
   async listFileMarks(
     @Req() req:Request,
