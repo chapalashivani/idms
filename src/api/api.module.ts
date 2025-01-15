@@ -39,7 +39,7 @@ import { UploadsModule } from "./uploads/uploads.module";
     FolderTypeModule,
     GroupsModule,
     FolderTypeModule,
-    MongodbDataModule,
+    // MongodbDataModule,
     UploadsModule
   ],
   providers: [],

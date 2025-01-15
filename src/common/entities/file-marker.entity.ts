@@ -1,0 +1,49 @@
+import { Account } from 'src/common/entities/account.entity';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, CreateDateColumn, UpdateDateColumn, JoinColumn, OneToMany, ManyToMany, JoinTable } from 'typeorm';
+ 
+@Entity('tbl_marker_master')
+export class FileMarks {
+  @PrimaryGeneratedColumn("uuid")
+  id: string;
+ 
+  @Column()
+  marker_label: string;
+ 
+  @Column()
+  marker_color :string;
+ 
+  @ManyToOne(() => Account, { onDelete: 'SET NULL' })
+  created_by: Account;
+ 
+  @ManyToOne(() => Account, { onDelete: 'SET NULL' })
+  updated_by: Account;
+ 
+  @ManyToOne(() => Account, { nullable: true })
+  @JoinColumn()
+  deleted_by: Account;
+ 
+  @CreateDateColumn()
+  created_at: Date;
+ 
+  @UpdateDateColumn()
+  updated_at: Date;
+ 
+  @Column({ type: 'timestamp', nullable: true })
+  deleted_at: Date;
+ 
+  @Column({ type: "boolean", default: true })
+  is_active: boolean;
+ 
+  
+  public bind(obj) {
+    if (obj.id !== undefined) this.id = obj.id;
+    if (obj.marker_label!==undefined) this.marker_label=obj.marker_label
+    if (obj.marker_color !== undefined) this.marker_color = obj.marker_color;
+    if (obj.created_by !== undefined) this.created_by = obj.created_by;
+    if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;
+    if (obj.deleted_by !== undefined) this.deleted_by = obj.deleted_by;
+    if (obj.is_active !== undefined) this.is_active = obj.deleted_by;
+   
+    return this;
+  }
+}
