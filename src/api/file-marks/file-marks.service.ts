@@ -83,7 +83,7 @@ import { OrderMapper } from "src/utility/search/order.mapper";
           throw new CustomError({ code: 11002, source: "File Mark" });
         }
 
-        let fileMarksBind = await new FileMarks().bind({
+        let fileMarksBind = new FileMarks().bind({
           ...body,
           id:req?.params.id,
           updated_by: req?.user?.id
