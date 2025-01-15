@@ -2,7 +2,7 @@ import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, Res, Use
 import { SearchInputDto } from "src/utility/search/search.input.dto";
 import { AuthGuard } from "src/guard/auth.guard";
 import { EntitySettingService } from "./entity-setting.service";
-import { EntityCreationDTO, EntityUpdateDTO } from "./dto/entity-setting.dto";
+import { EntityCreationDTO, EntityUpdateDTO,EntityPermissionsUpdateDTO } from "./dto/entity-setting.dto";
 
 
 @Controller("entity-setting")
@@ -54,6 +54,15 @@ export class EntitySettingController {
     @Param("id") id: string
   ):Promise<any>{
     return this.entitySettingService.deleteEntitySetting(req, res)
+  }
+
+  @Post('update-permissions')
+  async updateEntityPermissions(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: EntityPermissionsUpdateDTO,
+  ) {
+    return this.entitySettingService.updateEntityPermissions(req,res, body);
   }
 
 }

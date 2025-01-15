@@ -8,11 +8,13 @@ import {
   UpdateDateColumn,
   DeleteDateColumn,
   JoinColumn,
+  ManyToMany,
+  JoinTable,
 } from "typeorm";
 import { Account } from "./account.entity";
 import { FolderPropertiesTable } from "./folder-properties.entity";
 import { FolderStructure } from "./folder-structure.entity";
-
+import { Permission } from "./permission.entity";
 // Enum for Entity Type
 export enum EntityType {
   DOCUMENT = "document",
@@ -24,7 +26,7 @@ export class EntitySettingsTable {
   @PrimaryGeneratedColumn("uuid")
   id: string;
 
-  @Column({nullable:false})
+  @Column({ nullable: false })
   name: string;
 
   @Column({nullable:true})
@@ -39,7 +41,7 @@ export class EntitySettingsTable {
   })
   entity_type: EntityType;
 
-  @OneToMany(() => FolderPropertiesTable,(folder_properties) => folder_properties.entity_setting)
+  @OneToMany(() => FolderPropertiesTable, (folder_properties) => folder_properties.entity_setting)
   folder_properties: FolderPropertiesTable[];
 
   @ManyToOne(() => FolderStructure)
@@ -58,6 +60,20 @@ export class EntitySettingsTable {
   @JoinColumn()
   deleted_by: Account;
 
+  @ManyToMany(() => Permission)
+  @JoinTable({
+    name: 'tbl_entity_permissions',
+    joinColumn: {
+      name: 'entity_id',
+      referencedColumnName: 'id',
+    },
+    inverseJoinColumn: {
+      name: 'permission_id',
+      referencedColumnName: 'id',
+    },
+  })
+  permissions: Permission[];
+
   @CreateDateColumn()
   created_at: Date;
 
@@ -70,7 +86,7 @@ export class EntitySettingsTable {
   @Column({ type: "boolean", default: true })
   is_active: boolean;
 
-  @Column({ type: 'boolean', default: false  })
+  @Column({ type: 'boolean', default: false })
   is_deleted: boolean;
 
 
@@ -79,6 +95,7 @@ export class EntitySettingsTable {
     if (obj.name !== undefined) this.name = obj.name;
     if (obj.structure_path !== undefined) this.structure_path = obj.structure_path;
     if (obj.description !== undefined) this.description = obj.description;
+    if (obj.permissions !== undefined) this.permissions = obj.permissions;
     if (obj.entity_type !== undefined) this.entity_type = obj.entity_type;
     if (obj.created_by !== undefined) this.created_by = obj.created_by;
     if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;

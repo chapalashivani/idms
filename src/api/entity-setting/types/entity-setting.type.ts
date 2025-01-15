@@ -28,6 +28,10 @@ export class EntitySettingListResponseDto {
   @Type(() => FolderStructureListResponseDTO)
   structure: FolderStructureListResponseDTO;
 
+
+  @Expose()
+  permissions: any;
+
   @Expose()
   @Type(() => AccountResponseDto)
   created_by: AccountResponseDto;

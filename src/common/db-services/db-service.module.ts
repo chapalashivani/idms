@@ -27,6 +27,8 @@ import { FolderType } from "../entities/folder-type.entity";
 import { FolderTypeDbService } from "./folder-type.db-service";
 import { MarkedFiles } from "../entities/marked-files.entity";
 import { MarkedFileDbService } from "./marked-files.db-service";
+import { FileMarksDbService } from "./file-marks.db-service";
+import { FileMarks } from "../entities/file-marker.entity";
 @Module({
     imports: [
         TypeOrmModule.forFeature([
@@ -42,7 +44,8 @@ import { MarkedFileDbService } from "./marked-files.db-service";
           FolderNotes,
           Groups,
           FolderType,
-          MarkedFiles
+          MarkedFiles,
+          FileMarks
         ])],
     providers: [
         I18nIdmsService,
@@ -58,7 +61,8 @@ import { MarkedFileDbService } from "./marked-files.db-service";
         FolderNotesTableDbService,
         GroupDbService,
         FolderTypeDbService,
-        MarkedFileDbService
+        MarkedFileDbService,
+        FileMarksDbService
     ],
     exports: [
         I18nIdmsService,
@@ -74,7 +78,8 @@ import { MarkedFileDbService } from "./marked-files.db-service";
         FolderNotesTableDbService,
         GroupDbService,
         FolderTypeDbService,
-        MarkedFileDbService
+        MarkedFileDbService,
+        FileMarksDbService
     ],
 })
 export class DbServicesModule { }

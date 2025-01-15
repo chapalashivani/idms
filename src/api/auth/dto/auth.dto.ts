@@ -43,3 +43,9 @@ export class ForgotPasswordDto {
     @IsString()
     readonly password: string;
   }
+
+  export class ReSendOtpDto {
+    @IsNotEmpty()
+    @IsString()
+    public username: string;
+  }
