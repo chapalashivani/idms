@@ -11,7 +11,7 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import { AuthService } from "./auth.service";
-import { sendOtpDto, VerifyOtpDto } from "./dto/auth.dto";
+import { sendOtpDto, VerifyOtpDto, ReSendOtpDto } from "./dto/auth.dto";
 import { Request,Response } from "express";
 import { I18nIdmsService } from "../i18n/i18nIdms.service";
 import { plainToInstance } from "class-transformer";
@@ -45,4 +45,11 @@ export class AuthController {
   async profileDetails(@Req() req: Request, @Res() res: Response): Promise<any> {
     return await this.authService.getProfile(req,res)
   }
+
+  @Post('reSend-otp')
+  async reSendOtp(@Body() body: ReSendOtpDto, @Res() res: Response, @Req() req: Request) {
+    const { username } = body;
+    return await this.authService.reSendOtp(username, req, res);
+  }
+
 }
