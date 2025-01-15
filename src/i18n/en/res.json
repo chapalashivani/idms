@@ -22,7 +22,9 @@
     "110019":"Extracted data is not available for the provided Details",
     "110020":"No Collection available with name {collectionType}.",
     "110021":"No matching document found in {collectionType}",
-    "110022":"Document does not contain {documentName} property."
+    "110022":"Document does not contain {documentName} property.",
+    "110023":"File markers already added for {source}",
+    "110024":"No Page marked"
   },
   "success": {
     "create":"{source} created successfully",
@@ -39,6 +41,7 @@
     "rename":"{source} renamed successfully",
     "shareFolder":"{source} shared successfully",
     "linked":"{source} linked successfully",
-    "downloaded":"{source} downloaded successfully "
+    "downloaded":"{source} downloaded successfully",
+    "added":"{source} added successfully"
   }
 }

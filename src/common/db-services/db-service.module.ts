@@ -25,10 +25,12 @@ import { GroupDbService } from "./group.db-service";
 import { Groups } from "../entities/group.entity";
 import { FolderType } from "../entities/folder-type.entity";
 import { FolderTypeDbService } from "./folder-type.db-service";
-import { MarkedFiles } from "../entities/marked-files.entity";
-import { MarkedFileDbService } from "./marked-files.db-service";
+import { MarkedPage } from "../entities/marked-page.entity";
 import { FileMarksDbService } from "./file-marks.db-service";
 import { FileMarks } from "../entities/file-marker.entity";
+import { MarkedPageDbService } from "./marked-page.db-service";
+import { PageMarker } from "../entities/page-marker.entity";
+import { PageMarkerDbService } from "./page-mark.db-service";
 @Module({
     imports: [
         TypeOrmModule.forFeature([
@@ -44,8 +46,9 @@ import { FileMarks } from "../entities/file-marker.entity";
           FolderNotes,
           Groups,
           FolderType,
-          MarkedFiles,
-          FileMarks
+          MarkedPage,
+          FileMarks,
+          PageMarker
         ])],
     providers: [
         I18nIdmsService,
@@ -61,8 +64,9 @@ import { FileMarks } from "../entities/file-marker.entity";
         FolderNotesTableDbService,
         GroupDbService,
         FolderTypeDbService,
-        MarkedFileDbService,
-        FileMarksDbService
+        MarkedPageDbService,
+        FileMarksDbService,
+        PageMarkerDbService
     ],
     exports: [
         I18nIdmsService,
@@ -78,8 +82,9 @@ import { FileMarks } from "../entities/file-marker.entity";
         FolderNotesTableDbService,
         GroupDbService,
         FolderTypeDbService,
-        MarkedFileDbService,
-        FileMarksDbService
+        MarkedPageDbService,
+        FileMarksDbService,
+        PageMarkerDbService
     ],
 })
 export class DbServicesModule { }

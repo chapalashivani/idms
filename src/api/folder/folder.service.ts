@@ -1,4 +1,4 @@
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable, Post, Req, UseGuards } from '@nestjs/common';
 import { DepartmentDbService } from 'src/common/db-services/department.db-service';
 import { FolderDbService } from 'src/common/db-services/folder.db-service';
 import { CustomError, I18nIdmsService } from '../i18n/i18nIdms.service';
@@ -22,7 +22,12 @@ import { startOfDay, endOfDay } from 'date-fns';
 import { Department } from 'src/common/entities/department.entity';
 import { FolderTypeDbService } from 'src/common/db-services/folder-type.db-service';
 import { FolderResponseDto } from './types/folderResponse.type';
-import { MarkedFileService } from '../marked-file/marked-file.service';
+import { MarkedPageService } from '../marked-page/marked-page.service';
+import { AuthGuard } from 'src/guard/auth.guard';
+import { FileMarksDbService } from 'src/common/db-services/file-marks.db-service';
+import { FileMarks } from 'src/common/entities/file-marker.entity';
+import { MarkedPageDbService } from 'src/common/db-services/marked-page.db-service';
+import { MarkedPageListResponseDto } from '../marked-page/types/marked-page.type';
 const archiver = require('archiver');
 
 @Injectable()
@@ -35,9 +40,11 @@ export class FolderService {
     private readonly departmentDbService: DepartmentDbService,
     private readonly entitySettingsTableDbService: EntitySettingsTableDbService,
     private readonly i18n: I18nIdmsService,
-    private mailService: MailService,
-    private folderTypeDbService: FolderTypeDbService,
-    private readonly markedFileService: MarkedFileService,
+    private readonly mailService: MailService,
+    private readonly folderTypeDbService: FolderTypeDbService,
+    private readonly markedPageService: MarkedPageService,
+    private readonly fileMarkerDbService:FileMarksDbService,
+    private readonly markedPageDbService:MarkedPageDbService,
   ) {
     this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");
   }
@@ -356,7 +363,7 @@ export class FolderService {
                 created_by: created_by,
               });
               let createDocument = await this.folderDbService.save(createDocumentBind);
-              await this.markedFileService.uploadFileToSplit(req?.file,createDocument?.id)
+              await this.markedPageService.uploadFileToSplit(req?.file,createDocument?.id)
             }
             const updateParentCount = new Folder().bind({
               id: savedFolder ? savedFolder?.id : existingClaimFolder?.id,
@@ -523,7 +530,7 @@ export class FolderService {
         skip,
         take,
         order,
-        relations: ["created_by", "sub_folder.sub_folder", "folder_type", "department"],
+        relations: ["created_by", "sub_folder.sub_folder", "folder_type", "department",'file_marks'],
       };
       const [data, total] =await this.folderDbService.findAndCount(searchFilter);
         let tempFolder;
@@ -1368,6 +1375,99 @@ export class FolderService {
     }
   }
 
+  async addFileMarkerToFolder(req, res) {
+    try {
+      const { folderMarkIds } = req.body;  // Extract file marker ID from request body
+
+      const folder = await this.folderDbService.findOne({
+        where: { id: req?.params.id, is_active: true, is_deleted: false, parent_id: null },
+        relations: ["file_marks"],
+      });
+
+      if (!folder) {
+        throw new CustomError({ code: 11002, source: "Folder" });
+      }
+
+      // Fetch the file marker
+      const fileMarkers = await this.fileMarkerDbService.find({
+        where: { id: In(folderMarkIds), is_active: true, is_deleted: false },
+      });
+
+      if (!fileMarkers || fileMarkers.length === 0) {
+        throw new CustomError({ code: 11002, source: "File Marker" });
+      }
+
+      // Add unique markers to the folder
+     let folderBind = new Folder().bind({
+      id:req?.params.id,
+      file_marks: folderMarkIds.map((d) => {
+        return new FileMarks().bind({ id: d });
+      }),
+     })
+
+      await this.folderDbService.save(folderBind);
+
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "added", source: "File Marker" },
+            "en",
+            {
+              id:req?.params?.id
+            }
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async getMarkedPages(req, res): Promise<any> {
+    try {
+      const { body } = req;
+      const existingClaimFolder = await this.folderDbService.findOne({
+        where: { id: req?.param?.id },
+      });
+
+      if (!existingClaimFolder) {
+        throw new CustomError({ code: 11002, source: "Claim Number" });
+      }
+
+      const findMarkedPage = await this.markedPageDbService.find({
+        where: {
+          folder: {
+            claim_number:body?.claim_number
+          },
+          is_marked:true,
+          is_active: true,
+          is_deleted: false,
+        },
+        relations:['page_mark','created_by']
+      });
+      let transformedData;
+      if(findMarkedPage.length) {
+        transformedData = plainToInstance(MarkedPageListResponseDto, findMarkedPage, {
+          excludeExtraneousValues: true,
+        });
+      } else {
+        throw new CustomError({code:"110024"})
+      }
+      
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Folder Marked Page" },
+            "en",
+            transformedData ? transformedData : []
+          )
+        );
+    } catch (error) {
+      return res.status(400).send(this.i18n.handleError(error?.message, "en"));
+    }
+  }
+
   async chronologicalOrder(req, res): Promise<any> {
     try {
       const rootFolder = await this.folderDbService.findOne({
@@ -1381,7 +1481,7 @@ export class FolderService {
       } else {
         files = await this.folderDbService.find({where: {claim_number: null, entity_type: EntityType.DOCUMENT}, order: { created_at: 'DESC' }})
       }
-  
+
       return res.status(200).send(
         this.i18n.handleSuccess(
           { actions: "retrived", source: "Folder" },
@@ -1393,7 +1493,7 @@ export class FolderService {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
-
+ 
 }
 
 

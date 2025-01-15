@@ -3,44 +3,44 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { FindManyOptions, FindOneOptions, Repository } from "typeorm";
 import { CustomError, I18nIdmsService } from "src/api/i18n/i18nIdms.service";
 import { TreeRepository } from 'typeorm';
-import { MarkedFiles } from "../entities/marked-files.entity";
+import { MarkedPage } from "../entities/marked-page.entity";
 @Injectable()
-export class MarkedFileDbService {
+export class MarkedPageDbService {
     constructor(
         private readonly i18n: I18nIdmsService,
-        @InjectRepository(MarkedFiles)
-        private readonly MarkedFilesRepository: Repository<MarkedFiles>
+        @InjectRepository(MarkedPage)
+        private readonly MarkedPageRepository: Repository<MarkedPage>
     ) { }
    
 
-    async save(payload: MarkedFiles): Promise<MarkedFiles> {
+    async save(payload: MarkedPage): Promise<MarkedPage> {
         try {
-            return await this.MarkedFilesRepository.save(payload);
+            return await this.MarkedPageRepository.save(payload);
         } catch (err) {
             throw new CustomError({code:11004,error:err?.message})
         }
     }
 
-    async saveMultiple(payload: MarkedFiles[]): Promise<MarkedFiles[]> {
+    async saveMultiple(payload: MarkedPage[]): Promise<MarkedPage[]> {
         try {
-            return await this.MarkedFilesRepository.save(payload);
+            return await this.MarkedPageRepository.save(payload);
         } catch (err) {
             throw new CustomError({code:11004,error:err?.message})
         }
     }
 
-    async findOne(query: any): Promise<MarkedFiles> {
+    async findOne(query: any): Promise<MarkedPage> {
         try {
-            let markedFiles = await this.MarkedFilesRepository.findOne(query);
+            let markedFiles = await this.MarkedPageRepository.findOne(query);
             return markedFiles;
         } catch (err) {
             throw new CustomError({code:11004,error:err?.message})
         }
     }
 
-    async find(query: FindManyOptions<MarkedFiles>): Promise<any> {
+    async find(query: FindManyOptions<MarkedPage>): Promise<any> {
         try {
-            return await this.MarkedFilesRepository.find(query);
+            return await this.MarkedPageRepository.find(query);
         } catch (err) {
             throw new CustomError({code:11004,error:err?.message})
         }
@@ -48,15 +48,15 @@ export class MarkedFileDbService {
 
     async findAll(): Promise<any> {
         try {
-            return await this.MarkedFilesRepository.find()
+            return await this.MarkedPageRepository.find()
         } catch (err) {
             throw new CustomError({code:11004,error:err?.message})
         }
     }
 
-    async findAndCount(query: FindManyOptions<MarkedFiles>): Promise<any> {
+    async findAndCount(query: FindManyOptions<MarkedPage>): Promise<any> {
         try {
-            return await this.MarkedFilesRepository.findAndCount(query);
+            return await this.MarkedPageRepository.findAndCount(query);
         } catch (err) {
             throw new CustomError({code:11004,error:err?.message})
         }

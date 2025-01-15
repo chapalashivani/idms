@@ -19,7 +19,7 @@ import { FolderTypeModule } from "./folder-type/folder-type.module";
 import { GroupsModule } from './groups/groups.module';
 import { UploadsModule } from "./uploads/uploads.module";
 import { FileMarksModule } from "./file-marks/file-marks.module";
-import { MarkedFileModule } from "./marked-file/marked-file.module";
+import { MarkedPageModule } from "./marked-page/marked-page.module";
 
 @Module({
   imports: [
@@ -46,7 +46,7 @@ import { MarkedFileModule } from "./marked-file/marked-file.module";
     UploadsModule,
     FileMarksModule,
     UploadsModule,
-    MarkedFileModule
+    MarkedPageModule
   ],
   providers: [],
 })
