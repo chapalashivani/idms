@@ -110,10 +110,16 @@ import { OrderMapper } from "src/utility/search/order.mapper";
         if (!existingFileMark) {
           throw new CustomError({ code: 11002, source: "File Mark" });
         }
+
+        let fileMarksBind =  new FileMarks().bind({
+          id:req?.params.id,
+          is_active:false,
+          is_deleted:true,
+          deleted_by: req?.user?.id
+        });
         
-      await this.FileMarksDbService.delete({id:req?.params?.id})
+      await this.FileMarksDbService.save(fileMarksBind)
       
-        
         return res
         .status(200)
         .send(
