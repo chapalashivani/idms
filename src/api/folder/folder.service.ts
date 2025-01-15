@@ -1426,7 +1426,7 @@ export class FolderService {
   async getMarkedPages(req, res): Promise<any> {
     try {
       const existingClaimFolder = await this.folderDbService.findOne({
-        where: { id: req?.param?.id },
+        where: { id: req?.params?.id },
       });
 
       if (!existingClaimFolder) {
