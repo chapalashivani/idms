@@ -55,6 +55,8 @@ import { FilterMapper } from "src/utility/filter.mapper";
         const filter_input = body?.filter ? { ...body.filter } : {};
         filter_input.search_by = "marker_label";
         const filters = FilterMapper(filter_input, param);
+        filters.is_active = true;
+        filters.is_deleted = false;
         const order = OrderMapper(param);
         const searchFilter: any = {
           where:filters,
