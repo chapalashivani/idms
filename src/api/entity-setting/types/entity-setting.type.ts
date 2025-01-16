@@ -8,6 +8,7 @@ import {
 import { AccountResponseDto } from "src/api/account/types/accountResponse.type";
 import { FolderPropertiesListResponseDto } from "src/api/folder-properties/types/folder-properties.type";
 import { FolderStructureListResponseDTO } from "src/api/folder-structure/types/folder-structure.types";
+import { PermissionResponseDto } from "src/api/permission/types/permissionResposne.type";
 
 @Exclude()
 export class EntitySettingListResponseDto {
@@ -30,7 +31,8 @@ export class EntitySettingListResponseDto {
 
 
   @Expose()
-  permissions: any;
+  @Type(() => PermissionResponseDto)
+  permissions: PermissionResponseDto;
 
   @Expose()
   @Type(() => AccountResponseDto)
