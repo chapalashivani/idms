@@ -28,6 +28,15 @@ export class RoleDbService {
         }
     }
 
+    async delete(payload: any): Promise<any> {
+        try {
+            console.log(payload)
+            return await this.roleRepository.delete(payload);
+        } catch (err) {
+            throw new CustomError({code:11004,error:err?.message})
+        }
+    }
+
     async findOne(query: FindOneOptions<Role>): Promise<any> {
         try {
             return await this.roleRepository.findOne(query);

@@ -28,18 +28,18 @@ export class RoleService {
     private readonly permissionDbService: PermissionDbService,
     private eventEmitter: EventEmitter2,
     private readonly i18n: I18nIdmsService
-  ) {}
-  async createRole(req,res,body: RoleCreateDTO): Promise<any> {
+  ) { }
+  async createRole(req, res, body: RoleCreateDTO): Promise<any> {
     try {
 
       // group name already exit check
-      const findRoles = await this.roleDbService.findOne({where:{role_name:req?.body.role_name}})
+      const findRoles = await this.roleDbService.findOne({ where: { role_name: req?.body.role_name } })
       if (findRoles) {
         throw new CustomError({ code: 11015, source: "Role" });
       }
 
       // permission exits checking
-      const checkingPermissions = await this.permissionDbService.find({where:{id: In(body?.permissions)}});
+      const checkingPermissions = await this.permissionDbService.find({ where: { id: In(body?.permissions) } });
       if (checkingPermissions.length !== body?.permissions?.length) {
         throw new CustomError({ code: 11002, source: "Permissions Ids" });
       }
@@ -47,19 +47,19 @@ export class RoleService {
       let roleBind = await new Role().bind({
         ...body,
         created_by: req?.user?.id,
-        permissions:body?.permissions.map((d) => {
+        permissions: body?.permissions.map((d) => {
           return new Permission().bind({ id: d });
         }),
-        groups:body?.groups.map((d) => {
+        groups: body?.groups.map((d) => {
           return new Groups().bind({ id: d });
         }),
       });
       const createRole = await this.roleDbService.save(roleBind);
-     
+
       return res
         .status(200)
         .send(
-          this.i18n.handleSuccess({actions:"create",source:'Role'}, "en", {
+          this.i18n.handleSuccess({ actions: "create", source: 'Role' }, "en", {
             id: createRole?.id,
           })
         );
@@ -67,8 +67,8 @@ export class RoleService {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
-  
-  async createPermission(req,res,body: RoleCreateDTO): Promise<any> {
+
+  async createPermission(req, res, body: RoleCreateDTO): Promise<any> {
     try {
 
       let roleBind = await new Permission().bind({
@@ -76,11 +76,11 @@ export class RoleService {
         created_by: req?.user?.id
       });
       const createRole = await this.permissionDbService.save(roleBind);
-     
+
       return res
         .status(200)
         .send(
-          this.i18n.handleSuccess({actions:"create",source:'Department'}, "en", {
+          this.i18n.handleSuccess({ actions: "create", source: 'Department' }, "en", {
             id: createRole?.id,
           })
         );
@@ -89,15 +89,15 @@ export class RoleService {
     }
   }
 
-  async updateRole(req,res,body: RoleEditDTO): Promise<any> {
+  async updateRole(req, res, body: RoleEditDTO): Promise<any> {
     try {
-      const findRole = await this.roleDbService.findOne({where:{id:req?.params.id}})
+      const findRole = await this.roleDbService.findOne({ where: { id: req?.params.id } })
       if (!findRole) {
         throw new CustomError({ code: 11002, source: "Role" });
       }
 
       // permission exits checking
-      const checkingPermissions = await this.permissionDbService.find({where:{id: In(body?.permissions)}});
+      const checkingPermissions = await this.permissionDbService.find({ where: { id: In(body?.permissions) } });
       if (checkingPermissions.length !== body?.permissions?.length) {
         throw new CustomError({ code: 11002, source: "Permissions Ids" });
       }
@@ -105,12 +105,12 @@ export class RoleService {
 
       let roleBind = await new Role().bind({
         ...body,
-        id:req?.params.id,
+        id: req?.params.id,
         created_by: req?.user?.id,
-        groups:body?.groups.map((d) => {
+        groups: body?.groups.map((d) => {
           return new Groups().bind({ id: d });
         }),
-        permissions:body?.permissions.map((d) => {
+        permissions: body?.permissions.map((d) => {
           return new Permission().bind({ id: d });
         }),
       });
@@ -118,7 +118,7 @@ export class RoleService {
       return res
         .status(200)
         .send(
-          this.i18n.handleSuccess({actions:"update",source:'Role'}, "en", {
+          this.i18n.handleSuccess({ actions: "update", source: 'Role' }, "en", {
             id: updateRole?.id,
           })
         );
@@ -127,20 +127,45 @@ export class RoleService {
     }
   }
 
-  async getRole(req,res): Promise<any> {
-    try{
-    const findRole = await this.roleDbService.findOne({where:{id:req?.params.id},relations:['created_by','permissions','groups']})
-    return res
+  async getRole(req, res): Promise<any> {
+    try {
+      const findRole = await this.roleDbService.findOne({ where: { id: req?.params.id }, relations: ['created_by', 'permissions', 'groups'] })
+      return res
         .status(200)
         .send(
-          this.i18n.handleSuccess({actions:"retrived",source:'Role'}, "en",plainToInstance(RoleResponseDto,findRole))
+          this.i18n.handleSuccess({ actions: "retrived", source: 'Role' }, "en", plainToInstance(RoleResponseDto, findRole))
         );
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
 
-  async listRoles(req,res,param: SearchInputDto, body) {
+  async deleteRole(req, res): Promise<any> {
+    try {
+      const findRole = await this.roleDbService.findOne({ where: { id: req?.params.id }, relations: ['created_by', 'permissions', 'groups'] })
+      if (!findRole) {
+        throw new CustomError({ code: 11002, source: "Role" });
+      }
+
+      if (findRole?.groups.length > 0) {
+        throw new CustomError({ code: 110025, source: "Role" });
+      }
+
+      if (findRole?.permissions.length > 0) {
+        throw new CustomError({ code: 110026, source: "Role" });
+      }
+      await this.roleDbService.delete(req?.params?.id);
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess({ actions: "deleted", source: 'Role' }, "en", plainToInstance(RoleResponseDto, findRole))
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async listRoles(req, res, param: SearchInputDto, body) {
     try {
       const pagination = PaginationMapper(param);
       const order = OrderMapper(param);
@@ -154,11 +179,11 @@ export class RoleService {
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
       const searchFilter: any = {
-        where:filters,
+        where: filters,
         skip,
         take,
         order,
-        relations: ["created_by","permissions","groups"],
+        relations: ["created_by", "permissions", "groups"],
       };
       const [data, total] =
         await this.roleDbService.findAndCount(searchFilter);
@@ -168,7 +193,7 @@ export class RoleService {
         .status(200)
         .send(
           this.i18n.handleSuccess(
-            {actions:"retrived",source:"Role"},
+            { actions: "retrived", source: "Role" },
             "en",
             PaginationResponse(send_data)
           )
