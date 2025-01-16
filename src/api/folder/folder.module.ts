@@ -7,10 +7,18 @@ import { AuthService } from '../auth/auth.service';
 import { MailService } from '../mail/mail.service';
 import { JwtService } from '@nestjs/jwt';
 import { MarkedPageService } from '../marked-page/marked-page.service';
+import { MulterModule } from '@nestjs/platform-express';
+import { fileFilter } from 'src/utility/file-upload.util';
 
 
 @Module({
   imports: [
+    MulterModule.register({
+      limits: {
+        fileSize: 5 * 1024 * 1024,
+      },
+      fileFilter,
+    }),
     DbServicesModule,
     I18nIdmsModule
 ],
