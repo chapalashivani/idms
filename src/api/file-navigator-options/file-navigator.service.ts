@@ -29,15 +29,14 @@ import { FileNavigatorOptionsDbService } from "src/common/db-services/file-navig
 
     async createFileNavigotorOptions(req,res) {
       try {
-        const {marker_label,marked_pages,diaries,tasks}=req.body
-        console.log("bodyyyy",req?.body)
+        const {related_files,marked_pages,diaries,tasks}=req.body
         
         let fileNavigatorOPtionsBind =  new FileNavigatorOptions().bind({
-          related_files:marker_label,
+          related_files:related_files,
           marked_pages: marked_pages,
           diaries:diaries,
           tasks:tasks,
-          //created_by:req?.user.id
+          created_by:req?.user.id
         });
         const fileNavigatorOptions = await this.fileNavigatorDbService.save(fileNavigatorOPtionsBind);
         return res
@@ -53,28 +52,25 @@ import { FileNavigatorOptionsDbService } from "src/common/db-services/file-navig
     }
 
    
-
-
-   
-    async editFileNavigatorOptions(req,res,body){
+    async updateFileNavigatorOptions(req,res,body){
       try{
         const fileNavigatorOptions=await this.fileNavigatorDbService.findOne({where:{id:req?.param.id, is_active:true,is_deleted:false}})
         if(!fileNavigatorOptions){
           throw new CustomError({ code: 11002, source: "File Navigator Options" });
         }
 
-        let fileMarksBind = new FileNavigatorOptions().bind({
+        let fileNavigatorOptionsbind = new FileNavigatorOptions().bind({
           ...body,
           id:req?.params.id,
           updated_by: req?.user?.id
         });
-        const updateFileMarks = await this.fileNavigatorDbService.save(fileMarksBind);
+        const updatedFileNavigatorOptions = await this.fileNavigatorDbService.save(fileNavigatorOptionsbind);
 
         return res
         .status(200)
         .send(
           this.i18n.handleSuccess({actions:"update",source:'File Navigator Options'}, "en", {
-            id: updateFileMarks?.id,
+            id: updatedFileNavigatorOptions?.id,
           })
         );
       }
@@ -87,15 +83,15 @@ import { FileNavigatorOptionsDbService } from "src/common/db-services/file-navig
 
     async getFileNavigatorOptions(req,res){
       try{
-       const fileMark=await this.fileNavigatorDbService.findOne({ where: {id:req?.params?.id,is_active:true,is_deleted:false} })
-       if(!fileMark){
+       const fileNavigatorOptions=await this.fileNavigatorDbService.findOne({ where: {id:req?.params?.id,is_active:true,is_deleted:false} })
+       if(!fileNavigatorOptions){
         throw new CustomError({ code: 11002, source: "File Navigator Options" });
        }
         return res
         .status(200)
         .send(
           this.i18n.handleSuccess({actions:"retrived",source:'File Navigator Options'}, "en", {
-            fileMark,
+            fileNavigatorOptions,
           })
         );
       }

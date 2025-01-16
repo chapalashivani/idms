@@ -24,7 +24,7 @@ import {
   
   
   @Controller("file-navigator-options")
-  @UseGuards(AuthGuard)
+  //@UseGuards(AuthGuard)
   export class FileNavigatorOptionsController {
     constructor(private fileNavigatorService: FileNavigatorOptionsService) { }
   
@@ -38,12 +38,11 @@ import {
     }
   
     @Get("/:id")
-    async getNavigatorOPtions(
+    async getFileNavigatorOptions(
       @Req() req: Request,
       @Res() res: Response): Promise<any> {
       return this.fileNavigatorService.getFileNavigatorOptions(req, res);
     }
-  
   
     @Patch('/:id')
     async editFileNavigatorOptions(
@@ -51,7 +50,7 @@ import {
       @Res() res: Response,
       @Body() body: FileNavigatorOptionsDTO,
       @Param("id") id: string): Promise<any> {
-      return this.fileNavigatorService.editFileNavigatorOptions(req, res, body)
+      return this.fileNavigatorService.updateFileNavigatorOptions(req, res, body)
     }
   
     

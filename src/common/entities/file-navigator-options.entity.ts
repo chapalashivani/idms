@@ -19,13 +19,17 @@ export class FileNavigatorOptions {
     @PrimaryGeneratedColumn("uuid")
     id: string;
 
-    @Column({
-        type: 'enum',
-        enum: RelatedFilesOptions,
-        default: RelatedFilesOptions.FLAT_LIST,
-    })
-    related_files: RelatedFilesOptions[];
+    // @Column({
+    //     type: 'enum',
+    //     enum: RelatedFilesOptions,
+    //    // default: RelatedFilesOptions.FLAT_LIST,
+    // })
+    // related_files: RelatedFilesOptions[];
 
+    @Column({
+        type: 'simple-array',
+      })
+      related_files: RelatedFilesOptions[];
 
     @Column({
         type: 'enum',
