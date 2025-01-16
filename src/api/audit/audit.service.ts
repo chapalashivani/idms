@@ -1,6 +1,6 @@
 import { Injectable, OnModuleInit } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { In, Repository } from "typeorm";
+import { Repository } from "typeorm";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import { promises } from "dns";
 import { AuditDbService } from "src/common/db-services/audit.db-service";
