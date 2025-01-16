@@ -15,16 +15,12 @@ import {
     UseGuards,
   } from "@nestjs/common";
   import { Request, Response } from "express";
-  import { I18nIdmsService } from "../i18n/i18nIdms.service";
-  import { plainToInstance } from "class-transformer";
   import { AuthGuard } from "src/guard/auth.guard";
   import { FileNavigatorOptionsService } from "./file-navigator.service";
   import { FileNavigatorOptionsDTO } from "./dto/file-navigator.dto";
-  import { SearchInputDto } from "src/utility/search/search.input.dto";
-  
-  
+
   @Controller("file-navigator-options")
-  //@UseGuards(AuthGuard)
+  @UseGuards(AuthGuard)
   export class FileNavigatorOptionsController {
     constructor(private fileNavigatorService: FileNavigatorOptionsService) { }
   
