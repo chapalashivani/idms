@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Patch,
@@ -56,5 +57,13 @@ export class RoleController {
     @Body() body: any,
   ) {
     return this.roleService.listRoles(req,res,param, body);
+  }
+
+  @Delete("/:id")
+  async deleteRole(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Param("id") id: string): Promise<any> {
+    return this.roleService.deleteRole(req,res);
   }
 }
