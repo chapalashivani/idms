@@ -162,9 +162,7 @@ export class RoleService {
       };
       const [data, total] =
         await this.roleDbService.findAndCount(searchFilter);
-      const transformedData = plainToInstance(RoleResponseDto, data, {
-        excludeExtraneousValues: true,
-      });
+      const transformedData = data;
       const send_data = { data: transformedData, total, pagination };
       return res
         .status(200)
