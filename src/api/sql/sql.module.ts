@@ -1,13 +1,23 @@
-import { Module } from '@nestjs/common';
-import { SqlService } from './sql.service';
-import { SqlController } from './sql.controller';
-import { AuthService } from '../auth/auth.service';
-import { MailService } from '../mail/mail.service';
-import { JwtService } from '@nestjs/jwt';
-import { DbServicesModule } from 'src/common/db-services/db-service.module';
+import { Module } from "@nestjs/common";
+import { SqlService } from "./sql.service";
+import { SqlController } from "./sql.controller";
+import { AuthService } from "../auth/auth.service";
+import { MailService } from "../mail/mail.service";
+import { JwtService } from "@nestjs/jwt";
+import { DbServicesModule } from "src/common/db-services/db-service.module";
+import { MulterModule } from "@nestjs/platform-express";
+import { fileFilter } from "src/utility/file-upload.util";
 
 @Module({
-  imports: [DbServicesModule],
+  imports: [
+    MulterModule.register({
+      limits: {
+        fileSize: 5 * 1024 * 1024,
+      },
+      fileFilter,
+    }),
+    DbServicesModule,
+  ],
   controllers: [SqlController],
   providers: [SqlService, AuthService, MailService, JwtService],
 })
