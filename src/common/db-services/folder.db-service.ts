@@ -4,6 +4,7 @@ import { FindManyOptions, FindOneOptions, Repository } from "typeorm";
 import { CustomError, I18nIdmsService } from "src/api/i18n/i18nIdms.service";
 import { Folder } from "../entities/folder.entity";
 import { TreeRepository } from 'typeorm';
+import { EntityType } from "../entities/entity-settings.entity";
 @Injectable()
 export class FolderDbService {
     constructor(

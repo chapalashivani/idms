@@ -20,6 +20,9 @@ export class Permission {
   @Column({nullable:true})
   permission_description: string;
 
+  @Column({nullable:true})
+  permission_group: string;
+
   @ManyToOne(() => Account, { onDelete: 'SET NULL' })
   created_by: Account;
 
@@ -41,6 +44,7 @@ export class Permission {
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.permission_name !== undefined) this.permission_name = obj.permission_name;
+    if (obj.permission_group !== undefined) this.permission_group = obj.permission_group;
     if (obj.permission_description !== undefined) this.permission_description = obj.permission_description;
     if (obj.created_by !== undefined) this.created_by = obj.created_by;
     if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;

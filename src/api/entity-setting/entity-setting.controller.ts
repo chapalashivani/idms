@@ -18,7 +18,14 @@ export class EntitySettingController {
   ): Promise<any> {
     return this.entitySettingService.createEntitySetting(req,res,body);
   }
-
+  @Get("/file-folder/permission-setting")
+  async getFileFolderPermissions(
+    @Req() req: Request,
+    @Res() res: Response,
+    ): Promise<any> {
+    return this.entitySettingService.getFileFolderPermissions(req,res);
+  }
+  
   @Get("/:id")
   async getEntitySetting(
     @Req() req: Request,
@@ -63,6 +70,23 @@ export class EntitySettingController {
     @Body() body: EntityPermissionsUpdateDTO,
   ) {
     return this.entitySettingService.updateEntityPermissions(req,res, body);
+  }
+
+  @Post('folder-permissions-update')
+  async updateEntityFolderPermissions(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body
+  ) {
+    return this.entitySettingService.updateEntityFolderPermissions(req,res, body);
+  }
+
+  @Get("/file-folder/permissions/:id")
+  async getEntitySettingPermissions(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Param("id") id: string): Promise<any> {
+    return this.entitySettingService.getEntitySettingPermissions(req,res);
   }
 
 }

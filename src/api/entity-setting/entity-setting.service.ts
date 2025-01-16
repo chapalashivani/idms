@@ -22,13 +22,21 @@ import { FolderPropertiesTable } from "src/common/entities/folder-properties.ent
 import { FolderPropertiesTableDbService } from "src/common/db-services/folder-properties.db-service";
 import { PermissionDbService } from "src/common/db-services/permission.db-service";
 import { Permission } from "src/common/entities/permission.entity";
+import { Role } from "src/common/entities/role.entity";
+import { RoleDbService } from "src/common/db-services/role.db-service";
+import { GroupDbService } from "src/common/db-services/group.db-service";
+import { AccountDbService } from "src/common/db-services/account.db-service";
+import { Account } from "src/common/entities/account.entity";
 @Injectable()
 export class EntitySettingService {
 
   constructor(
     private readonly folderPropertiesTableDbService: FolderPropertiesTableDbService,
     private readonly entitySettingsTableDbService: EntitySettingsTableDbService,
+    private readonly groupDbService: GroupDbService,
     private readonly permissionDbService: PermissionDbService,
+    private readonly accountDbService: AccountDbService,
+    private readonly roleDbService: RoleDbService,
     private eventEmitter: EventEmitter2,
     private readonly i18n: I18nIdmsService
   ) { }
@@ -209,8 +217,7 @@ export class EntitySettingService {
       const transformedData = data.map((entity) => ({
         ...plainToInstance(EntitySettingListResponseDto, entity, {
           excludeExtraneousValues: true,
-        }),
-        structure: entity.structure?.folder_name || null, // Include folder_name explicitly
+        })
       }));
       const send_data = { data: transformedData, total, pagination };
       return res
@@ -221,6 +228,100 @@ export class EntitySettingService {
             "en",
             PaginationResponse(send_data)
           )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async getFileFolderPermissions(req, res): Promise<any> {
+    try {
+      const permission_key = ["file_share", "file_edit", "file_view", "file_download", "file_delete", "folder_share", "folder_edit", "folder_view", "folder_download", "folder_delete"]
+      const findPermissions = await this.permissionDbService.find({ where: { permission_name: In(permission_key) } })
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess({ actions: "retrived", source: 'Entity' }, "en", findPermissions)
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async getEntitySettingPermissions(req, res): Promise<any> {
+    try {
+      const findEntitySetting = await this.entitySettingsTableDbService.findOne({ where: { id: req?.params.id }, relations: ['permissions'] })
+      if (!findEntitySetting) {
+        throw new CustomError({ code: 11002, source: "Entity" });
+      }
+      //business logic
+      let permissions_key: any = [];
+      if (findEntitySetting.entity_type == "folder") {
+        permissions_key.push(["folder_share", "folder_edit", "folder_view", "folder_download", "folder_delete"])
+      } else {
+        permissions_key.push(["file_share", "file_edit", "file_view", "file_download", "file_delete"])
+      }
+      const findUsers: any = await this.accountDbService.find({});
+      let FinalData: any = [];
+      for (const items of findUsers) {
+        const findRoles: any = await this.roleDbService.find({
+          where: {
+            groups: { users: { id: items.id } },
+            permissions: { permission_name: In(permissions_key) }
+          }, relations: ["groups.users", "permissions"]
+        });
+        const uniquePermissions = [
+          ...new Map(
+            findRoles
+              .flatMap((item) => item.permissions)
+              .map((permission) => [permission.id, permission])
+          ).values(),
+        ]; const users = {
+          account_name: items.account_name,
+          id: items.id,
+          email: items.email,
+          user_name: items.user_name,
+          permissions: uniquePermissions
+        }
+        if (uniquePermissions && uniquePermissions.length > 0) {
+          FinalData.push(users);
+        }
+      }
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess({ actions: "retrived", source: 'Entity' }, "en", FinalData)
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+
+  async updateEntityFolderPermissions(req, res, body) {
+    try {
+      const response = body;
+      for (const items of response) {
+        const findUsers: any = await this.accountDbService.findOne({ where: { id: items.user_id } });
+        if (!findUsers) {
+          throw new CustomError({ code: 11002, source: "User" });
+        }
+        for (const permission of items?.permission_ids) {
+          const permissionData = await this.permissionDbService.find({ where: { id: permission } });
+          if (!permissionData) {
+            throw new CustomError({ code: 11002, source: "permissions" });
+          }
+          const rolesData = await this.roleDbService.find({where:{permissions:{id:permission}},relations:["groups"]});
+          const role_ids = rolesData.map(role => role.id);
+          const groupData = await this.groupDbService.find({where:{users:{id:items?.user_id}}});
+
+        }
+      }
+
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess({ actions: "update", source: 'permissions' }, "en", "sss")
         );
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));

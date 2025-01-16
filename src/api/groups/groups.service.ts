@@ -139,6 +139,11 @@ export class GroupsService {
       const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.search_by = "group_name";
+      if (filter_input?.created_by) {
+        filter_input.created_by = {
+          id: filter_input?.created_by,
+        };
+      }
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
       const searchFilter: any = {

@@ -20,6 +20,7 @@ import { GroupsModule } from "./groups/groups.module";
 import { UploadsModule } from "./uploads/uploads.module";
 import { AuditModule } from "./audit/audit.module";
 import { FileMarksModule } from "./file-marks/file-marks.module";
+import { MarkedPageModule } from "./marked-page/marked-page.module";
 
 @Module({
   imports: [
@@ -41,10 +42,13 @@ import { FileMarksModule } from "./file-marks/file-marks.module";
     FolderTypeModule,
     GroupsModule,
     FolderTypeModule,
+    UploadsModule,
     MongodbDataModule,
     UploadsModule,
     AuditModule,
-    FileMarksModule
+    FileMarksModule,
+    UploadsModule,
+    MarkedPageModule
   ],
   providers: [],
 })

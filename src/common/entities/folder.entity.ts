@@ -20,6 +20,8 @@ import { EntitySettingsTable, EntityType } from "./entity-settings.entity";
 import { FolderType } from "./folder-type.entity";
 import { DefaultEntitySettingsTable } from "./default-entity-settings.entity";
 import { Department } from "./department.entity";
+import { MarkedPage } from "./marked-page.entity";
+import { FileMarks } from "./file-marker.entity";
 
 @Entity("tbl_folder")
 @Tree("closure-table")
@@ -130,6 +132,15 @@ export class Folder {
   @Column({ nullable: true })
   duplicate_description: string;
 
+  @OneToMany(() => MarkedPage,(marked_file) => marked_file.folder)
+  marked_page: MarkedPage[];
+
+  @ManyToMany(() => FileMarks)
+  @JoinTable({ 
+    name: 'tbl_marked_files',
+  })
+  file_marks: FileMarks[];
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.folder_name !== undefined) this.folder_name = obj.folder_name;
@@ -160,6 +171,8 @@ export class Folder {
     if (obj.duplicate_description !== undefined) this.duplicate_description = obj.duplicate_description;
     if (obj.linked_files !== undefined) this.linked_files = obj.linked_files;
     if (obj.folder_type !== undefined) this.folder_type = obj.folder_type;
+    if (obj.marked_page !== undefined) this.marked_page = obj.marked_page;
+    if (obj.file_marks !== undefined) this.file_marks = obj.file_marks;
     return this;
   }
 }

@@ -29,7 +29,10 @@ export class EntitySettingsTable {
   @Column({ nullable: false })
   name: string;
 
-  @Column({ nullable: false })
+  @Column({nullable:true})
+  structure_path: string;
+
+  @Column({nullable:false})
   description: string;
 
   @Column({
@@ -90,6 +93,7 @@ export class EntitySettingsTable {
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.name !== undefined) this.name = obj.name;
+    if (obj.structure_path !== undefined) this.structure_path = obj.structure_path;
     if (obj.description !== undefined) this.description = obj.description;
     if (obj.permissions !== undefined) this.permissions = obj.permissions;
     if (obj.entity_type !== undefined) this.entity_type = obj.entity_type;

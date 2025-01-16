@@ -30,6 +30,10 @@ export class EntityCreationDTO {
   @IsString()
   structure: string;
 
+  @IsNotEmpty()
+  @IsString()
+  structure_path: string;
+
 }
 
 export class EntityPermissionsUpdateDTO {
@@ -60,5 +64,9 @@ export class EntityUpdateDTO {
   @IsOptional()
   @IsString()
   structure: string;
+
+  @IsOptional()
+  @IsString()
+  structure_path: string;
 
 }

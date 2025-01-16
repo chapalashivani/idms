@@ -9,4 +9,7 @@ export class PermissionResponseDto {
 
   @Expose()
   permission_description: string;
+
+  @Expose()
+  permission_group: string;
 }

@@ -27,8 +27,12 @@ import { FolderType } from "../entities/folder-type.entity";
 import { FolderTypeDbService } from "./folder-type.db-service";
 import { AuditDbService } from "./audit.db-service";
 import { Audit } from "../entities/audit.entity";
+import { MarkedPage } from "../entities/marked-page.entity";
 import { FileMarksDbService } from "./file-marks.db-service";
 import { FileMarks } from "../entities/file-marker.entity";
+import { MarkedPageDbService } from "./marked-page.db-service";
+import { PageMarker } from "../entities/page-marker.entity";
+import { PageMarkerDbService } from "./page-mark.db-service";
 @Module({
     imports: [
         TypeOrmModule.forFeature([
@@ -46,6 +50,9 @@ import { FileMarks } from "../entities/file-marker.entity";
           FolderType,
           Audit,
           FileMarks
+          MarkedPage,
+          FileMarks,
+          PageMarker
         ])],
     providers: [
         I18nIdmsService,
@@ -62,7 +69,9 @@ import { FileMarks } from "../entities/file-marker.entity";
         GroupDbService,
         FolderTypeDbService,
         AuditDbService,
-        FileMarksDbService
+        MarkedPageDbService,
+        FileMarksDbService,
+        PageMarkerDbService
     ],
     exports: [
         I18nIdmsService,
@@ -79,7 +88,9 @@ import { FileMarks } from "../entities/file-marker.entity";
         GroupDbService,
         FolderTypeDbService,
         AuditDbService,
-        FileMarksDbService
+        MarkedPageDbService,
+        FileMarksDbService,
+        PageMarkerDbService
     ],
 })
 export class DbServicesModule { }
