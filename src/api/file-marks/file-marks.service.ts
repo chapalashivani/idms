@@ -152,9 +152,7 @@ import { FilterMapper } from "src/utility/filter.mapper";
         return res
         .status(200)
         .send(
-          this.i18n.handleSuccess({actions:"retrived",source:'File Mark'}, "en", {
-            fileMark,
-          })
+          this.i18n.handleSuccess({actions:"retrived",source:'File Mark'}, "en",fileMark)
         );
       }
       catch(e){
