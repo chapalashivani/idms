@@ -25,6 +25,8 @@ import { GroupDbService } from "./group.db-service";
 import { Groups } from "../entities/group.entity";
 import { FolderType } from "../entities/folder-type.entity";
 import { FolderTypeDbService } from "./folder-type.db-service";
+import { AuditDbService } from "./audit.db-service";
+import { Audit } from "../entities/audit.entity";
 import { MarkedPage } from "../entities/marked-page.entity";
 import { FileMarksDbService } from "./file-marks.db-service";
 import { FileMarks } from "../entities/file-marker.entity";
@@ -46,6 +48,8 @@ import { PageMarkerDbService } from "./page-mark.db-service";
           FolderNotes,
           Groups,
           FolderType,
+          Audit,
+          FileMarks
           MarkedPage,
           FileMarks,
           PageMarker
@@ -64,6 +68,7 @@ import { PageMarkerDbService } from "./page-mark.db-service";
         FolderNotesTableDbService,
         GroupDbService,
         FolderTypeDbService,
+        AuditDbService,
         MarkedPageDbService,
         FileMarksDbService,
         PageMarkerDbService
@@ -82,6 +87,7 @@ import { PageMarkerDbService } from "./page-mark.db-service";
         FolderNotesTableDbService,
         GroupDbService,
         FolderTypeDbService,
+        AuditDbService,
         MarkedPageDbService,
         FileMarksDbService,
         PageMarkerDbService

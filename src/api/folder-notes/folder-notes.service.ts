@@ -15,6 +15,7 @@ import { PaginationResponse } from "src/utility/search/pagination.response";
 import { plainToInstance } from "class-transformer";
 import { FolderNotesListResponseDto } from "./types/folder-notes.type";
 import { In } from "typeorm";
+import { AuditType } from "src/common/entities/audit.entity";
 
 @Injectable()
 export class FolderNotesService {
@@ -36,6 +37,13 @@ export class FolderNotesService {
       });
       const createFolderNotes =
         await this.folderNotesTableDbService.save(folderNotesBind);
+        const action = 'Folder note created'
+        this.eventEmitter.emit('event.data.audit', {
+          action: action,
+          created_by: req?.user?.id,
+          audit_type: AuditType.FOLDER,
+          folder: createFolderNotesDto.folder,
+        });
 
       return res.status(200).send(
         this.i18n.handleSuccess(
@@ -66,6 +74,13 @@ export class FolderNotesService {
       });
       const updateFolderNote =
         await this.folderNotesTableDbService.save(folderNotesBind);
+        const action = 'Folder note created'
+        this.eventEmitter.emit('event.data.audit', {
+          action: action,
+          created_by: req?.user?.id,
+          audit_type: AuditType.FOLDER,
+          folder: editFolderNotesDto.folder,
+        });
       return res.status(200).send(
         this.i18n.handleSuccess(
           { actions: "update", source: "Folder Note" },
@@ -165,6 +180,13 @@ export class FolderNotesService {
           deleted_by: req?.user?.id,
         })
       );
+      const action = 'Folder note deleted'
+        this.eventEmitter.emit('event.data.audit', {
+          action: action,
+          created_by: req?.user?.id,
+          audit_type: AuditType.FOLDER,
+          folder: req?.params.id,
+        });
       return res.status(200).send(
         this.i18n.handleSuccess(
           { actions: "deleted", source: "Folder note" },

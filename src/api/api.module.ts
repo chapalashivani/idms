@@ -16,8 +16,9 @@ import { MongodbDataModule } from "./mongodb-data/mongodb-data.module";
 import { SqlModule } from "./sql/sql.module";
 import { FolderNotesModule } from "./folder-notes/folder-notes.module";
 import { FolderTypeModule } from "./folder-type/folder-type.module";
-import { GroupsModule } from './groups/groups.module';
+import { GroupsModule } from "./groups/groups.module";
 import { UploadsModule } from "./uploads/uploads.module";
+import { AuditModule } from "./audit/audit.module";
 import { FileMarksModule } from "./file-marks/file-marks.module";
 import { MarkedPageModule } from "./marked-page/marked-page.module";
 
@@ -44,6 +45,7 @@ import { MarkedPageModule } from "./marked-page/marked-page.module";
     UploadsModule,
     MongodbDataModule,
     UploadsModule,
+    AuditModule,
     FileMarksModule,
     UploadsModule,
     MarkedPageModule

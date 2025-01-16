@@ -4,6 +4,7 @@ import * as fs from "fs";
 import * as path from "path";
 import handlebars from "handlebars";
 import { EventEmitter2 } from "@nestjs/event-emitter";
+import { AuditType } from "src/common/entities/audit.entity";
 
 @Injectable()
 export class MailService {
@@ -32,16 +33,18 @@ export class MailService {
       });
 
       const action = `Password have send in a mail to ${user.name}`
-      this.eventEmitter.emit('event.data.mailAudit', {
+      this.eventEmitter.emit('event.data.audit', {
         action: action,
-        account: user
+        created_by: user.id,
+        audit_type: AuditType.MAIL
       });
       return info;
     } catch (error) {
 			const action = `Error sending password email: ${error}`
       this.eventEmitter.emit('event.data.mailAudit', {
         action: action,
-        account: user
+        created_by: user.id,
+        audit_type: AuditType.MAIL
       });
       throw error;
     }
@@ -64,17 +67,19 @@ export class MailService {
         subject: `Your OTP Password`,
         html: html,
       });
-			// const action = `OTP have send in a mail to ${user.account_name}`
-      // this.eventEmitter.emit('event.data.mailAudit', {
-      //   action: action,
-      //   account: user
-      // });
+      const action = `OTP have send in a mail to ${user.account_name}`
+      this.eventEmitter.emit('event.data.mailAudit', {
+        action: action,
+        created_by: user.id,
+        audit_type: AuditType.MAIL
+      });
       return info;
     } catch (error) {
 			const action = `Error sending otp email: ${error}`
       this.eventEmitter.emit('event.data.mailAudit', {
         action: action,
-        account: user
+        created_by: user.id,
+        audit_type: AuditType.MAIL
       });
       throw error;
     }
@@ -98,18 +103,20 @@ export class MailService {
         html: html,
       });
   
-      //const action = `Folder shared via email to ${email} by ${user}`;
-      // this.eventEmitter.emit("event.data.mailAudit", {
-      //   action: action,
-      //   account: user,
-      // });
+      const action = `Folder shared via email to ${email} by ${user}`;
+      this.eventEmitter.emit("event.data.mailAudit", {
+        action: action,
+        created_by: user.id,
+        audit_type: AuditType.MAIL
+      });
   
       return info;
     } catch (error) {
       const action = `Error sharing folder email: ${error}`;
       this.eventEmitter.emit("event.data.mailAudit", {
         action: action,
-        account: user,
+        created_by: user.id,
+        audit_type: AuditType.MAIL
       });
       throw error;
     }

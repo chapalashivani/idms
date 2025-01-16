@@ -1,0 +1,118 @@
+import { Injectable, OnModuleInit } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
+import { EventEmitter2 } from "@nestjs/event-emitter";
+import { promises } from "dns";
+import { AuditDbService } from "src/common/db-services/audit.db-service";
+import { Audit } from "src/common/entities/audit.entity";
+import { SearchInputDto } from "src/utility/search/search.input.dto";
+import { PaginationMapper } from "src/utility/search/pagination.mapper";
+import { OrderMapper } from "src/utility/search/order.mapper";
+import { FilterMapper } from "src/utility/filter.mapper";
+import { plainToInstance } from "class-transformer";
+import { I18nIdmsService } from "../i18n/i18nIdms.service";
+import { PaginationResponse } from "src/utility/search/pagination.response";
+import { format } from "fast-csv";
+
+@Injectable()
+export class AuditService implements OnModuleInit {
+  constructor(
+    private readonly auditDbService: AuditDbService,
+    private eventEmitter: EventEmitter2,
+    private readonly i18n: I18nIdmsService
+  ) {}
+  onModuleInit(): any {
+    this.eventEmitter.on("event.data.audit", this.create.bind(this));
+  }
+
+  async create(data: AuditDbService): Promise<any> {
+    try {
+      let audit = await new Audit().bind({
+        ...data,
+      });
+      await this.auditDbService.save(audit);
+    } catch (error) {
+      console.log("can not create audit trail", error);
+    }
+  }
+
+  async listAudit(req, res, param: SearchInputDto, body) {
+    try {
+      const pagination = PaginationMapper(param);
+      const order = OrderMapper(param);
+      const filter_input = body?.filter ? { ...body.filter } : {};
+      const filters = FilterMapper(filter_input, param);
+      const { skip, take } = pagination;
+      const searchFilter: any = {
+        where: filters,
+        skip,
+        take,
+        order,
+        relations: ["created_by", "folder"],
+      };
+      const [data, total] =
+        await this.auditDbService.findAndCount(searchFilter);
+      // const transformedData = plainToInstance(, data, {
+      //   excludeExtraneousValues: true,
+      // });
+      const send_data = { data: data, total, pagination };
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Department" },
+            "en",
+            PaginationResponse(send_data)
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async getAuditsCsv(req, res, param: SearchInputDto, body) {
+    try {
+      const order = OrderMapper(param);
+      const filter_input = body?.filter ? { ...body.filter } : {};
+      filter_input.search_by = "department_name";
+      const filters = FilterMapper(filter_input, param);
+
+      const searchFilter: any = {
+        where: filters,
+        order,
+        relations: ["created_by"],
+      };
+
+      const data = await this.auditDbService.find(searchFilter);
+
+      if (!data || data.length === 0) {
+        return res
+          .status(404)
+          .send(
+            this.i18n.handleError(
+              { actions: "retrieved", source: "Audit" },
+              "en"
+            )
+          );
+      }
+
+      const csvData = data.map((record) => ({
+        action: record.action,
+        created_by: record.created_by?.account_name,
+        created_at: record.created_at.toISOString(),
+        updated_at: record.updated_at.toISOString(),
+      }));
+
+      const csvStream = format({ headers: true });
+      csvData.forEach((record) => csvStream.write(record));
+      csvStream.end();
+
+      const currentDate = new Date().toISOString().split("T")[0];
+      const filename = `departments_${currentDate}.csv`;
+
+      return { csvStream, filename };
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+}
