@@ -49,7 +49,7 @@ import { PageMarkerDbService } from "./page-mark.db-service";
           Groups,
           FolderType,
           Audit,
-          FileMarks
+          FileMarks,
           MarkedPage,
           FileMarks,
           PageMarker
