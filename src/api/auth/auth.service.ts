@@ -34,8 +34,7 @@ export class AuthService {
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
     private eventEmitter: EventEmitter2,
-    private readonly groupDbService: GroupDbService,
-    private readonly configService: ConfigService
+    private readonly groupDbService: GroupDbService
   ) {}
 
   async sendOtp(

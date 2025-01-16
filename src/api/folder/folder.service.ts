@@ -46,8 +46,6 @@ export class FolderService {
     private mailService: MailService,
     private folderTypeDbService: FolderTypeDbService,
     private eventEmitter: EventEmitter2,
-    private readonly mailService: MailService,
-    private readonly folderTypeDbService: FolderTypeDbService,
     private readonly markedPageService: MarkedPageService,
     private readonly fileMarkerDbService:FileMarksDbService,
     private readonly markedPageDbService:MarkedPageDbService,
