@@ -24,7 +24,9 @@
     "110021":"No matching document found in {collectionType}",
     "110022":"Document does not contain {documentName} property.",
     "110023":"File markers already added for {source}",
-    "110024":"No Page marked"
+    "110024":"No Page marked",
+    "110025":"Role is Associated with Groups,So cant able to delete",
+    "110026":"Role is Associated with Permissions,So cant able to delete"
   },
   "success": {
     "create":"{source} created successfully",
