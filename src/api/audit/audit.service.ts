@@ -41,6 +41,12 @@ export class AuditService implements OnModuleInit {
       const pagination = PaginationMapper(param);
       const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
+      if (filter_input?.folderId) {
+        filter_input.folder = {
+          id: filter_input?.folderId,
+        };
+        delete filter_input.folderId;
+      }
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
       const searchFilter: any = {
@@ -74,13 +80,18 @@ export class AuditService implements OnModuleInit {
     try {
       const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
-      filter_input.search_by = "department_name";
+      if (filter_input?.folderId) {
+        filter_input.folder = {
+          id: filter_input?.folderId,
+        };
+        delete filter_input.folderId;
+      }
       const filters = FilterMapper(filter_input, param);
 
       const searchFilter: any = {
         where: filters,
         order,
-        relations: ["created_by"],
+        relations: ["created_by", "folder"],
       };
 
       const data = await this.auditDbService.find(searchFilter);
@@ -98,9 +109,9 @@ export class AuditService implements OnModuleInit {
 
       const csvData = data.map((record) => ({
         action: record.action,
-        created_by: record.created_by?.account_name,
-        created_at: record.created_at.toISOString(),
-        updated_at: record.updated_at.toISOString(),
+        user: record.created_by?.account_name,
+        date: record.created_at.toISOString(),
+        object_type: record.audit_type,
       }));
 
       const csvStream = format({ headers: true });
