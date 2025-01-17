@@ -33,6 +33,10 @@ import { FileMarks } from "../entities/file-marker.entity";
 import { MarkedPageDbService } from "./marked-page.db-service";
 import { PageMarker } from "../entities/page-marker.entity";
 import { PageMarkerDbService } from "./page-mark.db-service";
+import { FileTreeSettings } from "../entities/file-tree-settings.entity";
+import { FileTreeOptions } from "../entities/file-tree-options.entity";
+import { FileTreeSettingsTableDbService } from "./file-tree-settings.db-service";
+import { FileTreeOptionsTableDbService } from "./file-tree-options.db-service";
 @Module({
     imports: [
         TypeOrmModule.forFeature([
@@ -52,7 +56,9 @@ import { PageMarkerDbService } from "./page-mark.db-service";
           FileMarks,
           MarkedPage,
           FileMarks,
-          PageMarker
+          PageMarker,
+          FileTreeSettings,
+          FileTreeOptions
         ])],
     providers: [
         I18nIdmsService,
@@ -71,7 +77,9 @@ import { PageMarkerDbService } from "./page-mark.db-service";
         AuditDbService,
         MarkedPageDbService,
         FileMarksDbService,
-        PageMarkerDbService
+        PageMarkerDbService,
+        FileTreeSettingsTableDbService,
+        FileTreeOptionsTableDbService
     ],
     exports: [
         I18nIdmsService,
@@ -90,7 +98,9 @@ import { PageMarkerDbService } from "./page-mark.db-service";
         AuditDbService,
         MarkedPageDbService,
         FileMarksDbService,
-        PageMarkerDbService
+        PageMarkerDbService,
+        FileTreeSettingsTableDbService,
+        FileTreeOptionsTableDbService
     ],
 })
 export class DbServicesModule { }
