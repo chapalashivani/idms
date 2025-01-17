@@ -22,6 +22,7 @@ import { AuditModule } from "./audit/audit.module";
 import { FileMarksModule } from "./file-marks/file-marks.module";
 import { MarkedPageModule } from "./marked-page/marked-page.module";
 import { FileTreeModule } from "./file-tree/file-tree.module";
+import { PageMarkerModule } from './page-marker/page-marker.module';
 
 @Module({
   imports: [
@@ -50,7 +51,8 @@ import { FileTreeModule } from "./file-tree/file-tree.module";
     FileMarksModule,
     UploadsModule,
     MarkedPageModule,
-    FileTreeModule
+    FileTreeModule,
+    PageMarkerModule
   ],
   providers: [],
 })

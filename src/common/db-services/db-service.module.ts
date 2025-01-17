@@ -37,6 +37,7 @@ import { FileTreeSettings } from "../entities/file-tree-settings.entity";
 import { FileTreeOptions } from "../entities/file-tree-options.entity";
 import { FileTreeSettingsTableDbService } from "./file-tree-settings.db-service";
 import { FileTreeOptionsTableDbService } from "./file-tree-options.db-service";
+
 @Module({
     imports: [
         TypeOrmModule.forFeature([
@@ -55,7 +56,6 @@ import { FileTreeOptionsTableDbService } from "./file-tree-options.db-service";
           Audit,
           FileMarks,
           MarkedPage,
-          FileMarks,
           PageMarker,
           FileTreeSettings,
           FileTreeOptions

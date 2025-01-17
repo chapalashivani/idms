@@ -10,7 +10,7 @@ import { FolderDbService } from 'src/common/db-services/folder.db-service';
 import { ConfigService } from '@nestjs/config';
 import { plainToInstance } from 'class-transformer';
 import { MarkedPageListResponseDto } from './types/marked-page.type';
-import { PageMarkerDbService } from 'src/common/db-services/page-mark.db-service';
+import { PageMarkerDbService } from 'src/common/db-services/page-marker.db-service';
 import { In } from 'typeorm';
 @Injectable()
 export class MarkedPageService {
