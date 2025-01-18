@@ -3,9 +3,6 @@ import {
     Controller,
     Delete,
     Get,
-    HttpException,
-    HttpStatus,
-    NotFoundException,
     Param,
     Patch,
     Post,
@@ -16,8 +13,8 @@ import {
   } from "@nestjs/common";
   import { Request, Response } from "express";
   import { AuthGuard } from "src/guard/auth.guard";
-  import { FileNavigatorOptionsService } from "./file-navigator.service";
-  import { FileNavigatorOptionsDTO } from "./dto/file-navigator.dto";
+  import { FileNavigatorOptionsService } from "./file-navigator-options.service";
+  import { FileNavigatorOptionsDTO } from "./dto/file-navigator-options.dto";
 
   @Controller("file-navigator-options")
   @UseGuards(AuthGuard)

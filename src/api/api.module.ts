@@ -21,7 +21,7 @@ import { UploadsModule } from "./uploads/uploads.module";
 import { AuditModule } from "./audit/audit.module";
 import { FileMarksModule } from "./file-marks/file-marks.module";
 import { MarkedPageModule } from "./marked-page/marked-page.module";
-import { FileNavigatorOptionsModule } from "./file-navigator-options/file-navigator.module";
+import { FileNavigatorOptionsModule } from "./file-navigator-options/file-navigator-options.module";
 
 @Module({
   imports: [

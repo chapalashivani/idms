@@ -7,8 +7,8 @@ import { JwtService } from "@nestjs/jwt";
 import { AuthService } from "../auth/auth.service";
 import { MailService } from "../mail/mail.service";
 import { DbServicesModule } from "src/common/db-services/db-service.module";
-import { FileNavigatorOptionsController } from "./file-navigator.controller";
-import { FileNavigatorOptionsService } from "./file-navigator.service";
+import { FileNavigatorOptionsController } from "./file-navigator-options.controller";
+import { FileNavigatorOptionsService } from "./file-navigator-options.service";
 
 @Module({
   imports: [

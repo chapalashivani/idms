@@ -8,12 +8,12 @@ import { DisplayOptions, RelatedFilesOptions } from "src/common/entities/file-na
 
 export class FileNavigatorOptionsDTO {
   @IsArray()
-  @IsEnum(RelatedFilesOptions, { each: true }) // Validate each value in the array
-  @IsString({ each: true }) // Ensure values are strings
+  @IsEnum(RelatedFilesOptions, { each: true }) 
+  @IsString({ each: true }) 
   related_files: RelatedFilesOptions[];
 
   @IsString()
-  @IsEnum(DisplayOptions) // Validate against DisplayOptions enum
+  @IsEnum(DisplayOptions) 
   marked_pages: DisplayOptions;
 
   @IsString()

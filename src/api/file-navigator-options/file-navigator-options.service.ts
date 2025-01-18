@@ -1,11 +1,6 @@
-import {
-    HttpException,
-    HttpStatus,
-    Injectable,
-    NotFoundException,
-  } from "@nestjs/common";
-  import { InjectRepository } from "@nestjs/typeorm";
-  import { Repository } from "typeorm";
+import { Injectable, } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
 import { CustomError, I18nIdmsService } from "../i18n/i18nIdms.service";
 import { FileMarksDbService } from "src/common/db-services/file-marks.db-service";
 import { FileNavigatorOptions } from "src/common/entities/file-navigator-options.entity";
@@ -14,7 +9,6 @@ import { PaginationMapper } from "src/utility/search/pagination.mapper";
 import { SearchInputDto } from "src/utility/search/search.input.dto";
 import { PaginationResponse } from "src/utility/search/pagination.response";
 import { plainToInstance } from "class-transformer";
-// import { FileMarkerListResponseDto } from "./types/file-marks.type";
 import { OrderMapper } from "src/utility/search/order.mapper";
 import { FilterMapper } from "src/utility/filter.mapper";
 import { FileNavigatorOptionsDbService } from "src/common/db-services/file-navigator.db-service";
@@ -31,14 +25,14 @@ import { FileNavigatorOptionsDbService } from "src/common/db-services/file-navig
       try {
         const {related_files,marked_pages,diaries,tasks}=req.body
         
-        let fileNavigatorOPtionsBind =  new FileNavigatorOptions().bind({
+        let fileNavigatorOptionsBind =  new FileNavigatorOptions().bind({
           related_files:related_files,
           marked_pages: marked_pages,
           diaries:diaries,
           tasks:tasks,
           created_by:req?.user.id
         });
-        const fileNavigatorOptions = await this.fileNavigatorDbService.save(fileNavigatorOPtionsBind);
+        const fileNavigatorOptions = await this.fileNavigatorDbService.save(fileNavigatorOptionsBind);
         return res
           .status(200)
           .send(
