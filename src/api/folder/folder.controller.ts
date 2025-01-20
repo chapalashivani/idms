@@ -230,6 +230,15 @@ export class FolderController {
     return this.folderService.chronologicalOrder(req, res)
   }
 
+  @Get('list-file-marks/:id')
+  @UseGuards(AuthGuard)
+  async listFileFolder(
+    @Req() req: Request,
+    @Res() res: Response,
+  ): Promise<any> {
+    return this.folderService.listFileMarksForFolder(req, res)
+  }
+
 }
 
 
