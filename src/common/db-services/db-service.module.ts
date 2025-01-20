@@ -57,7 +57,6 @@ import { PageMarkerDbService } from "./page-marker.db-service";
           Audit,
           FileMarks,
           MarkedPage,
-          FileMarks,
           PageMarker,
           FileTreeSettings,
           FileTreeOptions,
