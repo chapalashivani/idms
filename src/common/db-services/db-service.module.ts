@@ -32,6 +32,8 @@ import { FileMarksDbService } from "./file-marks.db-service";
 import { FileMarks } from "../entities/file-marker.entity";
 import { MarkedPageDbService } from "./marked-page.db-service";
 import { PageMarker } from "../entities/page-marker.entity";
+import { FileNavigatorOptionsDbService } from "./file-navigator.db-service";
+import { FileNavigatorOptions } from "../entities/file-navigator-options.entity";
 import { PageMarkerDbService } from "./page-marker.db-service";
 @Module({
     imports: [
@@ -52,7 +54,8 @@ import { PageMarkerDbService } from "./page-marker.db-service";
           FileMarks,
           MarkedPage,
           FileMarks,
-          PageMarker
+          PageMarker,
+          FileNavigatorOptions
         ])],
     providers: [
         I18nIdmsService,
@@ -71,7 +74,8 @@ import { PageMarkerDbService } from "./page-marker.db-service";
         AuditDbService,
         MarkedPageDbService,
         FileMarksDbService,
-        PageMarkerDbService
+        PageMarkerDbService,
+        FileNavigatorOptionsDbService
     ],
     exports: [
         I18nIdmsService,
@@ -90,7 +94,8 @@ import { PageMarkerDbService } from "./page-marker.db-service";
         AuditDbService,
         MarkedPageDbService,
         FileMarksDbService,
-        PageMarkerDbService
+        PageMarkerDbService,
+        FileNavigatorOptionsDbService
     ],
 })
 export class DbServicesModule { }
