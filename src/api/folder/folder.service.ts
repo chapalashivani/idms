@@ -1602,6 +1602,34 @@ export class FolderService {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
+
+
+  async listFileMarksForFolder(req,res){
+    try{
+      const folder = await this.folderDbService.findOne({
+        where: { id: req?.params.id, is_active: true, is_deleted: false, parent_id: null },
+        relations: ["file_marks"],
+      });
+
+      if (!folder) {
+        throw new CustomError({ code: 11002, source: "Folder" });
+      }
+
+      const FileMarks=folder.file_marks;
+      return res
+      .status(200)
+      .send(
+        this.i18n.handleSuccess(
+          { actions: "retrived", source: "File marks" },
+          "en",
+          FileMarks
+        )
+      );
+    }
+    catch(e){
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
  
 }
 
