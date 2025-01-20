@@ -1,6 +1,7 @@
-import { IsString, IsArray, IsOptional, IsUUID } from "class-validator";
+import { IsString, IsArray, IsOptional, IsNotEmpty } from "class-validator";
 
 export class CreateFileTreeSettingsDto {
+  @IsNotEmpty()
   @IsString()
   name: string;
 
@@ -11,6 +12,7 @@ export class CreateFileTreeSettingsDto {
 }
 
 export class UpdateFileTreeSettingsDto {
+  @IsNotEmpty()
   @IsString()
   id: string;
 

@@ -34,6 +34,10 @@ export class EntityCreationDTO {
   @IsString()
   structure_path: string;
 
+  // @IsNotEmpty()
+  @IsString()
+  description: string;
+
 }
 
 export class EntityPermissionsUpdateDTO {
@@ -54,7 +58,7 @@ export class EntityUpdateDTO {
 
   @IsString()
   @IsEnum(EntityType)
-  entity_type: EntityType;
+  entity_type: EntityType[];
 
   @IsOptional()
   @ValidateNested({ each: true })

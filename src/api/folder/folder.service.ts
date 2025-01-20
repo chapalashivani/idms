@@ -563,7 +563,7 @@ export class FolderService {
         skip,
         take,
         order,
-        relations: ["created_by", "sub_folder.sub_folder", "folder_type", "department",'file_marks'],
+        relations: ["created_by", "sub_folder.sub_folder", "folder_type", "department",'file_marks',"entity_setting"],
       };
       const [data, total] =await this.folderDbService.findAndCount(searchFilter);
         let tempFolder;
@@ -572,7 +572,7 @@ export class FolderService {
       if (!query?.search && query?.search != "temp" && !filter_input.id) {
           tempFolder = await this.folderDbService.findOne({
             where: { folder_name: "temp",is_root:1,is_manual:false },
-            relations:["folder_type", "department","sub_folder"],
+            relations:["folder_type", "department","sub_folder","entity_setting"],
             depth:2
           });
           send_data = { data: [tempFolder, ...data], total, pagination };

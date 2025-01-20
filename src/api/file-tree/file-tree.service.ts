@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { I18nIdmsService } from "../i18n/i18nIdms.service";
+import { CustomError, I18nIdmsService } from "../i18n/i18nIdms.service";
 import { FileTreeOptionsTableDbService } from "src/common/db-services/file-tree-options.db-service";
 import { FileTreeOptions } from "src/common/entities/file-tree-options.entity";
 import { FileTreeSettings } from "src/common/entities/file-tree-settings.entity";
@@ -24,6 +24,13 @@ export class FileTreeService {
 
   async createFileTreeOptions(req, res, body): Promise<any> {
     try {
+      const existingOption = await this.fileTreeOptionsTableDbService.findOne({
+        where: { name: body.name },
+      });
+
+      if (existingOption) {
+        throw new CustomError({ code: 11015, source: "File tree option" });
+      }
       const fileTreeOptionBind = await new FileTreeOptions().bind({
         name: body.name,
         created_by: req?.user?.id,
@@ -53,7 +60,17 @@ export class FileTreeService {
     try {
       const settingsPromises = createFileTreeSettingsDtos.map(
         async (createFileTreeSettingsDto) => {
-          const { option_ids, ...settingsData } = createFileTreeSettingsDto;
+          const { name, option_ids, ...settingsData } =
+            createFileTreeSettingsDto;
+
+          const existingSetting =
+            await this.fileTreeSettingsTableDbService.findOne({
+              where: { name },
+            });
+
+          if (existingSetting) {
+            throw new CustomError({ code: 11015, source: "File tree setting" });
+          }
 
           const options = option_ids
             ? await this.fileTreeOptionsTableDbService.findByIds(option_ids)
@@ -62,6 +79,7 @@ export class FileTreeService {
           const newSettings = new FileTreeSettings();
           newSettings.bind({
             ...settingsData,
+            name,
             file_tree_options: options,
           });
 
@@ -94,7 +112,8 @@ export class FileTreeService {
     try {
       const updatePromises = updateFileTreeSettingsDtos.map(
         async (updateFileTreeSettingsDto) => {
-          const { id, option_ids, ...updateData } = updateFileTreeSettingsDto;
+          const { id, name, option_ids, ...updateData } =
+            updateFileTreeSettingsDto;
 
           const existingSettings =
             await this.fileTreeSettingsTableDbService.findOne({
@@ -102,7 +121,18 @@ export class FileTreeService {
             });
 
           if (!existingSettings) {
-            throw new Error(`FileTreeSettings with ID ${id} not found`);
+            throw new CustomError({ code: 11002, source: "File tree setting" });
+          }
+
+          if (name && name !== existingSettings.name) {
+            const duplicateNameSetting =
+              await this.fileTreeSettingsTableDbService.findOne({
+                where: { name },
+              });
+
+            if (duplicateNameSetting) {
+              throw new CustomError({ code: 11015, source: "File tree setting" });
+            }
           }
 
           const options = option_ids
@@ -111,6 +141,7 @@ export class FileTreeService {
 
           existingSettings.bind({
             ...updateData,
+            name,
             file_tree_options: options,
           });
 
