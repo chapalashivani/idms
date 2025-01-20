@@ -46,7 +46,7 @@ export class FileMarks {
     if (obj.deleted_by !== undefined) this.deleted_by = obj.deleted_by;
     if (obj.is_active !== undefined) this.is_active = obj.is_active;
     if (obj.is_deleted!==undefined) this.is_deleted=obj.is_deleted
-   
+    if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at
     return this;
   }
 }

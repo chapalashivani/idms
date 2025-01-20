@@ -32,9 +32,9 @@ import { FileMarksDbService } from "./file-marks.db-service";
 import { FileMarks } from "../entities/file-marker.entity";
 import { MarkedPageDbService } from "./marked-page.db-service";
 import { PageMarker } from "../entities/page-marker.entity";
-import { PageMarkerDbService } from "./page-mark.db-service";
 import { FileNavigatorOptionsDbService } from "./file-navigator.db-service";
 import { FileNavigatorOptions } from "../entities/file-navigator-options.entity";
+import { PageMarkerDbService } from "./page-marker.db-service";
 @Module({
     imports: [
         TypeOrmModule.forFeature([

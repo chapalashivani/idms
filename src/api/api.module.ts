@@ -22,6 +22,7 @@ import { AuditModule } from "./audit/audit.module";
 import { FileMarksModule } from "./file-marks/file-marks.module";
 import { MarkedPageModule } from "./marked-page/marked-page.module";
 import { FileNavigatorOptionsModule } from "./file-navigator-options/file-navigator-options.module";
+import { PageMarkerModule } from './page-marker/page-marker.module';
 
 @Module({
   imports: [
@@ -50,7 +51,8 @@ import { FileNavigatorOptionsModule } from "./file-navigator-options/file-naviga
     FileMarksModule,
     UploadsModule,
     MarkedPageModule,
-    FileNavigatorOptionsModule
+    FileNavigatorOptionsModule,
+    PageMarkerModule
   ],
   providers: [],
 })
