@@ -32,6 +32,10 @@ import { FileMarksDbService } from "./file-marks.db-service";
 import { FileMarks } from "../entities/file-marker.entity";
 import { MarkedPageDbService } from "./marked-page.db-service";
 import { PageMarker } from "../entities/page-marker.entity";
+import { FileTreeSettings } from "../entities/file-tree-settings.entity";
+import { FileTreeOptions } from "../entities/file-tree-options.entity";
+import { FileTreeSettingsTableDbService } from "./file-tree-settings.db-service";
+import { FileTreeOptionsTableDbService } from "./file-tree-options.db-service";
 import { FileNavigatorOptionsDbService } from "./file-navigator.db-service";
 import { FileNavigatorOptions } from "../entities/file-navigator-options.entity";
 import { PageMarkerDbService } from "./page-marker.db-service";
@@ -53,8 +57,9 @@ import { PageMarkerDbService } from "./page-marker.db-service";
           Audit,
           FileMarks,
           MarkedPage,
-          FileMarks,
           PageMarker,
+          FileTreeSettings,
+          FileTreeOptions,
           FileNavigatorOptions
         ])],
     providers: [
@@ -75,6 +80,8 @@ import { PageMarkerDbService } from "./page-marker.db-service";
         MarkedPageDbService,
         FileMarksDbService,
         PageMarkerDbService,
+        FileTreeSettingsTableDbService,
+        FileTreeOptionsTableDbService,
         FileNavigatorOptionsDbService
     ],
     exports: [
@@ -95,6 +102,8 @@ import { PageMarkerDbService } from "./page-marker.db-service";
         MarkedPageDbService,
         FileMarksDbService,
         PageMarkerDbService,
+        FileTreeSettingsTableDbService,
+        FileTreeOptionsTableDbService,
         FileNavigatorOptionsDbService
     ],
 })
