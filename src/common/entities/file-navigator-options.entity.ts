@@ -7,11 +7,19 @@ export enum DisplayOptions {
     AUTO_HIDE = 'auto_hide',
   }
 
-  export enum RelatedFilesOptions {
+  export enum RelatedFilesType {
     FLAT_LIST = 'flat_list',
     GROUP_BY_TYPE = 'group_by_type',
-    AUTO_HIDE='auto_hide',
-    SHOW="show"
+  }
+
+  export enum FileBarShow {
+    SHOW_NUMBER_FIRST='show_number_first',
+    SHOW_NAME_FIRST="show_name_first"
+  }
+
+  export enum FileBarOpen {
+    OPEN_NEW_AT_THE_TOP='open_new_at_the_top',
+    OPEN_NEW_AT_THE_BOTTOM="open_new_at_the_bottom"
   }
 
 @Entity("tbl_file_navigator_options")
@@ -19,24 +27,34 @@ export class FileNavigatorOptions {
     @PrimaryGeneratedColumn("uuid")
     id: string;
 
-    // @Column({
-    //     type: 'enum',
-    //     enum: RelatedFilesOptions,
-    //    // default: RelatedFilesOptions.FLAT_LIST,
-    // })
-    // related_files: RelatedFilesOptions[];
-
     @Column({
-        type: 'simple-array',
-      })
-      related_files: RelatedFilesOptions[];
-
+        type: 'enum',
+        enum: DisplayOptions,
+       default: DisplayOptions.SHOW,
+    })
+    related_files: DisplayOptions;
+    
     @Column({
         type: 'enum',
         enum: DisplayOptions,
         default: DisplayOptions.AUTO_HIDE,
     })
     marked_pages: DisplayOptions[];
+
+    @Column({
+      type: 'enum',
+      enum: FileBarShow,
+      default: FileBarShow.SHOW_NUMBER_FIRST,
+  })
+  filebar_show: FileBarShow[];
+
+
+    @Column({
+      type: 'enum',
+      enum: FileBarOpen,
+      default: FileBarOpen.OPEN_NEW_AT_THE_TOP,
+  })
+  filebar_open: FileBarOpen[];
 
     @Column({
         type: 'enum',
