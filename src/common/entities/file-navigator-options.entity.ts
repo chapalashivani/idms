@@ -33,7 +33,16 @@ export class FileNavigatorOptions {
        default: DisplayOptions.SHOW,
     })
     related_files: DisplayOptions;
+
+    @Column({
+      type: 'enum',
+      enum: RelatedFilesType,
+     default: RelatedFilesType.FLAT_LIST,
+  })
+  relatedfiles_type: RelatedFilesType;
+
     
+
     @Column({
         type: 'enum',
         enum: DisplayOptions,
@@ -56,19 +65,19 @@ export class FileNavigatorOptions {
   })
   filebar_open: FileBarOpen[];
 
-    @Column({
-        type: 'enum',
-        enum: DisplayOptions,
-        default: DisplayOptions.AUTO_HIDE,
-    })
-    diaries: DisplayOptions;
+    // @Column({
+    //     type: 'enum',
+    //     enum: DisplayOptions,
+    //     default: DisplayOptions.AUTO_HIDE,
+    // })
+    // diaries: DisplayOptions;
 
-    @Column({
-        type: 'enum',
-        enum: DisplayOptions,
-        default: DisplayOptions.AUTO_HIDE,
-    })
-    tasks: DisplayOptions;
+    // @Column({
+    //     type: 'enum',
+    //     enum: DisplayOptions,
+    //     default: DisplayOptions.AUTO_HIDE,
+    // })
+    // tasks: DisplayOptions;
 
     
     @CreateDateColumn({ name: 'created_at' })
@@ -101,8 +110,10 @@ export class FileNavigatorOptions {
     public bind(obj) {
         if (obj.related_files !== undefined) this.related_files = obj.related_files; // Handles array
         if (obj.marked_pages !== undefined) this.marked_pages = obj.marked_pages;   // Handles string
-        if (obj.diaries !== undefined) this.diaries = obj.diaries;
-        if (obj.tasks !== undefined) this.tasks = obj.tasks;
+        if(obj.filebar_open!==undefined) this.filebar_open=obj.filebar_open;
+        if(obj.filebar_show!==undefined) this.filebar_show=obj.filebar_show;
+        // if (obj.diaries !== undefined) this.diaries = obj.diaries;
+        // if (obj.tasks !== undefined) this.tasks = obj.tasks;
         if (obj.created_by !== undefined) this.created_by = obj.created_by;
         if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;
         if (obj.deleted_by !== undefined) this.deleted_by = obj.deleted_by;
