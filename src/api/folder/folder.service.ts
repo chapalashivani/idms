@@ -683,20 +683,38 @@ export class FolderService {
         throw new Error(`Invalid Folder are ${invalidFolderIds}`);
       }
 
+      let prevLinkedFiles;
+      if(findFolder?.linked_files.length) {
+        prevLinkedFiles= [...findFolder?.linked_files.map(i=>i.id),...body?.folders]
+      } else {
+        prevLinkedFiles = body?.folders
+      }
       const folderBind = new Folder().bind({
         id: body?.parent_id,
-        linked_files: body?.folders.map((d) => {
+        linked_files: prevLinkedFiles.map((d) => {
           return new Folder().bind({ id: d });
         }),
       })
-      const reverseFolderBind = await Promise.all(body?.folders.map(i => {
+      const reverseFolderBind = await Promise.all(body?.folders.map(async i => {
+        const find_reverse_folder = await this.folderDbService.findOne({
+          where: { id:i, is_active: true, is_deleted: false },
+          relations: ['linked_files']
+        });
+        let prevLinkedFiles;
+        if(find_reverse_folder?.linked_files.length) {
+          prevLinkedFiles= [...find_reverse_folder?.linked_files.map(i=>i.id),findFolder?.id]
+        } else {
+          prevLinkedFiles = [findFolder?.id]
+        }
         return new Folder().bind({
           id: i,
-          linked_files: [new Folder().bind({ id: findFolder?.id })]
+          linked_files: prevLinkedFiles.map((d) => {
+            return new Folder().bind({ id: d });
+          }),
         })
       }))
       // await this.folderDbService.save(reverseFolderBind)
-      const saveFolder = await this.folderDbService.saveMultiple([folderBind, ...reverseFolderBind])
+      const saveFolder = await this.folderDbService.saveMultiple([folderBind,...reverseFolderBind])
       const action = 'Linked files added'
       this.eventEmitter.emit('event.data.audit', {
         action: action,

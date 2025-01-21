@@ -16,16 +16,14 @@ import { In } from "typeorm";
 import { filter } from "rxjs";
 import { v4 as uuidv4 } from "uuid";
 import * as fs from "fs";
+import { EntitySettingsTable } from "src/common/entities/entity-settings.entity";
+import { EntitySettingsTableDbService } from "src/common/db-services/entity-settings.db-service";
 
 @Injectable()
 export class FolderStructureService {
-  folderInfoRepository: any;
-  createNewFolder(req: Request, res: Response): any {
-    throw new Error("Method not implemented.");
-  }
-
   constructor(
     private readonly folderStructureDbService: FolderStructureDbService,
+    private readonly entitySettingsTableDbService: EntitySettingsTableDbService,
     private readonly departmentDbService: DepartmentDbService,
     private readonly i18n: I18nIdmsService
   ) {}
@@ -332,9 +330,29 @@ export class FolderStructureService {
             const deactivateFolder = new FolderStructure().bind({
                 id: folder.id,
                 is_active: false,
+                updated_by: created_by,
             });
             await this.folderStructureDbService.save(deactivateFolder);
 
+            //To inactive Entity Settings
+
+            const findEntitySetting = await this.entitySettingsTableDbService.find({
+              where: { structure: { id: folder.id } },
+              relations: ['folder_properties']
+            });
+
+            if(findEntitySetting.length) {
+              const deactivateEntity = findEntitySetting.map(i => {
+                return new EntitySettingsTable().bind({
+                  id: i.id,
+                  is_active: false,
+                  updated_by: created_by,
+                })
+              }); 
+              await this.entitySettingsTableDbService.saveMultiple(deactivateEntity);
+            }
+
+            
             // Deactivate all subfolders recursively
             if (folder.sub_folder && folder.sub_folder.length > 0) {
                 for (const child of folder.sub_folder) {
@@ -357,6 +375,23 @@ export class FolderStructureService {
             });
             await this.folderStructureDbService.save(activateFolder);
 
+          //To active Entity Settings
+
+          const findEntitySetting = await this.entitySettingsTableDbService.find({
+            where: { structure: { id: folder.id } },
+            relations: ['folder_properties']
+          });
+
+          if (findEntitySetting.length) {
+            const deactivateEntity = findEntitySetting.map(i => {
+              return new EntitySettingsTable().bind({
+                id: i.id,
+                is_active: true,
+                updated_by: created_by,
+              })
+            });
+            await this.entitySettingsTableDbService.saveMultiple(deactivateEntity);
+          }
             // Activate all subfolders recursively
             if (folder.sub_folder && folder.sub_folder.length > 0) {
                 for (const child of folder.sub_folder) {
