@@ -266,7 +266,6 @@ export class EntitySettingService {
       for (const items of findUsers) {
         const findRoles: any = await this.roleDbService.find({
           where: {
-            groups: { users: { id: items.id } },
             permissions: { permission_name: In(permissions_key) }
           }, relations: ["groups.users", "permissions"]
         });

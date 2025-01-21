@@ -9,6 +9,11 @@ export class GroupCreateDTO {
   @ArrayNotEmpty({ message: 'No users have added' })
   @IsString({ each: true })
   users: string[];
+
+  @IsArray()
+  @ArrayNotEmpty({ message: 'No roles have added' })
+  @IsString({ each: true })
+  roles: string[];
 }
 
 export class GroupEditDTO {
@@ -16,6 +21,11 @@ export class GroupEditDTO {
   @IsString({ message: "group name must be a valid string" })
   group_name: string;
 
+  @IsArray()
+  @ArrayNotEmpty({ message: 'No roles have added' })
+  @IsString({ each: true })
+  roles: string[];
+  
   @IsOptional()
   @IsString({ each: true })
   users: string[];

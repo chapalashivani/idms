@@ -21,12 +21,15 @@ import { Groups } from "src/common/entities/group.entity";
 import { In } from "typeorm";
 import { Account } from "src/common/entities/account.entity";
 import { AccountDbService } from "src/common/db-services/account.db-service";
+import { Role } from "src/common/entities/role.entity";
+import { RoleDbService } from "src/common/db-services/role.db-service";
 @Injectable()
 export class GroupsService {
   constructor(
     private readonly groupDbService: GroupDbService,
     private readonly permissionDbService: PermissionDbService,
     private readonly accountDbService: AccountDbService,
+    private readonly roleDbService: RoleDbService,
     private readonly i18n: I18nIdmsService
   ) {}
   async createGroup(req,res,body: GroupCreateDTO): Promise<any> {
@@ -44,11 +47,19 @@ export class GroupsService {
         throw new CustomError({ code: 11002, source: "Users Ids" });
       }
 
+      const checkingRoles = await this.roleDbService.find({where:{id: In(body?.roles)}});
+      if (checkingRoles.length !== body?.roles?.length) {
+        throw new CustomError({ code: 11002, source: "Roles Ids" });
+      }
+
       let groupBind = await new Groups().bind({
         ...body,
         created_by: req?.user?.id,
         users:body?.users.map((d) => {
           return new Account().bind({ id: d });
+        }),
+        roles:body?.roles.map((d) => {
+          return new Role().bind({ id: d });
         }),
       });
       const createGroups = await this.groupDbService.save(groupBind);
@@ -99,12 +110,20 @@ export class GroupsService {
         throw new CustomError({ code: 11002, source: "Users Ids" });
       }
 
+      const checkingRoles = await this.roleDbService.find({where:{id: In(body?.roles)}});
+      if (checkingRoles.length !== body?.roles?.length) {
+        throw new CustomError({ code: 11002, source: "Roles Ids" });
+      }
+
       let groupBind = await new Groups().bind({
         ...body,
         id:req?.params.id,
         created_by: req?.user?.id,
         users:body?.users.map((d) => {
           return new Account().bind({ id: d });
+        }),
+        roles:body?.roles.map((d) => {
+          return new Role().bind({ id: d });
         }),
       });
       const updateGroup = await this.groupDbService.save(groupBind);
@@ -122,7 +141,7 @@ export class GroupsService {
 
   async getGroup(req,res): Promise<any> {
     try{
-    const findGroups = await this.groupDbService.findOne({where:{id:req?.params.id},relations:['created_by','users']})
+    const findGroups = await this.groupDbService.findOne({where:{id:req?.params.id},relations:['created_by','users','roles']})
     return res
         .status(200)
         .send(
@@ -151,7 +170,7 @@ export class GroupsService {
         skip,
         take,
         order,
-        relations: ["created_by","users"],
+        relations: ["created_by","users","roles"],
       };
       const [data, total] =
         await this.groupDbService.findAndCount(searchFilter);

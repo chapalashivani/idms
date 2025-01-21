@@ -15,6 +15,15 @@ class PermissionDto {
   email: string;
 }
 
+@Exclude()
+class rolesDto {
+  @Expose()
+  id: string;
+
+  @Expose()
+  role_name: string;
+}
+
 Exclude()
 export class GroupResponseDto {
   @Expose()
@@ -26,6 +35,10 @@ export class GroupResponseDto {
   @Expose()
   @Type(() => PermissionDto)
   users: PermissionDto[];
+
+  @Expose()
+  @Type(() => rolesDto)
+  roles: rolesDto[];
 
   @Expose()
   created_at: Date;
