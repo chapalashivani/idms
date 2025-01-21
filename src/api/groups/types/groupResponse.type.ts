@@ -21,7 +21,7 @@ class rolesDto {
   id: string;
 
   @Expose()
-  name: string;
+  role_name: string;
 }
 
 Exclude()
