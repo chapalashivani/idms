@@ -636,7 +636,7 @@ export class FolderService {
       if (filter_input.folder_name) {
         filter_input.folder_name = Like(`%${filter_input.folder_name}%`)
       }
-      // filter_input.folder_name = Not('temp');
+      filter_input.folder_name = Not('temp');
       const filters = FilterMapper(filter_input, query);
       const { skip, take } = pagination;
       const searchFilter: any = {
@@ -644,7 +644,7 @@ export class FolderService {
         skip,
         take,
         order,
-        relations: ["created_by", "sub_folder.sub_folder", "linked_files.sub_folder.sub_folder","linked_files.linked_files","folder_type", "department"],
+        relations: ["created_by", "sub_folder.sub_folder", "linked_files","folder_type", "department"],
       };
       const [data, total] = await this.folderDbService.findAndCount(searchFilter);
 
