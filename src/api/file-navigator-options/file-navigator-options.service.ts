@@ -12,6 +12,7 @@ import { plainToInstance } from "class-transformer";
 import { OrderMapper } from "src/utility/search/order.mapper";
 import { FilterMapper } from "src/utility/filter.mapper";
 import { FileNavigatorOptionsDbService } from "src/common/db-services/file-navigator.db-service";
+import { FileNavigatorOptionsResponseDto } from "./types/file-navigator.type";
 
   @Injectable()
   export class FileNavigatorOptionsService {
@@ -23,13 +24,14 @@ import { FileNavigatorOptionsDbService } from "src/common/db-services/file-navig
 
     async createFileNavigotorOptions(req,res) {
       try {
-        const {related_files,marked_pages,diaries,tasks}=req.body
+        const {related_files,marked_pages,relatedfiles_type,filebar_show,filebar_open}=req.body
         
         let fileNavigatorOptionsBind =  new FileNavigatorOptions().bind({
           related_files:related_files,
           marked_pages: marked_pages,
-          diaries:diaries,
-          tasks:tasks,
+          relatedfiles_type:relatedfiles_type,
+          filebar_show:filebar_show,
+          filebar_open:filebar_open,
           created_by:req?.user.id
         });
         const fileNavigatorOptions = await this.fileNavigatorDbService.save(fileNavigatorOptionsBind);
@@ -77,16 +79,15 @@ import { FileNavigatorOptionsDbService } from "src/common/db-services/file-navig
 
     async getFileNavigatorOptions(req,res){
       try{
-       const fileNavigatorOptions=await this.fileNavigatorDbService.findOne({ where: {id:req?.params?.id,is_active:true,is_deleted:false} })
+       const fileNavigatorOptions=await this.fileNavigatorDbService.find({})
        if(!fileNavigatorOptions){
         throw new CustomError({ code: 11002, source: "File Navigator Options" });
        }
+       const transformedData =  plainToInstance(FileNavigatorOptionsResponseDto,  fileNavigatorOptions[0],{   excludeExtraneousValues: true})
         return res
         .status(200)
         .send(
-          this.i18n.handleSuccess({actions:"retrived",source:'File Navigator Options'}, "en", {
-            fileNavigatorOptions,
-          })
+          this.i18n.handleSuccess({actions:"retrived",source:'File Navigator Options'}, "en",transformedData)
         );
       }
       catch(e){

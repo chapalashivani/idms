@@ -7,11 +7,19 @@ export enum DisplayOptions {
     AUTO_HIDE = 'auto_hide',
   }
 
-  export enum RelatedFilesOptions {
+  export enum RelatedFilesType {
     FLAT_LIST = 'flat_list',
     GROUP_BY_TYPE = 'group_by_type',
-    AUTO_HIDE='auto_hide',
-    SHOW="show"
+  }
+
+  export enum FileBarShow {
+    SHOW_NUMBER_FIRST='show_number_first',
+    SHOW_NAME_FIRST="show_name_first"
+  }
+
+  export enum FileBarOpen {
+    OPEN_NEW_AT_THE_TOP='open_new_at_the_top',
+    OPEN_NEW_AT_THE_BOTTOM="open_new_at_the_bottom"
   }
 
 @Entity("tbl_file_navigator_options")
@@ -19,17 +27,21 @@ export class FileNavigatorOptions {
     @PrimaryGeneratedColumn("uuid")
     id: string;
 
-    // @Column({
-    //     type: 'enum',
-    //     enum: RelatedFilesOptions,
-    //    // default: RelatedFilesOptions.FLAT_LIST,
-    // })
-    // related_files: RelatedFilesOptions[];
+    @Column({
+        type: 'enum',
+        enum: DisplayOptions,
+       default: DisplayOptions.SHOW,
+    })
+    related_files: DisplayOptions;
 
     @Column({
-        type: 'simple-array',
-      })
-      related_files: RelatedFilesOptions[];
+      type: 'enum',
+      enum: RelatedFilesType,
+     default: RelatedFilesType.FLAT_LIST,
+  })
+  relatedfiles_type: RelatedFilesType;
+
+    
 
     @Column({
         type: 'enum',
@@ -39,18 +51,33 @@ export class FileNavigatorOptions {
     marked_pages: DisplayOptions[];
 
     @Column({
-        type: 'enum',
-        enum: DisplayOptions,
-        default: DisplayOptions.AUTO_HIDE,
-    })
-    diaries: DisplayOptions;
+      type: 'enum',
+      enum: FileBarShow,
+      default: FileBarShow.SHOW_NUMBER_FIRST,
+  })
+  filebar_show: FileBarShow[];
+
 
     @Column({
-        type: 'enum',
-        enum: DisplayOptions,
-        default: DisplayOptions.AUTO_HIDE,
-    })
-    tasks: DisplayOptions;
+      type: 'enum',
+      enum: FileBarOpen,
+      default: FileBarOpen.OPEN_NEW_AT_THE_TOP,
+  })
+  filebar_open: FileBarOpen[];
+
+    // @Column({
+    //     type: 'enum',
+    //     enum: DisplayOptions,
+    //     default: DisplayOptions.AUTO_HIDE,
+    // })
+    // diaries: DisplayOptions;
+
+    // @Column({
+    //     type: 'enum',
+    //     enum: DisplayOptions,
+    //     default: DisplayOptions.AUTO_HIDE,
+    // })
+    // tasks: DisplayOptions;
 
     
     @CreateDateColumn({ name: 'created_at' })
@@ -83,8 +110,10 @@ export class FileNavigatorOptions {
     public bind(obj) {
         if (obj.related_files !== undefined) this.related_files = obj.related_files; // Handles array
         if (obj.marked_pages !== undefined) this.marked_pages = obj.marked_pages;   // Handles string
-        if (obj.diaries !== undefined) this.diaries = obj.diaries;
-        if (obj.tasks !== undefined) this.tasks = obj.tasks;
+        if(obj.filebar_open!==undefined) this.filebar_open=obj.filebar_open;
+        if(obj.filebar_show!==undefined) this.filebar_show=obj.filebar_show;
+        // if (obj.diaries !== undefined) this.diaries = obj.diaries;
+        // if (obj.tasks !== undefined) this.tasks = obj.tasks;
         if (obj.created_by !== undefined) this.created_by = obj.created_by;
         if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;
         if (obj.deleted_by !== undefined) this.deleted_by = obj.deleted_by;

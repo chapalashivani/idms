@@ -30,7 +30,7 @@ import {
       return this.fileNavigatorService.createFileNavigotorOptions(req, res);
     }
   
-    @Get("/:id")
+    @Get("")
     async getFileNavigatorOptions(
       @Req() req: Request,
       @Res() res: Response): Promise<any> {
