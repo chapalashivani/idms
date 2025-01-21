@@ -289,15 +289,9 @@ export class AuthService {
         where: {
           users: { id: account?.id },
         },
+        relations: ["roles","roles.permissions"]
       });
-      const group_ids = groups_list.map(group => group.id);
-      const roles_list = await this.roleDbService.find({
-        where: {
-          groups: { id:In(group_ids)},
-        },
-        relations: ["permissions"]
-      });
-
+      const roles_list = [];
       if (!account.is_active) {
        throw new CustomError({code:11008})
       }
