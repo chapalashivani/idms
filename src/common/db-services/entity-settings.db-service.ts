@@ -20,6 +20,14 @@ export class EntitySettingsTableDbService {
         }
     }
 
+    async saveMultiple(payload: EntitySettingsTable[]): Promise<EntitySettingsTable[]> {
+        try {
+            return await this.entityStructureRepository.save(payload);
+        } catch (err) {
+            throw new CustomError({code:11004,error:err?.message})
+        }
+    }
+
     async findOne(query: FindOneOptions<EntitySettingsTable>): Promise<any> {
         try {
             return await this.entityStructureRepository.findOne(query);
