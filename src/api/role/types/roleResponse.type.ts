@@ -24,9 +24,6 @@ export class RoleResponseDto {
   role_name: string;
 
   @Expose()
-  gid_number: number;
-
-  @Expose()
   @Type(() => PermissionDto)
   permissions: PermissionDto[];
 

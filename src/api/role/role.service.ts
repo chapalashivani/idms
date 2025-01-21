@@ -50,9 +50,6 @@ export class RoleService {
         permissions: body?.permissions.map((d) => {
           return new Permission().bind({ id: d });
         }),
-        groups: body?.groups.map((d) => {
-          return new Groups().bind({ id: d });
-        }),
       });
       const createRole = await this.roleDbService.save(roleBind);
 
@@ -107,9 +104,6 @@ export class RoleService {
         ...body,
         id: req?.params.id,
         created_by: req?.user?.id,
-        groups: body?.groups.map((d) => {
-          return new Groups().bind({ id: d });
-        }),
         permissions: body?.permissions.map((d) => {
           return new Permission().bind({ id: d });
         }),
@@ -129,7 +123,7 @@ export class RoleService {
 
   async getRole(req, res): Promise<any> {
     try {
-      const findRole = await this.roleDbService.findOne({ where: { id: req?.params.id }, relations: ['created_by', 'permissions', 'groups'] })
+      const findRole = await this.roleDbService.findOne({ where: { id: req?.params.id }, relations: ['created_by', 'permissions'] })
       return res
         .status(200)
         .send(
@@ -142,13 +136,9 @@ export class RoleService {
 
   async deleteRole(req, res): Promise<any> {
     try {
-      const findRole = await this.roleDbService.findOne({ where: { id: req?.params.id }, relations: ['created_by', 'permissions', 'groups'] })
+      const findRole = await this.roleDbService.findOne({ where: { id: req?.params.id }, relations: ['created_by', 'permissions'] })
       if (!findRole) {
         throw new CustomError({ code: 11002, source: "Role" });
-      }
-
-      if (findRole?.groups.length > 0) {
-        throw new CustomError({ code: 110025, source: "Role" });
       }
 
       if (findRole?.permissions.length > 0) {
@@ -183,7 +173,7 @@ export class RoleService {
         skip,
         take,
         order,
-        relations: ["created_by", "permissions", "groups"],
+        relations: ["created_by", "permissions"],
       };
       const [data, total] =
         await this.roleDbService.findAndCount(searchFilter);

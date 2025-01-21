@@ -1,5 +1,6 @@
 import { Account } from "src/common/entities/account.entity";
 import { Permission } from "src/common/entities/permission.entity";
+import { Role } from "./role.entity";
 import {
   Column,
   CreateDateColumn,
@@ -34,6 +35,20 @@ export class Groups {
   })
   users: Account[];
 
+  @ManyToMany(() => Role)
+  @JoinTable({ 
+    name: 'tbl_group_roles',
+    joinColumn: {
+      name: 'group_id',
+      referencedColumnName: 'id',
+    },
+    inverseJoinColumn: {
+      name: 'role_id',
+      referencedColumnName: 'id',
+    },
+  })
+  roles: Role[];
+
   @CreateDateColumn()
   created_at: Date;
 
@@ -55,6 +70,7 @@ export class Groups {
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.group_name !== undefined) this.group_name = obj.group_name;
+    if (obj.roles !== undefined) this.roles = obj.roles;
     if (obj.users !== undefined) this.users = obj.users;
     if (obj.created_by !== undefined) this.created_by = obj.created_by;
     if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;
