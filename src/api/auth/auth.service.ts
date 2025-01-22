@@ -146,7 +146,7 @@ export class AuthService {
         });
       });
     } catch (error) {
-      throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
+      throw new HttpException('Account not found', HttpStatus.NOT_FOUND);
     } finally {
       ldapClient.unbind((err) => {
         if (err) {
