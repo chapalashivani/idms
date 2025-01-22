@@ -112,6 +112,7 @@ export class FileNavigatorOptions {
         if (obj.marked_pages !== undefined) this.marked_pages = obj.marked_pages;   // Handles string
         if(obj.filebar_open!==undefined) this.filebar_open=obj.filebar_open;
         if(obj.filebar_show!==undefined) this.filebar_show=obj.filebar_show;
+        if(obj.relatedfiles_type!==undefined) this.relatedfiles_type=obj.relatedfiles_type;
         // if (obj.diaries !== undefined) this.diaries = obj.diaries;
         // if (obj.tasks !== undefined) this.tasks = obj.tasks;
         if (obj.created_by !== undefined) this.created_by = obj.created_by;
