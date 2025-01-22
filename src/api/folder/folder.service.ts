@@ -687,6 +687,11 @@ export class FolderService {
         throw new Error(`Invalid Folder are ${invalidFolderIds}`);
       }
 
+      const alreadyLinkedIds = body?.folders.filter(id => findFolder?.linked_files.map(i => i.id).includes(id));
+      if (alreadyLinkedIds.length) {
+        throw new Error(`Already linked File are ${alreadyLinkedIds}`);
+      }
+
       let prevLinkedFiles;
       if(findFolder?.linked_files.length) {
         prevLinkedFiles= [...findFolder?.linked_files.map(i=>i.id),...body?.folders]
