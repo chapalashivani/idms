@@ -108,6 +108,7 @@ export class FileNavigatorOptions {
     is_deleted: boolean;
 
     public bind(obj) {
+        if(obj.id!==undefined) this.id=obj.id;
         if (obj.related_files !== undefined) this.related_files = obj.related_files; // Handles array
         if (obj.marked_pages !== undefined) this.marked_pages = obj.marked_pages;   // Handles string
         if(obj.filebar_open!==undefined) this.filebar_open=obj.filebar_open;
