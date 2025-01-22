@@ -637,8 +637,14 @@ export class FolderService {
         filter_input.folder_name = Like(`%${filter_input.folder_name}%`)
       }
       let tempFolder = await this.folderDbService.findOne({where: { folder_name: "temp",is_root:1,is_manual:false }})
-      if(tempFolder) {
-        filter_input.id = Not(tempFolder?.id);
+      
+      if(filter_input.parent_id) {
+        const findFolder = await this.folderDbService.findOne({
+          where: { id: filter_input.parent_id, is_active: true, is_deleted: false },
+          relations: ['linked_files']
+        });
+        filter_input.id = Not(In([...findFolder?.linked_files.map(i => i.id),filter_input.parent_id,tempFolder?.id]));
+        delete filter_input.parent_id;
       }
       
       const filters = FilterMapper(filter_input, query);
