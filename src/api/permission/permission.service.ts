@@ -17,6 +17,8 @@ import { PermissionDbService } from "src/common/db-services/permission.db-servic
 import { Permission } from "src/common/entities/permission.entity";
 import { PermissionCreateDTO, PermissionEditDTO } from "./dto/permission.dto";
 import { PermissionResponseDto } from "./types/permissionResposne.type";
+import { In, Not } from "typeorm";
+import { PERMISSION_GROUP } from "src/utility/constants.utils";
 
 @Injectable()
 export class PermissionService {
@@ -94,6 +96,7 @@ export class PermissionService {
       const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.search_by = "role_name";
+      filter_input.permission_group = Not(In([PERMISSION_GROUP?.ADMINISTRATION,PERMISSION_GROUP?.SETTINGS]))
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
       const searchFilter: any = {

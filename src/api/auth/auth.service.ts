@@ -110,7 +110,7 @@ export class AuthService {
                 );
               }
             const generateOtp = await this.generateOtp();
-            // const findRole = await this.roleDbService.findOne({where:{role_name:ROLES?.ADMIN}})
+            // const findRole = await this.roleDbService.findOne({where:{role_name:ROLES?.SUPER_ADMIN}})
             // if(!findRole) {
             //   reject(new CustomError({ code: 11002, source: "Role" }));
             // }

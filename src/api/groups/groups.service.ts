@@ -18,11 +18,12 @@ import { PermissionDbService } from "src/common/db-services/permission.db-servic
 import { Permission } from "src/common/entities/permission.entity";
 import { GroupDbService } from "src/common/db-services/group.db-service";
 import { Groups } from "src/common/entities/group.entity";
-import { In } from "typeorm";
+import { In, Not } from "typeorm";
 import { Account } from "src/common/entities/account.entity";
 import { AccountDbService } from "src/common/db-services/account.db-service";
 import { Role } from "src/common/entities/role.entity";
 import { RoleDbService } from "src/common/db-services/role.db-service";
+import { ROLES } from "src/utility/constants.utils";
 @Injectable()
 export class GroupsService {
   constructor(
@@ -163,6 +164,7 @@ export class GroupsService {
           id: filter_input?.created_by,
         };
       }
+      filter_input.group_name = Not(ROLES?.SUPER_ADMIN)
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
       const searchFilter: any = {

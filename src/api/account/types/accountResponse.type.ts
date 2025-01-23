@@ -1,4 +1,5 @@
 import { Exclude, Expose, Type } from "class-transformer";
+import { GroupResponseDto } from "src/api/groups/types/groupResponse.type";
 
 @Exclude()
 export class RoleResponseDto {
@@ -19,6 +20,29 @@ export class DepartmentResponseDto {
 }
 
 @Exclude()
+export class AccountListResponseDto {
+  @Expose()
+  id: number;
+
+  @Expose()
+  account_name: string;
+
+  @Expose()
+  email: string;
+
+  // @Expose()
+  // @Type(() => RoleResponseDto)
+  // role: RoleResponseDto;
+
+  @Expose()
+  is_active: boolean;
+
+  @Expose()
+  @Type(() => DepartmentResponseDto)
+  departments: DepartmentResponseDto;
+}
+
+@Exclude()
 export class AccountResponseDto {
   @Expose()
   id: number;
@@ -30,8 +54,11 @@ export class AccountResponseDto {
   email: string;
 
   @Expose()
-  @Type(() => RoleResponseDto)
-  role: RoleResponseDto;
+  @Type(() => GroupResponseDto)
+  user_groups: GroupResponseDto;
+
+  @Expose()
+  is_active: boolean;
 
   @Expose()
   @Type(() => DepartmentResponseDto)

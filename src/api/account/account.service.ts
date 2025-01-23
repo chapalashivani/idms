@@ -14,7 +14,7 @@ import {
 } from "./dto/account.dto";
 import { CustomError, I18nIdmsService } from "../i18n/i18nIdms.service";
 import { plainToInstance } from "class-transformer";
-import { AccountResponseDto } from "./types/accountResponse.type";
+import { AccountListResponseDto, AccountResponseDto } from "./types/accountResponse.type";
 import { Department } from "src/common/entities/department.entity";
 import { FilterMapper } from "src/utility/filter.mapper";
 import { MailService } from "../mail/mail.service";
@@ -27,6 +27,7 @@ import { SearchInputDto } from "src/utility/search/search.input.dto";
 import { PaginationMapper } from "src/utility/search/pagination.mapper";
 import { OrderMapper } from "src/utility/search/order.mapper";
 import { PaginationResponse } from "src/utility/search/pagination.response";
+import { GroupDbService } from "src/common/db-services/group.db-service";
 
 @Injectable()
 export class AccountService {
@@ -36,6 +37,7 @@ export class AccountService {
     private readonly departmentDbService: DepartmentDbService,
     private readonly i18n: I18nIdmsService,
     // private ldapService: LdapService,
+    private readonly groupDbService: GroupDbService,
     private mailService: MailService
   ) {}
 
@@ -86,9 +88,19 @@ export class AccountService {
         where: { id: accountId },
         relations: ["role", "departments"],
       });
+
       if (!account) {
         throw new CustomError({ code: 11002, source: "Account" });
       }
+      if(account) {
+        account["user_groups"] = await this.groupDbService.find({
+          where: {
+            users: { id: accountId },
+          },
+          relations: ["roles","roles.permissions"]
+        }) || [];
+      }
+      
       return res
         .status(200)
         .send(
@@ -120,7 +132,7 @@ export class AccountService {
       };
       const [data, total] =
         await this.accountDbService.findAndCount(searchFilter);
-      const transformedData = plainToInstance(AccountResponseDto, data, {
+      const transformedData = plainToInstance(AccountListResponseDto, data, {
         excludeExtraneousValues: true,
       });
       const send_data = { data: transformedData, total, pagination };
