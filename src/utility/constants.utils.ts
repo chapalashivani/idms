@@ -1,4 +1,8 @@
 export const ROLES = {
-    "ADMIN":"Admin",
-    "EXAMINER": "Examiner"
+    "SUPER_ADMIN":"Super Admin"
+}
+
+export const PERMISSION_GROUP = {
+    "ADMINISTRATION":"Administration",
+    "SETTINGS":"Settings"
 }

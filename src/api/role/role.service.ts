@@ -18,8 +18,9 @@ import { OrderMapper } from "src/utility/search/order.mapper";
 import { PaginationResponse } from "src/utility/search/pagination.response";
 import { PermissionDbService } from "src/common/db-services/permission.db-service";
 import { Permission } from "src/common/entities/permission.entity";
-import { In } from "typeorm";
+import { In, Not } from "typeorm";
 import { Groups } from "src/common/entities/group.entity";
+import { ROLES } from "src/utility/constants.utils";
 
 @Injectable()
 export class RoleService {
@@ -166,6 +167,7 @@ export class RoleService {
           id: filter_input?.created_by,
         };
       }
+      filter_input.role_name = Not(ROLES?.SUPER_ADMIN)
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
       const searchFilter: any = {
