@@ -107,10 +107,10 @@ export class AuthService {
               throw new HttpException('Your Account has been inactive. Please contact adminstrator', HttpStatus.NOT_FOUND);
             }
             const generateOtp = await this.generateOtp();
-            const findRole = await this.roleDbService.findOne({where:{role_name:ROLES?.ADMIN}})
-            if(!findRole) {
-              reject(new CustomError({ code: 11002, source: "Role" }));
-            }
+            // const findRole = await this.roleDbService.findOne({where:{role_name:ROLES?.ADMIN}})
+            // if(!findRole) {
+            //   reject(new CustomError({ code: 11002, source: "Role" }));
+            // }
             let payload;
             if (!userData) {
               payload = new Account().bind({
@@ -121,9 +121,9 @@ export class AuthService {
                 user_name: userName,
                 otp:generateOtp?.otp,
                 otp_expired_at:generateOtp?.expiresAt,
-                role:new Role().bind({
-                  id:findRole?.id
-                })
+                // role:new Role().bind({
+                //   id:findRole?.id
+                // })
               });
             } else {
               payload = new Account().bind({
