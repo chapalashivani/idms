@@ -3,6 +3,7 @@ import {
   HttpStatus,
   Injectable,
   NotFoundException,
+  UnauthorizedException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Request,Response } from 'express';
@@ -103,17 +104,19 @@ export class AuthService {
               await this.accountDbService.findOne({
                 where: { user_name: sAMAccountName },
               });
-            if(!userData?.is_active) {
-              throw new HttpException('Your Account has been inactive. Please contact adminstrator', HttpStatus.NOT_FOUND);
-            }
+              if (!userData?.is_active) {
+                return reject(
+                  'Account is not activated. Please check with Admin',
+                );
+              }
             const generateOtp = await this.generateOtp();
             // const findRole = await this.roleDbService.findOne({where:{role_name:ROLES?.ADMIN}})
             // if(!findRole) {
             //   reject(new CustomError({ code: 11002, source: "Role" }));
             // }
-            let payload;
+           
             if (!userData) {
-              payload = new Account().bind({
+              let payload = new Account().bind({
                 account_name: sAMAccountName,
                 email: mail,
                 client: client,
@@ -121,41 +124,38 @@ export class AuthService {
                 user_name: userName,
                 otp:generateOtp?.otp,
                 otp_expired_at:generateOtp?.expiresAt,
-                // role:new Role().bind({
-                //   id:findRole?.id
-                // })
               });
-            } else {
-              payload = new Account().bind({
-                id:userData?.id,
-                otp:generateOtp?.otp,
-                otp_expired_at:generateOtp?.expiresAt
-              });
-            }
-            let accountCreated = await this.accountDbService.save(payload);
+              await this.accountDbService.save(payload);
+              return reject(
+                'User account is not activated. Please check with Admin',
+              );
+            } 
+            let existingAccount = new Account().bind({
+              id:userData?.id,
+              otp:generateOtp?.otp,
+              otp_expired_at:generateOtp?.expiresAt
+            });
+            let accountCreated = await this.accountDbService.save(existingAccount);
+          
             const env = this.configService.get<any>("node_env");
             if(env != 'dev') {
-              this.mailService.sendOtp(userData ? userData : accountCreated, generateOtp?.otp);
+              this.mailService.sendOtp(userData, generateOtp?.otp);
             }
-            resolve(userData ? userData : accountCreated);
+            resolve(userData);
           } catch (error) {
             reject(new HttpException(error.message, HttpStatus.BAD_REQUEST));
           }
         });
-        searchRes.on("error", (err) => {
-          reject(
-            new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR)
-          );
-        });
+        // searchRes.on("error", (err) => {
+        //   reject(
+        //     new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR)
+        //   );
+        // });
       });
     } catch (error) {
-      throw new HttpException('Account not found', HttpStatus.NOT_FOUND);
+      throw new UnauthorizedException(error || 'Invalid Credentials');
     } finally {
-      ldapClient.unbind((err) => {
-        if (err) {
-          console.error("Error while unbinding LDAP client:", err.message);
-        }
-      });
+      ldapClient.unbind();
     }
   }
 
