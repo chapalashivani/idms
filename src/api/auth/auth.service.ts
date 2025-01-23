@@ -103,11 +103,14 @@ export class AuthService {
               await this.accountDbService.findOne({
                 where: { user_name: sAMAccountName },
               });
-            const generateOtp = await this.generateOtp();
-            const findRole = await this.roleDbService.findOne({where:{role_name:ROLES?.ADMIN}})
-            if(!findRole) {
-              reject(new CustomError({ code: 11002, source: "Role" }));
+            if(!userData?.is_active) {
+              throw new HttpException('Your Account has been inactive. Please contact adminstrator', HttpStatus.NOT_FOUND);
             }
+            const generateOtp = await this.generateOtp();
+            // const findRole = await this.roleDbService.findOne({where:{role_name:ROLES?.ADMIN}})
+            // if(!findRole) {
+            //   reject(new CustomError({ code: 11002, source: "Role" }));
+            // }
             let payload;
             if (!userData) {
               payload = new Account().bind({
@@ -118,9 +121,9 @@ export class AuthService {
                 user_name: userName,
                 otp:generateOtp?.otp,
                 otp_expired_at:generateOtp?.expiresAt,
-                role:new Role().bind({
-                  id:findRole?.id
-                })
+                // role:new Role().bind({
+                //   id:findRole?.id
+                // })
               });
             } else {
               payload = new Account().bind({
@@ -175,7 +178,7 @@ export class AuthService {
         name: account.account_name,
         email: account.email,
         id: account.id,
-        role: account.role.role_name,
+        // role: account.role.role_name,
       };
       const token = await this.generateToken(payload);
       const action = `${account.account_name} is signed in`
