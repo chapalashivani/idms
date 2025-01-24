@@ -38,9 +38,6 @@ export class EditAccountDTO {
   @IsBoolean()
   is_active: boolean;
 
-  @IsOptional()
-  @IsString()
-  role: string;
 
   @IsOptional()
   @IsArray({ message: "departmentIds must be an array of numbers" })
@@ -65,4 +62,13 @@ export class CreateAccountDto {
   @IsBoolean()
   @IsOptional()
   status: boolean;
+}
+
+export class UpdateActiveOrInactiveDto {
+
+  @IsNotEmpty({ message: "id is required" })
+  id: string;
+
+  @IsNotEmpty()
+  is_active: string;
 }
