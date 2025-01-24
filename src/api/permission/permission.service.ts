@@ -96,7 +96,7 @@ export class PermissionService {
       const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.search_by = "role_name";
-      filter_input.permission_group = Not(In([PERMISSION_GROUP?.ADMINISTRATION,PERMISSION_GROUP?.SETTINGS]))
+      // filter_input.permission_group = Not(In([PERMISSION_GROUP?.ADMINISTRATION,PERMISSION_GROUP?.SETTINGS]))
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
       const searchFilter: any = {
