@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Param, Patch, Post, Put, Query, Req, Res, UseGuards } from "@nestjs/common";
-import { EditAccountDTO  } from "./dto/account.dto";
+import { EditAccountDTO, UpdateActiveOrInactiveDto  } from "./dto/account.dto";
 import { AccountService } from "./account.service";
 import { Request,Response } from "express";
 import { SearchInputDto } from "src/utility/search/search.input.dto";
@@ -43,5 +43,6 @@ export class AccountController {
   ) {
     return this.accountService.listAccounts(req,res,param, body);
   }
+
 
 }

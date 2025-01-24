@@ -50,7 +50,7 @@ export class AccountService {
     try {
       const account = await this.accountDbService.findOne({
         where: { id: accountId },
-        relations: ["role", "departments"],
+        relations: ["departments"],
       });
 
       if (!account) {
@@ -86,7 +86,7 @@ export class AccountService {
     try {
       const account = await this.accountDbService.findOne({
         where: { id: accountId },
-        relations: ["role", "departments"],
+        relations: ["departments"],
       });
 
       if (!account) {
@@ -128,7 +128,7 @@ export class AccountService {
         skip,
         take,
         order,
-        relations: ["role", "departments"],
+        relations: ["departments"],
       };
       const [data, total] =
         await this.accountDbService.findAndCount(searchFilter);
