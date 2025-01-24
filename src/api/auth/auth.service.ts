@@ -104,11 +104,7 @@ export class AuthService {
               await this.accountDbService.findOne({
                 where: { user_name: sAMAccountName },
               });
-              if (!userData?.is_active) {
-                return reject(
-                  'Account is not activated. Please check with Admin',
-                );
-              }
+              
             const generateOtp = await this.generateOtp();
             // const findRole = await this.roleDbService.findOne({where:{role_name:ROLES?.SUPER_ADMIN}})
             // if(!findRole) {
@@ -130,6 +126,11 @@ export class AuthService {
                 'User account is not activated. Please check with Admin',
               );
             } 
+            if (!userData?.is_active) {
+              return reject(
+                'Account is not activated. Please check with Admin',
+              );
+            }
             let existingAccount = new Account().bind({
               id:userData?.id,
               otp:generateOtp?.otp,
