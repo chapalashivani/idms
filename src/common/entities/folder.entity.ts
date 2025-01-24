@@ -129,7 +129,7 @@ export class Folder {
   @Column({ type: 'boolean', default: false })
   is_duplicate: boolean;
 
-  @Column({ nullable: true })
+  @Column({ nullable: true,type: 'text' })
   duplicate_description: string;
 
   @OneToMany(() => MarkedPage,(marked_file) => marked_file.folder)
