@@ -12,7 +12,7 @@ export class Client {
   @Column()
   code: string;
 
-  @Column({nullable:true})
+  @Column({nullable:true,type:'text'})
   description: string
 
   @ManyToOne(() => Account, { onDelete: 'SET NULL' })

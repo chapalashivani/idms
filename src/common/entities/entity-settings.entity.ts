@@ -32,7 +32,7 @@ export class EntitySettingsTable {
   @Column({nullable:true})
   structure_path: string;
 
-  @Column({nullable:false})
+  @Column({nullable:false,type:'text'})
   description: string;
 
   @Column({
