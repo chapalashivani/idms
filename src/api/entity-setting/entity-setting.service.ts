@@ -15,7 +15,7 @@ import { SearchInputDto } from "src/utility/search/search.input.dto";
 import { PaginationMapper } from "src/utility/search/pagination.mapper";
 import { OrderMapper } from "src/utility/search/order.mapper";
 import { EntityCreationDTO, EntityUpdateDTO } from "./dto/entity-setting.dto";
-import { EntitySettingsTable } from "src/common/entities/entity-settings.entity";
+import { EntitySettingsTable, EntityType } from "src/common/entities/entity-settings.entity";
 import { EntitySettingsTableDbService } from "src/common/db-services/entity-settings.db-service";
 import { EntitySettingListResponseDto } from "./types/entity-setting.type";
 import { FolderPropertiesTable } from "src/common/entities/folder-properties.entity";
@@ -27,6 +27,7 @@ import { RoleDbService } from "src/common/db-services/role.db-service";
 import { GroupDbService } from "src/common/db-services/group.db-service";
 import { AccountDbService } from "src/common/db-services/account.db-service";
 import { Account } from "src/common/entities/account.entity";
+import { FolderStructureDbService } from "src/common/db-services/folder-structure.db-service";
 @Injectable()
 export class EntitySettingService {
 
@@ -42,6 +43,23 @@ export class EntitySettingService {
   ) { }
   async createEntitySetting(req, res, body: EntityCreationDTO): Promise<any> {
     try {
+      if(body?.entity_type == EntityType?.FOLDER) {
+         //Check Structure exist
+        let checkStrutureExist = await this.entitySettingsTableDbService.findOne({
+          where:{
+            entity_type: EntityType?.FOLDER,
+            structure:{
+              id:body?.structure
+            },
+            is_active:true,
+            is_deleted:false
+          }
+        })
+        if(checkStrutureExist) {
+          throw new CustomError({code:"110027", source:"Structure"})
+        }
+      }
+     
       let entityBind = await new EntitySettingsTable().bind({
         ...body,
         created_by: req?.user?.id
