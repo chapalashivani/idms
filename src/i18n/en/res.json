@@ -26,7 +26,8 @@
     "110023":"File markers already added for {source}",
     "110024":"No Page marked",
     "110025":"Role is Associated with Groups,So cant able to delete",
-    "110026":"Role is Associated with Permissions,So cant able to delete"
+    "110026":"Role is Associated with Permissions,So cant able to delete",
+    "110027": "Entity for this structure already exit"
   },
   "success": {
     "create":"{source} created successfully",

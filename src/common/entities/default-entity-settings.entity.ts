@@ -11,6 +11,7 @@ import {
 } from "typeorm";
 import { Account } from "./account.entity";
 import { FolderPropertiesTable } from "./folder-properties.entity";
+import { DefaultFolderPropertiesTable } from "./default-folder-properties.entity";
 
 // Enum for Entity Type
 export enum EntityType {
@@ -32,8 +33,8 @@ export class DefaultEntitySettingsTable {
   })
   entity_type: EntityType;
 
-  @OneToMany(() => FolderPropertiesTable,(folder_properties) => folder_properties.entity_setting)
-  folder_properties: FolderPropertiesTable[];
+  @OneToMany(() => DefaultFolderPropertiesTable,(folder_properties) => folder_properties.default_entity_setting)
+  folder_properties: DefaultFolderPropertiesTable[];
 
   @ManyToOne(() => Account, { nullable: true })
   @JoinColumn()
