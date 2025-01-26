@@ -30,6 +30,8 @@ import { FileMarksDbService } from 'src/common/db-services/file-marks.db-service
 import { FileMarks } from 'src/common/entities/file-marker.entity';
 import { MarkedPageDbService } from 'src/common/db-services/marked-page.db-service';
 import { MarkedPageListResponseDto } from '../marked-page/types/marked-page.type';
+import { DefaultEntitySettingsDbService } from 'src/common/db-services/default-entity-settings.db-service';
+import { DefaultEntitySettingsTable } from 'src/common/entities/default-entity-settings.entity';
 const archiver = require('archiver');
 
 
@@ -49,6 +51,7 @@ export class FolderService {
     private readonly markedPageService: MarkedPageService,
     private readonly fileMarkerDbService:FileMarksDbService,
     private readonly markedPageDbService:MarkedPageDbService,
+    private readonly defaultEntitySettingsDbService:DefaultEntitySettingsDbService,
   ) {
     this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");
   }
@@ -497,6 +500,7 @@ export class FolderService {
       throw new Error(error?.message)
     }
   }
+  
 
   async getFolderInfo(req, res): Promise<any> {
     try {
@@ -508,7 +512,9 @@ export class FolderService {
           "entity_setting.folder_properties",
           "linked_files",
           "linked_files.folder_type",
-          "linked_files.department"
+          "linked_files.department",
+          "default_entity_setting",
+          "default_entity_setting.folder_properties",
         ],
         depth: 2,
       });
@@ -877,6 +883,8 @@ export class FolderService {
         throw new Error("Files required")
       }
 
+      let defaultEntity = await this.defaultEntitySettingsDbService.findOne({where:{entity_type:entity_type,is_active:true,is_deleted:false}})
+
       let parentFolder;
       if (parent_id) {
         parentFolder = await this.folderDbService.findOne({
@@ -903,7 +911,8 @@ export class FolderService {
           is_root: parent_id === null,
           sub_folder_count: 0,
           created_by: created_by,
-          is_manual: true
+          is_manual: true,
+          default_entity_setting: new DefaultEntitySettingsTable().bind({id:defaultEntity?.id})
         });
         savedFolder = await this.folderDbService.saveMultiple([folderBind]);
         const folderPath = parent_id ? path.join(this.basePath, `/${parentFolder?.folder_path}/${folder_name}`) : path.join(this.basePath, folder_name)
@@ -918,7 +927,8 @@ export class FolderService {
             folder_path: parentFolder ? path.join(parentFolder?.folder_path, obj.originalname) : obj.originalname,
             parent: parent_id ? new Folder().bind({ id: parent_id }) : null,
             created_by: req?.user?.id,
-            is_manual: true
+            is_manual: true,
+            default_entity_setting: new DefaultEntitySettingsTable().bind({id:defaultEntity?.id})
           }))
           const folderPath = parent_id ? path.join(this.basePath, `/${parentFolder?.folder_path}/${obj.originalname}`) : path.join(this.basePath, obj.originalname)
           await fs.writeFileSync(folderPath, Buffer.from(obj.buffer));
@@ -1588,8 +1598,6 @@ export class FolderService {
         transformedData = plainToInstance(MarkedPageListResponseDto, findMarkedPage, {
           excludeExtraneousValues: true,
         });
-      } else {
-        throw new CustomError({code:"110024"})
       }
       
       return res

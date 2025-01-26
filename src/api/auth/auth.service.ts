@@ -274,7 +274,7 @@ export class AuthService {
         return res
           .status(200)
           .send(
-            this.i18n.handleSuccess({ actions: "reSendOtpSend" }, "en", payload)
+            this.i18n.handleSuccess({ actions: "reSendOtpSend" }, "en")
           );
       } else {
         throw new CustomError({ code: 110014, source: "User" });

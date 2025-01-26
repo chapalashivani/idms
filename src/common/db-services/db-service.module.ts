@@ -39,6 +39,8 @@ import { FileTreeOptionsTableDbService } from "./file-tree-options.db-service";
 import { FileNavigatorOptionsDbService } from "./file-navigator.db-service";
 import { FileNavigatorOptions } from "../entities/file-navigator-options.entity";
 import { PageMarkerDbService } from "./page-marker.db-service";
+import { DefaultEntitySettingsTable } from "../entities/default-entity-settings.entity";
+import { DefaultEntitySettingsDbService } from "./default-entity-settings.db-service";
 @Module({
     imports: [
         TypeOrmModule.forFeature([
@@ -60,7 +62,8 @@ import { PageMarkerDbService } from "./page-marker.db-service";
           PageMarker,
           FileTreeSettings,
           FileTreeOptions,
-          FileNavigatorOptions
+          FileNavigatorOptions,
+          DefaultEntitySettingsTable
         ])],
     providers: [
         I18nIdmsService,
@@ -82,7 +85,8 @@ import { PageMarkerDbService } from "./page-marker.db-service";
         PageMarkerDbService,
         FileTreeSettingsTableDbService,
         FileTreeOptionsTableDbService,
-        FileNavigatorOptionsDbService
+        FileNavigatorOptionsDbService,
+        DefaultEntitySettingsDbService
     ],
     exports: [
         I18nIdmsService,
@@ -104,7 +108,8 @@ import { PageMarkerDbService } from "./page-marker.db-service";
         PageMarkerDbService,
         FileTreeSettingsTableDbService,
         FileTreeOptionsTableDbService,
-        FileNavigatorOptionsDbService
+        FileNavigatorOptionsDbService,
+        DefaultEntitySettingsDbService
     ],
 })
 export class DbServicesModule { }
