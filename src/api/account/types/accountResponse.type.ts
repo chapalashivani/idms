@@ -40,6 +40,9 @@ export class AccountListResponseDto {
   @Expose()
   @Type(() => DepartmentResponseDto)
   departments: DepartmentResponseDto;
+
+  @Expose()
+  user_name:string
 }
 
 @Exclude()
