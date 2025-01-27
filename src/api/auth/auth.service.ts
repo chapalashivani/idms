@@ -229,9 +229,7 @@ export class AuthService {
       });
       if(valid) {
         return await this.checkUserStatus(valid);
-      } else {
-        throw new CustomError({code:11007})
-      }
+      } 
     } catch (error) {
       throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
     }
@@ -244,11 +242,11 @@ export class AuthService {
         where: { email: valid.email },
         relations: ["role"],
       });
+      if(!account) {
+        throw new Error('Account not found')
+      }
       if (!account.is_active) {
-        throw new HttpException(
-          this.i18n.getMessage("res.unauthorizedUser", "en"),
-          HttpStatus.UNAUTHORIZED
-        );
+        throw new Error('User account is not activated. Please check with Admin')
       }
       return account;
     } catch (error) {
