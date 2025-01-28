@@ -47,7 +47,7 @@ export class FolderNotesService {
 
       return res.status(200).send(
         this.i18n.handleSuccess(
-          { actions: "create", source: "Folder Note" },
+          { actions: "create", source: "Folder note" },
           "en",
           {
             id: createFolderNotes?.id,
@@ -65,7 +65,7 @@ export class FolderNotesService {
         where: { id: req?.params.id, is_active: true },
       });
       if (!findFolderNotes) {
-        throw new CustomError({ code: 11002, source: "Folder Note" });
+        throw new CustomError({ code: 11002, source: "Folder note" });
       }
       let folderNotesBind = await new FolderNotes().bind({
         ...editFolderNotesDto,
@@ -83,7 +83,7 @@ export class FolderNotesService {
         });
       return res.status(200).send(
         this.i18n.handleSuccess(
-          { actions: "update", source: "Folder Note" },
+          { actions: "update", source: "Folder note" },
           "en",
           {
             id: updateFolderNote?.id,
@@ -130,7 +130,7 @@ export class FolderNotesService {
         .status(200)
         .send(
           this.i18n.handleSuccess(
-            { actions: "retrived", source: "Folder Notes" },
+            { actions: "retrived", source: "Folder notes" },
             "en",
             PaginationResponse(send_data)
           )
@@ -150,7 +150,7 @@ export class FolderNotesService {
         .status(200)
         .send(
           this.i18n.handleSuccess(
-            { actions: "retrived", source: "Folder Note" },
+            { actions: "retrived", source: "Folder note" },
             "en",
             plainToInstance(FolderNotesListResponseDto, findFolderNotes)
           )
