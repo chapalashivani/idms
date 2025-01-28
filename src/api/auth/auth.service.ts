@@ -25,6 +25,7 @@ import { toHexString } from "pdf-lib";
 import { AuditType } from "src/common/entities/audit.entity";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import { GroupDbService } from "src/common/db-services/group.db-service";
+import { ClientDbService } from "src/common/db-services/client.db-service";
 @Injectable()
 export class AuthService {
   constructor(
@@ -35,126 +36,112 @@ export class AuthService {
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
     private eventEmitter: EventEmitter2,
-    private readonly groupDbService: GroupDbService
+    private readonly groupDbService: GroupDbService,
+    private readonly clientDbService: ClientDbService
   ) {}
 
   async sendOtp(
     userName: string,
     password: string,
-    client: string
+    client: string,
   ): Promise<any> {
-
-    if (
-      !client ||
-      !["ATIC", "ATRMS", "BM2", "agiratech", "agira"].includes(client)
-    ) {
-      throw new CustomError({code: 11003});
-    }
-
     const ldapClient = ldap.createClient({
       url: process.env.LDAP_URL,
     });
     try {
+      const findClient = await this.clientDbService.findOne({
+        where: { client_name: client, is_active: true, is_deleted: false },
+      });
+      if(!findClient) {
+        throw new Error('Invalid client')
+      }
       const userDns = {
         agiratech: `CN=${userName},OU=${client},DC=docmatic,DC=atic`,
-        ATIC: `CN=${userName},OU=${client},DC=ATIC-HQ,DC=LOCAL`,
-        ATRMS: `CN=${userName},OU=${client},DC=ATIC-HQ,DC=LOCAL`,
-        BM2: `CN=${userName},OU=${client},DC=ATIC-HQ,DC=LOCAL`,
+        atic: `CN=${userName},OU=${client},DC=ATIC-HQ,DC=LOCAL`,
+        atrms: `CN=${userName},OU=${client},DC=ATIC-HQ,DC=LOCAL`,
+        bm2: `CN=${userName},OU=${client},DC=ATIC-HQ,DC=LOCAL`,
         agira: `CN=${userName},OU=${client},DC=admin,DC=atic,DC=docmatic`,
       };
       const userDN = userDns[client];
-
+      // convert callback into promise
       const bindAsync = promisify(ldapClient.bind.bind(ldapClient));
       const searchAsync = promisify(ldapClient.search.bind(ldapClient));
 
       await bindAsync(userDN, password);
-
+      // Authentication successful, now perform a search to get user data
       const opts = {
         filter: `(&(objectClass=user)(sAMAccountName=${userName}))`,
-        scope: "sub",
-        attributes: ["sAMAccountName", "mail", "displayName"], // Specify the attributes you want to retrieve from LDAP
+        scope: 'sub',
+        attributes: ['sAMAccountName', 'mail', 'displayName'], // Specify the attributes you want to retrieve from LDAP
       };
 
       const searchRes = await searchAsync(userDN, opts);
       const ldapUserData = [];
-
-      searchRes.on("searchEntry", (entry) => {
+      // get the user from ldap using searchEntry method
+      searchRes.on('searchEntry', (entry) => {
         ldapUserData.push(entry.pojo);
       });
 
       return await new Promise((resolve, reject) => {
-        searchRes.on("searchEntry", (entry) => {
-          ldapUserData.push(entry.pojo);
-        });
-
-        searchRes.on("end", async () => {
-          if (ldapUserData.length === 0) {
-            throw new CustomError({ code: 11002, source: "user"});
-          }
-
+        searchRes.on('end', async () => {
+          if (ldapUserData.length === 0)
+            return reject({message:'user not found in LDAP'});
+          // User found, add the user data into userDetails
           const userDetails: any = {};
           ldapUserData?.[0]?.attributes?.forEach((doc) => {
             userDetails[doc?.type] = doc?.values?.[0];
           });
-
           const { sAMAccountName, mail } = userDetails;
 
-          try {
-            const userData: Account =
-              await this.accountDbService.findOne({
-                where: { user_name: sAMAccountName },
-              });
-              
-            const generateOtp = await this.generateOtp();
-            // const findRole = await this.roleDbService.findOne({where:{role_name:ROLES?.SUPER_ADMIN}})
-            // if(!findRole) {
-            //   reject(new CustomError({ code: 11002, source: "Role" }));
-            // }
-           
-            if (!userData) {
-              let payload = new Account().bind({
-                account_name: sAMAccountName,
-                email: mail,
-                client: client,
-                is_active: false,
-                user_name: userName,
-                otp:generateOtp?.otp,
-                otp_expired_at:generateOtp?.expiresAt,
-              });
-              await this.accountDbService.save(payload);
-              return reject(
-                'User account is not activated. Please check with Admin',
-              );
-            } 
-            if (!userData?.is_active) {
-              return reject(
-                'Account is not activated. Please check with Admin',
-              );
-            }
-            let existingAccount = new Account().bind({
-              id:userData?.id,
-              otp:generateOtp?.otp,
-              otp_expired_at:generateOtp?.expiresAt
+          // get user details from DB. if userDetails not found in DB create user
+          const userData: Account =
+            await this.accountDbService.findOne({
+              where: { user_name: sAMAccountName },
             });
-            let accountCreated = await this.accountDbService.save(existingAccount);
-          
-            const env = this.configService.get<any>("node_env");
-            if(env != 'dev') {
-              this.mailService.sendOtp(userData, generateOtp?.otp);
-            }
-            resolve(userData);
-          } catch (error) {
-            reject(new HttpException(error.message, HttpStatus.BAD_REQUEST));
+          const generateOtp = await this.generateOtp();
+          if (!userData) {
+            let payload = new Account().bind({
+              account_name: sAMAccountName,
+              email: mail,
+              client: client,
+              is_active: false,
+              user_name: userName,
+              otp: generateOtp?.otp,
+              otp_expired_at: generateOtp?.expiresAt,
+            });
+            await this.accountDbService.save(payload);
+            return reject({
+              message:'User account is not activated. Please check with Admin'
+            });
           }
+
+          //  if user is not active. throw the error
+          if (!userData?.is_active) {
+            return reject({
+              message:'Account is not activated. Please check with Admin',
+            });
+          }
+          let existingAccount = new Account().bind({
+            id: userData?.id,
+            otp: generateOtp?.otp,
+            otp_expired_at: generateOtp?.expiresAt
+          });
+          let accountCreated = await this.accountDbService.save(existingAccount);
+
+          const env = this.configService.get<any>("node_env");
+          if (env != 'dev') {
+            this.mailService.sendOtp(userData, generateOtp?.otp);
+          }
+          return resolve(userData);
         });
-        // searchRes.on("error", (err) => {
-        //   reject(
-        //     new HttpException(err.message, HttpStatus.INTERNAL_SERVER_ERROR)
-        //   );
-        // });
       });
     } catch (error) {
-      throw new UnauthorizedException(error || 'Invalid Credentials');
+      if (error?.lde_message == "Invalid Credentials") {
+        error["message"] = "Account not found"
+      } else if(!error?.message){
+        error["message"] = error;
+      }
+      throw new HttpException(error?.message || 'Invalid Credentials', HttpStatus?.BAD_REQUEST);
     } finally {
       ldapClient.unbind();
     }
