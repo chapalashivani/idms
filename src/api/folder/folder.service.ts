@@ -1165,6 +1165,14 @@ export class FolderService {
         })
         const folder = await this.folderDbService.save(folderBinded);
 
+        const action = `${folder.entity_type === 'document' ? 'File' : 'Folder'} is Copy`
+        this.eventEmitter.emit('event.data.audit', {
+          action: action,
+          created_by: created_by,
+          audit_type: folder.entity_type,
+          folder: folder.id,
+        });
+
         // const findFolders = await this.folderDbService.findOne({ where: { id: folderData?.id },relations:["sub_folder",'parent'] })
 
         // Recursively process subfolders
@@ -1194,7 +1202,7 @@ export class FolderService {
       }
 
       for(const folder of findFolders) {
-        const action = 'Folder Copy'
+        const action = `${folder.entity_type === 'document' ? 'File' : 'Folder'} is Copied`
         this.eventEmitter.emit('event.data.audit', {
           action: action,
           created_by: created_by,

@@ -84,7 +84,7 @@ export class AccountService {
     accountId: string
   ): Promise<any> {
     try {
-      const account = await this.accountDbService.findOne({
+      let account = await this.accountDbService.findOne({
         where: { id: accountId },
         relations: ["departments"],
       });
