@@ -27,7 +27,8 @@
     "110024":"No Page marked",
     "110025":"Role is Associated with Groups,So cant able to delete",
     "110026":"Role is Associated with Permissions,So cant able to delete",
-    "110027": "Entity for this structure already exit"
+    "110027": "Entity for this structure already exit",
+    "110028": "No Annotations found for the file"
   },
   "success": {
     "create":"{source} created successfully",

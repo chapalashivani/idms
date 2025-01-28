@@ -1278,7 +1278,7 @@ export class FolderService {
   async downloadFolder(req, res, entity_type) {
     const user = req?.user;
     try {
-      const { folderIds } = req?.body;
+      const { folderIds,isAnnotations } = req?.body;
       if (!folderIds || !Array.isArray(folderIds) || folderIds.length === 0) {
         throw new CustomError({ code: 11002, source: "Folder", message: "No folder IDs provided." });
       }
@@ -1288,7 +1288,15 @@ export class FolderService {
       });
 
       // Identify invalid folder IDs
-      const validFolderPaths = folders.map((folder) => path.join(this.basePath, folder.folder_path));
+      let validFolderPaths = folders.map((folder) => path.join(this.basePath, folder.folder_path));
+      // if(isAnnotations){
+      //   folders.filter((folder) => validFolderPaths.push(path.join(this.basePath, folder.annotations_document_path)))
+      // }
+      if (isAnnotations) {
+        folders
+            .filter((folder) => folder.annotations_document_path !== null) // Filter out folders with null annotations_document_path
+            .forEach((folder) => validFolderPaths.push(path.join(this.basePath, folder.annotations_document_path)));
+    }
       if (folders.length) {
         const validFolderIds = folders.map((folder) => folder.id);
         const invalidFolderIds = folderIds.filter((id) => !validFolderIds.includes(id));
@@ -1296,7 +1304,7 @@ export class FolderService {
           throw new Error(`Invalid Document are ${invalidFolderIds}`)
         }
       } else {
-        throw new CustomError({ code: 11002, source: "File" })
+        throw new CustomError({ code: 11002, source: "Folder" })
       }
 
 
@@ -1356,15 +1364,15 @@ export class FolderService {
   async downloadFile(req, res) {
     const user = req?.user;
     try {
-      const { folderIds } = req?.body;
+      const { folderIds,isAnnotations } = req?.body;
       // Case 1: Single File
       if (!folderIds || folderIds.length === 0) {
         throw new CustomError({ code: 11001, Source: "Folder", message: "No folder IDs provided." });
       }
-
       const allFolders = await this.folderDbService.find({
         where: { id: In(folderIds), entity_type: EntityType?.DOCUMENT, is_active: true, is_deleted: false }, // Fetch all matching folder IDs from the database
       });
+
       if (allFolders.length) {
         const validFolderIds = allFolders.map((folder) => folder.id);
         const invalidFolderIds = folderIds.filter((id) => !validFolderIds.includes(id));
@@ -1375,14 +1383,17 @@ export class FolderService {
         throw new CustomError({ code: 11002, source: "File" })
       }
 
-
-
-
       // Case 1: Single File
       if (folderIds.length === 1) {
         const file = allFolders[0];
-
         const filePath = path.join(this.basePath, file.folder_path);
+        if(isAnnotations && !file.annotations_document_path){
+          throw new CustomError({ code: 110028, source: "Folder"})
+        }
+        else if(isAnnotations && file.annotations_document_path){
+          await this.downloadFolder(req, res, EntityType.DOCUMENT); 
+        }
+        else{
         const pdfBytes = fs.readFileSync(filePath); // Read the file content
 
         const action = `${file.entity_type === 'document' ? 'File' : 'Folder'} Downloaded`
@@ -1399,6 +1410,7 @@ export class FolderService {
         );
         res.setHeader("X-Success-Message", "File downloaded successfully");
         return res.send(pdfBytes);
+        }
       } else {
         await this.downloadFolder(req, res, EntityType.DOCUMENT);
       }
