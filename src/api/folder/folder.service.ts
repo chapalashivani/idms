@@ -141,6 +141,7 @@ export class FolderService {
           if (!fs.existsSync(folderPath)) {
             fs.mkdirSync(folderPath, { recursive: true });
           }
+          let defaultFolder = await this.defaultEntitySettingsDbService.findOne({where:{entity_type:EntityType?.FOLDER,is_active:true,is_deleted:false}})
 
           //Folder type
           let folder_type = await this.folderTypeDbService.findOne({ where: { name: 'Claim' } })
@@ -216,6 +217,7 @@ export class FolderService {
               entity_setting: entity
                 ? new EntitySettingsTable().bind({ id: entity?.id })
                 : null,
+              default_entity_setting: new DefaultEntitySettingsTable().bind({id:defaultFolder?.id}),
               claim_number: body?.claim_number,
               folder_properties:{
                 folder_type: entity?.name,
@@ -321,6 +323,9 @@ export class FolderService {
             });
             let addBasePath = path.join(this.basePath, temp);
             let savedFolder;
+
+            let defaultDocument = await this.defaultEntitySettingsDbService.findOne({where:{entity_type:EntityType?.DOCUMENT,is_active:true,is_deleted:false}})
+            let defaultFolder = await this.defaultEntitySettingsDbService.findOne({where:{entity_type:EntityType?.FOLDER,is_active:true,is_deleted:false}})
             if (!existingClaimFolder) {
 
               let removeLastPath = temp.replace(/\/[^\/]+$/, '')
@@ -348,6 +353,7 @@ export class FolderService {
                 entity_setting: entity
                   ? new EntitySettingsTable().bind({ id: entity?.id })
                   : null,
+                  default_entity_setting: new DefaultEntitySettingsTable().bind({id:defaultFolder?.id}),
                 folder_properties: {
                   folder_type: entity?.name,
                   folder_description: entity?.description
@@ -360,14 +366,16 @@ export class FolderService {
               savedFolder = await this.folderDbService.save(folder);
             }
             if (obj?.folder_name == findEntity?.structure?.folder_name) {
-              await fs.writeFileSync(`${addBasePath}/${req?.file?.originalname}`, Buffer.from(req?.file?.buffer));
+              let date = Date.now();
+              await fs.writeFileSync(`${addBasePath}/${date}-${req?.file?.originalname}`, Buffer.from(req?.file?.buffer));
               const createDocumentBind = new Folder().bind({
-                folder_name: req?.file?.originalname,
+                folder_name: `${date}-${req?.file?.originalname}`,
                 entity_type: EntityType?.DOCUMENT,
-                folder_path: `${temp}/${req?.file?.originalname}`,
+                folder_path: `${temp}/${date}-${req?.file?.originalname}`,
                 entity_setting: findEntity
                   ? new EntitySettingsTable().bind({ id: findEntity?.id })
                   : null,
+                  default_entity_setting: new DefaultEntitySettingsTable().bind({id:defaultDocument?.id}),
                 folder_properties: {
                   document_type: findEntity?.name,
                   document_description: findEntity?.description
@@ -479,16 +487,18 @@ export class FolderService {
         fs.mkdirSync(addBasePath, { recursive: true });
       }
       if (tempFolder) {
-
-        await fs.writeFileSync(`${addBasePath}/${req?.file?.originalname}`, Buffer.from(req?.file?.buffer));
+        let date = Date.now();
+        await fs.writeFileSync(`${addBasePath}/${date}-${req?.file?.originalname}`, Buffer.from(req?.file?.buffer));
+        let defaultDocument = await this.defaultEntitySettingsDbService.findOne({where:{entity_type:EntityType?.DOCUMENT,is_active:true,is_deleted:false}})
         const createDocument = new Folder().bind({
-          folder_name: req?.file?.originalname,
+          folder_name: `${date}-${req?.file?.originalname}`,
           entity_type: EntityType?.DOCUMENT,
-          folder_path: `temp/${newUUID}/${req?.file?.originalname}`,
+          folder_path: `temp/${newUUID}/${date}-${req?.file?.originalname}`,
           claim_number: body?.claim_number,
           sub_claim_number: body?.sub_claim_number,
           parent: new Folder().bind({ id: tempFolder?.id }),
           created_by: req?.user?.id,
+          default_entity_setting: new DefaultEntitySettingsTable().bind({id:defaultDocument?.id}),
         });
         await this.folderDbService.save(createDocument);
 
@@ -576,7 +586,7 @@ export class FolderService {
         skip,
         take,
         order,
-        relations: ["created_by", "sub_folder.sub_folder", "folder_type", "department",'file_marks',"entity_setting"],
+        relations: ["marked_page","linked_files","created_by", "sub_folder.sub_folder", "folder_type", "department",'file_marks',"entity_setting"],
       };
       const [data, total] =await this.folderDbService.findAndCount(searchFilter);
         let tempFolder;
@@ -925,19 +935,20 @@ export class FolderService {
         const folderPath = parent_id ? path.join(this.basePath, `/${parentFolder?.folder_path}/${folder_name}`) : path.join(this.basePath, folder_name)
         fs.mkdirSync(folderPath, { recursive: true });
       } else {
-        let documentBind = []
+        let documentBind = [];
+        let date = Date.now();
         for (let i = 0; i < req?.files.length; i++) {
           let obj = req?.files[i];
           documentBind.push(new Folder().bind({
-            folder_name: obj.originalname,
+            folder_name: `${date}-${obj.originalname}`,
             entity_type: EntityType?.DOCUMENT,
-            folder_path: parentFolder ? path.join(parentFolder?.folder_path, obj.originalname) : obj.originalname,
+            folder_path: parentFolder ? path.join(parentFolder?.folder_path,`${date}-${obj.originalname}`) : `${date}-${obj.originalname}`,
             parent: parent_id ? new Folder().bind({ id: parent_id }) : null,
             created_by: req?.user?.id,
             is_manual: true,
             default_entity_setting: new DefaultEntitySettingsTable().bind({id:defaultEntity?.id})
           }))
-          const folderPath = parent_id ? path.join(this.basePath, `/${parentFolder?.folder_path}/${obj.originalname}`) : path.join(this.basePath, obj.originalname)
+          const folderPath = parent_id ? path.join(this.basePath, `/${parentFolder?.folder_path}/${date}-${obj.originalname}`) : path.join(this.basePath,`${date}-${obj.originalname}`)
           await fs.writeFileSync(folderPath, Buffer.from(obj.buffer));
         }
         savedFolder = await this.folderDbService.saveMultiple(documentBind);
