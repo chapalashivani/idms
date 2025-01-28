@@ -1,23 +1,23 @@
 import { MailerModule } from "@nestjs-modules/mailer";
 import { Module } from "@nestjs/common";
 import { MailService } from "./mail.service";
-import {ConfigModule, ConfigService } from '@nestjs/config';
-
+import { ConfigModule, ConfigService } from "@nestjs/config";
 
 @Module({
   imports: [
     ConfigModule, // Ensure ConfigModule is imported
     MailerModule.forRootAsync({
       imports: [ConfigModule],
-      useFactory: async (configService: ConfigService) => ({
+      useFactory: (configService: ConfigService) => ({
         transport: {
-          host: "smtp.gmail.com",
-          port: 587,
+          host: configService.get<string>("MAIL_HOST"),
+          port: configService.get<number>("MAIL_PORT"),
           secure: false,
           auth: {
-            user: configService.get<string>("IDMS_MAIL_ID"),
-            pass: configService.get<string>("IDMS_MAIL_APP_PASSWORD"),
+            user: configService.get<string>("MAIL_ID"),
+            pass: configService.get<string>("MAIL_PASSWORD"),
           },
+          pool: true,
         },
       }),
       inject: [ConfigService], // Inject ConfigService
@@ -26,5 +26,4 @@ import {ConfigModule, ConfigService } from '@nestjs/config';
   providers: [MailService],
   exports: [MailService],
 })
-
 export class MailModule {}
