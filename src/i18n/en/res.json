@@ -47,6 +47,7 @@
     "shareFolder":"{source} shared successfully",
     "linked":"{source} linked successfully",
     "downloaded":"{source} downloaded successfully",
-    "added":"{source} added successfully"
+    "added":"{source} added successfully",
+    "imported":"Imported successfully"
   }
 }
