@@ -66,7 +66,7 @@ export class AuditService implements OnModuleInit {
         .status(200)
         .send(
           this.i18n.handleSuccess(
-            { actions: "retrived", source: "Department" },
+            { actions: "retrived", source: "Audit" },
             "en",
             PaginationResponse(send_data)
           )

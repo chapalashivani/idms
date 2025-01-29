@@ -17,12 +17,14 @@ import { plainToInstance } from "class-transformer";
 import { FileMarkerListResponseDto } from "./types/file-marks.type";
 import { OrderMapper } from "src/utility/search/order.mapper";
 import { FilterMapper } from "src/utility/filter.mapper";
+import { FolderDbService } from "src/common/db-services/folder.db-service";
 
   @Injectable()
   export class FileMarksService {
 
     constructor(
       private readonly FileMarksDbService: FileMarksDbService,
+      private readonly folderDbService: FolderDbService,
       private readonly i18n: I18nIdmsService
     ) {}
 
@@ -129,6 +131,23 @@ import { FilterMapper } from "src/utility/filter.mapper";
         });
         
       await this.FileMarksDbService.save(fileMarksBind)
+
+      const relatedFolders = await this.folderDbService.find({
+        where: {
+          file_marks: { id: req?.params?.id },
+        }
+      });
+
+      for (const folder of relatedFolders) {
+        const findFolder = await this.folderDbService.findOne({where: { id: folder.id }, relations: ["file_marks"]})
+        const updatedFileMarks = findFolder.file_marks.filter(
+          (fileMark) => fileMark.id !== req.params.id
+        );
+
+        findFolder.file_marks = updatedFileMarks;
+
+        await this.folderDbService.save(findFolder);
+      }
       
         return res
         .status(200)
