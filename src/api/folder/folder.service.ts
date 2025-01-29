@@ -828,11 +828,11 @@ export class FolderService {
         updateFolderPaths(folderRecord?.sub_folder, regex, body);
       }
 
-      const action = `${folderRenamed.entity_type === 'document' ? 'File' : 'Folder'} renamed`
+      const action = `${folderRecord.entity_type === 'document' ? 'File' : 'Folder'} renamed`
       this.eventEmitter.emit('event.data.audit', {
         action: action,
         created_by: req?.user?.id,
-        audit_type: folderRenamed.entity_type,
+        audit_type: folderRecord.entity_type,
         folder: req?.params.id,
       });
 
@@ -953,7 +953,7 @@ export class FolderService {
         }
         savedFolder = await this.folderDbService.saveMultiple(documentBind);
         for (const folder of savedFolder) {
-          const action = `${savedFolder.entity_type === 'document' ? 'File' : 'Folder'} created`
+          const action = `${folder.entity_type === 'document' ? 'File' : 'Folder'} created`
           this.eventEmitter.emit('event.data.audit', {
             action: action,
             created_by: req?.user?.id,
