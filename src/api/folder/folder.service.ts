@@ -244,7 +244,6 @@ export class FolderService {
         }
 
         const action = 'Claim folder created'
-        console.log(action)
         this.eventEmitter.emit('event.data.audit', {
           action: action,
           created_by: created_by,
