@@ -40,4 +40,7 @@ export class EntitySettingListResponseDto {
 
   @Expose()
   created_at: Date;
+
+  @Expose()
+  description: string;
 }

@@ -43,6 +43,18 @@ export class EntitySettingService {
   ) { }
   async createEntitySetting(req, res, body: EntityCreationDTO): Promise<any> {
     try {
+      let checkNameExist = await this.entitySettingsTableDbService.findOne({
+        where: {
+          name: body?.name,
+          entity_type: body?.entity_type,
+          is_active: true,
+          is_deleted: false
+        }
+      });
+  
+      if (checkNameExist) {
+        throw new CustomError({ code: "110029", Source:"Entity" });
+      }
       if(body?.entity_type == EntityType?.FOLDER) {
          //Check Structure exist
         let checkStrutureExist = await this.entitySettingsTableDbService.findOne({
@@ -206,7 +218,7 @@ export class EntitySettingService {
       return res
         .status(200)
         .send(
-          this.i18n.handleSuccess({ actions: "update", source: 'permissions' }, "en", {
+          this.i18n.handleSuccess({ actions: "update", source: 'Permissions' }, "en", {
             id: entitySettingBind?.id,
           })
         );
