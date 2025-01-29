@@ -119,7 +119,7 @@ export class GroupsService {
       let groupBind = await new Groups().bind({
         ...body,
         id:req?.params.id,
-        created_by: req?.user?.id,
+        updated_by: req?.user?.id,
         users:body?.users.map((d) => {
           return new Account().bind({ id: d });
         }),
