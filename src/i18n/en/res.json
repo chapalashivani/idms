@@ -35,7 +35,7 @@
     "create":"{source} created successfully",
     "update": "{source} updated successfully",
     "retrived":"{source} retrived successfully",
-    "deleted" : "{source} deleted Successfully",
+    "deleted" : "{source} deleted successfully",
     "paste":"{source} pasted successfully",
     "otpSend": "OTP sent successfully",
     "reSendOtpSend": "Resend OTP sent successfully",
