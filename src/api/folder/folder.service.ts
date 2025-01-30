@@ -413,7 +413,7 @@ export class FolderService {
             .status(200)
             .send(
               this.i18n.handleSuccess(
-                { actions: "update", source: "Folder" },
+                { actions: "imported", source: "Folder" },
                 "en",
                 { id: existingClaimFolder?.id }
               )
@@ -431,7 +431,7 @@ export class FolderService {
             .status(200)
             .send(
               this.i18n.handleSuccess(
-                { actions: "update", source: "Folder" },
+                { actions: "imported", source: "Folder" },
                 "en",
                 data
               )
