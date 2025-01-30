@@ -1,7 +1,13 @@
 import { Type } from "class-transformer";
-import { ArrayNotEmpty, IsArray, IsBoolean, IsEnum, IsInt, IsNotEmpty, IsNotEmptyObject, IsObject, IsOptional, IsString, ValidateIf, ValidateNested } from "class-validator";
+import { ArrayNotEmpty, IsArray, IsBoolean, IsEnum, IsInt,MaxLength, IsNotEmpty, IsNotEmptyObject, IsObject, IsOptional, IsString, ValidateIf, ValidateNested } from "class-validator";
 import { EntityType } from "src/common/entities/entity-settings.entity";
 
+class ClaimantValue {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(100, { message: 'Claimant name must not exceed 100 characters' })
+  claimant: string;
+}
   export class CreateFolderDto {
     @IsString()
     @IsNotEmpty()
@@ -13,10 +19,14 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
   
     @IsString()
     @IsNotEmpty()
+    @MaxLength(100, { message: 'Claimant name must not exceed 100 characters' })
     claimant_name: string;
 
     @IsNotEmpty()
-    value: object;
+    @IsNotEmpty()
+    @ValidateNested()
+    @Type(() => ClaimantValue) 
+    value: ClaimantValue;
 
     @IsString()
     @IsNotEmpty()
