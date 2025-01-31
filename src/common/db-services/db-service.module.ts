@@ -41,6 +41,8 @@ import { FileNavigatorOptions } from "../entities/file-navigator-options.entity"
 import { PageMarkerDbService } from "./page-marker.db-service";
 import { DefaultEntitySettingsTable } from "../entities/default-entity-settings.entity";
 import { DefaultEntitySettingsDbService } from "./default-entity-settings.db-service";
+import { AutomaskTable } from "../entities/automask.entity";
+import { AutomaskTableDbService } from "./automask.db-service";
 @Module({
     imports: [
         TypeOrmModule.forFeature([
@@ -63,7 +65,8 @@ import { DefaultEntitySettingsDbService } from "./default-entity-settings.db-ser
           FileTreeSettings,
           FileTreeOptions,
           FileNavigatorOptions,
-          DefaultEntitySettingsTable
+          DefaultEntitySettingsTable,
+          AutomaskTable
         ])],
     providers: [
         I18nIdmsService,
@@ -86,7 +89,8 @@ import { DefaultEntitySettingsDbService } from "./default-entity-settings.db-ser
         FileTreeSettingsTableDbService,
         FileTreeOptionsTableDbService,
         FileNavigatorOptionsDbService,
-        DefaultEntitySettingsDbService
+        DefaultEntitySettingsDbService,
+        AutomaskTableDbService
     ],
     exports: [
         I18nIdmsService,
@@ -109,7 +113,8 @@ import { DefaultEntitySettingsDbService } from "./default-entity-settings.db-ser
         FileTreeSettingsTableDbService,
         FileTreeOptionsTableDbService,
         FileNavigatorOptionsDbService,
-        DefaultEntitySettingsDbService
+        DefaultEntitySettingsDbService,
+        AutomaskTableDbService
     ],
 })
 export class DbServicesModule { }

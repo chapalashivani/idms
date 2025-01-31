@@ -24,6 +24,7 @@ import { MarkedPageModule } from "./marked-page/marked-page.module";
 import { FileTreeModule } from "./file-tree/file-tree.module";
 import { FileNavigatorOptionsModule } from "./file-navigator-options/file-navigator-options.module";
 import { PageMarkerModule } from './page-marker/page-marker.module';
+import { AutomaskModule } from './automask/automask.module';
 
 @Module({
   imports: [
@@ -54,7 +55,8 @@ import { PageMarkerModule } from './page-marker/page-marker.module';
     MarkedPageModule,
     FileTreeModule,
     FileNavigatorOptionsModule,
-    PageMarkerModule
+    PageMarkerModule,
+    AutomaskModule
   ],
   providers: [],
 })
