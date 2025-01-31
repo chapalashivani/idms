@@ -1,7 +1,8 @@
-import { Controller, Post, Body, UseGuards, Req, Res } from "@nestjs/common";
+import { Controller, Post, Body, UseGuards, Req, Res, Query } from "@nestjs/common";
 import { ElasticService } from "./elasticsearch.service";
-import { OcrDetailsDto, SearchInputDto } from "./dto/elasticsearch.dto";
+import { OcrDetailsDto } from "./dto/elasticsearch.dto";
 import { AuthGuard } from "src/guard/auth.guard";
+import { SearchInputDto } from "src/utility/search/search.input.dto";
 
 @Controller("elastic-search")
 export class ElasticSearchController {
@@ -23,8 +24,8 @@ export class ElasticSearchController {
   async search(
     @Req() req: Request,
     @Res() res: Response,
-    @Body() searchInputDto: SearchInputDto
+    @Query() param: SearchInputDto
   ): Promise<any> {
-    return await this.elasticService.search(req, res, searchInputDto);
+    return await this.elasticService.search(req, res, param);
   }
 }

@@ -6,7 +6,7 @@ import { SearchResultDto } from "./types/elasticsearchResponse.type";
 import { DocumentSource } from "src/utility/document.interface";
 import { I18nIdmsService } from "../i18n/i18nIdms.service";
 import { FolderDbService } from "src/common/db-services/folder.db-service";
-import { SearchInputDto } from "./dto/elasticsearch.dto";
+// import { SearchInputDto } from "./dto/elasticsearch.dto";
 import { ConfigService } from "@nestjs/config";
 
 @Injectable()
@@ -48,19 +48,26 @@ export class ElasticService {
     }
   }
 
-  async search(
-    req,
-    res,
-    searchInputDto: SearchInputDto
-  ): Promise<any> {
+  async search(req, res, param): Promise<any> {
     try {
       const elastic_search = this.configService.get("elastic");
       const index = elastic_search?.index;
+      const page = Number(param.page) || 1;
+      const perPage = Number(param.per_page) || 10;
+      const from = (page - 1) * perPage;
       const searchQuery = {
+        from: from,
+        size: perPage,
         query: {
           multi_match: {
-            query: searchInputDto.search,
-            fields: ["claim_no", "doc_data", "doc_type", "temp_id", "file_name"],
+            query: param.search,
+            fields: [
+              "claim_no",
+              "doc_data",
+              "doc_type",
+              "temp_id",
+              "file_name",
+            ],
           },
         },
         highlight: {
@@ -73,12 +80,14 @@ export class ElasticService {
         },
       };
 
-      const esResponse = await this.elasticsearchService.search({
+      const esResponse: any = await this.elasticsearchService.search({
         index,
         body: searchQuery,
       });
 
       const hits = esResponse.hits.hits;
+      const totalRecords = esResponse.hits.total.value;
+      const totalPages = Math.ceil(totalRecords / perPage);
 
       const formattedResponse = await Promise.all(
         hits.map(async (hit) => {
@@ -91,29 +100,47 @@ export class ElasticService {
             },
           });
 
-          // Only include the fields you want to expose
           const exposedFileDetails = {
             id: fileDetails?.id,
             file_name: fileDetails?.folder_name,
           };
 
-          const highlight = hit.highlight
+          const highlight = hit.highlight;
           const searchResult = {
             id: hit._id,
-            claim_no: highlight.claim_no ? highlight.claim_no : documentSource.claim_no,
+            claim_no: highlight.claim_no
+              ? highlight.claim_no
+              : documentSource.claim_no,
             doc_type: documentSource.doc_type,
-            doc_data: highlight.doc_data ? highlight.doc_data : documentSource.doc_data,
+            doc_data: highlight.doc_data
+              ? highlight.doc_data
+              : documentSource.doc_data,
             score: hit._score,
-            temp_id: highlight.temp_id ? highlight.temp_id : documentSource.temp_id,
-            file_name: highlight.file_name ? highlight.file_name : documentSource.file_name,
+            temp_id: highlight.temp_id
+              ? highlight.temp_id
+              : documentSource.temp_id,
+            file_name: highlight.file_name
+              ? highlight.file_name
+              : documentSource.file_name,
             fileDetails: exposedFileDetails,
-            created_at: documentSource.created_at
+            created_at: documentSource.created_at,
           };
 
           const result = await plainToInstance(SearchResultDto, searchResult);
           return result;
         })
       );
+      const pagination = {
+        per_page: perPage,
+        page: page,
+        found: formattedResponse.length,
+        total: totalRecords,
+      };
+      const send_data = {
+        data: formattedResponse,
+        totalRecords,
+        pagination: pagination,
+      };
 
       return res
         .status(200)
@@ -121,7 +148,7 @@ export class ElasticService {
           this.i18n.handleSuccess(
             { actions: "retrived", source: "Elastic search data" },
             "en",
-            formattedResponse
+            send_data
           )
         );
     } catch (e) {

@@ -1,11 +1,11 @@
-import { IsNotEmpty, IsString } from "class-validator";
+import { IsNotEmpty, IsNumber, IsOptional, IsString } from "class-validator";
 
 export class OcrDetailsDto {
   @IsNotEmpty()
   @IsString()
   doc_data: string;
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsString()
   claim_no: string;
 
@@ -26,8 +26,3 @@ export class OcrDetailsDto {
 
 }
 
-export class SearchInputDto {
-  @IsNotEmpty()
-  @IsString()
-  search: string;
-}
