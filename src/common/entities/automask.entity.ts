@@ -4,7 +4,10 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
+  ManyToOne,
+  JoinColumn,
 } from "typeorm";
+import { Account } from "./account.entity";
 
 @Entity("tbl_automask")
 export class AutomaskTable {
@@ -17,7 +20,17 @@ export class AutomaskTable {
   @Column({ type: "boolean", default: true })
   is_active: boolean;
 
-  @Column({ type: 'boolean', default: false })
+  @ManyToOne(() => Account, { onDelete: "SET NULL" })
+  created_by: Account;
+
+  @ManyToOne(() => Account, { onDelete: "SET NULL" })
+  updated_by: Account;
+
+  @ManyToOne(() => Account, { nullable: true })
+  @JoinColumn()
+  deleted_by: Account;
+
+  @Column({ type: "boolean", default: false })
   is_deleted: boolean;
 
   @CreateDateColumn()
@@ -37,6 +50,9 @@ export class AutomaskTable {
     if (obj.created_at !== undefined) this.created_at = obj.created_at;
     if (obj.updated_at !== undefined) this.updated_at = obj.updated_at;
     if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
+    if (obj.created_by !== undefined) this.created_by = obj.created_by;
+    if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;
+    if (obj.deleted_by !== undefined) this.deleted_by = obj.deleted_by;
 
     return this;
   }

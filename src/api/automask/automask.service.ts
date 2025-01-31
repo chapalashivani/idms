@@ -36,6 +36,7 @@ export class AutomaskService {
             is_deleted: false,
             is_active: body.is_active,
             created_at: new Date(),
+            updated_by: req?.user?.id
           })
         );
         return res.status(200).send(
@@ -52,6 +53,7 @@ export class AutomaskService {
           new AutomaskTable().bind({
             data: body.data,
             is_active: body.is_active,
+            created_by: req?.user?.id
           })
         );
         return res.status(200).send(
@@ -123,6 +125,7 @@ export class AutomaskService {
         is_deleted: true,
         is_active: false,
         deleted_at: new Date(),
+        deleted_by: req?.user?.id,
       }));
 
       await this.automaskTableDbService.save(updatedData);
@@ -157,6 +160,7 @@ export class AutomaskService {
         ...record,
         is_active,
         updated_at: new Date(),
+        updated_by: req?.user?.id,
       }));
 
       await this.automaskTableDbService.save(updatedData);
