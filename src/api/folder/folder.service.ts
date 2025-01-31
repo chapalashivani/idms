@@ -982,7 +982,7 @@ export class FolderService {
         .status(200)
         .send(
           this.i18n.handleSuccess(
-            { actions: "create", source: "Folder" },
+            { actions: "imported", source: "Folder" },
             'en',
             savedFolder
           )
