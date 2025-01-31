@@ -1,6 +1,7 @@
 import { Type } from "class-transformer";
-import { ArrayNotEmpty, IsArray, IsBoolean, IsEnum, IsInt, IsNotEmpty, IsNotEmptyObject, IsObject, IsOptional, IsString, ValidateIf, ValidateNested } from "class-validator";
+import { ArrayNotEmpty, IsArray, IsBoolean, IsEnum, IsInt,MaxLength, IsNotEmpty, IsNotEmptyObject, IsObject, IsOptional, IsString, ValidateIf, ValidateNested, IsEmail } from "class-validator";
 import { EntityType } from "src/common/entities/entity-settings.entity";
+
 
   export class CreateFolderDto {
     @IsString()
@@ -13,6 +14,7 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
   
     @IsString()
     @IsNotEmpty()
+    @MaxLength(100, { message: 'Claimant name must not exceed 100 characters' })
     claimant_name: string;
 
     @IsNotEmpty()
@@ -97,8 +99,10 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
 
     export class shareFolderDtO{
       @IsNotEmpty()
-      @IsString()
-      email:string
+      @IsArray()
+      @IsEmail()
+      @IsString({ each: true })
+      email:string[]
 
       @IsNotEmpty()
       @IsString()
