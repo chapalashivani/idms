@@ -9,18 +9,25 @@ import { OrderMapper } from 'src/utility/search/order.mapper';
 import { FilterMapper } from 'src/utility/filter.mapper';
 import { PaginationMapper } from 'src/utility/search/pagination.mapper';
 import { SearchInputDto } from 'src/utility/search/search.input.dto';
+import { MarkedPageDbService } from 'src/common/db-services/marked-page.db-service';
+import { MarkedPage } from 'src/common/entities/marked-page.entity';
 
 @Injectable()
 export class PageMarkerService {
 
     constructor(
         private readonly PageMarkerDbService: PageMarkerDbService,
-        private readonly i18n: I18nIdmsService
+        private readonly i18n: I18nIdmsService,
+        private readonly markedPageDbService: MarkedPageDbService
     ) { }
 
     async createPageMark(req, res) {
         try {
             const { body } = req
+            const existingPageMarker = await this.PageMarkerDbService.findOne({where: { marker_label: body.marker_label, is_active: true }})
+            if (existingPageMarker) {
+              throw new CustomError({ code: "11015", source: "Page marker" });
+            }
 
             let pageMarksBind = new PageMarker().bind({
                 marker_label: body?.marker_label,
@@ -93,6 +100,10 @@ export class PageMarkerService {
 
     async editPageMark(req,res,body){
         try{
+          const existingPageMarker = await this.PageMarkerDbService.findOne({ where: { marker_label: body.marker_label, is_active: true }})
+          if (existingPageMarker && existingPageMarker.id !== req?.params.id) {
+            throw new CustomError({ code: "11015", source: "Page marker" });
+          }
           const pageMark=await this.PageMarkerDbService.findOne({where:{id:req?.param.id, is_active:true,is_deleted:false}})
   
           if(!pageMark){
@@ -135,8 +146,19 @@ export class PageMarkerService {
             deleted_at: new Date()
           });
           
-        await this.PageMarkerDbService.save(pageMarksBind)
-        
+        const deletedPageMarker = await this.PageMarkerDbService.save(pageMarksBind)
+
+        const markedPages = await this.markedPageDbService.find({
+          where: { page_mark: { id: deletedPageMarker.id } },
+        });
+
+        markedPages.forEach((markedPage) => {
+          markedPage.page_mark = null;
+          markedPage.is_marked = false;
+        });
+
+        await this.markedPageDbService.saveMultiple(markedPages);
+
           return res
           .status(200)
           .send(
