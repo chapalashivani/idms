@@ -99,9 +99,9 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
 
     export class shareFolderDtO{
       @IsNotEmpty()
-      @IsArray()
-      @IsEmail()
-      @IsString({ each: true })
+      @IsArray({message: 'Email must be an array'})
+      @ArrayNotEmpty({ message: 'At least one email must be provided'})
+      @IsEmail({}, { each: true, message: 'Each email must be a valid email address'})
       email:string[]
 
       @IsNotEmpty()
