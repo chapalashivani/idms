@@ -40,6 +40,10 @@ import { FolderDbService } from "src/common/db-services/folder.db-service";
           throw new CustomError({ code: 110030, source: "File Mark" });
         }
       
+        const existingFileMarker = await this.FileMarksDbService.findOne({where: { marker_label: marker_label, is_active: true }})
+        if (existingFileMarker) {
+          throw new CustomError({ code: "11015", source: "File marker" });
+        }
         let fileMarksBind =  new FileMarks().bind({
           marker_label:marker_label,
           marker_color: marker_color,
@@ -96,6 +100,11 @@ import { FolderDbService } from "src/common/db-services/folder.db-service";
    
     async editFileMark(req,res,body){
       try{
+        const existingFileMarker = await this.FileMarksDbService.findOne({where: { marker_label: body.marker_label, is_active: true }})
+        if (existingFileMarker && existingFileMarker.id !== req?.params.id) {
+          throw new CustomError({ code: "11015", source: "File marker" });
+        }
+
         const fileMark=await this.FileMarksDbService.findOne({where:{id:req?.param.id, is_active:true,is_deleted:false}})
 
         if(!fileMark){
