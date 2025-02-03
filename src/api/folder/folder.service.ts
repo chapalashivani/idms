@@ -978,14 +978,11 @@ export class FolderService {
         audit_type: savedFolder.entity_type,
         folder: req?.params.id,
       });
-      const successMessage = req?.files && req.files.length > 0 ? "Imported Successfully" : "Folder created successfully";
-      return res
-      .status(200)
-      .send({
-        status: "success",
-        message: successMessage,
-        data: savedFolder,
-      });
+      const successMessage = req?.files && req.files.length > 0 
+      ? this.i18n.handleSuccess({ actions: "imported", source: "Folder" }, 'en', savedFolder) 
+      : this.i18n.handleSuccess({ actions: "create", source: "Folder" }, 'en', savedFolder);
+
+    return res.status(200).send(successMessage);
     } catch (error) {
       return res.status(400).send(this.i18n.handleError(error?.message, 'en'));
     }

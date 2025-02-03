@@ -31,7 +31,15 @@ import { FolderDbService } from "src/common/db-services/folder.db-service";
     async createFileMark(req,res) {
       try {
         const {marker_label,marker_color}=req.body
-  
+
+        const existingFileMark = await this.FileMarksDbService.findOne({
+          where: { marker_label}
+        });
+
+        if (existingFileMark) {
+          throw new CustomError({ code: 110030, source: "File Mark" });
+        }
+      
         let fileMarksBind =  new FileMarks().bind({
           marker_label:marker_label,
           marker_color: marker_color,
