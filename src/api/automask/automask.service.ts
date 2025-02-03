@@ -29,7 +29,7 @@ export class AutomaskService {
       });
       if (validate && validate.is_deleted === false) {
         throw new CustomError({ code: "110027", source: "Automask" });
-      } else if (validate.is_deleted === true) {
+      } else if (validate && validate.is_deleted === true) {
         const create = await this.automaskTableDbService.save(
           new AutomaskTable().bind({
             ...validate,
