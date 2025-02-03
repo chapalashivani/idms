@@ -136,12 +136,7 @@ export class AuthService {
         });
       });
     } catch (error) {
-      if (error?.lde_message == "Invalid Credentials") {
-        error["message"] = "Account not found"
-      } else if(!error?.message){
-        error["message"] = error;
-      }
-      throw new HttpException(error?.message || 'Invalid Credentials', HttpStatus?.BAD_REQUEST);
+      throw new HttpException(error?.message, HttpStatus?.BAD_REQUEST);
     } finally {
       ldapClient.unbind();
     }
