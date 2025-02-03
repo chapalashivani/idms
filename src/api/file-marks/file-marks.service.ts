@@ -42,7 +42,7 @@ import { FolderDbService } from "src/common/db-services/folder.db-service";
       
         const existingFileMarker = await this.FileMarksDbService.findOne({where: { marker_label: marker_label, is_active: true }})
         if (existingFileMarker) {
-          throw new CustomError({ code: "11015", source: "File marker" });
+          throw new CustomError({ code: "11015", source: "File marker" }) ;
         }
         let fileMarksBind =  new FileMarks().bind({
           marker_label:marker_label,
