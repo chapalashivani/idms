@@ -24,9 +24,9 @@ export class PageMarkerService {
     async createPageMark(req, res) {
         try {
             const { body } = req
-            const existingPageMarker = await this.PageMarkerDbService.findOne({where: { marker_label: body.marker_label, is_active: true }})
+            const existingPageMarker = await this.PageMarkerDbService.findOne({where: { marker_label: body.marker_label, is_active: true,is_deleted:false }})
             if (existingPageMarker) {
-              throw new CustomError({ code: "11015", source: "Page marker" });
+              throw new CustomError({ code: "11015", source: existingPageMarker?.marker_label });
             }
 
             let pageMarksBind = new PageMarker().bind({
