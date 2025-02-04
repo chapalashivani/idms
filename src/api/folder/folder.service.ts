@@ -290,6 +290,7 @@ export class FolderService {
           const existingClaimFolder = await this.folderDbService.findOne({
             where: { folder_name: root_path },
           });
+          
           if (!existingClaimFolder) {
             throw new CustomError({ code: 11002, source: "Root folder" });
           }
@@ -301,7 +302,7 @@ export class FolderService {
           );
           let extractedPath = await this.folderUnshiftPath(entityStructure);
           let temp = root_path;
-
+          let root_folder_details = existingClaimFolder?.id
           for (let i = 0; i < extractedPath.length; i++) {
             let obj = extractedPath[i];
             let folder_name;
@@ -312,12 +313,12 @@ export class FolderService {
               if (obj?.is_root) {
                 folder_name = `${obj?.folder_name}-${root_path}`;
                 temp = path.join(temp, folder_name)
-
               } else {
                 temp = path.join(temp, obj?.folder_name)
                 folder_name = obj?.folder_name;
               }
             }
+            
             const existingClaimFolder = await this.folderDbService.findOne({
               where: { folder_path: temp },
             });
@@ -392,8 +393,8 @@ export class FolderService {
               created_by: created_by,
               audit_type: createDocument.entity_type,
               folder: createDocument.id,
-          });
-              await this.markedPageService.uploadFileToSplit(req?.file,createDocument?.id)
+            });
+              await this.markedPageService.uploadFileToSplit(req?.file,createDocument?.id,root_folder_details)
             }
             const updateParentCount = new Folder().bind({
               id: savedFolder ? savedFolder?.id : existingClaimFolder?.id,
@@ -586,9 +587,30 @@ export class FolderService {
         skip,
         take,
         order,
-        relations: ["marked_page","linked_files","created_by", "sub_folder.sub_folder", "folder_type", "department",'file_marks',"entity_setting"],
+        relations: ["linked_files","created_by", "sub_folder.sub_folder", "folder_type", "department",'file_marks',"entity_setting"],
       };
       const [data, total] =await this.folderDbService.findAndCount(searchFilter);
+        data.map(async element => {
+          let findMarkedPages = await this.markedPageDbService.findOne({
+            where: {
+              root_folder: {
+                id: element.id
+              },
+              is_marked: true
+            },
+            relations: ['page_mark', 'created_by'],
+            order: {
+              page_number: "asc"
+            }
+          })
+          if(findMarkedPages) {
+            element["marked_page"] = true
+          } else {
+            element["marked_page"] = false
+          }
+          return element;
+        });
+     
         let tempFolder;
         let send_data;
    
@@ -603,8 +625,6 @@ export class FolderService {
           send_data = { data: data, total, pagination };
         }
         
-      
-
       return res
         .status(200)
         .send(
@@ -774,6 +794,72 @@ export class FolderService {
       return res.status(400).send(this.i18n.handleError(error?.message, 'en'));
     }
 
+  }
+
+  async removeLinkedFolder(req, res) {
+    const user = req?.user;
+    try {
+      const { body } = req;
+      const findParentFolder = await this.folderDbService.findOne({
+        where: { id: req?.params.id, is_active: true, is_deleted: false },
+        relations: ['linked_files']
+      });
+      if (!findParentFolder) {
+        throw new CustomError({ code: 11002, source: "Folder" });
+      }
+
+      const findFolder = await this.folderDbService.findOne({
+        where: { id: body?.linked_file_id, is_active: true, is_deleted: false },
+        relations: ['linked_files']
+      });
+      if (!findFolder) {
+        throw new CustomError({ code: 11002, source: "Linked File" });
+      }
+
+      const removeFolderId = findParentFolder?.linked_files.filter(obj => obj?.id !=body?.linked_file_id).map(obj => obj.id);
+      const InverseremoveFolderId = findFolder?.linked_files.filter(obj => obj?.id !=req?.params.id).map(obj => obj.id);
+
+      let folders=[];
+      // if(removeFolderId && removeFolderId.length) {
+        folders.push(new Folder().bind({
+          id: req?.params.id,
+          linked_files: removeFolderId.map((d) => {
+            return new Folder().bind({ id: d });
+          }) ?? []
+        }))
+      // }
+
+      // if(InverseremoveFolderId && InverseremoveFolderId.length) {
+        folders.push(new Folder().bind({
+          id: body?.linked_file_id,
+          linked_files: InverseremoveFolderId.map((d) => {
+            return new Folder().bind({ id: d });
+          }) ?? []
+        }))
+      // }
+
+      const saveFolder = await this.folderDbService.saveMultiple(folders)
+      const action = 'Linked files removed'
+      this.eventEmitter.emit('event.data.audit', {
+        action: action,
+        created_by: user,
+        audit_type: findParentFolder.entity_type,
+        folder: findParentFolder.id,
+      });
+
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "removeLinked"},
+            'en',
+            { id: findParentFolder?.id }
+          )
+        );
+
+    }catch(e){
+      return res.status(400).send(this.i18n.handleError(e?.message, user?.language));
+    }
   }
 
 

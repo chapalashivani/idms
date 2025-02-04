@@ -34,6 +34,9 @@ export class MarkedPage {
     @ManyToOne(() => Folder, { onDelete: 'SET NULL' })
     folder: Folder;
 
+    @ManyToOne(() => Folder, { onDelete: 'SET NULL' })
+    root_folder: Folder;
+
     @ManyToOne(() => Account, { onDelete: 'SET NULL' })
     created_by: Account;
   
@@ -67,6 +70,7 @@ export class MarkedPage {
         if (obj.page_mark !== undefined) this.page_mark = obj.page_mark;
         if (obj.is_marked !== undefined) this.is_marked = obj.is_marked;
         if (obj.folder !== undefined) this.folder = obj.folder;
+        if (obj.root_folder !== undefined) this.root_folder = obj.root_folder;
         if (obj.created_by !== undefined) this.created_by = obj.created_by;
         if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;
         if (obj.deleted_by !== undefined) this.deleted_by = obj.deleted_by;

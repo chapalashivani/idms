@@ -97,7 +97,7 @@ export class MarkedPageService {
             }
 
             // const pdfBuffer = fs.readFileSync(req?.file?.buffer);
-            this.uploadFileToSplit(req?.file, body?.folder);
+            this.uploadFileToSplit(req?.file, body?.folder,null);
             return res
                 .status(200)
                 .send(
@@ -112,7 +112,7 @@ export class MarkedPageService {
         }
     }
 
-    async uploadFileToSplit(file, folder_id) {
+    async uploadFileToSplit(file, folder_id,root_folder_id) {
         try {
             const pdfDoc = await PDFDocument.load(file?.buffer);
             const totalPages = pdfDoc.getPageCount();
@@ -128,7 +128,8 @@ export class MarkedPageService {
                     folder: new Folder().bind({ id: folder_id }),
                     page_number: i + 1,
                     page_buffer: Buffer.from(pdfBytes),
-                    page_name: `Page-${i + 1}-${file?.originalname}`
+                    page_name: `Page-${i + 1}-${file?.originalname}`,
+                    root_folder:root_folder_id
                 }))
             }
             const createMarkedPage = await this.markedPageDbService.saveMultiple(markedFileBind);

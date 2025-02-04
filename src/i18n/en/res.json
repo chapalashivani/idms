@@ -49,6 +49,7 @@
     "linked":"{source} linked successfully",
     "downloaded":"{source} downloaded successfully",
     "added":"{source} added successfully",
-    "imported":"Imported successfully"
+    "imported":"Imported successfully",
+    "removeLinked":"linked file removed successfully"
   }
 }
