@@ -6,14 +6,16 @@ import { MongodbDataService } from "./mongodb-data.service";
 import { MongooseModule } from "@nestjs/mongoose";
 import { I18nIdmsModule } from "../i18n/i18nIdms.module";
 import { ConfiggModule } from "../config/config.module";
-
 @Module({
   imports: [
     ConfiggModule,
     MongooseModule.forRootAsync({
         useFactory: async (configService: ConfigService) => ({
-          uri: `mongodb://${configService.get<string>('MONGODB_HOST')}:${configService.get<string>('MONGODB_PORT')}/${configService.get<string>('MONGODB_DB_NAME')}`,
-          // `mongodb://${configService.get<string>('MONGODB_USER')}:${configService.get<string>('MONGODB_PASSWORD')}@${configService.get<string>('MONGODB_HOST')}:${configService.get<string>('MONGODB_PORT')}/${configService.get<string>('MONGODB_DB_NAME')}`
+          uri: 
+          // `mongodb://test:pass@127.0.0.1:27017/db_idms?authSource=admin`,
+          `mongodb://${configService.get<string>('MONGODB_USER')}:${configService.get<string>('MONGODB_PASSWORD')}@${configService.get<string>('MONGODB_HOST')}:${configService.get<string>('MONGODB_PORT')}/${configService.get<string>('MONGODB_DB_NAME')}?authSource=admin`
+
+          // `mongodb://${configService.get<string>('MONGODB_HOST')}:${configService.get<string>('MONGODB_PORT')}/${configService.get<string>('MONGODB_DB_NAME')}`,
           
         }),
         inject: [ConfigService],
