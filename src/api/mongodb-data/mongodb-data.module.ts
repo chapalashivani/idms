@@ -12,8 +12,9 @@ import { ConfiggModule } from "../config/config.module";
     ConfiggModule,
     MongooseModule.forRootAsync({
         useFactory: async (configService: ConfigService) => ({
-          uri: `mongodb://${configService.get<string>('MONGO_DB_USER')}:${configService.get<string>('MONGO_DB_PASSWORD')}@${configService.get<string>('MONGO_DB_HOST')}:${configService.get<string>('MONGO_DB_PORT')}/${configService.get<string>('MONGO_DB_NAME')}`
-          // `mongodb://${configService.get<string>('MongoDB_host')}:${configService.get<string>('Port')}/${configService.get<string>('Db')}`,
+          uri: `mongodb://${configService.get<string>('MONGODB_HOST')}:${configService.get<string>('MONGODB_PORT')}/${configService.get<string>('MONGODB_DB_NAME')}`,
+          // `mongodb://${configService.get<string>('MONGODB_USER')}:${configService.get<string>('MONGODB_PASSWORD')}@${configService.get<string>('MONGODB_HOST')}:${configService.get<string>('MONGODB_PORT')}/${configService.get<string>('MONGODB_DB_NAME')}`
+          
         }),
         inject: [ConfigService],
       }),
