@@ -132,7 +132,9 @@ export class Folder {
   @Column({ nullable: true,type: 'text' })
   duplicate_description: string;
 
-  @OneToMany(() => MarkedPage,(marked_file) => marked_file.folder)
+  @OneToMany(() => MarkedPage, (object) => object.root_folder, {
+    cascade: true,
+  })
   marked_page: MarkedPage[];
 
   @ManyToMany(() => FileMarks)

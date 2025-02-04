@@ -25,7 +25,8 @@ import {
   shareFolderDtO,
   saveLinkedFolderDto,
   AdvanceSearchDto,
-  AddFileMarkerDto
+  AddFileMarkerDto,
+  removeLinkedFolderDto
 } from "./dto/folder.dto";
 import { UpdateFolderPropertiesDTO } from "./dto/folder.dto";
 import { ConfigService } from "@nestjs/config";
@@ -143,6 +144,16 @@ export class FolderController {
     @Body() body: saveLinkedFolderDto
   ) {
     return this.folderService.saveLinkedFolder(req, res);
+  }
+
+  @Patch("remove-linked-folder/:id")
+  @UseGuards(AuthGuard)
+  async RemoveLinkedFolder(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: removeLinkedFolderDto
+  ) {
+    return this.folderService.removeLinkedFolder(req, res);
   }
 
   // Rename Folder and Document
