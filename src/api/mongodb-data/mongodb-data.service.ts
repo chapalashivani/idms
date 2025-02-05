@@ -110,6 +110,66 @@ export class MongodbDataService {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
+
+  async updateExtractedData(req,res,body) {
+    try {
+      const { filename,claim_number,temp_id } = req?.query;
+      if (!filename) {
+        throw new CustomError({ code: 110015 });
+      }
+
+      if (!temp_id && !claim_number) {
+        throw new CustomError({ code: 110016 });
+      }
+      const db = this.connection.db;
+      // Fetch the document_name
+      const documentName = await this.getDocumentNameFromCollectionType(req,res);
+      let collectionName;
+      if (documentName) {
+        collectionName = this.configService.getCollectionName(documentName);
+
+        if (!collectionName) {
+          throw new CustomError({ code: 11002, source: `${documentName}` });
+        }
+      } else {
+        throw new CustomError({code:11002,source:"Collection"})
+      }
+
+      const collection = db.collection(collectionName);
+
+      const query: any = { filename };
+
+      if (temp_id) {
+        query.temp_id = temp_id;
+      }
+      if (claim_number) {
+        query.claim_number = claim_number;
+      }
+
+      await collection.updateOne(query , { $set: body });
+
+      const result = await collection.findOne(query);
+
+      if (!result) {
+        throw new CustomError({ code: 110018, source: File });
+      }
+
+      const extractedData = result.extracted_data;
+
+      if (!extractedData) {
+        throw new CustomError({ code: 110019, source: File });
+      }
+
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess({actions:"update",source:'Meta data'}, "en",extractedData)
+        );
+
+    } catch(e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
   
 }
 

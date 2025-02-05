@@ -1,4 +1,4 @@
-import { Controller, Get, Query,Req,Res } from '@nestjs/common';
+import { Body, Controller, Get, Patch, Query,Req,Res } from '@nestjs/common';
 import { MongodbDataService } from './mongodb-data.service';
 
 @Controller('document')
@@ -16,13 +16,15 @@ export class MongodbDataController {
     return this.myDocumentService.getExtractedData(req,res);
   }
 
-  // @Patch('/:id')
-  // async editEntitySetting(
-  //   @Req() req: Request,
-  //   @Res() res: Response,
-  //   @Param("id") id: string,
-  //   @Body() body: EntityUpdateDTO,
-  // ): Promise<any> {
-  //   return this.entitySettingService.updateEntitySetting(req,res,body);
-  // }
+  @Patch('extracted-data')
+  async editEntitySetting(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Query('filename') filename: string,
+    @Query('claim_number') claim_number: string,
+    @Query('temp_id') temp_id: string,
+    @Body() body: any,
+  ): Promise<any> {
+    return this.myDocumentService.updateExtractedData(req,res, body);
+  }
 }
