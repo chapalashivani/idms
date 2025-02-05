@@ -1686,6 +1686,11 @@ export class FolderService {
      })
 
       const savedFileMarker = await this.folderDbService.save(folderBind);
+      const savedFolder = await this.folderDbService.findOne({
+        where: { id: savedFileMarker.id, is_active: true, is_deleted: false },
+        relations: ["file_marks"],
+      });
+      const file_markers = savedFolder.file_marks
       const action = `${savedFileMarker.entity_type === 'document' ? 'File' : 'Folder'} marker is added`
       this.eventEmitter.emit('event.data.audit', {
         action: action,
@@ -1701,7 +1706,7 @@ export class FolderService {
             { actions: "added", source: "File Marker" },
             "en",
             {
-              id:req?.params?.id
+              file_markers
             }
           )
         );
