@@ -47,6 +47,12 @@ export class AuditService implements OnModuleInit {
         };
         delete filter_input.folderId;
       }
+      if (filter_input?.createdById) {
+        filter_input.created_by = {
+          id: filter_input?.createdById,
+        };
+        delete filter_input.createdById;
+      }
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
       const searchFilter: any = {
@@ -85,6 +91,12 @@ export class AuditService implements OnModuleInit {
           id: filter_input?.folderId,
         };
         delete filter_input.folderId;
+      }
+      if (filter_input?.createdById) {
+        filter_input.created_by = {
+          id: filter_input?.createdById,
+        };
+        delete filter_input.createdById;
       }
       const filters = FilterMapper(filter_input, param);
 
