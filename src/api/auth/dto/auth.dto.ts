@@ -23,6 +23,11 @@ export class ForgotPasswordDto {
     @IsNotEmpty()
     @IsString()
     otp: string;
+
+
+    @IsNotEmpty()
+    @IsString()
+    time_zone: string;
   }
   
   export class SetPasswordDto {

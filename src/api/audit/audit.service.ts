@@ -78,6 +78,7 @@ export class AuditService implements OnModuleInit {
 
   async getAuditsCsv(req, res, param: SearchInputDto, body) {
     try {
+      const user = req?.user;
       const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
       if (filter_input?.folderId) {
@@ -111,7 +112,7 @@ export class AuditService implements OnModuleInit {
         const date = new Date(data);
     
         const localTime = date.toLocaleString('en-US', {
-            timeZone: 'America/New_York', // EST timezone
+            timeZone: user?.time_zone, // EST timezone
             year: 'numeric',
             month: '2-digit',
             day: '2-digit',
