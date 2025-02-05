@@ -111,7 +111,7 @@ export class AuditService implements OnModuleInit {
         const date = new Date(data);
     
         const localTime = date.toLocaleString('en-US', {
-            timeZone: 'Asia/Kolkata', // IST timezone
+            timeZone: 'America/New_York', // EST timezone
             year: 'numeric',
             month: '2-digit',
             day: '2-digit',
