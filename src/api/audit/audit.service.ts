@@ -107,11 +107,27 @@ export class AuditService implements OnModuleInit {
           );
       }
 
+      const convertDataFormat = (data: any) => {
+        const date = new Date(data);
+    
+        const localTime = date.toLocaleString('en-US', {
+            timeZone: 'America/New_York', // EST timezone
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false // Use 24-hour format
+        });
+    
+        return localTime.replace(',', '').replace(/(\d{2})\/(\d{2})\/(\d{4})/, '$1-$2-$3');
+    };
+
       const csvData = data.map((record) => ({
-        action: record.action,
-        user: record.created_by?.account_name,
-        date: record.created_at.toISOString(),
-        object_type: record.audit_type,
+        Actions: record.action,
+        User: record.created_by?.account_name,
+        "Date & Time": convertDataFormat(record.created_at),
+        "Object Type": record.audit_type,
       }));
 
       const csvStream = format({ headers: true });
