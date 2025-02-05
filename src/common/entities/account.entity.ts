@@ -42,6 +42,9 @@ export class Account {
   @Column({ type: 'boolean', default: false  })
   is_deleted: boolean;
 
+  @Column({ type: 'varchar'  })
+  time_zone: string;
+
   @Column({default:"en"})
   language: string;
 
@@ -103,6 +106,7 @@ export class Account {
     if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;
     if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
     if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
+    if (obj.time_zone !== undefined) this.time_zone = obj.time_zone;
 
     return this;
   }

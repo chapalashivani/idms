@@ -144,7 +144,7 @@ export class AuthService {
 
   async verifyOtp(req,res,verifyOtpDto: VerifyOtpDto): Promise<any> {
     try {
-      const { email, otp } = verifyOtpDto;
+      const { email, otp,time_zone } = verifyOtpDto;
       const account = await this.accountDbService.findOne({
         where: { email: email },
         relations: ["role"],
@@ -163,6 +163,11 @@ export class AuthService {
         id: account.id,
         // role: account.role.role_name,
       };
+      const accountBind = await new Account().bind({
+        id: account.id,
+        time_zone: time_zone
+      })
+      await this.accountDbService.save(accountBind)
       const token = await this.generateToken(payload);
       const action = `${account.account_name} is signed in`
       this.eventEmitter.emit('event.data.audit', {
