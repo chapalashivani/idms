@@ -14,7 +14,7 @@ export class MongodbDataService {
 
   private async getDocumentNameFromCollectionType(req,res){
     try {
-      const { filename, claim_number, temp_id } = req.query
+      const { claim_number, temp_id } = req.query
       const db = this.connection.db; // Get the database connection
       const collectionDocumentType = db.collection('collection_document_type');
       if (!collectionDocumentType) {
@@ -22,7 +22,7 @@ export class MongodbDataService {
       }
 
       // Build the query object
-      const query: any = { filename };
+      const query: any = {};
       if (claim_number) {
         query.claim_number = claim_number;
       }
@@ -51,11 +51,7 @@ export class MongodbDataService {
   async getExtractedData(req,res) {
     try {
       // Validate inputs
-      console.log("req.query:", req.query);
-      const { filename,claim_number,temp_id } = req?.query;
-      if (!filename) {
-        throw new CustomError({ code: 110015 });
-      }
+      const { claim_number,temp_id } = req?.query;
 
       if (!temp_id && !claim_number) {
         throw new CustomError({ code: 110016 });
@@ -78,7 +74,7 @@ export class MongodbDataService {
 
 
       // Build the query dynamically
-      const query: any = { filename };
+      const query: any = {};
 
       if (temp_id) {
         query.temp_id = temp_id;
@@ -113,10 +109,7 @@ export class MongodbDataService {
 
   async updateExtractedData(req,res,body) {
     try {
-      const { filename,claim_number,temp_id } = req?.query;
-      if (!filename) {
-        throw new CustomError({ code: 110015 });
-      }
+      const { claim_number,temp_id } = req?.query;
 
       if (!temp_id && !claim_number) {
         throw new CustomError({ code: 110016 });
@@ -137,7 +130,7 @@ export class MongodbDataService {
 
       const collection = db.collection(collectionName);
 
-      const query: any = { filename };
+      const query: any = {};
 
       if (temp_id) {
         query.temp_id = temp_id;
