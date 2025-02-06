@@ -132,6 +132,9 @@ export class Folder {
   @Column({ nullable: true,type: 'text' })
   duplicate_description: string;
 
+  @Column({ nullable: true })
+  temp_id: string;
+
   @OneToMany(() => MarkedPage, (object) => object.root_folder, {
     cascade: true,
   })
@@ -175,6 +178,7 @@ export class Folder {
     if (obj.folder_type !== undefined) this.folder_type = obj.folder_type;
     if (obj.marked_page !== undefined) this.marked_page = obj.marked_page;
     if (obj.file_marks !== undefined) this.file_marks = obj.file_marks;
+    if (obj.temp_id !== undefined) this.temp_id = obj.temp_id;
     return this;
   }
 }

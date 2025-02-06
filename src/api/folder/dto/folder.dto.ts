@@ -58,6 +58,10 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsOptional()
     file_type: string;
 
+    @IsString()
+    @IsOptional()
+    temp_id: string;
+
   }
 
   export class CreateManualFolderDto {
