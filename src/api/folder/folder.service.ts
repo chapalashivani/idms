@@ -923,14 +923,18 @@ export class FolderService {
         audit_type: folderRecord.entity_type,
         folder: req?.params.id,
       });
-
+      const folderRecordUpdated = await this.folderDbService.findOne({
+        where: { id: req.params.id, is_active: true, is_deleted: false },
+        relations: ["sub_folder","parent"],
+        depth: 0
+      });
       return res
         .status(200)
         .send(
           this.i18n.handleSuccess(
             { actions: "rename", source: "Folder" },
             "en",
-            folderRenamed
+            folderRecordUpdated
           )
         );
     } catch (e) {
