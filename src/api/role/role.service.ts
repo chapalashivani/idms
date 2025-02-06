@@ -21,6 +21,7 @@ import { Permission } from "src/common/entities/permission.entity";
 import { In, Not } from "typeorm";
 import { Groups } from "src/common/entities/group.entity";
 import { ROLES } from "src/utility/constants.utils";
+import { AuditType } from "src/common/entities/audit.entity";
 
 @Injectable()
 export class RoleService {
@@ -28,7 +29,7 @@ export class RoleService {
     private readonly roleDbService: RoleDbService,
     private readonly permissionDbService: PermissionDbService,
     private eventEmitter: EventEmitter2,
-    private readonly i18n: I18nIdmsService
+    private readonly i18n: I18nIdmsService,
   ) { }
   async createRole(req, res, body: RoleCreateDTO): Promise<any> {
     try {
@@ -52,7 +53,14 @@ export class RoleService {
           return new Permission().bind({ id: d });
         }),
       });
+      const permissionNames = checkingPermissions.map(permission => permission.permission_name);
       const createRole = await this.roleDbService.save(roleBind);
+      this.eventEmitter.emit("event.data.audit", {
+        action: `Created new role ${body.role_name}`,
+        created_by: req?.user,
+        audit_type: AuditType.ROLE,
+        add_data: permissionNames.join(", ")
+      });
 
       return res
         .status(200)
@@ -89,31 +97,58 @@ export class RoleService {
 
   async updateRole(req, res, body: RoleEditDTO): Promise<any> {
     try {
-      const findRole = await this.roleDbService.findOne({ where: { id: req?.params.id } })
+      const findRole = await this.roleDbService.findOne({
+        where: { id: req?.params.id },
+        relations: ['permissions'],
+      });
+  
       if (!findRole) {
         throw new CustomError({ code: 11002, source: "Role" });
       }
 
-      // permission exits checking
-      const checkingPermissions = await this.permissionDbService.find({ where: { id: In(body?.permissions) } });
+      const checkingPermissions = await this.permissionDbService.find({
+        where: { id: In(body?.permissions) },
+      });
       if (checkingPermissions.length !== body?.permissions?.length) {
         throw new CustomError({ code: 11002, source: "Permissions Ids" });
       }
 
+      const currentPermissions = findRole.permissions.map((permission) => permission.id);
+      console.log(currentPermissions)
+
+      const permissionsAdded = body.permissions.filter((permId) => !currentPermissions.includes(permId));
+      const permissionsRemoved = currentPermissions.filter((permId) => !body.permissions.includes(permId));
+      console.log('added', permissionsAdded)
+      console.log('removed', permissionsRemoved)
 
       let roleBind = await new Role().bind({
         ...body,
         id: req?.params.id,
-        created_by: req?.user?.id,
+        updated_by: req?.user?.id,
         permissions: body?.permissions.map((d) => {
           return new Permission().bind({ id: d });
         }),
       });
       const updateRole = await this.roleDbService.save(roleBind);
+
+      const addData = await this.permissionDbService.find({ where: { id: In(permissionsAdded) } });
+      const removedData = await this.permissionDbService.find({ where: { id: In(permissionsRemoved) } });
+
+      const addDataString = addData.map((perm) => perm.permission_name).join(', ');
+      const removedDataString = removedData.map((perm) => perm.permission_name).join(', ');
+
+      this.eventEmitter.emit("event.data.audit", {
+        action: `Updated role ${body.role_name}`,
+        created_by: req?.user,
+        audit_type: AuditType.ROLE,
+        add_data: addDataString,
+        removed_data: removedDataString,
+      });
+
       return res
         .status(200)
         .send(
-          this.i18n.handleSuccess({ actions: "update", source: 'Role' }, "en", {
+          this.i18n.handleSuccess({ actions: "update", source: "Role" }, "en", {
             id: updateRole?.id,
           })
         );

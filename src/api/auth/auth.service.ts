@@ -294,4 +294,22 @@ export class AuthService {
       throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
     }
   }
+
+  async logout(res,req) {
+    try {
+      console.log(req?.user)
+      this.eventEmitter.emit('event.data.audit', {
+        action: `${req?.user.user_name} logout`,
+        created_by: req?.id,
+        audit_type: AuditType.LOGOUT
+      });
+      return res
+      .status(200)
+      .send(
+        this.i18n.handleSuccess({actions:"logout"}, "en", req?.user?.id)
+      );
+    } catch(e) {
+      throw new HttpException(e.message, HttpStatus.BAD_REQUEST);
+    }
+  }
 }

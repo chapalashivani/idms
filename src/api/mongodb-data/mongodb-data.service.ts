@@ -4,12 +4,18 @@ import { log } from 'console';
 import { Connection } from 'mongoose';
 import { CustomError, I18nIdmsService } from '../i18n/i18nIdms.service';
 import { ConfiggService } from '../config/config.service';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { AuditType } from 'src/common/entities/audit.entity';
+import { FolderDbService } from 'src/common/db-services/folder.db-service';
 
 @Injectable()
 export class MongodbDataService {
   constructor(@InjectConnection() private readonly connection: Connection,
     private readonly i18n: I18nIdmsService,
-    private readonly configService: ConfiggService,) { }
+    private readonly configService: ConfiggService,
+    private eventEmitter: EventEmitter2,
+    private readonly folderDbService: FolderDbService,
+  ) { }
 
 
   private async getDocumentNameFromCollectionType(req,res){
@@ -139,24 +145,38 @@ export class MongodbDataService {
         query.claim_number = claim_number;
       }
 
-      await collection.updateOne(query , { $set: body });
+      const previousData = await collection.findOne(query);
+      await collection.updateOne(query, { $set: { extracted_data: body.extracted_data } });
+      const updatedData = await collection.findOne(query);
 
-      const result = await collection.findOne(query);
-
-      if (!result) {
+      if (!updatedData) {
         throw new CustomError({ code: 110018, source: File });
       }
 
-      const extractedData = result.extracted_data;
+      const getUpdatedFields = (prev = {}, updated = {}) =>
+      Object.keys(updated)
+        .filter(key => JSON.stringify(prev[key]) !== JSON.stringify(updated[key]))
+        .join(", ");
 
-      if (!extractedData) {
+      const updatedFields = getUpdatedFields(previousData?.extracted_data, updatedData?.extracted_data);
+
+      if (!updatedData.extracted_data) {
         throw new CustomError({ code: 110019, source: File });
       }
+
+      const file = await this.folderDbService.findOne({ where: { temp_id } });
+
+      this.eventEmitter.emit("event.data.audit", {
+        action: updatedFields ? `Meta data updated. Updated fields: ${updatedFields}` : "No fields updated",
+        created_by: req?.user,
+        audit_type: AuditType.DOCUMENT,
+        folder: file.id,
+      });
 
       return res
         .status(200)
         .send(
-          this.i18n.handleSuccess({actions:"update",source:'Meta data'}, "en",extractedData)
+          this.i18n.handleSuccess({actions:"update",source:'Meta data'}, "en", updatedData.extracted_data)
         );
 
     } catch(e) {
