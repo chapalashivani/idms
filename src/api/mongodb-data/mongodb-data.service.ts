@@ -61,7 +61,7 @@ export class MongodbDataService {
       const documentName = await this.getDocumentNameFromCollectionType(req,res);
       let collectionName;
       if (documentName) {
-        collectionName = this.configService.getCollectionName(documentName);
+        collectionName = await this.getCollectionName(documentName);
 
         if (!collectionName) {
           throw new CustomError({ code: 11002, source: `${documentName}` });
@@ -119,7 +119,7 @@ export class MongodbDataService {
       const documentName = await this.getDocumentNameFromCollectionType(req,res);
       let collectionName;
       if (documentName) {
-        collectionName = this.configService.getCollectionName(documentName);
+        collectionName = await this.getCollectionName(documentName);
 
         if (!collectionName) {
           throw new CustomError({ code: 11002, source: `${documentName}` });
@@ -163,8 +163,21 @@ export class MongodbDataService {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
-  
+
+  async getCollectionName(docName: string): Promise<any> {
+    try {
+      const db = this.connection.db;
+      const config_file = db.collection("config_files collection");
+      const result = await config_file.findOne({
+        config_name: "document_prompt_calling",
+      });
+      for (const key in result) {
+        if (key === docName) {
+          return result[key].nosql_collection_name;
+        }
+      }
+    } catch (error) {
+      console.log(error.message);
+    }
+  }
 }
-
-
-
