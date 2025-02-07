@@ -173,7 +173,6 @@ export class MongodbDataService {
       });
       for (const key in result) {
         if (key === docName) {
-          console.log(result[key]);
           return result[key].nosql_collection_name;
         }
       }
