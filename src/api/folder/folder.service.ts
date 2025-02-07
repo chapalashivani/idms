@@ -32,6 +32,7 @@ import { MarkedPageDbService } from 'src/common/db-services/marked-page.db-servi
 import { MarkedPageListResponseDto } from '../marked-page/types/marked-page.type';
 import { DefaultEntitySettingsDbService } from 'src/common/db-services/default-entity-settings.db-service';
 import { DefaultEntitySettingsTable } from 'src/common/entities/default-entity-settings.entity';
+import { getFormattedDate } from 'src/utility/constants.utils';
 const archiver = require('archiver');
 
 
@@ -489,7 +490,7 @@ export class FolderService {
         fs.mkdirSync(addBasePath, { recursive: true });
       }
       if (tempFolder) {
-        let date = Date.now();
+        let date = getFormattedDate(); 
         await fs.writeFileSync(`${addBasePath}/${date}-${req?.file?.originalname}`, Buffer.from(req?.file?.buffer));
         let defaultDocument = await this.defaultEntitySettingsDbService.findOne({where:{entity_type:EntityType?.DOCUMENT,is_active:true,is_deleted:false}})
         const createDocument = new Folder().bind({
@@ -872,8 +873,7 @@ export class FolderService {
 
       const folderRecord = await this.folderDbService.findOne({
         where: { id: req.params.id, is_active: true, is_deleted: false },
-        relations: ["sub_folder"],
-        depth: 0
+        relations: ["sub_folder"]
       });
 
       if (!folderRecord) {
@@ -913,7 +913,10 @@ export class FolderService {
       };
 
       if (folderRecord?.sub_folder && folderRecord?.sub_folder.length) {
-        updateFolderPaths(folderRecord?.sub_folder, regex, body);
+        folderRecord.sub_folder?.forEach(subFolder => {
+          updateFolderPaths(subFolder, regex, body);
+        });
+        
       }
 
       const action = `${folderRecord.entity_type === 'document' ? 'File' : 'Folder'} renamed`
@@ -1028,7 +1031,7 @@ export class FolderService {
         fs.mkdirSync(folderPath, { recursive: true });
       } else {
         let documentBind = [];
-        let date = Date.now();
+        let date = getFormattedDate();
         for (let i = 0; i < req?.files.length; i++) {
           let obj = req?.files[i];
           documentBind.push(new Folder().bind({
