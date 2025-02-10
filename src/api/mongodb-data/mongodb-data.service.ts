@@ -31,6 +31,7 @@ export class MongodbDataService {
       const result = await collectionDocumentType.findOne(query);
 
       if (!result) {
+        console.log(result)
         throw new CustomError({ code: 11002 ,source:"File" });
 
       }
@@ -57,6 +58,7 @@ export class MongodbDataService {
       // Fetch the document_name
       const documentName = await this.getDocumentNameFromCollectionType(req,res);
       let collectionName;
+      console.log(collectionName)
       if (documentName) {
         collectionName = await this.getCollectionName(documentName);
 
@@ -162,8 +164,10 @@ export class MongodbDataService {
       const result = await config_file.findOne({
         config_name: "document_prompt_calling",
       });
+      console.log(result)
       for (const key in result) {
         if (key === docName) {
+          console.log('key',key)
           return result[key].nosql_collection_name;
         }
       }
