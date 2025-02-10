@@ -139,7 +139,7 @@ export class AuditService implements OnModuleInit {
       const csvData = data.map((record) => ({
         Actions: record.action,
         User: record.created_by?.account_name,
-        "Date & Time": convertDataFormat(record.created_at),
+        "Date & Time": `'${convertDataFormat(record.created_at)}'`,
         "Object Type": record.audit_type,
       }));
 

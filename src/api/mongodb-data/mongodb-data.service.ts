@@ -23,9 +23,6 @@ export class MongodbDataService {
 
       // Build the query object
       const query: any = {};
-      if (claim_number) {
-        query.claim_number = claim_number;
-      }
       if (temp_id) {
         query.temp_id = temp_id;
       }
@@ -79,9 +76,6 @@ export class MongodbDataService {
       if (temp_id) {
         query.temp_id = temp_id;
       }
-      if (claim_number) {
-        query.claim_number = claim_number;
-      }
 
       // Fetch the document based on the query
       const result = await collection.findOne(query);
@@ -134,9 +128,6 @@ export class MongodbDataService {
 
       if (temp_id) {
         query.temp_id = temp_id;
-      }
-      if (claim_number) {
-        query.claim_number = claim_number;
       }
 
       await collection.updateOne(query , { $set: body });
