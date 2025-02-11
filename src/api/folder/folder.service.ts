@@ -908,67 +908,55 @@ export class FolderService {
       if (!folderRecord) {
         throw new CustomError({ code: 11002, Source: 'Folder' });
       }
-      const regex = new RegExp(`${folderRecord?.folder_name}`, 'gi');
-      let pathName = folderRecord?.folder_path.replace(regex, body?.folder_name)
 
-      let fullPath = path.join(this.basePath, folderRecord?.folder_path);
+      const oldFolderPath = folderRecord.folder_path;
+      const parentPath = oldFolderPath.substring(0, oldFolderPath.lastIndexOf("/"));
+      const pathName = `${parentPath}/${body.folder_name}`;
 
+      const fullPath = path.join(this.basePath, oldFolderPath);
       const newPath = path.join(this.basePath, pathName);
 
       await fs.renameSync(fullPath, newPath);
       const folderUpdate = new Folder().bind({
-        id: folderRecord?.id,
-        folder_name: body?.folder_name,
+        id: folderRecord.id,
+        folder_name: body.folder_name,
         folder_path: pathName,
-        updated_by: user?.id
-      })
-      const folderRenamed = await this.folderDbService.save(folderUpdate)
+        updated_by: user.id,
+      });
 
-      // Recursive function to update folder paths
-      const updateFolderPaths = async (folder, regex, body) => {
-        // Update the current folder's path
-        let pathName = folder?.folder_path.replace(regex, body?.folder_name)
+      await this.folderDbService.save(folderUpdate);
+
+      const updateFolderPaths = async (folder) => {
+        const subPath = folder.folder_path.replace(oldFolderPath, pathName);
 
         const folderUpdate = new Folder().bind({
-          id: folder?.id,
-          folder_path: pathName,
-          updated_by: user?.id
-        })
-        await this.folderDbService.save(folderUpdate)
-        // Recursively update subfolders
-        folder.sub_folder?.forEach(subFolder => {
-          updateFolderPaths(subFolder, regex, body);
+          id: folder.id,
+          folder_path: subPath,
+          updated_by: user.id,
         });
+        await this.folderDbService.save(folderUpdate);
+        folder.sub_folder?.forEach(updateFolderPaths);
       };
 
-      if (folderRecord?.sub_folder && folderRecord?.sub_folder.length) {
-        folderRecord.sub_folder?.forEach(subFolder => {
-          updateFolderPaths(subFolder, regex, body);
-        });
-        
+      if (folderRecord.sub_folder?.length) {
+        folderRecord.sub_folder.forEach(updateFolderPaths);
       }
 
-      const action = `${folderRecord.entity_type === 'document' ? 'File' : 'Folder'} renamed`
-      this.eventEmitter.emit('event.data.audit', {
-        action: action,
-        created_by: req?.user?.id,
+      const action = `${folderRecord.entity_type === "document" ? "File" : "Folder"} renamed`;
+      this.eventEmitter.emit("event.data.audit", {
+        action,
+        created_by: user.id,
         audit_type: folderRecord.entity_type,
         folder: req?.params.id,
       });
       const folderRecordUpdated = await this.folderDbService.findOne({
         where: { id: req.params.id, is_active: true, is_deleted: false },
-        relations: ["sub_folder","parent"],
-        depth: 0
+        relations: ["sub_folder", "parent"],
+        depth: 0,
       });
-      return res
-        .status(200)
-        .send(
-          this.i18n.handleSuccess(
-            { actions: "rename", source: "Folder" },
-            "en",
-            folderRecordUpdated
-          )
-        );
+      return res.status(200).send(
+        this.i18n.handleSuccess({ actions: "rename", source: "Folder" }, "en", folderRecordUpdated)
+      );
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
@@ -1808,7 +1796,7 @@ export class FolderService {
 
       let files
       if (rootFolder.claim_number) {
-        files = await this.folderDbService.find({where: {claim_number: rootFolder.claim_number, entity_type: EntityType.DOCUMENT}, order: { created_at: 'DESC' }})
+        files = await this.folderDbService.find({where: {claim_number: rootFolder.claim_number, entity_type: EntityType.DOCUMENT, is_active: true, is_deleted: false}, order: { created_at: 'DESC' }})
       } else {
         files = await this.folderDbService.find({where: {claim_number: null, entity_type: EntityType.DOCUMENT}, order: { created_at: 'DESC' }})
       }
