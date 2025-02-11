@@ -20,7 +20,7 @@ export class UploadsService {
     }
 
 
-    async uploadFile(req, res): Promise<any> {
+    async uploadFile(req, res, file, redact): Promise<any> {
         let user = req?.user;
         try {
 
@@ -35,13 +35,17 @@ export class UploadsService {
             if (!fs.existsSync(addBasePath)) {
                 fs.mkdirSync(addBasePath, { recursive: true });
             }
-            if (req?.file) {
-                await fs.writeFileSync(`${addBasePath}/${req?.file?.originalname}`, Buffer.from(req?.file?.buffer));
+            if (file) {
+                await fs.writeFileSync(`${addBasePath}/${file?.originalname}`, Buffer.from(file?.buffer));
+            }
+            if (redact) {
+                await fs.writeFileSync(`${addBasePath}/${redact?.originalname}`, Buffer.from(redact?.buffer));
             }
 
             const updateDocument = new Folder().bind({
                 id: findFolder?.id,
-                annotations_document_path: path.join(removeLastPath, req?.file?.originalname),
+                annotations_document_path: path.join(removeLastPath, file?.originalname),
+                redact_document_path: path.join(removeLastPath, redact?.originalname),
                 updated_by: user?.id,
             });
             await this.folderDbService.save(updateDocument);
