@@ -524,7 +524,7 @@ export class FolderService {
         const createDocument = new Folder().bind({
           folder_name: `${date}-${req?.file?.originalname}`,
           entity_type: EntityType?.DOCUMENT,
-          temp_id: req?.temp_id,
+          temp_id: req?.body.temp_id,
           folder_path: `temp/${newUUID}/${date}-${req?.file?.originalname}`,
           claim_number: body?.claim_number,
           sub_claim_number: body?.sub_claim_number,
