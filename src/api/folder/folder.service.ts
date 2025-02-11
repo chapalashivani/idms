@@ -1802,13 +1802,15 @@ export class FolderService {
         relations: ["sub_folder", "sub_folder.sub_folder", "created_by"],
       });
 
+      const tempFolder = await this.folderDbService.findOne({where: { folder_name: 'temp' }})
+
       if (!rootFolder) {
         throw new CustomError({ code: 11002, source: "Root Folder" });
       }
 
       let files
       if (rootFolder.claim_number) {
-        files = await this.folderDbService.find({where: {claim_number: rootFolder.claim_number, entity_type: EntityType.DOCUMENT}, order: { created_at: 'DESC' }})
+        files = await this.folderDbService.find({where: {claim_number: rootFolder.claim_number, entity_type: EntityType.DOCUMENT, is_active: true, parent: {id: Not(tempFolder.id)}}, order: { created_at: 'DESC' }})
       } else {
         files = await this.folderDbService.find({where: {claim_number: null, entity_type: EntityType.DOCUMENT}, order: { created_at: 'DESC' }})
       }
