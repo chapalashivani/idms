@@ -17,7 +17,7 @@ import { PermissionDbService } from "src/common/db-services/permission.db-servic
 import { Permission } from "src/common/entities/permission.entity";
 import { PermissionCreateDTO, PermissionEditDTO } from "./dto/permission.dto";
 import { PermissionResponseDto } from "./types/permissionResposne.type";
-import { In, Not } from "typeorm";
+import { In, IsNull, Not } from "typeorm";
 import { PERMISSION_GROUP } from "src/utility/constants.utils";
 
 @Injectable()
@@ -80,6 +80,27 @@ export class PermissionService {
   async getPermission(req,res): Promise<any> {
     try{
     const findPermission = await this.permissionDbService.findOne({where:{id:req?.params.id},relations:['created_by']})
+    return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess({actions:"retrived",source:'Role'}, "en",plainToInstance(PermissionResponseDto,findPermission))
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async getAllPermission(req,res): Promise<any> {
+    try{
+    const findPermission = await this.permissionDbService.find(
+      {
+        where:{
+          entity_setting:IsNull()
+        },
+        relations:['created_by'],
+      }
+    )
+    console.log(findPermission.length)
     return res
         .status(200)
         .send(

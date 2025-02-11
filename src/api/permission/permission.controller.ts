@@ -47,4 +47,12 @@ export class PermissionController {
   ) {
     return await this.permissionsService.listPermissions(req,res,param, body);
   }
+
+  @Get("")
+  async getAllPermission(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Param("id") id: string): Promise<any> {
+    return this.permissionsService.getAllPermission(req,res);
+  }
 }

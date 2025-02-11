@@ -9,7 +9,7 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     claim_number: string;
 
     @IsString()
-    @IsNotEmpty()
+    @IsOptional()
     sub_claim_number: string;
   
     @IsString()
