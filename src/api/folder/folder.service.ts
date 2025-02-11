@@ -377,6 +377,7 @@ export class FolderService {
                     folder_description: entity?.description
                   },
                   claim_number: body?.claim_number,
+                  temp_id: body?.temp_id,
                   sub_claim_number: findParentFolder?.sub_claim_number,
                   parent: new Folder().bind({ id: findParentFolder?.id }),
                   created_by: created_by,
@@ -389,7 +390,7 @@ export class FolderService {
                 const createDocumentBind = new Folder().bind({
                   folder_name: `${date}-${req?.file?.originalname}`,
                   entity_type: EntityType?.DOCUMENT,
-                  temp_id: req?.temp_id,
+                  temp_id: body.temp_id,
                   folder_path: `${temp}/${date}-${req?.file?.originalname}`,
                   entity_setting: findEntity
                     ? new EntitySettingsTable().bind({ id: findEntity?.id })
