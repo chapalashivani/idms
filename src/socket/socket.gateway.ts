@@ -23,9 +23,9 @@ import { InjectRepository } from '@nestjs/typeorm';
 
 @WebSocketGateway({
   cors: '*:*',
-  namespace: '/api/socket',
+  namespace: '/api/v1/socket',
   transports: ['websocket', 'polling'],
-  path: '/api/socket',
+  path: '/api/v1/socket',
 })
 export class SocketGateway
   implements OnGatewayConnection, OnGatewayDisconnect, OnGatewayInit
