@@ -558,6 +558,7 @@ export class FolderService {
         where: { id: req?.params.id, is_active: true, is_deleted: false },
         relations: [
           "created_by",
+          "folder_type",
           "entity_setting",
           "entity_setting.folder_properties",
           "linked_files",
