@@ -14,6 +14,11 @@ import path from 'path';
 // import { JwtAuthGuard } from 'src/guard/jwt.guard';
 // import { CcConnectGuard } from 'src/guard/cc-connect.guard';
 import { Request } from 'express';
+import { AccountDbService } from 'src/common/db-services/account.db-service';
+import { CustomError } from 'src/api/i18n/i18nIdms.service';
+import { Account } from 'src/common/entities/account.entity';
+import { Repository } from 'typeorm';
+import { InjectRepository } from '@nestjs/typeorm';
 // import { SocketAuthGuard } from 'src/guard/socket.guard';
 
 @WebSocketGateway({
@@ -25,7 +30,10 @@ import { Request } from 'express';
 export class SocketGateway
   implements OnGatewayConnection, OnGatewayDisconnect, OnGatewayInit
 {
-  constructor(private readonly socketService: SocketService) {}
+  constructor(
+    // private readonly socketService: SocketService,
+    private readonly accountDbService: AccountDbService
+  ) {}
 
   @WebSocketServer()
   server: Server;
@@ -43,6 +51,43 @@ export class SocketGateway
     // Deleting the session details after logged
     // await this.socketService.deleteSession(client.id);
   }
+
+  // @SubscribeMessage('verifyOtp')
+  // async handleVerifyOtp(client: Socket, data: any):Promise<void>{
+
+  //   try {
+
+  //     const { email, otp } = data;
+
+  //     const account = await this.accountDbService.findOne({
+  //       where: { email }
+  //     });
+
+  //     if (!account) {
+  //       throw new CustomError({ code: 11007, message: 'Account not found' });
+  //     }
+
+  //     if (account.otp !== otp) {
+  //       throw new CustomError({ code: 11005, message: 'Invalid OTP' });
+  //     }
+
+  //     if (account.otp_expired_at < new Date()) {
+  //       throw new CustomError({ code: 11006, message: 'OTP expired' });
+  //     }
+
+  //     client.emit('otpVerificationSuccess', {
+  //       message: 'OTP verified successfully',
+  //     });
+
+  //   }catch (error) {
+
+  //     client.emit('otpVerificationError', {
+  //       code: error?.code || 500,
+  //       message: error?.message || 'Internal Server Error',
+  //     });
+
+  //   }
+  // }
 
   // @UseGuards(SocketAuthGuard)
   // @SubscribeMessage('joined')

@@ -1,7 +1,11 @@
 import { Injectable } from '@nestjs/common';
+import { SocketGateway } from './socket.gateway';
 
 @Injectable()
 export class SocketService {
+
+  constructor(private readonly socketGateway: SocketGateway){}
+
   create(createSocketDto: any) {
     return 'This action adds a new socket';
   }
@@ -20,5 +24,13 @@ export class SocketService {
 
   remove(id: number) {
     return `This action removes a #${id} socket`;
+  }
+
+  emit(event: string, data: any) {
+    if (this.socketGateway.server) {
+      this.socketGateway.server.emit(event, data);
+    } else {
+      console.error('Socket server is not initialized');
+    }
   }
 }

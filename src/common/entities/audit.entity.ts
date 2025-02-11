@@ -15,6 +15,9 @@ export enum AuditType {
   FOLDER = "folder",
   LOGIN = "login",
   MAIL = "mail",
+  GROUP = "user group",
+  ROLE = "role",
+  LOGOUT = "logout"
 }
 
 @Entity("tbl_audit")
