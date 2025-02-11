@@ -63,30 +63,4 @@ export class EntitySettingController {
     return this.entitySettingService.deleteEntitySetting(req, res)
   }
 
-  @Post('update-permissions')
-  async updateEntityPermissions(
-    @Req() req: Request,
-    @Res() res: Response,
-    @Body() body: EntityPermissionsUpdateDTO,
-  ) {
-    return this.entitySettingService.updateEntityPermissions(req,res, body);
-  }
-
-  @Post('folder-permissions-update')
-  async updateEntityFolderPermissions(
-    @Req() req: Request,
-    @Res() res: Response,
-    @Body() body
-  ) {
-    return this.entitySettingService.updateEntityFolderPermissions(req,res, body);
-  }
-
-  @Get("/file-folder/permissions/:id")
-  async getEntitySettingPermissions(
-    @Req() req: Request,
-    @Res() res: Response,
-    @Param("id") id: string): Promise<any> {
-    return this.entitySettingService.getEntitySettingPermissions(req,res);
-  }
-
 }

@@ -1,6 +1,7 @@
 import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn,Tree, TreeChildren, TreeParent, UpdateDateColumn } from "typeorm";
 import { Account } from "./account.entity";
 import { Department } from "./department.entity";
+import { EntitySettingsTable } from "./entity-settings.entity";
 
 @Entity("tbl_folder_structure")
 @Tree("closure-table")
@@ -63,6 +64,10 @@ export class FolderStructure {
     @Column()
     folder_path: string;
 
+    @OneToMany(() => EntitySettingsTable, (entity) => entity.structure)
+    entity_settings: EntitySettingsTable[];
+
+
 
     public bind(obj) {
         if (obj.id !== undefined) this.id = obj.id;
@@ -84,6 +89,7 @@ export class FolderStructure {
         if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
         if (obj.is_multiple !== undefined) this.is_multiple = obj.is_multiple;
         if (obj.folder_path !== undefined) this.folder_path = obj.folder_path;
+        if (obj.entity_settings !== undefined) this.entity_settings = obj.entity_settings;
         return this;
     }
 }

@@ -44,7 +44,7 @@ export class EntitySettingsTable {
   @OneToMany(() => FolderPropertiesTable, (folder_properties) => folder_properties.entity_setting)
   folder_properties: FolderPropertiesTable[];
 
-  @ManyToOne(() => FolderStructure)
+  @ManyToOne(() => FolderStructure, (structure) => structure.entity_settings)
   @JoinColumn()
   structure: FolderStructure;
 
@@ -60,18 +60,7 @@ export class EntitySettingsTable {
   @JoinColumn()
   deleted_by: Account;
 
-  @ManyToMany(() => Permission)
-  @JoinTable({
-    name: 'tbl_entity_permissions',
-    joinColumn: {
-      name: 'entity_id',
-      referencedColumnName: 'id',
-    },
-    inverseJoinColumn: {
-      name: 'permission_id',
-      referencedColumnName: 'id',
-    },
-  })
+  @OneToMany(() => Permission, (permission) => permission.entity_setting,{nullable:true})
   permissions: Permission[];
 
   @CreateDateColumn()

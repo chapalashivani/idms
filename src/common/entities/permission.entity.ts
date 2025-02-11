@@ -8,6 +8,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { EntitySettingsTable } from './entity-settings.entity';
 
 @Entity('tbl_permission')
 export class Permission {
@@ -22,6 +23,9 @@ export class Permission {
 
   @Column({nullable:true})
   permission_group: string;
+
+  @ManyToOne(() => EntitySettingsTable, (entity_setting) => entity_setting.permissions,{nullable:true})
+  entity_setting: EntitySettingsTable[];
 
   @ManyToOne(() => Account, { onDelete: 'SET NULL' })
   created_by: Account;
@@ -50,7 +54,7 @@ export class Permission {
     if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;
     if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
     if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
-    
+    if(obj.entity_setting !== undefined) this.entity_setting = obj.entity_setting;
     return this;
   }
 }
