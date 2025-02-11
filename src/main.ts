@@ -21,11 +21,6 @@ async function bootstrap() {
   });
 
   // Serve static files with CORS headers
-  console.log("fail path", path.join(__dirname, '..', '..', '..',))
-  console.log("fail path1", path.join(__dirname, '..', '..',))
-  console.log("fail path2", path.join(__dirname, '..', 'IDMS'))
-  console.log("fail path5", path.join(__dirname, '..', '..', '..', '..', '..'))
-  console.log("fail path6", path.join(__dirname, '..', '..', '..', '..', 'IDMS'))
   app.use('/api/assets', cors({
     origin: '*',
     methods: ['GET', 'HEAD', 'OPTIONS'],
