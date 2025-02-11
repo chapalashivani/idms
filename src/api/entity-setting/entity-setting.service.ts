@@ -29,6 +29,7 @@ import { AccountDbService } from "src/common/db-services/account.db-service";
 import { Account } from "src/common/entities/account.entity";
 import { FolderStructureDbService } from "src/common/db-services/folder-structure.db-service";
 import { permissionList } from "src/utility/constants.utils";
+
 @Injectable()
 export class EntitySettingService {
 
