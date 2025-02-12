@@ -26,7 +26,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { AuditType } from 'src/common/entities/audit.entity';
 import { MarkedPageService } from '../marked-page/marked-page.service';
 import { AuthGuard } from 'src/guard/auth.guard';
-import { FileMarksDbService } from 'src/common/db-services/file-marks.db-servicec5ef8014-28e8-4b21-864b-e21297e519cb';
+import { FileMarksDbService } from 'src/common/db-services/file-marks.db-service';
 import { FileMarks } from 'src/common/entities/file-marker.entity';
 import { MarkedPageDbService } from 'src/common/db-services/marked-page.db-service';
 import { MarkedPageListResponseDto } from '../marked-page/types/marked-page.type';
@@ -385,7 +385,7 @@ export class FolderService {
                 savedFolder = await this.folderDbService.save(folder);
               }
               if (obj?.folder_name == findEntity?.structure?.folder_name) {
-                let date = Date.now();
+                let date = getFormattedDate();
                 await fs.writeFileSync(`${addBasePath}/${date}-${req?.file?.originalname}`, Buffer.from(req?.file?.buffer));
                 const createDocumentBind = new Folder().bind({
                   folder_name: `${date}-${req?.file?.originalname}`,
