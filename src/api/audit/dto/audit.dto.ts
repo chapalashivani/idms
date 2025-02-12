@@ -6,7 +6,7 @@ export class AuditCreationDTO {
   @IsNotEmpty()
   action: string;
 
-	@IsNotEmpty()
-	@IsEnum(AuditType)
-	audit_type: AuditType;
+  @IsNotEmpty()
+  @IsEnum(AuditType)
+  audit_type: AuditType;
 }
