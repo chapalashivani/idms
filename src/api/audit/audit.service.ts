@@ -155,4 +155,20 @@ export class AuditService implements OnModuleInit {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
+
+  async createAudit(req, res, body) {
+    try {
+      const audit = await new Audit().bind({
+        ...body,
+      });
+      const savedAudit = await this.auditDbService.save(audit);
+      return res.status(200).send(
+        this.i18n.handleSuccess({ actions: "create", source: "Audit" }, "en", {
+          id: savedAudit?.id,
+        })
+      );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
 }
