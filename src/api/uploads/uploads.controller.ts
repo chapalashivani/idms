@@ -1,7 +1,7 @@
-import { Body, Controller,Post,Req,Res,UploadedFile,UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller,Post,Req,Res,UploadedFile,UploadedFiles,UseGuards, UseInterceptors } from '@nestjs/common';
 import { UploadsService } from './uploads.service';
 import { AuthGuard } from 'src/guard/auth.guard';
-import { FileInterceptor } from '@nestjs/platform-express';
+import { FileFieldsInterceptor, FileInterceptor } from '@nestjs/platform-express';
 import { UploadDto } from './dto/upload.dto';
 
 @Controller('uploads')
@@ -10,14 +10,21 @@ export class UploadsController {
   constructor(private readonly uploadsService: UploadsService) { }
 
   @Post("file-annotations")
-  @UseInterceptors(FileInterceptor("file"))
+  @UseInterceptors(
+    FileFieldsInterceptor([
+      { name: "file", maxCount: 1 },
+      { name: "redact", maxCount: 1 },
+    ])
+  )
   async uploadFile(
     @Req() req: Request,
     @Res() res: Response,
     @Body() body: UploadDto,
-    @UploadedFile() file: Express.Multer.File
+    @UploadedFiles() files: { file?: Express.Multer.File[]; redact?: Express.Multer.File[] }
   ): Promise<any> {
-    return this.uploadsService.uploadFile(req, res);
+    const file = files.file?.[0];
+    const redact = files.redact?.[0];
+    return this.uploadsService.uploadFile(req, res, file, redact);
   }
  
 }
