@@ -1281,6 +1281,33 @@ export class FolderService {
             ? `${folder_path}/${folderData?.folder_name}`
             : `${folderData?.folder_name}`;
         } else {
+          let count=1
+          const findName = async (folderData:any,count?:number) =>{
+            let findNameExist = await this.folderDbService.findOne({ where: { folder_name:folderData?.folder_name,parent:{ id:parent_id} , is_active: true, is_deleted: false } })
+            if(findNameExist) {
+              if(folderData?.entity_type == EntityType?.FOLDER) {
+                if(folderData.folder_name.includes('copy_')) {
+                  folderData.folder_name = folderData.folder_name.replace(/(\d+)(?=\.\w+$|$)/, count)
+                } else {
+                  folderData.folder_name = `${folderData?.folder_name}-copy_${count}`
+                }
+              } else {
+                if(folderData.folder_name.includes('copy_')) {
+                  folderData.folder_name = folderData.folder_name.replace(/(\d+)(?=\.\w+$)/, count)
+                } else {
+                  const { dir, name, ext } = path.parse(folderData.folder_name);
+                  folderData.folder_name = `${name}-copy_${count}${ext}`;
+                }
+              }
+
+              count++;
+              await findName(folderData,count)
+            } else {
+              folderData.folder_name = `${folderData?.folder_name}`;
+              return;
+            }
+          }
+          await findName(folderData,count)
           copyPath = parent_id
             ? `${findFolder?.folder_name}/${folderData?.folder_name}`
             : `${folderData?.folder_name}`;
