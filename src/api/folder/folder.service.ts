@@ -229,13 +229,21 @@ export class FolderService {
                 },
                 parent: parent, // Parent entity
                 is_root: parent === null, // Root folder if no parent
-                sub_folder_count:
-                  folderData.sub_folder && folderData.sub_folder.length
-                    ? folderData.sub_folder.length
-                    : 0,
                 created_by: created_by,
               });
 
+              if(parent) {
+                const findParent = await this.folderDbService.findOne({
+                  where: { id: parent?.id },
+                });
+                const updateParentCount = new Folder().bind({
+                  id: findParent?.id,
+                  sub_folder_count: findParent?.sub_folder_count + 1,
+                  updated_by: created_by,
+                });
+                await this.folderDbService.save(updateParentCount);
+              }
+              
               const savedFolder = await this.folderDbService.save(folder);
 
               if (folderData.sub_folder && folderData.sub_folder.length > 0) {
@@ -513,8 +521,8 @@ export class FolderService {
       const tempFolder = await this.folderDbService.findOne({
         where: { folder_path: "temp" },
       });
-      const newUUID = randomUUID();
-      let addBasePath = path.join(this.basePath, `temp/${newUUID}`);
+      // const newUUID = randomUUID();
+      let addBasePath = path.join(this.basePath, `temp`);
       if (!fs.existsSync(addBasePath)) {
         fs.mkdirSync(addBasePath, { recursive: true });
       }
@@ -526,7 +534,7 @@ export class FolderService {
           folder_name: `${date}-${req?.file?.originalname}`,
           entity_type: EntityType?.DOCUMENT,
           temp_id: req?.body.temp_id,
-          folder_path: `temp/${newUUID}/${date}-${req?.file?.originalname}`,
+          folder_path: `temp/${date}-${req?.file?.originalname}`,
           claim_number: body?.claim_number,
           sub_claim_number: body?.sub_claim_number,
           parent: new Folder().bind({ id: tempFolder?.id }),
