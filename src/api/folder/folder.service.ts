@@ -26,7 +26,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { AuditType } from 'src/common/entities/audit.entity';
 import { MarkedPageService } from '../marked-page/marked-page.service';
 import { AuthGuard } from 'src/guard/auth.guard';
-import { FileMarksDbService } from 'src/common/db-services/file-marks.db-service';
+import { FileMarksDbService } from 'src/common/db-services/file-marks.db-servicec5ef8014-28e8-4b21-864b-e21297e519cb';
 import { FileMarks } from 'src/common/entities/file-marker.entity';
 import { MarkedPageDbService } from 'src/common/db-services/marked-page.db-service';
 import { MarkedPageListResponseDto } from '../marked-page/types/marked-page.type';
@@ -558,6 +558,7 @@ export class FolderService {
         where: { id: req?.params.id, is_active: true, is_deleted: false },
         relations: [
           "created_by",
+          "folder_type",
           "entity_setting",
           "entity_setting.folder_properties",
           "linked_files",
@@ -1790,13 +1791,15 @@ export class FolderService {
         relations: ["sub_folder", "sub_folder.sub_folder", "created_by"],
       });
 
+      const tempFolder = await this.folderDbService.findOne({where: { folder_name: 'temp' }})
+
       if (!rootFolder) {
         throw new CustomError({ code: 11002, source: "Root Folder" });
       }
 
       let files
       if (rootFolder.claim_number) {
-        files = await this.folderDbService.find({where: {claim_number: rootFolder.claim_number, entity_type: EntityType.DOCUMENT, is_active: true, is_deleted: false}, order: { created_at: 'DESC' }})
+        files = await this.folderDbService.find({where: {claim_number: rootFolder.claim_number, entity_type: EntityType.DOCUMENT, is_active: true, parent: {id: Not(tempFolder.id)}}, order: { created_at: 'DESC' }})
       } else {
         files = await this.folderDbService.find({where: {claim_number: null, entity_type: EntityType.DOCUMENT}, order: { created_at: 'DESC' }})
       }
