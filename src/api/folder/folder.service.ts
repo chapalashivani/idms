@@ -1330,7 +1330,7 @@ export class FolderService {
           is_root: folderData?.is_root,
           folder_properties: folderData?.folder_properties,
           parent: parent_id ? new Folder().bind({ id: parent_id }) : null,
-          entity_setting: folderData?.entity_setting ? new EntitySettingsTable().bind({ id: folderData?.entity_setting }) : null,
+          entity_setting: folderData?.entity_setting ? new EntitySettingsTable().bind({ id: folderData?.entity_setting?.id }) : null,
           is_manual: folderData?.is_manual,
           sub_folder_count: folderData?.sub_folder_count,
           created_by: created_by
