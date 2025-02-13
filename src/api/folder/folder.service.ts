@@ -1266,7 +1266,7 @@ export class FolderService {
       }
 
 
-      const findFolders = await this.folderDbService.find({ where: { id: In(folders) }, relations: ["sub_folder", 'parent'] })
+      const findFolders = await this.folderDbService.find({ where: { id: In(folders) }, relations: ["sub_folder", 'parent','entity_setting'] })
 
       const invalidFolderIds = folders.filter(id => !findFolders.map(i => i.id).includes(id));
       if (invalidFolderIds.length) {
