@@ -33,6 +33,7 @@ import { MarkedPageListResponseDto } from '../marked-page/types/marked-page.type
 import { DefaultEntitySettingsDbService } from 'src/common/db-services/default-entity-settings.db-service';
 import { DefaultEntitySettingsTable } from 'src/common/entities/default-entity-settings.entity';
 import { getFormattedDate } from 'src/utility/constants.utils';
+import { FolderStructure } from 'src/common/entities/folder-structure.entity';
 const archiver = require('archiver');
 
 
@@ -230,6 +231,7 @@ export class FolderService {
                 parent: parent, // Parent entity
                 is_root: parent === null, // Root folder if no parent
                 created_by: created_by,
+                structure: new FolderStructure().bind({id:folderData?.id})
               });
 
               if(parent) {
@@ -389,6 +391,7 @@ export class FolderService {
                   sub_claim_number: findParentFolder?.sub_claim_number,
                   parent: new Folder().bind({ id: findParentFolder?.id }),
                   created_by: created_by,
+                  structure: new FolderStructure().bind({id:obj?.id})
                 });
                 savedFolder = await this.folderDbService.save(folder);
               }
@@ -412,6 +415,7 @@ export class FolderService {
                   sub_claim_number: body?.sub_claim_number,
                   parent: new Folder().bind({ id: savedFolder ? savedFolder?.id : existingClaimFolder?.id }),
                   created_by: created_by,
+                  structure: new FolderStructure().bind({id:findEntity?.structure?.id})
                 });
                 let createDocument = await this.folderDbService.save(createDocumentBind);
                 const action = 'File uploaded in the claim folder'
