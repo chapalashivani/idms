@@ -22,6 +22,7 @@ import { DefaultEntitySettingsTable } from "./default-entity-settings.entity";
 import { Department } from "./department.entity";
 import { MarkedPage } from "./marked-page.entity";
 import { FileMarks } from "./file-marker.entity";
+import { FolderStructure } from "./folder-structure.entity";
 
 @Entity("tbl_folder")
 @Tree("closure-table")
@@ -40,6 +41,10 @@ export class Folder {
 
   @Column({ nullable: true })
   annotations_document_path: string;
+  
+  @ManyToOne(() => FolderStructure)
+  @JoinColumn()
+  structure: FolderStructure;
 
 
   @Column({
@@ -179,6 +184,7 @@ export class Folder {
     if (obj.marked_page !== undefined) this.marked_page = obj.marked_page;
     if (obj.file_marks !== undefined) this.file_marks = obj.file_marks;
     if (obj.temp_id !== undefined) this.temp_id = obj.temp_id;
+    if(obj.structure !== undefined) this.structure=obj.structure;
     return this;
   }
 }

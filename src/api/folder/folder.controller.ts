@@ -180,6 +180,18 @@ export class FolderController {
     return this.folderService.createManualFolder(req, res);
   }
 
+  @Post("/manual-folder1")
+  @UseGuards(AuthGuard)
+  @UseInterceptors(FilesInterceptor("files", 10))
+  async createNewFolder1(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: CreateManualFolderDto,
+    @UploadedFiles() files?: Array<Express.Multer.File>
+  ): Promise<any> {
+    return this.folderService.createManualFolder1(req, res);
+  }
+
   // update folder properties for folder and document
   @Patch("/:id")
   @UseGuards(AuthGuard)

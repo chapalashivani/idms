@@ -77,6 +77,10 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsOptional()
     @IsString()
     parent_id: string;
+
+    @IsOptional()
+    @IsString()
+    structure: string;
 }
   
   export class FolderRenameDto{
