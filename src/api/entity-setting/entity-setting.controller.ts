@@ -63,4 +63,13 @@ export class EntitySettingController {
     return this.entitySettingService.deleteEntitySetting(req, res)
   }
 
+
+  @Get("/file-folder/permissions/:id")
+  async getEntitySettingPermissions(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Param("id") id: string): Promise<any> {
+    return this.entitySettingService.getEntitySettingPermissions(req,res);
+  }
+
 }

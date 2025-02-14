@@ -632,7 +632,7 @@ export class FolderService {
       };
       const [data, total] =await this.folderDbService.findAndCount(searchFilter);
         data.map(async element => {
-          let findMarkedPages = await this.markedPageDbService.findOne({
+          let findMarkedPages = await this.markedPageDbService.find({
             where: {
               root_folder: {
                 id: element.id
@@ -644,10 +644,10 @@ export class FolderService {
               page_number: "asc"
             }
           })
-          if(findMarkedPages) {
-            element["marked_page"] = true
+          if(findMarkedPages.length > 0 ) {
+            element["marked_page"] = findMarkedPages.length
           } else {
-            element["marked_page"] = false
+            element["marked_page"] = 0
           }
           return element;
         });
