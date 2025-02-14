@@ -546,8 +546,7 @@ export class FolderService {
         const updateParentCount = new Folder().bind({
           id: tempFolder?.id,
           sub_folder_count: tempFolder?.sub_folder_count + 1,
-          updated_by: req?.user?.id,
-          temp_id:createDocument.temp_id
+          updated_by: req?.user?.id
         });
         await this.folderDbService.save(updateParentCount);
       }
@@ -1232,7 +1231,6 @@ export class FolderService {
           created_by: created_by,
           audit_type: folder.entity_type,
           folder: folder.id,
-          temp_id:folder.temp_id
         });
       }
 
@@ -1417,7 +1415,6 @@ export class FolderService {
         created_by: req?.user?.id,
         audit_type: folderRecord?.entity_type,
         folder: req?.params?.id,
-        temp_id:folderRecord?.temp_id
       });
       return res
         .status(200)

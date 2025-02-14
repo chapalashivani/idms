@@ -56,7 +56,6 @@ export class AuditService implements OnModuleInit {
         };
         delete filter_input.createdById;
       }
-      console.log(filter_input);
 
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
