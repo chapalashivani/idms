@@ -14,7 +14,6 @@ import { plainToInstance } from "class-transformer";
 import { I18nIdmsService } from "../i18n/i18nIdms.service";
 import { PaginationResponse } from "src/utility/search/pagination.response";
 import { format } from "fast-csv";
-// const { Op } = require("sequelize");
 
 @Injectable()
 export class AuditService implements OnModuleInit {
@@ -65,21 +64,15 @@ export class AuditService implements OnModuleInit {
       const { skip, take } = pagination;
       const searchFilter: any = {
         where:
-        // : filter_input.temp_id
-        //   ? {
-        //       [Op.or]: [
-        //         { folder: filter_input.folder },
-        //         { temp_id: filter_input.temp_id },
-        //       ],
-        //     }
-        //   : 
-          filters,
+         filter_input.temp_id ? [
+          { folder: filter_input.folder },
+          { temp_id: filter_input.temp_id },
+        ] : filters,
         skip,
         take,
         order,
         relations: ["created_by", "folder"],
       };
-      console.log("search filter",searchFilter.where)
       const [data, total] =
         await this.auditDbService.findAndCount(searchFilter);
       // const transformedData = plainToInstance(, data, {
