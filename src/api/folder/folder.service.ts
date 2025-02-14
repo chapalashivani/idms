@@ -547,6 +547,7 @@ export class FolderService {
           id: tempFolder?.id,
           sub_folder_count: tempFolder?.sub_folder_count + 1,
           updated_by: req?.user?.id,
+          temp_id:createDocument.temp_id
         });
         await this.folderDbService.save(updateParentCount);
       }
@@ -1231,6 +1232,7 @@ export class FolderService {
           created_by: created_by,
           audit_type: folder.entity_type,
           folder: folder.id,
+          temp_id:folder.temp_id
         });
       }
 
@@ -1413,8 +1415,9 @@ export class FolderService {
       this.eventEmitter.emit('event.data.audit', {
         action: action,
         created_by: req?.user?.id,
-        audit_type: folderRecord.entity_type,
-        folder: req?.params.id,
+        audit_type: folderRecord?.entity_type,
+        folder: req?.params?.id,
+        temp_id:folderRecord?.temp_id
       });
       return res
         .status(200)
