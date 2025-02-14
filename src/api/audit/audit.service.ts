@@ -4,7 +4,6 @@ import { Repository } from "typeorm";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import { promises } from "dns";
 import { AuditDbService } from "src/common/db-services/audit.db-service";
-import { FolderDbService } from "src/common/db-services/folder.db-service";
 import { Audit } from "src/common/entities/audit.entity";
 import { SearchInputDto } from "src/utility/search/search.input.dto";
 import { PaginationMapper } from "src/utility/search/pagination.mapper";
@@ -19,7 +18,6 @@ import { format } from "fast-csv";
 export class AuditService implements OnModuleInit {
   constructor(
     private readonly auditDbService: AuditDbService,
-    private readonly folderDbService: FolderDbService,
     private eventEmitter: EventEmitter2,
     private readonly i18n: I18nIdmsService
   ) {}
