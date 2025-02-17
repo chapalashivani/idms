@@ -46,7 +46,6 @@ export class AuditService implements OnModuleInit {
         filter_input.folder = {
           id: filter_input?.folderId,
         };
-
         delete filter_input.folderId;
       }
 
@@ -64,6 +63,7 @@ export class AuditService implements OnModuleInit {
          filter_input.temp_id ? [
           { folder: filter_input.folder },
           { temp_id: filter_input.temp_id },
+          { created_by: filter_input.created_by}
         ] : filters,
         skip,
         take,
