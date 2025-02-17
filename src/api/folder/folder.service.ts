@@ -33,6 +33,7 @@ import { MarkedPageListResponseDto } from '../marked-page/types/marked-page.type
 import { DefaultEntitySettingsDbService } from 'src/common/db-services/default-entity-settings.db-service';
 import { DefaultEntitySettingsTable } from 'src/common/entities/default-entity-settings.entity';
 import { getFormattedDate } from 'src/utility/constants.utils';
+import { FolderStructure } from 'src/common/entities/folder-structure.entity';
 const archiver = require('archiver');
 
 
@@ -230,6 +231,7 @@ export class FolderService {
                 parent: parent, // Parent entity
                 is_root: parent === null, // Root folder if no parent
                 created_by: created_by,
+                structure: new FolderStructure().bind({id:folderData?.id})
               });
 
               if(parent) {
@@ -389,6 +391,7 @@ export class FolderService {
                   sub_claim_number: findParentFolder?.sub_claim_number,
                   parent: new Folder().bind({ id: findParentFolder?.id }),
                   created_by: created_by,
+                  structure: new FolderStructure().bind({id:obj?.id})
                 });
                 savedFolder = await this.folderDbService.save(folder);
               }
@@ -412,6 +415,7 @@ export class FolderService {
                   sub_claim_number: body?.sub_claim_number,
                   parent: new Folder().bind({ id: savedFolder ? savedFolder?.id : existingClaimFolder?.id }),
                   created_by: created_by,
+                  structure: new FolderStructure().bind({id:findEntity?.structure?.id})
                 });
                 let createDocument = await this.folderDbService.save(createDocumentBind);
                 const action = 'File uploaded in the claim folder'
@@ -628,11 +632,11 @@ export class FolderService {
         skip,
         take,
         order,
-        relations: ["linked_files","created_by", "sub_folder.sub_folder", "folder_type", "department",'file_marks',"entity_setting",'structure',"sub_folder.structure","sub_folder.sub_folder.structure"],
+        relations: ["linked_files","created_by", "sub_folder.sub_folder", "folder_type", "department",'file_marks',"entity_setting","sub_folder.structure","sub_folder.sub_folder.structure"],
       };
       const [data, total] =await this.folderDbService.findAndCount(searchFilter);
         data.map(async element => {
-          let findMarkedPages = await this.markedPageDbService.findOne({
+          let findMarkedPages = await this.markedPageDbService.find({
             where: {
               root_folder: {
                 id: element.id
@@ -644,10 +648,10 @@ export class FolderService {
               page_number: "asc"
             }
           })
-          if(findMarkedPages) {
-            element["marked_page"] = true
+          if(findMarkedPages.length > 0 ) {
+            element["marked_page"] = findMarkedPages.length
           } else {
-            element["marked_page"] = false
+            element["marked_page"] = 0
           }
           return element;
         });
@@ -658,7 +662,7 @@ export class FolderService {
       if (!query?.search && query?.search != "temp" && !filter_input.id) {
           tempFolder = await this.folderDbService.findOne({
             where: { folder_name: "temp",is_root:1,is_manual:false },
-            relations:["folder_type", "department","sub_folder","entity_setting"],
+            relations:["folder_type", "department","sub_folder","entity_setting","structure"],
             depth:2
           });
           send_data = { data: [tempFolder, ...data], total, pagination };
@@ -1172,7 +1176,6 @@ export class FolderService {
         const saveFolder = await this.folderDbService.saveMultiple([folderBind]);
         const folderIds = saveFolder.map(folder => folder.id);
         savedFolder = await this.folderDbService.find({ where: { id: In(folderIds) }, relations: ["structure","default_entity_setting","parent"] })
-        console.log(savedFolder)
         const folderPath = parent_id ? path.join(this.basePath, `/${parentFolder?.folder_path}/${folder_name}`) : path.join(this.basePath, folder_name)
         fs.mkdirSync(folderPath, { recursive: true });
       } else {
@@ -1450,7 +1453,7 @@ export class FolderService {
           is_root: folderData?.is_root,
           folder_properties: folderData?.folder_properties,
           parent: parent_id ? new Folder().bind({ id: parent_id }) : null,
-          entity_setting: folderData?.entity_setting ? new EntitySettingsTable().bind({ id: folderData?.entity_setting }) : null,
+          entity_setting: folderData?.entity_setting ? new EntitySettingsTable().bind({ id: folderData?.entity_setting?.id }) : null,
           is_manual: folderData?.is_manual,
           sub_folder_count: folderData?.sub_folder_count,
           created_by: created_by
