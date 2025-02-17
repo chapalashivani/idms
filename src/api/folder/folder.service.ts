@@ -578,6 +578,7 @@ export class FolderService {
           "linked_files.department",
           "default_entity_setting",
           "default_entity_setting.folder_properties",
+          "structure"
         ],
         depth: 2,
       });
