@@ -42,7 +42,6 @@ export class Folder {
   @Column({ nullable: true })
   annotations_document_path: string;
 
-
   @Column({
     type: "enum",
     enum: EntityType,
