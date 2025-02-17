@@ -7,15 +7,21 @@ import { JwtService } from "@nestjs/jwt";
 import { DbServicesModule } from "src/common/db-services/db-service.module";
 import { MulterModule } from "@nestjs/platform-express";
 import { fileFilter } from "src/utility/file-upload.util";
+import { ConfigModule, ConfigService } from "@nestjs/config";
 
 @Module({
   imports: [
-    MulterModule.register({
-      limits: {
-        fileSize: 5 * 1024 * 1024,
-      },
-      fileFilter,
-    }),
+    MulterModule.registerAsync({
+          imports: [ConfigModule],
+          inject: [ConfigService],
+          useFactory: async (configService: ConfigService) => ({
+            limits: {
+              fileSize:
+                parseInt(configService.get<string>("file.size_limit"))
+            },
+            fileFilter,
+          }),
+        }),
     DbServicesModule,
   ],
   controllers: [SqlController],
