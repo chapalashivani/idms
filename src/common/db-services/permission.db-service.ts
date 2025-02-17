@@ -1,7 +1,7 @@
 import { BadGatewayException, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { FindManyOptions, FindOneOptions, Repository } from "typeorm";
-import { I18nIdmsService } from "src/api/i18n/i18nIdms.service";
+import { CustomError, I18nIdmsService } from "src/api/i18n/i18nIdms.service";
 import { Permission } from "../entities/permission.entity";
 
 @Injectable()
@@ -17,13 +17,15 @@ export class PermissionDbService {
         try {
             return await this.permissionRepository.save(payload);
         } catch (err) {
-            throw new BadGatewayException(
-                this.i18n.getMessage("res.createdepartmentError"),
-                {
-                    cause: new Error(),
-                    description: err?.driverError?.sqlMessage,
-                }
-            );
+            throw new CustomError({code:11004,error:err?.message})
+        }
+    }
+
+    async saveMultiple(payload: Permission[]): Promise<Permission[]> {
+        try {
+            return await this.permissionRepository.save(payload);
+        } catch (err) {
+            throw new CustomError({code:11004,error:err?.message})
         }
     }
 
@@ -31,13 +33,7 @@ export class PermissionDbService {
         try {
             return await this.permissionRepository.save(payload);
         } catch (err) {
-            throw new BadGatewayException(
-                this.i18n.getMessage("res.updatedepartmentError"),
-                {
-                    cause: new Error(),
-                    description: err?.driverError?.sqlMessage,
-                }
-            );
+            throw new CustomError({code:11004,error:err?.message})
         }
     }
 
@@ -45,10 +41,7 @@ export class PermissionDbService {
         try {
             return await this.permissionRepository.findOne(query);
         } catch (err) {
-            throw new BadGatewayException(this.i18n.getMessage("res.retrievaldepartmentSuccess"), {
-                cause: new Error(),
-                description: err?.driverError?.sqlMessage,
-            });
+            throw new CustomError({code:11004,error:err?.message})
         }
     }
 
@@ -56,10 +49,7 @@ export class PermissionDbService {
         try {
             return await this.permissionRepository.find(query);
         } catch (err) {
-            throw new BadGatewayException(this.i18n.getMessage("res.retrievaldepartmentSuccess"), {
-                cause: new Error(),
-                description: err?.driverError?.sqlMessage,
-            });
+            throw new CustomError({code:11004,error:err?.message})
         }
     }
 
@@ -67,7 +57,7 @@ export class PermissionDbService {
         try {
             return await this.permissionRepository.findAndCount(query);
         } catch (err) {
-            throw new Error(err?.driverError?.sqlMessage)
+            throw new CustomError({code:11004,error:err?.message})
         }
     }
 }

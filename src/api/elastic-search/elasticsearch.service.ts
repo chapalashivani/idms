@@ -108,22 +108,22 @@ export class ElasticService {
           const highlight = hit.highlight;
           const searchResult = {
             id: hit._id,
-            claim_no: highlight.claim_no
-              ? highlight.claim_no
-              : documentSource.claim_no,
-            doc_type: documentSource.doc_type,
-            doc_data: highlight.doc_data
-              ? highlight.doc_data
-              : documentSource.doc_data,
+            claim_no: highlight?.claim_no
+              ? highlight?.claim_no
+              : documentSource?.claim_no,
+            doc_type: documentSource?.doc_type,
+            doc_data: highlight?.doc_data
+              ? highlight?.doc_data
+              : documentSource?.doc_data,
             score: hit._score,
-            temp_id: highlight.temp_id
-              ? highlight.temp_id
-              : documentSource.temp_id,
-            file_name: highlight.file_name
-              ? highlight.file_name
-              : documentSource.file_name,
+            temp_id: highlight?.temp_id
+              ? highlight?.temp_id
+              : documentSource?.temp_id,
+            file_name: highlight?.file_name
+              ? highlight?.file_name
+              : documentSource?.file_name,
             fileDetails: exposedFileDetails,
-            created_at: documentSource.created_at,
+            created_at: documentSource?.created_at,
           };
 
           const result = await plainToInstance(SearchResultDto, searchResult);

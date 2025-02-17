@@ -29,9 +29,6 @@ export class MongodbDataService {
 
       // Build the query object
       const query: any = {};
-      if (claim_number) {
-        query.claim_number = claim_number;
-      }
       if (temp_id) {
         query.temp_id = temp_id;
       }
@@ -40,6 +37,7 @@ export class MongodbDataService {
       const result = await collectionDocumentType.findOne(query);
 
       if (!result) {
+        console.log(result)
         throw new CustomError({ code: 11002 ,source:"File" });
 
       }
@@ -67,7 +65,7 @@ export class MongodbDataService {
       const documentName = await this.getDocumentNameFromCollectionType(req,res);
       let collectionName;
       if (documentName) {
-        collectionName = this.configService.getCollectionName(documentName);
+        collectionName = await this.getCollectionName(documentName);
 
         if (!collectionName) {
           throw new CustomError({ code: 11002, source: `${documentName}` });
@@ -84,9 +82,6 @@ export class MongodbDataService {
 
       if (temp_id) {
         query.temp_id = temp_id;
-      }
-      if (claim_number) {
-        query.claim_number = claim_number;
       }
 
       // Fetch the document based on the query
@@ -125,7 +120,7 @@ export class MongodbDataService {
       const documentName = await this.getDocumentNameFromCollectionType(req,res);
       let collectionName;
       if (documentName) {
-        collectionName = this.configService.getCollectionName(documentName);
+        collectionName = await this.getCollectionName(documentName);
 
         if (!collectionName) {
           throw new CustomError({ code: 11002, source: `${documentName}` });
@@ -140,9 +135,6 @@ export class MongodbDataService {
 
       if (temp_id) {
         query.temp_id = temp_id;
-      }
-      if (claim_number) {
-        query.claim_number = claim_number;
       }
 
       const previousData = await collection.findOne(query);
@@ -183,8 +175,21 @@ export class MongodbDataService {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
-  
+
+  async getCollectionName(docName: string): Promise<any> {
+    try {
+      const db = this.connection.db;
+      const config_file = db.collection("config_files_collection");
+      const result = await config_file.findOne({
+        config_name: "document_prompt_calling",
+      });
+      for (const key in result) {
+        if (key === docName) {
+          return result[key].nosql_collection_name;
+        }
+      }
+    } catch (error) {
+      console.log(error.message);
+    }
+  }
 }
-
-
-

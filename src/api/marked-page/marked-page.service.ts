@@ -142,7 +142,7 @@ export class MarkedPageService {
     async findOne(req, res): Promise<any> {
         try {
 
-            const findMarkedPage = await this.markedPageDbService.findOne({ where: { id: req?.params.id, is_active: true, is_deleted: false } })
+            const findMarkedPage = await this.markedPageDbService.findOne({ where: { id: req?.params.id, is_active: true, is_deleted: false },relations:['page_mark','created_by']})
 
             if (!findMarkedPage) {
                 throw new CustomError({ code: 11002, source: "Marked Page" });

@@ -172,7 +172,7 @@ export class FolderStructureService {
           is_active: true,
           is_root: true,
         },
-        relations: ["created_by", "department"],
+        relations: ["created_by", "department","entity_settings","entity_settings.permissions"],
         depth: 2,
       });
       if (!findFolderStructure) {
