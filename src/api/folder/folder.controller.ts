@@ -168,19 +168,19 @@ export class FolderController {
   }
 
   // Create Manual Folder and Document
-  @Post("/manual-folder")
-  @UseGuards(AuthGuard)
-  @UseInterceptors(FilesInterceptor("files", 10))
-  async createNewFolder(
-    @Req() req: Request,
-    @Res() res: Response,
-    @Body() body: CreateManualFolderDto,
-    @UploadedFiles() files?: Array<Express.Multer.File>
-  ): Promise<any> {
-    return this.folderService.createManualFolder(req, res);
-  }
+  // @Post("/manual-folder")
+  // @UseGuards(AuthGuard)
+  // @UseInterceptors(FilesInterceptor("files", 10))
+  // async createNewFolder(
+  //   @Req() req: Request,
+  //   @Res() res: Response,
+  //   @Body() body: CreateManualFolderDto,
+  //   @UploadedFiles() files?: Array<Express.Multer.File>
+  // ): Promise<any> {
+  //   return this.folderService.createManualFolder(req, res);
+  // }
 
-  @Post("/manual-folder1")
+  @Post("/manual-folder")
   @UseGuards(AuthGuard)
   @UseInterceptors(FilesInterceptor("files", 10))
   async createNewFolder1(
@@ -189,7 +189,7 @@ export class FolderController {
     @Body() body: CreateManualFolderDto,
     @UploadedFiles() files?: Array<Express.Multer.File>
   ): Promise<any> {
-    return this.folderService.createManualFolder1(req, res);
+    return this.folderService.createManualFolder(req, res);
   }
 
   // update folder properties for folder and document
