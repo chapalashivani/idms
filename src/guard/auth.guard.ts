@@ -5,13 +5,18 @@ import {
   HttpStatus,
   Injectable,
   UnauthorizedException,
-} from '@nestjs/common';
-import { Request } from 'express';
-import { AuthService } from 'src/api/auth/auth.service';
+} from "@nestjs/common";
+import { EventEmitter2 } from "@nestjs/event-emitter";
+import { Request } from "express";
+import { AuthService } from "src/api/auth/auth.service";
+import { AuditType } from "src/common/entities/audit.entity";
 
 @Injectable()
 export class AuthGuard implements CanActivate {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private eventEmitter: EventEmitter2
+  ) {}
 
   async canActivate(context: ExecutionContext): Promise<any> {
     try {
@@ -24,6 +29,10 @@ export class AuthGuard implements CanActivate {
         throw new UnauthorizedException();
       }
     } catch (err) {
+      this.eventEmitter.emit("event.data.audit", {
+        action: 'Unauthorized user',
+        audit_type: AuditType.LOGIN,
+      });
       if(err?.message == 'Token Expired') {
         throw new HttpException({ status:"failed", message: err?.message }, HttpStatus.UNAUTHORIZED)
       } else {
