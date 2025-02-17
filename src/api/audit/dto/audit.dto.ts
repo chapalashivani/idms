@@ -9,4 +9,8 @@ export class AuditCreationDTO {
   @IsNotEmpty()
   @IsEnum(AuditType)
   audit_type: AuditType;
+  
+  @IsString()
+  @IsNotEmpty()
+  temp_id: string;
 }
