@@ -33,7 +33,7 @@ export default () => ({
     index: process.env.ELASTICSEARCH_INDEX
   },
   file:{
-    size_limit: (parseInt(process.env.FILE_SIZE_LIMIT, 10)) * 1024 * 1024
+    size_limit: (parseInt(process.env.FILE_SIZE_LIMIT)) * 1024 * 1024
   },
   redis:{
     host:process.env.REDIS_HOST,

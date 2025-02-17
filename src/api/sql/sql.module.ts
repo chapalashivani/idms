@@ -17,7 +17,7 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
           useFactory: async (configService: ConfigService) => ({
             limits: {
               fileSize:
-                parseInt(configService.get<string>("file.size_limit"), 10)
+                parseInt(configService.get<string>("file.size_limit"))
             },
             fileFilter,
           }),
