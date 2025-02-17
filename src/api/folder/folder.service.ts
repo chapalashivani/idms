@@ -632,7 +632,7 @@ export class FolderService {
         skip,
         take,
         order,
-        relations: ["linked_files","created_by", "sub_folder.sub_folder", "folder_type", "department",'file_marks',"entity_setting","sub_folder.structure","sub_folder.sub_folder.structure"],
+        relations: ["linked_files","created_by", "sub_folder.sub_folder", "folder_type", "department",'file_marks',"entity_setting","structure","sub_folder.structure","sub_folder.sub_folder.structure"],
       };
       const [data, total] =await this.folderDbService.findAndCount(searchFilter);
         data.map(async element => {
