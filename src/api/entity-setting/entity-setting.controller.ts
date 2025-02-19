@@ -72,4 +72,13 @@ export class EntitySettingController {
     return this.entitySettingService.getEntitySettingPermissions(req,res);
   }
 
+  @Post('/list-all-name')
+  async getAllEntityName(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body:any
+  ): Promise<any> {
+    return this.entitySettingService.getAllEntityName(req,res, body)
+  }
+
 }
