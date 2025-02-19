@@ -17,60 +17,6 @@ export class AutomaskService {
     private readonly i18n: I18nIdmsService
   ) {}
 
-  // async createData(req, res, body: CreateAutomaskDto) {
-  //   console.log("body", body);
-  //   try {
-  //     // Find the data ws already was present in the database or not
-
-  //     const validate = await this.automaskTableDbService.findOne({
-  //       where: {
-  //         data: body.data,
-  //       },
-  //     });
-  //     if (validate && validate.is_deleted === false) {
-  //       throw new CustomError({ code: "110027", source: "Automask" });
-  //     } else if (validate && validate.is_deleted === true) {
-  //       const create = await this.automaskTableDbService.save(
-  //         new AutomaskTable().bind({
-  //           ...validate,
-  //           is_deleted: false,
-  //           is_active: body.is_active,
-  //           created_at: new Date(),
-  //           updated_by: req?.user?.id
-  //         })
-  //       );
-  //       return res.status(200).send(
-  //         this.i18n.handleSuccess(
-  //           { actions: "create", source: "Automask" },
-  //           "en",
-  //           {
-  //             id: create.id,
-  //           }
-  //         )
-  //       );
-  //     } else {
-  //       const createData = await this.automaskTableDbService.save(
-  //         new AutomaskTable().bind({
-  //           data: body.data,
-  //           is_active: body.is_active,
-  //           created_by: req?.user?.id
-  //         })
-  //       );
-  //       return res.status(200).send(
-  //         this.i18n.handleSuccess(
-  //           { actions: "create", source: "Automask" },
-  //           "en",
-  //           {
-  //             id: createData.id,
-  //           }
-  //         )
-  //       );
-  //     }
-  //   } catch (e) {
-  //     return res.status(400).send(this.i18n.handleError(e?.message, "en"));
-  //   }
-  // }
-
   // async createData(req, res, body: CreateAutomaskDto[]) {
   //   try {
   //     // Iterate over each data entry in the request body
