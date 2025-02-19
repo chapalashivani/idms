@@ -59,7 +59,7 @@ export class UploadsService {
             const updateDocument = new Folder().bind({
                 id: findFolder?.id,
                 annotations_document_path: file ? path.join(removeLastPath, file?.originalname) : null,
-                redact_document_path: redact ? path.join(removeLastPath, redact?.originalname) : null,
+                redact_with_annotations: redact ? path.join(removeLastPath, redact?.originalname) : null,
                 updated_by: user?.id,
             });
             await this.folderDbService.save(updateDocument);
