@@ -31,7 +31,7 @@ export class AutomaskController {
   }
 
   @Get("list")
-  @UseGuards(AuthGuard)
+  // @UseGuards(AuthGuard)
   async listData(
     @Req() req: Request,
     @Res() res: Response,
