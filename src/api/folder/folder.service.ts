@@ -1148,15 +1148,14 @@ export class FolderService {
             is_active: true,
             is_deleted: false
         }
-    });
-
-    if (existingFolder) {
-      throw new CustomError({
-          code: 110031,
-          message: "A folder with this name already exists."
       });
-  }
 
+      if (existingFolder && existingFolder.folder_name && existingFolder.entity_type !== EntityType.DOCUMENT) {
+        throw new CustomError({
+            code: 110031,
+            message: "A folder with this name already exists."
+        });
+    }
 
       // Generate folder ID and create entity
       let savedFolder;
@@ -1567,24 +1566,24 @@ export class FolderService {
         where: { id: In(folderIds), entity_type: entity_type, is_active: true, is_deleted: false },
       });
 
-      // Identify invalid folder IDs
-      let validFolderPaths = folders.map((folder) => path.join(this.basePath, folder.folder_path));
-      // if(isAnnotations){
-      //   folders.filter((folder) => validFolderPaths.push(path.join(this.basePath, folder.annotations_document_path)))
-      // }
+      const validFolderPaths = [];
+
       if (isAnnotations) {
+        // Only include annotation document paths
         folders
-            .filter((folder) => folder.annotations_document_path !== null) // Filter out folders with null annotations_document_path
-            .forEach((folder) => validFolderPaths.push(path.join(this.basePath, folder.annotations_document_path)));
-    }
-      if (folders.length) {
-        const validFolderIds = folders.map((folder) => folder.id);
-        const invalidFolderIds = folderIds.filter((id) => !validFolderIds.includes(id));
-        if (invalidFolderIds.length > 0) {
-          throw new Error(`Invalid Document are ${invalidFolderIds}`)
-        }
+          .filter((folder) => folder.annotations_document_path) // Exclude null annotation paths
+          .forEach((folder) => validFolderPaths.push(path.join(this.basePath, folder.annotations_document_path)));
       } else {
-        throw new CustomError({ code: 11002, source: "Folder" })
+        // Include normal folder paths
+        folders.forEach((folder) => validFolderPaths.push(path.join(this.basePath, folder.folder_path)));
+      }
+  
+      const validFolderIds = folders.map((folder) => folder.id);
+        // Identify invalid folder IDs
+      const invalidFolderIds = folderIds.filter((id) => !validFolderIds.includes(id));
+  
+      if (invalidFolderIds.length > 0) {
+        throw new Error(`Invalid Documents: ${invalidFolderIds.join(", ")}`);
       }
 
 
@@ -1666,32 +1665,47 @@ export class FolderService {
       // Case 1: Single File
       if (folderIds.length === 1) {
         const file = allFolders[0];
-        const filePath = path.join(this.basePath, file.folder_path);
-        if(isAnnotations && !file.annotations_document_path){
-          throw new CustomError({ code: 110028, source: "Folder"})
-        }
-        else if(isAnnotations && file.annotations_document_path){
-          await this.downloadFolder(req, res, EntityType.DOCUMENT); 
-        }
-        else{
-        const pdfBytes = fs.readFileSync(filePath); // Read the file content
+          // Handle annotation download
+          if (isAnnotations) {
+            if (!file.annotations_document_path) {
+              throw new CustomError({ code: 110028, source: "Folder" });
+            }
 
-        const action = `${file.entity_type === 'document' ? 'File' : 'Folder'} Downloaded`
-        this.eventEmitter.emit('event.data.audit', {
-          action: action,
-          created_by: user,
-          audit_type: file.entity_type,
-          folder: file.id,
-        });
-        res.setHeader("Content-Type", "application/pdf");
-        res.setHeader(
-          "Content-Disposition",
-          `attachment; filename="${file.folder_name || "downloaded-file"}.pdf"`
-        );
-        res.setHeader("X-Success-Message", "File downloaded successfully");
-        return res.send(pdfBytes);
-        }
-      } else {
+            const annotationFilePath = path.join(this.basePath, file.annotations_document_path);
+            const pdfBytes = fs.readFileSync(annotationFilePath);
+
+            this.eventEmitter.emit("event.data.audit", {
+              action: "Annotation File Downloaded",
+              created_by: user,
+              audit_type: file.entity_type,
+              folder: file.id,
+            });
+            res.setHeader("Content-Type", "application/pdf");
+            res.setHeader(
+              "Content-Disposition",
+              `attachment; filename="${file.folder_name || "downloaded-file"}.pdf"`
+            );
+            res.setHeader("X-Success-Message", "File downloaded successfully");
+            return res.send(pdfBytes);
+            }
+            // Handle normal file download
+          const filePath = path.join(this.basePath, file.folder_path);
+          const pdfBytes = fs.readFileSync(filePath);
+
+          this.eventEmitter.emit("event.data.audit", {
+            action: file.entity_type === "document" ? "File Downloaded" : "Folder Downloaded",
+            created_by: user,
+            audit_type: file.entity_type,
+            folder: file.id,
+          });
+
+          res.setHeader("Content-Type", "application/pdf");
+          res.setHeader("Content-Disposition", `attachment; filename="${file.folder_name || "downloaded-file"}.pdf"`);
+          res.setHeader("X-Success-Message", "File downloaded successfully");
+          return res.send(pdfBytes);
+      }
+       
+      else {
         await this.downloadFolder(req, res, EntityType.DOCUMENT);
       }
     } catch (e) {
@@ -1722,6 +1736,10 @@ export class FolderService {
         //File number
         if (filter_input?.file.claim_number) {
           filter_input.claim_number = filter_input?.file.claim_number
+        }
+        //file marks
+        if (filter_input?.file.file_marks) {
+          filter_input.file_marks = filter_input?.file.file_marks
         }
 
         //File Name
