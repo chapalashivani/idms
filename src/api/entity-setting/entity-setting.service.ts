@@ -287,4 +287,20 @@ export class EntitySettingService {
     }
   }
 
+  async getAllEntityName(req, res, body): Promise<any> {
+    try {
+      if (!body?.entity_type) {
+        throw new CustomError({ code: 110032, source: "Entity" })
+      }
+      const getAllEntityName = await this.entitySettingsTableDbService.find({where: {entity_type: body?.entity_type}})
+      return res
+      .status(200)
+      .send(
+        this.i18n.handleSuccess({ actions: "retrived", source: 'Entity settings' },"en", getAllEntityName)
+      )
+    } catch(e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
 }
