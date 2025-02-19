@@ -1016,103 +1016,103 @@ export class FolderService {
     }
   }
 
-  // async createManualFolder(req, res): Promise<any> {
-  //   try {
-  //     const { folder_name, parent_id, entity_type } = req.body;
+  async createTempManualFolder(req, res): Promise<any> {
+    try {
+      const { folder_name, parent_id, entity_type } = req.body;
 
-  //     const created_by = req?.user?.id;
+      const created_by = req?.user?.id;
 
-  //     if (entity_type === EntityType?.DOCUMENT && (!req?.files || req?.files.length === 0)) {
-  //       throw new Error("Files required")
-  //     }
+      if (entity_type === EntityType?.DOCUMENT && (!req?.files || req?.files.length === 0)) {
+        throw new Error("Files required")
+      }
 
-  //     let defaultEntity = await this.defaultEntitySettingsDbService.findOne({where:{entity_type:entity_type,is_active:true,is_deleted:false}})
+      let defaultEntity = await this.defaultEntitySettingsDbService.findOne({where:{entity_type:entity_type,is_active:true,is_deleted:false}})
 
-  //     let parentFolder;
-  //     if (parent_id) {
-  //       parentFolder = await this.folderDbService.findOne({
-  //         where: { id: parent_id, is_active: true, is_deleted: false },
-  //       });
+      let parentFolder;
+      if (parent_id) {
+        parentFolder = await this.folderDbService.findOne({
+          where: { id: parent_id, is_active: true, is_deleted: false },
+        });
 
-  //       if (!parentFolder) {
-  //         throw new CustomError({
-  //           code: 11002,
-  //           message: "Folder"
-  //         });
-  //       }
-  //     }
+        if (!parentFolder) {
+          throw new CustomError({
+            code: 11002,
+            message: "Folder"
+          });
+        }
+      }
 
 
-  //     // Generate folder ID and create entity
-  //     let savedFolder;
-  //     if (entity_type === EntityType?.FOLDER) {
-  //       const folderBind = new Folder().bind({
-  //         folder_name: folder_name,
-  //         entity_type: entity_type,
-  //         folder_path: parentFolder ? path.join(parentFolder?.folder_path, folder_name) : folder_name,
-  //         parent: parent_id ? new Folder().bind({ id: parent_id }) : null,
-  //         is_root: parent_id === null,
-  //         sub_folder_count: 0,
-  //         created_by: created_by,
-  //         is_manual: true,
-  //         default_entity_setting: new DefaultEntitySettingsTable().bind({id:defaultEntity?.id})
-  //       });
-  //       savedFolder = await this.folderDbService.saveMultiple([folderBind]);
-  //       const folderPath = parent_id ? path.join(this.basePath, `/${parentFolder?.folder_path}/${folder_name}`) : path.join(this.basePath, folder_name)
-  //       fs.mkdirSync(folderPath, { recursive: true });
-  //     } else {
-  //       let documentBind = [];
-  //       let date = getFormattedDate();
-  //       for (let i = 0; i < req?.files.length; i++) {
-  //         let obj = req?.files[i];
-  //         documentBind.push(new Folder().bind({
-  //           folder_name: `${date}-${obj.originalname}`,
-  //           entity_type: EntityType?.DOCUMENT,
-  //           folder_path: parentFolder ? path.join(parentFolder?.folder_path,`${date}-${obj.originalname}`) : `${date}-${obj.originalname}`,
-  //           parent: parent_id ? new Folder().bind({ id: parent_id }) : null,
-  //           created_by: req?.user?.id,
-  //           is_manual: true,
-  //           default_entity_setting: new DefaultEntitySettingsTable().bind({id:defaultEntity?.id})
-  //         }))
-  //         const folderPath = parent_id ? path.join(this.basePath, `/${parentFolder?.folder_path}/${date}-${obj.originalname}`) : path.join(this.basePath,`${date}-${obj.originalname}`)
-  //         await fs.writeFileSync(folderPath, Buffer.from(obj.buffer));
-  //       }
-  //       savedFolder = await this.folderDbService.saveMultiple(documentBind);
-  //       for (const folder of savedFolder) {
-  //         const action = `${folder.entity_type === 'document' ? 'File' : 'Folder'} created`
-  //         this.eventEmitter.emit('event.data.audit', {
-  //           action: action,
-  //           created_by: req?.user?.id,
-  //           audit_type: folder.entity_type,
-  //           folder: folder.id,
-  //         });
-  //       }
-  //     }
-  //     if (parent_id) {
-  //       let parentFolderBind = new Folder().bind({
-  //         id: parentFolder?.id,
-  //         sub_folder_count: parentFolder.sub_folder_count + savedFolder?.length,
-  //         updated_by: created_by,
-  //       });
-  //       await this.folderDbService.save(parentFolderBind);
-  //     }
+      // Generate folder ID and create entity
+      let savedFolder;
+      if (entity_type === EntityType?.FOLDER) {
+        const folderBind = new Folder().bind({
+          folder_name: folder_name,
+          entity_type: entity_type,
+          folder_path: parentFolder ? path.join(parentFolder?.folder_path, folder_name) : folder_name,
+          parent: parent_id ? new Folder().bind({ id: parent_id }) : null,
+          is_root: parent_id === null,
+          sub_folder_count: 0,
+          created_by: created_by,
+          is_manual: true,
+          default_entity_setting: new DefaultEntitySettingsTable().bind({id:defaultEntity?.id})
+        });
+        savedFolder = await this.folderDbService.saveMultiple([folderBind]);
+        const folderPath = parent_id ? path.join(this.basePath, `/${parentFolder?.folder_path}/${folder_name}`) : path.join(this.basePath, folder_name)
+        fs.mkdirSync(folderPath, { recursive: true });
+      } else {
+        let documentBind = [];
+        let date = getFormattedDate();
+        for (let i = 0; i < req?.files.length; i++) {
+          let obj = req?.files[i];
+          documentBind.push(new Folder().bind({
+            folder_name: `${date}-${obj.originalname}`,
+            entity_type: EntityType?.DOCUMENT,
+            folder_path: parentFolder ? path.join(parentFolder?.folder_path,`${date}-${obj.originalname}`) : `${date}-${obj.originalname}`,
+            parent: parent_id ? new Folder().bind({ id: parent_id }) : null,
+            created_by: req?.user?.id,
+            is_manual: true,
+            default_entity_setting: new DefaultEntitySettingsTable().bind({id:defaultEntity?.id})
+          }))
+          const folderPath = parent_id ? path.join(this.basePath, `/${parentFolder?.folder_path}/${date}-${obj.originalname}`) : path.join(this.basePath,`${date}-${obj.originalname}`)
+          await fs.writeFileSync(folderPath, Buffer.from(obj.buffer));
+        }
+        savedFolder = await this.folderDbService.saveMultiple(documentBind);
+        for (const folder of savedFolder) {
+          const action = `${folder.entity_type === 'document' ? 'File' : 'Folder'} created`
+          this.eventEmitter.emit('event.data.audit', {
+            action: action,
+            created_by: req?.user?.id,
+            audit_type: folder.entity_type,
+            folder: folder.id,
+          });
+        }
+      }
+      if (parent_id) {
+        let parentFolderBind = new Folder().bind({
+          id: parentFolder?.id,
+          sub_folder_count: parentFolder.sub_folder_count + savedFolder?.length,
+          updated_by: created_by,
+        });
+        await this.folderDbService.save(parentFolderBind);
+      }
 
-  //     const action = `${savedFolder.entity_type === 'document' ? 'File' : 'Folder'} created`
-  //     this.eventEmitter.emit('event.data.audit', {
-  //       action: action,
-  //       created_by: req?.user?.id,
-  //       audit_type: savedFolder.entity_type,
-  //       folder: req?.params.id,
-  //     });
-  //     const successMessage = req?.files && req.files.length > 0 
-  //     ? this.i18n.handleSuccess({ actions: "imported", source: "Folder" }, 'en', savedFolder) 
-  //     : this.i18n.handleSuccess({ actions: "create", source: "Folder" }, 'en', savedFolder);
+      const action = `${savedFolder.entity_type === 'document' ? 'File' : 'Folder'} created`
+      this.eventEmitter.emit('event.data.audit', {
+        action: action,
+        created_by: req?.user?.id,
+        audit_type: savedFolder.entity_type,
+        folder: req?.params.id,
+      });
+      const successMessage = req?.files && req.files.length > 0 
+      ? this.i18n.handleSuccess({ actions: "imported", source: "Folder" }, 'en', savedFolder) 
+      : this.i18n.handleSuccess({ actions: "create", source: "Folder" }, 'en', savedFolder);
 
-  //   return res.status(200).send(successMessage);
-  //   } catch (error) {
-  //     return res.status(400).send(this.i18n.handleError(error?.message, 'en'));
-  //   }
-  // }
+    return res.status(200).send(successMessage);
+    } catch (error) {
+      return res.status(400).send(this.i18n.handleError(error?.message, 'en'));
+    }
+  }
 
   async createManualFolder(req, res): Promise<any> {
     try {
