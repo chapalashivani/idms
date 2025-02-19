@@ -1737,6 +1737,10 @@ export class FolderService {
         if (filter_input?.file.claim_number) {
           filter_input.claim_number = filter_input?.file.claim_number
         }
+        //file marks
+        if (filter_input?.file.file_marks) {
+          filter_input.file_marks = filter_input?.file.file_marks
+        }
 
         //File Name
         if (filter_input?.file.folder_name) {
