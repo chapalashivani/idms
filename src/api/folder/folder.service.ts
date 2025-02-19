@@ -429,7 +429,7 @@ export class FolderService {
               }
               const updateParentCount = new Folder().bind({
                 id: savedFolder ? savedFolder?.id : existingClaimFolder?.id,
-                sub_folder_count: savedFolder ? savedFolder?.sub_folder_count + 1 : existingClaimFolder?.sub_folder_count,
+                sub_folder_count: savedFolder ? savedFolder?.sub_folder_count + 1 : existingClaimFolder?.sub_folder_count + 1 ,
                 updated_by: created_by,
               });
               await this.folderDbService.save(updateParentCount);
