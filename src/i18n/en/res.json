@@ -30,7 +30,9 @@
     "110027": "Entity for this structure already exit",
     "110028": "No Annotations found for the file",
     "110029":"Entity name must be unique,please give a different entity name",
-    "110030":"File mark with same name already exists"
+    "110030":"File mark with same name already exists",
+    "110031":"A folder with this name already exists",
+    "110032":"Entity type is not given"
   },
   "success": {
     "create":"{source} created successfully",
@@ -39,7 +41,7 @@
     "deleted" : "{source} deleted successfully",
     "paste":"{source} pasted successfully",
     "otpSend": "OTP sent successfully",
-    "reSendOtpSend": "Resend OTP sent successfully",
+    "reSendOtpSend": "OTP Resend successfully",
     "otpVerified": "OTP verified successfully",
     "passwordUpdate": "Password updated successfully",
     "LoggedIn": "User logged in successfully",

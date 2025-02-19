@@ -6,6 +6,10 @@ import { MongodbDataService } from "./mongodb-data.service";
 import { MongooseModule } from "@nestjs/mongoose";
 import { I18nIdmsModule } from "../i18n/i18nIdms.module";
 import { ConfiggModule } from "../config/config.module";
+import { DbServicesModule } from "src/common/db-services/db-service.module";
+import { AuthService } from "../auth/auth.service";
+import { MailService } from "../mail/mail.service";
+import { JwtService } from "@nestjs/jwt";
 @Module({
   imports: [
     ConfiggModule,
@@ -21,9 +25,10 @@ import { ConfiggModule } from "../config/config.module";
         inject: [ConfigService],
       }),
       I18nIdmsModule,
+      DbServicesModule
   ],
   controllers: [MongodbDataController],
-  providers: [MongodbDataService],
+  providers: [MongodbDataService, AuthService, MailService, JwtService],
   exports: [MongodbDataModule],
 })
 

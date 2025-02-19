@@ -26,6 +26,8 @@ import { FileNavigatorOptionsModule } from "./file-navigator-options/file-naviga
 import { PageMarkerModule } from './page-marker/page-marker.module';
 import { AutomaskModule } from './automask/automask.module';
 import { SambaModule } from "./samba/samba.modules";
+import { FileSettingsModule } from "./file-settings/file-settings.module";
+import { DrawerSettingsModule } from "./drawer-settings/drawer-settings.module";
 
 @Module({
   imports: [
@@ -58,7 +60,9 @@ import { SambaModule } from "./samba/samba.modules";
     FileNavigatorOptionsModule,
     PageMarkerModule,
     AutomaskModule,
-    SambaModule
+    SambaModule,
+    FileSettingsModule,
+    DrawerSettingsModule
   ],
 })
 export class ApiModule {}

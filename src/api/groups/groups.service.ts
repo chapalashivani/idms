@@ -24,6 +24,7 @@ import { AccountDbService } from "src/common/db-services/account.db-service";
 import { Role } from "src/common/entities/role.entity";
 import { RoleDbService } from "src/common/db-services/role.db-service";
 import { ROLES } from "src/utility/constants.utils";
+import { AuditType } from "src/common/entities/audit.entity";
 @Injectable()
 export class GroupsService {
   constructor(
@@ -31,7 +32,8 @@ export class GroupsService {
     private readonly permissionDbService: PermissionDbService,
     private readonly accountDbService: AccountDbService,
     private readonly roleDbService: RoleDbService,
-    private readonly i18n: I18nIdmsService
+    private readonly i18n: I18nIdmsService,
+    private eventEmitter: EventEmitter2,
   ) {}
   async createGroup(req,res,body: GroupCreateDTO): Promise<any> {
     try {
@@ -65,6 +67,13 @@ export class GroupsService {
       });
       const createGroups = await this.groupDbService.save(groupBind);
      
+      const roleNames = checkingRoles.map(role => role.role_name);
+      const userNames = checkingUsers.map(user => user.user_name);
+      this.eventEmitter.emit("event.data.audit", {
+        action: `Created new user group ${body.group_name} and and the following roles were added ${roleNames.join(", ")} and following users were added ${userNames.join(", ")}`,
+        created_by: req?.user.id,
+        audit_type: AuditType.GROUP,
+      });
       return res
         .status(200)
         .send(
@@ -98,43 +107,83 @@ export class GroupsService {
     }
   }
 
-  async updateGroup(req,res,body: GroupEditDTO): Promise<any> {
+  async updateGroup(req, res, body: GroupEditDTO): Promise<any> {
     try {
-      const findGroups = await this.groupDbService.findOne({where:{id:req?.params.id}})
-      if (!findGroups) {
+      const findGroup = await this.groupDbService.findOne({
+        where: { id: req?.params.id },
+        relations: ['roles', 'users'],
+      });
+      if (!findGroup) {
         throw new CustomError({ code: 11002, source: "Group" });
       }
 
-      // permission exits checking
-      const checkingUsers = await this.accountDbService.find({where:{id: In(body?.users)}});
-      if (checkingUsers.length !== body?.users?.length) {
-        throw new CustomError({ code: 11002, source: "Users Ids" });
-      }
-
-      const checkingRoles = await this.roleDbService.find({where:{id: In(body?.roles)}});
+      const checkingRoles = await this.roleDbService.find({
+        where: { id: In(body?.roles) },
+      });
       if (checkingRoles.length !== body?.roles?.length) {
         throw new CustomError({ code: 11002, source: "Roles Ids" });
       }
 
+      const updatedRoleNames = checkingRoles.map((role) => role.role_name);
+
+      const currentRoleNames = findGroup.roles.map((role) => role.role_name);
+
+      const rolesAdded = updatedRoleNames.filter(role => !currentRoleNames.includes(role));
+      const rolesRemoved = currentRoleNames.filter(role => !updatedRoleNames.includes(role));
+
+      const checkingUsers = await this.accountDbService.find({
+        where: { id: In(body?.users) },
+      });
+      if (checkingUsers.length !== body?.users?.length) {
+        throw new CustomError({ code: 11002, source: "Users Ids" });
+      }
+
+      const updatedUsernames = checkingUsers.map((user) => user.user_name);
+
+      const currentUsernames = findGroup.users.map((user) => user.user_name);
+
+      const usersAdded = updatedUsernames.filter(username => !currentUsernames.includes(username));
+      const usersRemoved = currentUsernames.filter(username => !updatedUsernames.includes(username));
+
       let groupBind = await new Groups().bind({
         ...body,
-        id:req?.params.id,
+        id: req?.params.id,
         updated_by: req?.user?.id,
-        users:body?.users.map((d) => {
-          return new Account().bind({ id: d });
-        }),
-        roles:body?.roles.map((d) => {
-          return new Role().bind({ id: d });
-        }),
+        users: body?.users.map((d) => new Account().bind({ id: d })),
+        roles: body?.roles.map((d) => new Role().bind({ id: d })),
       });
-      const updateGroup = await this.groupDbService.save(groupBind);
-      return res
-        .status(200)
-        .send(
-          this.i18n.handleSuccess({actions:"update",source:'Group'}, "en", {
-            id: updateGroup?.id,
-          })
-        );
+
+      const updatedGroup = await this.groupDbService.save(groupBind);
+
+      let actionMessage = `Updated user group ${body.group_name}.`;
+
+      if (rolesAdded.length > 0) {
+        actionMessage += ` Added roles: ${rolesAdded.join(', ')}.`;
+      }
+
+      if (rolesRemoved.length > 0) {
+        actionMessage += ` Removed roles: ${rolesRemoved.join(', ')}.`;
+      }
+
+      if (usersAdded.length > 0) {
+        actionMessage += ` Added users: ${usersAdded.join(', ')}.`;
+      }
+
+      if (usersRemoved.length > 0) {
+        actionMessage += ` Removed users: ${usersRemoved.join(', ')}.`;
+      }
+
+      this.eventEmitter.emit("event.data.audit", {
+        action: actionMessage,
+        created_by: req?.user,
+        audit_type: AuditType.GROUP,
+      });
+
+      return res.status(200).send(
+        this.i18n.handleSuccess({ actions: "update", source: "Group" }, "en", {
+          id: updatedGroup?.id,
+        })
+      );
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }

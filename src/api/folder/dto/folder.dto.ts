@@ -68,15 +68,21 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
    
     @ValidateIf((o) => o.entity_type === EntityType.FOLDER)
     @IsNotEmpty()
+    @IsString()
     folder_name: string;
 
     @IsNotEmpty()
     @IsEnum(EntityType)
     entity_type: EntityType;
 
-    @IsOptional()
+    @IsNotEmpty()
     @IsString()
     parent_id: string;
+
+    @ValidateIf((o) => o.entity_type === EntityType.FOLDER)
+    @IsNotEmpty()
+    @IsString()
+    structure: string;
 }
   
   export class FolderRenameDto{

@@ -53,7 +53,6 @@ export class Folder {
   @Column({ nullable: true })
   annotations_document_path: string;
 
-
   @Column({
     type: "enum",
     enum: EntityType,
@@ -161,6 +160,12 @@ export class Folder {
   @ManyToOne(() => FolderStructure, { onDelete: "SET NULL" })
   structure: FolderStructure;
 
+  @Column({ nullable: true })
+  redact_document_path: string;
+
+  @Column({nullable: true})
+  redact_with_annotations: string;
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.folder_name !== undefined) this.folder_name = obj.folder_name;
@@ -198,6 +203,8 @@ export class Folder {
     if (obj.file_marks !== undefined) this.file_marks = obj.file_marks;
     if (obj.temp_id !== undefined) this.temp_id = obj.temp_id;
     if (obj.structure !== undefined) this.structure = obj.structure;
+    if (obj.redact_document_path !== undefined) this.redact_document_path = obj.redact_document_path;
+    if (obj.redact_with_annotations !== undefined) this.redact_with_annotations = obj.redact_with_annotations;
     return this;
   }
 }

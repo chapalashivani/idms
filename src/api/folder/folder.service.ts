@@ -606,6 +606,7 @@ export class FolderService {
           "linked_files.department",
           "default_entity_setting",
           "default_entity_setting.folder_properties",
+          "structure" 
         ],
         depth: 2,
       });
@@ -660,7 +661,7 @@ export class FolderService {
         skip,
         take,
         order,
-        relations: ["linked_files","created_by", "sub_folder.sub_folder", "folder_type", "department",'file_marks',"entity_setting"],
+        relations: ["linked_files","created_by", "sub_folder.sub_folder", "folder_type", "department",'file_marks',"entity_setting","structure","sub_folder.structure","sub_folder.sub_folder.structure"],
       };
       const [data, total] =await this.folderDbService.findAndCount(searchFilter);
         data.map(async element => {
@@ -690,7 +691,7 @@ export class FolderService {
       if (!query?.search && query?.search != "temp" && !filter_input.id) {
           tempFolder = await this.folderDbService.findOne({
             where: { folder_name: "temp",is_root:1,is_manual:false },
-            relations:["folder_type", "department","sub_folder","entity_setting"],
+            relations:["folder_type", "department","sub_folder","entity_setting","structure"],
             depth:2
           });
           send_data = { data: [tempFolder, ...data], total, pagination };
@@ -1091,9 +1092,107 @@ export class FolderService {
     }
   }
 
+  // async createManualFolder(req, res): Promise<any> {
+  //   try {
+  //     const { folder_name, parent_id, entity_type } = req.body;
+
+  //     const created_by = req?.user?.id;
+
+  //     if (entity_type === EntityType?.DOCUMENT && (!req?.files || req?.files.length === 0)) {
+  //       throw new Error("Files required")
+  //     }
+
+  //     let defaultEntity = await this.defaultEntitySettingsDbService.findOne({where:{entity_type:entity_type,is_active:true,is_deleted:false}})
+
+  //     let parentFolder;
+  //     if (parent_id) {
+  //       parentFolder = await this.folderDbService.findOne({
+  //         where: { id: parent_id, is_active: true, is_deleted: false },
+  //       });
+
+  //       if (!parentFolder) {
+  //         throw new CustomError({
+  //           code: 11002,
+  //           message: "Folder"
+  //         });
+  //       }
+  //     }
+
+
+  //     // Generate folder ID and create entity
+  //     let savedFolder;
+  //     if (entity_type === EntityType?.FOLDER) {
+  //       const folderBind = new Folder().bind({
+  //         folder_name: folder_name,
+  //         entity_type: entity_type,
+  //         folder_path: parentFolder ? path.join(parentFolder?.folder_path, folder_name) : folder_name,
+  //         parent: parent_id ? new Folder().bind({ id: parent_id }) : null,
+  //         is_root: parent_id === null,
+  //         sub_folder_count: 0,
+  //         created_by: created_by,
+  //         is_manual: true,
+  //         default_entity_setting: new DefaultEntitySettingsTable().bind({id:defaultEntity?.id})
+  //       });
+  //       savedFolder = await this.folderDbService.saveMultiple([folderBind]);
+  //       const folderPath = parent_id ? path.join(this.basePath, `/${parentFolder?.folder_path}/${folder_name}`) : path.join(this.basePath, folder_name)
+  //       fs.mkdirSync(folderPath, { recursive: true });
+  //     } else {
+  //       let documentBind = [];
+  //       let date = getFormattedDate();
+  //       for (let i = 0; i < req?.files.length; i++) {
+  //         let obj = req?.files[i];
+  //         documentBind.push(new Folder().bind({
+  //           folder_name: `${date}-${obj.originalname}`,
+  //           entity_type: EntityType?.DOCUMENT,
+  //           folder_path: parentFolder ? path.join(parentFolder?.folder_path,`${date}-${obj.originalname}`) : `${date}-${obj.originalname}`,
+  //           parent: parent_id ? new Folder().bind({ id: parent_id }) : null,
+  //           created_by: req?.user?.id,
+  //           is_manual: true,
+  //           default_entity_setting: new DefaultEntitySettingsTable().bind({id:defaultEntity?.id})
+  //         }))
+  //         const folderPath = parent_id ? path.join(this.basePath, `/${parentFolder?.folder_path}/${date}-${obj.originalname}`) : path.join(this.basePath,`${date}-${obj.originalname}`)
+  //         await fs.writeFileSync(folderPath, Buffer.from(obj.buffer));
+  //       }
+  //       savedFolder = await this.folderDbService.saveMultiple(documentBind);
+  //       for (const folder of savedFolder) {
+  //         const action = `${folder.entity_type === 'document' ? 'File' : 'Folder'} created`
+  //         this.eventEmitter.emit('event.data.audit', {
+  //           action: action,
+  //           created_by: req?.user?.id,
+  //           audit_type: folder.entity_type,
+  //           folder: folder.id,
+  //         });
+  //       }
+  //     }
+  //     if (parent_id) {
+  //       let parentFolderBind = new Folder().bind({
+  //         id: parentFolder?.id,
+  //         sub_folder_count: parentFolder.sub_folder_count + savedFolder?.length,
+  //         updated_by: created_by,
+  //       });
+  //       await this.folderDbService.save(parentFolderBind);
+  //     }
+
+  //     const action = `${savedFolder.entity_type === 'document' ? 'File' : 'Folder'} created`
+  //     this.eventEmitter.emit('event.data.audit', {
+  //       action: action,
+  //       created_by: req?.user?.id,
+  //       audit_type: savedFolder.entity_type,
+  //       folder: req?.params.id,
+  //     });
+  //     const successMessage = req?.files && req.files.length > 0 
+  //     ? this.i18n.handleSuccess({ actions: "imported", source: "Folder" }, 'en', savedFolder) 
+  //     : this.i18n.handleSuccess({ actions: "create", source: "Folder" }, 'en', savedFolder);
+
+  //   return res.status(200).send(successMessage);
+  //   } catch (error) {
+  //     return res.status(400).send(this.i18n.handleError(error?.message, 'en'));
+  //   }
+  // }
+
   async createManualFolder(req, res): Promise<any> {
     try {
-      const { folder_name, parent_id, entity_type } = req.body;
+      const { folder_name, parent_id, entity_type,structure } = req.body;
 
       const created_by = req?.user?.id;
 
@@ -1117,12 +1216,29 @@ export class FolderService {
         }
       }
 
+      // **Check if folder with the same name already exists under the same parent**
+      const existingFolder = await this.folderDbService.findOne({
+        where: {
+            folder_name: folder_name,
+            parent: parent_id ? { id: parent_id } : null,
+            is_active: true,
+            is_deleted: false
+        }
+      });
+
+      if (existingFolder && existingFolder.folder_name && existingFolder.entity_type !== EntityType.DOCUMENT) {
+        throw new CustomError({
+            code: 110031,
+            message: "A folder with this name already exists."
+        });
+    }
 
       // Generate folder ID and create entity
       let savedFolder;
       if (entity_type === EntityType?.FOLDER) {
         const folderBind = new Folder().bind({
           folder_name: folder_name,
+          structure:structure,
           entity_type: entity_type,
           folder_path: parentFolder ? path.join(parentFolder?.folder_path, folder_name) : folder_name,
           parent: parent_id ? new Folder().bind({ id: parent_id }) : null,
@@ -1132,7 +1248,10 @@ export class FolderService {
           is_manual: true,
           default_entity_setting: new DefaultEntitySettingsTable().bind({id:defaultEntity?.id})
         });
-        savedFolder = await this.folderDbService.saveMultiple([folderBind]);
+        // savedFolder = await this.folderDbService.saveMultiple([folderBind]);
+        const saveFolder = await this.folderDbService.saveMultiple([folderBind]);
+        const folderIds = saveFolder.map(folder => folder.id);
+        savedFolder = await this.folderDbService.find({ where: { id: In(folderIds) }, relations: ["structure","default_entity_setting","parent"] })
         const folderPath = parent_id ? path.join(this.basePath, `/${parentFolder?.folder_path}/${folder_name}`) : path.join(this.basePath, folder_name)
         fs.mkdirSync(folderPath, { recursive: true });
       } else {
@@ -1523,24 +1642,24 @@ export class FolderService {
         where: { id: In(folderIds), entity_type: entity_type, is_active: true, is_deleted: false },
       });
 
-      // Identify invalid folder IDs
-      let validFolderPaths = folders.map((folder) => path.join(this.basePath, folder.folder_path));
-      // if(isAnnotations){
-      //   folders.filter((folder) => validFolderPaths.push(path.join(this.basePath, folder.annotations_document_path)))
-      // }
+      const validFolderPaths = [];
+
       if (isAnnotations) {
+        // Only include annotation document paths
         folders
-            .filter((folder) => folder.annotations_document_path !== null) // Filter out folders with null annotations_document_path
-            .forEach((folder) => validFolderPaths.push(path.join(this.basePath, folder.annotations_document_path)));
-    }
-      if (folders.length) {
-        const validFolderIds = folders.map((folder) => folder.id);
-        const invalidFolderIds = folderIds.filter((id) => !validFolderIds.includes(id));
-        if (invalidFolderIds.length > 0) {
-          throw new Error(`Invalid Document are ${invalidFolderIds}`)
-        }
+          .filter((folder) => folder.annotations_document_path) // Exclude null annotation paths
+          .forEach((folder) => validFolderPaths.push(path.join(this.basePath, folder.annotations_document_path)));
       } else {
-        throw new CustomError({ code: 11002, source: "Folder" })
+        // Include normal folder paths
+        folders.forEach((folder) => validFolderPaths.push(path.join(this.basePath, folder.folder_path)));
+      }
+  
+      const validFolderIds = folders.map((folder) => folder.id);
+        // Identify invalid folder IDs
+      const invalidFolderIds = folderIds.filter((id) => !validFolderIds.includes(id));
+  
+      if (invalidFolderIds.length > 0) {
+        throw new Error(`Invalid Documents: ${invalidFolderIds.join(", ")}`);
       }
 
 
@@ -1622,32 +1741,47 @@ export class FolderService {
       // Case 1: Single File
       if (folderIds.length === 1) {
         const file = allFolders[0];
-        const filePath = path.join(this.basePath, file.folder_path);
-        if(isAnnotations && !file.annotations_document_path){
-          throw new CustomError({ code: 110028, source: "Folder"})
-        }
-        else if(isAnnotations && file.annotations_document_path){
-          await this.downloadFolder(req, res, EntityType.DOCUMENT); 
-        }
-        else{
-        const pdfBytes = fs.readFileSync(filePath); // Read the file content
+          // Handle annotation download
+          if (isAnnotations) {
+            if (!file.annotations_document_path) {
+              throw new CustomError({ code: 110028, source: "Folder" });
+            }
 
-        const action = `${file.entity_type === 'document' ? 'File' : 'Folder'} Downloaded`
-        this.eventEmitter.emit('event.data.audit', {
-          action: action,
-          created_by: user,
-          audit_type: file.entity_type,
-          folder: file.id,
-        });
-        res.setHeader("Content-Type", "application/pdf");
-        res.setHeader(
-          "Content-Disposition",
-          `attachment; filename="${file.folder_name || "downloaded-file"}.pdf"`
-        );
-        res.setHeader("X-Success-Message", "File downloaded successfully");
-        return res.send(pdfBytes);
-        }
-      } else {
+            const annotationFilePath = path.join(this.basePath, file.annotations_document_path);
+            const pdfBytes = fs.readFileSync(annotationFilePath);
+
+            this.eventEmitter.emit("event.data.audit", {
+              action: "Annotation File Downloaded",
+              created_by: user,
+              audit_type: file.entity_type,
+              folder: file.id,
+            });
+            res.setHeader("Content-Type", "application/pdf");
+            res.setHeader(
+              "Content-Disposition",
+              `attachment; filename="${file.folder_name || "downloaded-file"}.pdf"`
+            );
+            res.setHeader("X-Success-Message", "File downloaded successfully");
+            return res.send(pdfBytes);
+            }
+            // Handle normal file download
+          const filePath = path.join(this.basePath, file.folder_path);
+          const pdfBytes = fs.readFileSync(filePath);
+
+          this.eventEmitter.emit("event.data.audit", {
+            action: file.entity_type === "document" ? "File Downloaded" : "Folder Downloaded",
+            created_by: user,
+            audit_type: file.entity_type,
+            folder: file.id,
+          });
+
+          res.setHeader("Content-Type", "application/pdf");
+          res.setHeader("Content-Disposition", `attachment; filename="${file.folder_name || "downloaded-file"}.pdf"`);
+          res.setHeader("X-Success-Message", "File downloaded successfully");
+          return res.send(pdfBytes);
+      }
+       
+      else {
         await this.downloadFolder(req, res, EntityType.DOCUMENT);
       }
     } catch (e) {
@@ -1678,6 +1812,10 @@ export class FolderService {
         //File number
         if (filter_input?.file.claim_number) {
           filter_input.claim_number = filter_input?.file.claim_number
+        }
+        //file marks
+        if (filter_input?.file.file_marks) {
+          filter_input.file_marks = filter_input?.file.file_marks
         }
 
         //File Name
