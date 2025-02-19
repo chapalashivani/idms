@@ -34,10 +34,21 @@ export class Folder {
   folder_name: string;
 
   @Column({ nullable: true })
+  display_folder_name: string;
+
+  @Column({ nullable: true })
   insured_name: string;
 
   @Column()
   folder_path: string;
+
+
+  @Column({ nullable: true })
+  redact_document_path: string;
+
+
+  @Column({ nullable: true })
+  redact_document_annotations_path: string;
 
   @Column({ nullable: true })
   annotations_document_path: string;
@@ -153,9 +164,12 @@ export class Folder {
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.folder_name !== undefined) this.folder_name = obj.folder_name;
+    if (obj.display_folder_name !== undefined) this.display_folder_name = obj.display_folder_name;
     if (obj.insured_name !== undefined) this.insured_name = obj.insured_name;
     if (obj.folder_path !== undefined) this.folder_path = obj.folder_path;
     if (obj.annotations_document_path !== undefined) this.annotations_document_path = obj.annotations_document_path;
+    if (obj.redact_document_path !== undefined) this.redact_document_path = obj.redact_document_path;
+    if (obj.redact_document_annotations_path !== undefined) this.redact_document_annotations_path = obj.redact_document_annotations_path;
     if (obj.entity_type !== undefined) this.entity_type = obj.entity_type;
     if (obj.is_root !== undefined) this.is_root = obj.is_root;
     if (obj.is_manual !== undefined) this.is_manual = obj.is_manual;

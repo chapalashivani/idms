@@ -25,6 +25,7 @@ import { FileTreeModule } from "./file-tree/file-tree.module";
 import { FileNavigatorOptionsModule } from "./file-navigator-options/file-navigator-options.module";
 import { PageMarkerModule } from './page-marker/page-marker.module';
 import { AutomaskModule } from './automask/automask.module';
+import { SambaModule } from "./samba/samba.modules";
 
 @Module({
   imports: [
@@ -56,8 +57,8 @@ import { AutomaskModule } from './automask/automask.module';
     FileTreeModule,
     FileNavigatorOptionsModule,
     PageMarkerModule,
-    AutomaskModule
+    AutomaskModule,
+    SambaModule
   ],
-  providers: [],
 })
 export class ApiModule {}

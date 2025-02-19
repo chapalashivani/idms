@@ -9,6 +9,7 @@ import { JwtService } from '@nestjs/jwt';
 import { MarkedPageService } from '../marked-page/marked-page.service';
 import { MulterModule } from '@nestjs/platform-express';
 import { fileFilter } from 'src/utility/file-upload.util';
+import { SambaService } from '../samba/samba.service';
 
 
 @Module({
@@ -23,6 +24,6 @@ import { fileFilter } from 'src/utility/file-upload.util';
     I18nIdmsModule
 ],
   controllers: [FolderController],
-  providers: [FolderService,AuthService,MailService,JwtService,MarkedPageService],
+  providers: [FolderService,AuthService,MailService,JwtService,MarkedPageService,SambaService],
 })
 export class FolderModule {}
