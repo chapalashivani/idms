@@ -25,6 +25,8 @@ import { FileTreeModule } from "./file-tree/file-tree.module";
 import { FileNavigatorOptionsModule } from "./file-navigator-options/file-navigator-options.module";
 import { PageMarkerModule } from './page-marker/page-marker.module';
 import { AutomaskModule } from './automask/automask.module';
+import { FileSettingsModule } from "./file-settings/file-settings.module";
+import { DrawerSettingsModule } from "./drawer-settings/drawer-settings.module";
 
 @Module({
   imports: [
@@ -56,7 +58,9 @@ import { AutomaskModule } from './automask/automask.module';
     FileTreeModule,
     FileNavigatorOptionsModule,
     PageMarkerModule,
-    AutomaskModule
+    AutomaskModule,
+    FileSettingsModule,
+    DrawerSettingsModule
   ],
   providers: [],
 })
