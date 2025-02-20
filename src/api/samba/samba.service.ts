@@ -1,13 +1,13 @@
 import { Injectable, NotFoundException, StreamableFile } from '@nestjs/common';
 // import * as SMB2 from 'smb2';
 // import * as SMB3 from 'n8n-nodes-smb2';
-const SMB = require('samba-client');
+// const SMB = require('samba-client');
 import * as fs from 'fs';
 import * as path from 'path';
 import { ConfigService } from '@nestjs/config';
 import { exec, spawn } from 'child_process';
 import { FolderDbService } from 'src/common/db-services/folder.db-service';
-import { Readable } from 'stream';
+// import { Readable } from 'stream';
 @Injectable()
 export class SambaService {
   private smbClient;
