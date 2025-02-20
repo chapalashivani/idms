@@ -105,7 +105,8 @@ export class SambaService {
 
   async writeFile(remotePath: string,filename:string,buffer): Promise<void> {
     try {
-      let localPath = path.join(__dirname,`../../../uploads/${filename}`)
+      let localPath = path.join(__dirname, '../../', `uploads/${filename}`)
+      // path.join(__dirname,`./uploads/${filename}`)
       await fs.writeFileSync(localPath,buffer);
       remotePath = `${remotePath}/${filename}`;
       await this.execute("put", [localPath,`"${this.basePath}/${remotePath}"`])
@@ -122,7 +123,8 @@ export class SambaService {
       let safePath = filePath.replace(/\\/g, '/');
 
       const { dir, name, ext } = path.parse(safePath);
-      let localPath = path.join(__dirname,`../../../uploads/${name}${ext}`)
+      // let localPath = path.join(__dirname,`../../../uploads/${name}${ext}`)
+      let localPath = path.join(__dirname, '../../', `uploads/${name}${ext}`)
       safePath = safePath.split('/').map(segment => {
         if (segment.includes(' ')) {
             return `"${segment}"`;
