@@ -160,7 +160,7 @@ export class FolderService {
               folder_path: root_path,
               claim_number: body?.claim_number,
               is_root: true,
-              sub_folder_count: 1,
+              sub_folder_count: 0,
               entity_type: EntityType?.FOLDER,
               created_by: created_by,
               department: new Department().bind({ id: findEntity?.structure?.department?.id }),
@@ -458,7 +458,7 @@ export class FolderService {
               }
               const updateParentCount = new Folder().bind({
                 id: savedFolder ? savedFolder?.id : existingClaimFolder?.id,
-                sub_folder_count: savedFolder ? savedFolder?.sub_folder_count + 1 : existingClaimFolder?.sub_folder_count+1,
+                sub_folder_count: obj?.folder_name == findEntity?.structure?.folder_name ? (savedFolder ? savedFolder?.sub_folder_count + 1 : existingClaimFolder?.sub_folder_count + 1) : (savedFolder ? savedFolder?.sub_folder_count : existingClaimFolder?.sub_folder_count),
                 updated_by: created_by,
               });
               await this.folderDbService.save(updateParentCount);
@@ -654,7 +654,7 @@ export class FolderService {
       const pagination = PaginationMapper(query);
       const order = OrderMapper(query);
       const filter_input = body?.filter ? { ...body.filter } : {};
-      filter_input.search_by = "claim_number";
+      filter_input.search_by = "claim_number,insured_name";
 
       // if (query?.search && query?.search != "temp") {
       //   filter_input.folder_name = Not('temp');
