@@ -418,12 +418,13 @@ export class FolderService {
                 let date = getFormattedDate();
                 // await fs.writeFileSync(`${addBasePath}/${date}-${req?.file?.originalname}`, Buffer.from(req?.file?.buffer));
                 await this.sambaService.writeFile(`${addBasePath}`,`${date}-${file?.originalname}`,Buffer.from(file?.buffer))
-                await this.sambaService.writeFile(`${addBasePath}`,`${date}-${redact?.originalname}`,Buffer.from(redact?.buffer))
+                let date1 = getFormattedDate();
+                await this.sambaService.writeFile(`${addBasePath}`,`${date1}-${redact?.originalname}`,Buffer.from(redact?.buffer))
 
                 const createDocumentBind = new Folder().bind({
                   display_folder_name:`${file?.originalname}`,
                   folder_name: `${date}-${file?.originalname}`,
-                  redact_document_path:`${temp}/${date}-${redact?.originalname}`,
+                  redact_document_path:`${temp}/${date1}-${redact?.originalname}`,
                   entity_type: EntityType?.DOCUMENT,
                   temp_id: body.temp_id,
                   folder_path: `${temp}/${date}-${file?.originalname}`,
