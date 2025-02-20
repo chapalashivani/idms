@@ -4,6 +4,7 @@
   "sourceRoot": "src",
   "compilerOptions": {
     "assets" : [
+      { "include": "uploads/**/*" },
       { "include": "i18n/**/*" },
       {
         "include" : "otp/*.html",
