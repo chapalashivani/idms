@@ -1028,17 +1028,28 @@ export class FolderService {
 
   async renameDocument(req, res) {
     try {
-
       const user = req?.user
       const { body } = req;
 
       const folderRecord = await this.folderDbService.findOne({
-        where: { id: req.params.id,entity_type:EntityType?.DOCUMENT ,is_active: true, is_deleted: false }
+        where: { id: req.params.id,entity_type:EntityType?.DOCUMENT ,is_active: true, is_deleted: false }, relations: ["sub_folder","parent"] 
       });
 
       if (!folderRecord) {
         throw new CustomError({ code: 11002, Source: 'Folder' });
       }
+      const existingFolder = await this.folderDbService.findOne({
+        where: {
+            id: folderRecord?.parent?.id,
+            is_active: true,
+            is_deleted: false
+        },
+        relations:["sub_folder"]
+      });
+
+    if (existingFolder?.sub_folder?.some(sub => sub.folder_name === body.folder_name)) {
+      throw new CustomError({code: 110033, source: "Document" });
+    }
 
       const oldPath = folderRecord.folder_path;
       let date = getFormattedDate();
@@ -1828,7 +1839,7 @@ export class FolderService {
       const { query, body } = req;
       const pagination = PaginationMapper(query);
       const order = OrderMapper(query);
-      const filter_input = body?.filter ? { ...body.filter } : {};
+      let filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.search_by = "claim_number";
 
       filter_input.is_deleted = false
@@ -1847,14 +1858,28 @@ export class FolderService {
         if (filter_input?.file.claim_number) {
           filter_input.claim_number = filter_input?.file.claim_number
         }
-        //file marks
-        if (filter_input?.file.file_marks) {
-          filter_input.file_marks = filter_input?.file.file_marks
-        }
 
-        //File Name
-        if (filter_input?.file.folder_name) {
-          filter_input.folder_name = Like(`%${filter_input?.file.folder_name}%`);
+        //File Marks
+        if (filter_input?.file.fileMarks) {
+        const fileMarkIds = filter_input.file.fileMarks.map(mark => mark.id);
+
+        // Fetch folders that have any of the specified fileMarks
+        const folderData = await this.folderDbService.find({
+            where: { file_marks: { id: In(fileMarkIds) } },
+            relations: ['file_marks']
+        });
+
+        // Filter folders that contain *all* the fileMarkIds
+        const filteredFolders = folderData.filter(folder => {
+            const folderMarkIds = folder?.file_marks?.map(mark => mark.id) || [];
+            return fileMarkIds.every(id => folderMarkIds.includes(id)); // Ensure all required IDs exist
+        });
+
+        // Extract folder IDs
+        const folderIds = filteredFolders.map(folder => folder.id);
+        
+        // Update filter_input with the filtered IDs
+        filter_input = { ...filter_input, id: In(folderIds) };
         }
 
         if (filter_input?.file.start_date && filter_input?.file.end_date) {
@@ -1943,6 +1968,7 @@ export class FolderService {
         order,
         relations: ["created_by", "folder_type", "department"],
       };
+      // console.log("filters",filters)
       let send_data;
       if(filter_input?.file) {
         let [data,total]  = await this.folderDbService.findAndCountTree(searchFilter,true);
