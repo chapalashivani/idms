@@ -30,7 +30,7 @@ import {
 } from "./dto/folder.dto";
 import { UpdateFolderPropertiesDTO } from "./dto/folder.dto";
 import { ConfigService } from "@nestjs/config";
-import { FileFieldsInterceptor, FileInterceptor, FilesInterceptor } from "@nestjs/platform-express";
+import { FileInterceptor, FilesInterceptor } from "@nestjs/platform-express";
 import { SearchInputDto } from "src/utility/search/search.input.dto";
 import { AuthGuard } from "src/guard/auth.guard";
 import { EntityType } from "src/common/entities/entity-settings.entity";
@@ -66,19 +66,12 @@ export class FolderController {
   }
 
   @Post("upload-file")
-  @UseInterceptors(
-    FileFieldsInterceptor([
-      { name: "file", maxCount: 1 },
-      { name: "redact", maxCount: 1 },
-    ])
-  )
+  @UseInterceptors(FileInterceptor("file"))
   async uploadFile(
     @Req() req: Request,
     @Res() res: Response,
     @Body() body: FileUploadDTO,
-    // @UploadedFile() file: Express.Multer.File,
-    // @UploadedFile() redact: Express.Multer.File
-    @UploadedFiles() files: { file?: Express.Multer.File[]; redact?: Express.Multer.File[] }
+    @UploadedFile() file: Express.Multer.File
   ): Promise<any> {
     return this.folderService.uploadFile(req, res);
   }
@@ -163,7 +156,7 @@ export class FolderController {
     return this.folderService.removeLinkedFolder(req, res);
   }
 
-  // Rename Document
+  // Rename Folder and Document
   @Post("rename/:id")
   @UseGuards(AuthGuard)
   async renameFolder(
@@ -171,11 +164,11 @@ export class FolderController {
     @Res() res: Response,
     @Body() body: FolderRenameDto
   ) {
-    return this.folderService.renameDocument(req, res);
+    return this.folderService.renameFolder(req, res);
   }
 
   // Create Manual Folder and Document
-  @Post("/manual-temp-folder")
+  @Post("/temp-manual-folder")
   @UseGuards(AuthGuard)
   @UseInterceptors(FilesInterceptor("files", 10))
   async createNewFolder(
@@ -184,7 +177,7 @@ export class FolderController {
     @Body() body: any,
     @UploadedFiles() files?: Array<Express.Multer.File>
   ): Promise<any> {
-    return this.folderService.createTempFolder(req, res);
+    return this.folderService.createTempManualFolder(req, res);
   }
 
   @Post("/manual-folder")

@@ -8,7 +8,6 @@ import { MailService } from "../mail/mail.service";
 import { JwtService } from "@nestjs/jwt";
 import { MulterModule } from "@nestjs/platform-express";
 import { fileFilter } from "src/utility/file-upload.util";
-import { SambaService } from "../samba/samba.service";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 @Module({
   imports: [
@@ -32,7 +31,6 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
     AuthService,
     MailService,
     JwtService,
-    SambaService
   ],
 })
 export class UploadsModule {}
