@@ -1,6 +1,9 @@
 # Use the official Node.js 14 image as the base image
 FROM node:18
 
+# Install Samba client
+RUN apt update && apt install -y smbclient && rm -rf /var/lib/apt/lists/*
+
 # Create a directory for the application
 WORKDIR /usr/src/app
 
