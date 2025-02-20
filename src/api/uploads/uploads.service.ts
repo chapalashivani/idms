@@ -44,14 +44,14 @@ export class UploadsService {
               await this.sambaService.createDirectory(removeLastPath);
             }
             if (file) {
-                let date = getFormattedDate();
-                await this.sambaService.writeFile(`${removeLastPath}`,`${date}-${file?.originalname}`,Buffer.from(file?.buffer))
+                // let date = getFormattedDate();
+                await this.sambaService.writeFile(`${removeLastPath}`,`${file?.originalname}`,Buffer.from(file?.buffer))
 
                 // await fs.writeFileSync(`${addBasePath}/${file?.originalname}`, Buffer.from(file?.buffer));
             }
             if (redact) {
-                let date = getFormattedDate();
-                await this.sambaService.writeFile(`${removeLastPath}`,`${date}-${redact?.originalname}`,Buffer.from(redact?.buffer))
+                // let date = getFormattedDate();
+                await this.sambaService.writeFile(`${removeLastPath}`,`${redact?.originalname}`,Buffer.from(redact?.buffer))
 
                 // await fs.writeFileSync(`${addBasePath}/${redact?.originalname}`, Buffer.from(redact?.buffer));
             }
