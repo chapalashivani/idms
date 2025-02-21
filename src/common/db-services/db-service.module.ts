@@ -43,6 +43,8 @@ import { DefaultEntitySettingsTable } from "../entities/default-entity-settings.
 import { DefaultEntitySettingsDbService } from "./default-entity-settings.db-service";
 import { AutomaskTable } from "../entities/automask.entity";
 import { AutomaskTableDbService } from "./automask.db-service";
+import { SocketSession } from "../entities/socket-session.entity";
+import { SocketDbService } from "./socket.db-service";
 @Module({
     imports: [
         TypeOrmModule.forFeature([
@@ -66,7 +68,8 @@ import { AutomaskTableDbService } from "./automask.db-service";
           FileTreeOptions,
           FileNavigatorOptions,
           DefaultEntitySettingsTable,
-          AutomaskTable
+          AutomaskTable,
+          SocketSession,
         ])],
     providers: [
         I18nIdmsService,
@@ -90,7 +93,8 @@ import { AutomaskTableDbService } from "./automask.db-service";
         FileTreeOptionsTableDbService,
         FileNavigatorOptionsDbService,
         DefaultEntitySettingsDbService,
-        AutomaskTableDbService
+        AutomaskTableDbService,
+        SocketDbService
     ],
     exports: [
         I18nIdmsService,
@@ -114,7 +118,8 @@ import { AutomaskTableDbService } from "./automask.db-service";
         FileTreeOptionsTableDbService,
         FileNavigatorOptionsDbService,
         DefaultEntitySettingsDbService,
-        AutomaskTableDbService
+        AutomaskTableDbService,
+        SocketDbService
     ],
 })
 export class DbServicesModule { }

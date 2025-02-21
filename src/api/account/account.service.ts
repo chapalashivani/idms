@@ -28,7 +28,7 @@ import { PaginationMapper } from "src/utility/search/pagination.mapper";
 import { OrderMapper } from "src/utility/search/order.mapper";
 import { PaginationResponse } from "src/utility/search/pagination.response";
 import { GroupDbService } from "src/common/db-services/group.db-service";
-import { SocketService } from "src/socket/socket.service";
+import { SocketGateway } from "src/api/socket/socket.gateway";
 
 @Injectable()
 export class AccountService {
@@ -40,7 +40,7 @@ export class AccountService {
     // private ldapService: LdapService,
     private readonly groupDbService: GroupDbService,
     private mailService: MailService,
-    private socketService: SocketService
+    private socketGateway: SocketGateway
   ) {}
 
   async editAccount(
@@ -71,13 +71,9 @@ export class AccountService {
 
       const updatedAccount = await this.accountDbService.save(accountBind);
 
-      if (wasActive && !updatedAccount.is_active) {
-        // Emit a socket event for account deactivation
-        this.socketService.emit(`accountDeactivated:${accountId}`, {
-          message: "Account has been deactivated",
-          accountId: updatedAccount.id,
-        });
-      }
+      // if (wasActive && !updatedAccount.is_active) {
+      //   this.socketGateway.handleAccountDeactivation({accountId: updatedAccount.id, message: "Account Deactivated"});
+      // }
 
       return res
         .status(200)

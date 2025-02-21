@@ -9,6 +9,7 @@ import { JwtService } from '@nestjs/jwt';
 import { MarkedPageService } from '../marked-page/marked-page.service';
 import { MulterModule } from '@nestjs/platform-express';
 import { fileFilter } from 'src/utility/file-upload.util';
+import { SocketModule } from 'src/api/socket/socket.module';
 
 
 @Module({
@@ -20,7 +21,8 @@ import { fileFilter } from 'src/utility/file-upload.util';
       fileFilter,
     }),
     DbServicesModule,
-    I18nIdmsModule
+    I18nIdmsModule,
+    SocketModule
 ],
   controllers: [FolderController],
   providers: [FolderService,AuthService,MailService,JwtService,MarkedPageService],

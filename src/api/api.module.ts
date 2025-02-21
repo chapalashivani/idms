@@ -25,6 +25,7 @@ import { FileTreeModule } from "./file-tree/file-tree.module";
 import { FileNavigatorOptionsModule } from "./file-navigator-options/file-navigator-options.module";
 import { PageMarkerModule } from './page-marker/page-marker.module';
 import { AutomaskModule } from './automask/automask.module';
+import { SocketModule } from "src/api/socket/socket.module";
 
 @Module({
   imports: [
