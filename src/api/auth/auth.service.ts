@@ -26,7 +26,6 @@ import { AuditType } from "src/common/entities/audit.entity";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import { GroupDbService } from "src/common/db-services/group.db-service";
 import { ClientDbService } from "src/common/db-services/client.db-service";
-import { SocketGateway } from "src/api/socket/socket.gateway";
 @Injectable()
 export class AuthService {
   constructor(
@@ -38,8 +37,7 @@ export class AuthService {
     private readonly configService: ConfigService,
     private eventEmitter: EventEmitter2,
     private readonly groupDbService: GroupDbService,
-    private readonly clientDbService: ClientDbService,
-    private readonly socketGateway: SocketGateway
+    private readonly clientDbService: ClientDbService
   ) {}
 
   async sendOtp(
