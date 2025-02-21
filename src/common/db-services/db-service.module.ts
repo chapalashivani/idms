@@ -43,6 +43,8 @@ import { DefaultEntitySettingsTable } from "../entities/default-entity-settings.
 import { DefaultEntitySettingsDbService } from "./default-entity-settings.db-service";
 import { AutomaskTable } from "../entities/automask.entity";
 import { AutomaskTableDbService } from "./automask.db-service";
+import { SocketSession } from "../entities/socket-session.entity";
+import { SocketDbService } from "./socket.db-service";
 import { DrawerOptions } from "../entities/drawer-option.entity";
 import { DrawerSettings } from "../entities/drawer-settings.entity";
 import { FileOptions } from "../entities/file-options.entity";
@@ -51,6 +53,7 @@ import { DrawerOptionsTableDbService } from "./drawer-options.db-service";
 import { DrawerSettingsTableDbService } from "./drawer-settings.db-service";
 import { FileOptionsTableDbService } from "./file-options.db-service";
 import { FileSettingsTableDbService } from "./file-settings.db-service";
+
 @Module({
     imports: [
         TypeOrmModule.forFeature([
@@ -75,6 +78,7 @@ import { FileSettingsTableDbService } from "./file-settings.db-service";
           FileNavigatorOptions,
           DefaultEntitySettingsTable,
           AutomaskTable,
+          SocketSession,
           DrawerOptions,
           DrawerSettings,
           FileOptions,
@@ -103,6 +107,7 @@ import { FileSettingsTableDbService } from "./file-settings.db-service";
         FileNavigatorOptionsDbService,
         DefaultEntitySettingsDbService,
         AutomaskTableDbService,
+        SocketDbService,
         DrawerOptionsTableDbService,
         DrawerSettingsTableDbService,
         FileOptionsTableDbService,
@@ -131,6 +136,7 @@ import { FileSettingsTableDbService } from "./file-settings.db-service";
         FileNavigatorOptionsDbService,
         DefaultEntitySettingsDbService,
         AutomaskTableDbService,
+        SocketDbService,
         DrawerOptionsTableDbService,
         DrawerSettingsTableDbService,
         FileOptionsTableDbService,

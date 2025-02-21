@@ -8,11 +8,13 @@ import { MailService } from "../mail/mail.service";
 import { DbServicesModule } from "src/common/db-services/db-service.module";
 import { EntitySettingService } from "./entity-setting.service";
 import { EntitySettingController } from "./entity-setting.controller";
+import { SocketModule } from "src/api/socket/socket.module";
 
 @Module({
   imports: [
     DbServicesModule,
     I18nIdmsModule,
+    SocketModule
   ],
   controllers: [EntitySettingController],
   providers: [
