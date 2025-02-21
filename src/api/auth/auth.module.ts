@@ -8,12 +8,11 @@ import { DbServicesModule } from "src/common/db-services/db-service.module";
 import { MailService } from "../mail/mail.service";
 import { ConfigService } from "@nestjs/config";
 import { SocketModule } from "src/api/socket/socket.module";
-import { SocketGateway } from "src/api/socket/socket.gateway";
-import { SocketService } from "src/api/socket/socket.service";
+
 
 @Module({
   imports: [DbServicesModule, SocketModule],
   controllers: [AuthController],
-  providers: [AuthService, MailService, JwtService, ConfigService, SocketService ],
+  providers: [AuthService, MailService, JwtService, ConfigService ],
 })
 export class AuthModule {}
