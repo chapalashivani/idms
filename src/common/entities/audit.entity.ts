@@ -34,6 +34,9 @@ export class Audit {
   })
   audit_type: AuditType;
 
+  @Column({ nullable: true })
+  temp_id: string;
+
   @ManyToOne(() => Folder, { onDelete: "SET NULL" })
   folder: Folder;
 
@@ -62,6 +65,12 @@ export class Audit {
   @Column({ type: "boolean", default: false })
   is_deleted: boolean;
 
+  @Column({ nullable: true })
+  add_data: string;
+
+  @Column({ nullable: true })
+  removed_data: string;
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.action !== undefined) this.action = obj.action;
@@ -73,6 +82,9 @@ export class Audit {
     if (obj.is_active !== undefined) this.is_active = obj.is_active;
     if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
     if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
+    if (obj.add_data !== undefined) this.add_data = obj.add_data;
+    if (obj.removed_data !== undefined) this.removed_data = obj.removed_data;
+    if(obj.temp_id !== undefined) this.temp_id = obj.temp_id;
     return this;
   }
 }

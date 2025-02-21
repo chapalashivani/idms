@@ -41,22 +41,30 @@ export class AuditService implements OnModuleInit {
       const pagination = PaginationMapper(param);
       const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
+
       if (filter_input?.folderId) {
         filter_input.folder = {
           id: filter_input?.folderId,
         };
         delete filter_input.folderId;
       }
+
       if (filter_input?.createdById) {
         filter_input.created_by = {
           id: filter_input?.createdById,
         };
         delete filter_input.createdById;
       }
+
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
       const searchFilter: any = {
-        where: filters,
+        where:
+         filter_input.temp_id ? [
+          { folder: filter_input.folder },
+          { temp_id: filter_input.temp_id },
+          { created_by: filter_input.created_by}
+        ] : filters,
         skip,
         take,
         order,
@@ -122,25 +130,25 @@ export class AuditService implements OnModuleInit {
 
       const convertDataFormat = (data: any) => {
         const date = new Date(data);
-    
+
         const localTime = date.toLocaleString('en-US', {
-            timeZone: user?.time_zone, // EST timezone
-            year: 'numeric',
-            month: '2-digit',
-            day: '2-digit',
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: false // Use 24-hour format
-        });
-    
-        return localTime.replace(',', '').replace(/(\d{2})\/(\d{2})\/(\d{4})/, '$1-$2-$3');
-    };
+          timeZone: user?.time_zone, // EST timezone
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false // Use 24-hour format
+      });
+  
+      return localTime.replace(',', '').replace(/(\d{2})\/(\d{2})\/(\d{4})/, '$1-$2-$3');
+      };
 
       const csvData = data.map((record) => ({
-        User: record.created_by?.account_name,
+        User: record.created_by ? record.created_by.account_name : "System",
         "Object Type": record.audit_type,
         "Date & Time": `${convertDataFormat(record.created_at)}`,
-         Actions: record.action,
+        Actions: record.action,
       }));
 
       const csvStream = format({ headers: true });
@@ -151,6 +159,22 @@ export class AuditService implements OnModuleInit {
       const filename = `departments_${currentDate}.csv`;
 
       return { csvStream, filename };
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async createAudit(req, res, body) {
+    try {
+      const audit = await new Audit().bind({
+        ...body,
+      });
+      const savedAudit = await this.auditDbService.save(audit);
+      return res.status(200).send(
+        this.i18n.handleSuccess({ actions: "create", source: "Audit" }, "en", {
+          id: savedAudit?.id,
+        })
+      );
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }

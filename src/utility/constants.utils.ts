@@ -18,7 +18,7 @@ export function getFormattedDate() {
     const seconds = String(now.getSeconds()).padStart(2, '0');
     const milliseconds = String(now.getMilliseconds()).padStart(2, '0').slice(0, 2); // Get first 2 digits
 
-    return `${month}-${day}-${year}_${hours}:${minutes}:${seconds}:${milliseconds}`;
+    return `${month}-${day}-${year}_${hours}-${minutes}-${seconds}-${milliseconds}`;
 }
 
 export const permissionList = ["delete", "download", "view", "edit", "share"];

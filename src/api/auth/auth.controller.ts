@@ -52,4 +52,10 @@ export class AuthController {
     return await this.authService.reSendOtp(username, req, res);
   }
 
+  @UseGuards(AuthGuard)
+  @Post("logout")
+  async logOut(@Res() res: Response, @Req() req: Request) {
+    return await this.authService.logout(res,req)
+  }
+
 }

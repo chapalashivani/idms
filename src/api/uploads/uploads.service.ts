@@ -6,6 +6,8 @@ import * as fs from "fs";
 import { FolderDbService } from 'src/common/db-services/folder.db-service';
 import { Folder } from 'src/common/entities/folder.entity';
 import { EntityType } from 'src/common/entities/entity-settings.entity';
+import { SambaService } from '../samba/samba.service';
+import { getFormattedDate } from 'src/utility/constants.utils';
 
 @Injectable()
 export class UploadsService {
@@ -14,13 +16,14 @@ export class UploadsService {
     constructor(
         private readonly i18n: I18nIdmsService,
         private readonly configService: ConfigService,
-        private readonly folderDbService: FolderDbService
+        private readonly folderDbService: FolderDbService,
+        private readonly sambaService: SambaService
     ) {
         this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");
     }
 
 
-    async uploadFile(req, res): Promise<any> {
+    async uploadFile(req, res, file, redact): Promise<any> {
         let user = req?.user;
         try {
 
@@ -30,18 +33,33 @@ export class UploadsService {
                 throw new CustomError({ code: 11002, source: "Folder" })
             }
             let removeLastPath = body?.folder_path.replace(/\/[^\/]+$/, '')
-            let addBasePath = path.join(this.basePath, removeLastPath);
+            // let addBasePath = path.join(this.basePath, removeLastPath);
 
-            if (!fs.existsSync(addBasePath)) {
-                fs.mkdirSync(addBasePath, { recursive: true });
+            // if (!fs.existsSync(addBasePath)) {
+            //     fs.mkdirSync(addBasePath, { recursive: true });
+            // }
+            const isExist = await this.sambaService.folderExists(removeLastPath);
+            if (!isExist) {
+              // fs.mkdirSync(root_path, { recursive: true });
+              await this.sambaService.createDirectory(removeLastPath);
             }
-            if (req?.file) {
-                await fs.writeFileSync(`${addBasePath}/${req?.file?.originalname}`, Buffer.from(req?.file?.buffer));
+            if (file) {
+                // let date = getFormattedDate();
+                await this.sambaService.writeFile(`${removeLastPath}`,`${file?.originalname}`,Buffer.from(file?.buffer))
+
+                // await fs.writeFileSync(`${addBasePath}/${file?.originalname}`, Buffer.from(file?.buffer));
+            }
+            if (redact) {
+                // let date = getFormattedDate();
+                await this.sambaService.writeFile(`${removeLastPath}`,`${redact?.originalname}`,Buffer.from(redact?.buffer))
+
+                // await fs.writeFileSync(`${addBasePath}/${redact?.originalname}`, Buffer.from(redact?.buffer));
             }
 
             const updateDocument = new Folder().bind({
                 id: findFolder?.id,
-                annotations_document_path: path.join(removeLastPath, req?.file?.originalname),
+                annotations_document_path: file ? path.join(removeLastPath, file?.originalname) : null,
+                redact_with_annotations: redact ? path.join(removeLastPath, redact?.originalname) : null,
                 updated_by: user?.id,
             });
             await this.folderDbService.save(updateDocument);

@@ -22,6 +22,7 @@ import { DefaultEntitySettingsTable } from "./default-entity-settings.entity";
 import { Department } from "./department.entity";
 import { MarkedPage } from "./marked-page.entity";
 import { FileMarks } from "./file-marker.entity";
+import { FolderStructure } from "./folder-structure.entity";
 
 @Entity("tbl_folder")
 @Tree("closure-table")
@@ -33,6 +34,9 @@ export class Folder {
   folder_name: string;
 
   @Column({ nullable: true })
+  display_folder_name: string;
+
+  @Column({ nullable: true })
   insured_name: string;
 
   @Column()
@@ -40,7 +44,6 @@ export class Folder {
 
   @Column({ nullable: true })
   annotations_document_path: string;
-
 
   @Column({
     type: "enum",
@@ -146,9 +149,19 @@ export class Folder {
   })
   file_marks: FileMarks[];
 
+  @ManyToOne(() => FolderStructure, { onDelete: "SET NULL" })
+  structure: FolderStructure;
+
+  @Column({ nullable: true })
+  redact_document_path: string;
+
+  @Column({nullable: true})
+  redact_with_annotations: string;
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.folder_name !== undefined) this.folder_name = obj.folder_name;
+    if (obj.display_folder_name !== undefined) this.display_folder_name = obj.display_folder_name;
     if (obj.insured_name !== undefined) this.insured_name = obj.insured_name;
     if (obj.folder_path !== undefined) this.folder_path = obj.folder_path;
     if (obj.annotations_document_path !== undefined) this.annotations_document_path = obj.annotations_document_path;
@@ -179,6 +192,9 @@ export class Folder {
     if (obj.marked_page !== undefined) this.marked_page = obj.marked_page;
     if (obj.file_marks !== undefined) this.file_marks = obj.file_marks;
     if (obj.temp_id !== undefined) this.temp_id = obj.temp_id;
+    if (obj.structure !== undefined) this.structure = obj.structure;
+    if (obj.redact_document_path !== undefined) this.redact_document_path = obj.redact_document_path;
+    if (obj.redact_with_annotations !== undefined) this.redact_with_annotations = obj.redact_with_annotations;
     return this;
   }
 }

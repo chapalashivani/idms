@@ -1,5 +1,6 @@
-import { Body, Controller, Get, Patch, Query,Req,Res } from '@nestjs/common';
+import { Body, Controller, Get, Patch, Query,Req,Res, UseGuards } from '@nestjs/common';
 import { MongodbDataService } from './mongodb-data.service';
+import { AuthGuard } from "src/guard/auth.guard";
 
 @Controller('document')
 export class MongodbDataController {
@@ -16,6 +17,7 @@ export class MongodbDataController {
     return this.myDocumentService.getExtractedData(req,res);
   }
 
+  @UseGuards(AuthGuard)
   @Patch('extracted-data')
   async editEntitySetting(
     @Req() req: Request,

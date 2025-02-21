@@ -257,4 +257,51 @@ export class EntitySettingService {
     }
   }
 
+  async getEntitySettingPermissions(req, res): Promise<any> {
+    const user = req?.user
+    try {
+      const findEntitySetting = await this.entitySettingsTableDbService.findOne({ where: { id: req?.params.id }, relations: ['permissions'] })
+      if (!findEntitySetting) {
+        throw new CustomError({ code: 11002, source: "Entity" });
+      }
+     
+      const findUsers: any = await this.groupDbService.find({ 
+        where:{
+          "users":{
+            id:user?.id
+          },
+          "roles":{
+            "permissions":{
+              id: In(findEntitySetting.permissions.map(i=>i.id))
+            }
+          }
+        },
+        relations:['users','roles.permissions']
+      });
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess({ actions: "retrived", source: 'User permission' }, "en", findUsers)
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async getAllEntityName(req, res, body): Promise<any> {
+    try {
+      if (!body?.entity_type) {
+        throw new CustomError({ code: 110032, source: "Entity" })
+      }
+      const getAllEntityName = await this.entitySettingsTableDbService.find({where: {entity_type: body?.entity_type}})
+      return res
+      .status(200)
+      .send(
+        this.i18n.handleSuccess({ actions: "retrived", source: 'Entity settings' },"en", getAllEntityName)
+      )
+    } catch(e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
 }

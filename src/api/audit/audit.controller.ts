@@ -3,11 +3,12 @@ import { AuthGuard } from "src/guard/auth.guard";
 import { SearchInputDto } from "src/utility/search/search.input.dto";
 import { AuditService } from "./audit.service";
 import { Response, Request } from 'express';
+import { AuditCreationDTO } from "./dto/audit.dto";
 
-@UseGuards(AuthGuard)
 @Controller("audit")
 export class AuditController {
 	constructor(private auditService: AuditService) {}
+  @UseGuards(AuthGuard)
   @Post("list")
   async listAudit(
     @Req() req: Request,
@@ -18,6 +19,7 @@ export class AuditController {
     return this.auditService.listAudit(req, res, param, body);
   }
 
+  @UseGuards(AuthGuard)
   @Post('export')
   async exportDepartmentsToCsv(
     @Req() req: Request,
@@ -31,5 +33,14 @@ export class AuditController {
     res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
 
     csvStream.pipe(res);
+  }
+
+  @Post()
+  async createAudit(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: AuditCreationDTO
+  ): Promise<any> {
+    return await this.auditService.createAudit(req, res, body)
   }
 }
