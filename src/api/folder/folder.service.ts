@@ -1053,11 +1053,29 @@ export class FolderService {
       const { body } = req;
 
       const folderRecord = await this.folderDbService.findOne({
-        where: { id: req.params.id,entity_type:EntityType?.DOCUMENT ,is_active: true, is_deleted: false }
+        where: { id: req.params.id,entity_type:EntityType?.DOCUMENT ,is_active: true, is_deleted: false },
+        relations: ["sub_folder","parent"]
       });
 
       if (!folderRecord) {
         throw new CustomError({ code: 11002, Source: 'Folder' });
+      }
+
+      const existingFolder = await this.folderDbService.findOne({
+        where: {
+            folder_name: body.folder_name,
+            parent: folderRecord?.parent ? { id: folderRecord?.parent?.id } : null,
+            is_active: true,
+            is_deleted: false,
+            entity_type:EntityType?.DOCUMENT
+        }
+      });
+
+      if (existingFolder && existingFolder.folder_name) {
+        throw new CustomError({
+            code: 110031,
+            source: "A document with this name already exists."
+        });
       }
 
       const oldPath = folderRecord.folder_path;
@@ -1088,7 +1106,7 @@ export class FolderService {
       });
 
       return res.status(200).send(
-        this.i18n.handleSuccess({ actions: "rename", source: "Document" }, "en",'')
+        this.i18n.handleSuccess({ actions: "rename", source: "Document" }, "en",folderRecordUpdated)
       );
     } catch(e){
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
