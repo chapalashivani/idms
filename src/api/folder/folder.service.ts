@@ -300,8 +300,11 @@ export class FolderService {
 
   async uploadFile(req, res): Promise<any> {
     try {
-      const file = req?.files.file?.[0];
-      const redact = req?.files.redact?.[0];
+      const file = req?.files?.file?.[0];
+      if (!file) {
+        throw new CustomError({ code: 11002, source: "File" });
+      }
+      const redact = req?.files?.redact ? req?.files?.redact?.[0] : null;
       const body = req?.body;
       const created_by = req?.user?.id;
       const root_path = `${body?.claim_number}-${body?.claimant_name}`;
@@ -419,12 +422,15 @@ export class FolderService {
                 // await fs.writeFileSync(`${addBasePath}/${date}-${req?.file?.originalname}`, Buffer.from(req?.file?.buffer));
                 await this.sambaService.writeFile(`${addBasePath}`,`${date}-${file?.originalname}`,Buffer.from(file?.buffer))
                 let date1 = getFormattedDate();
-                await this.sambaService.writeFile(`${addBasePath}`,`${date1}-${redact?.originalname}`,Buffer.from(redact?.buffer))
+                if(redact) {
+                  await this.sambaService.writeFile(`${addBasePath}`,`${date1}-${redact?.originalname}`,Buffer.from(redact?.buffer))
+                }
+                
 
                 const createDocumentBind = new Folder().bind({
                   display_folder_name:`${file?.originalname}`,
                   folder_name: `${date}-${file?.originalname}`,
-                  redact_document_path:`${temp}/${date1}-${redact?.originalname}`,
+                  redact_document_path: redact ? `${temp}/${date1}-${redact?.originalname}` : null,
                   entity_type: EntityType?.DOCUMENT,
                   temp_id: body.temp_id,
                   folder_path: `${temp}/${date}-${file?.originalname}`,
