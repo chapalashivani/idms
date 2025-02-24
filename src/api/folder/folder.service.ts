@@ -681,15 +681,18 @@ export class FolderService {
         await this.sambaService.writeFile(`${addBasePath}`,`${date}-${newUUID}${parsed1?.ext}`,Buffer.from(file?.buffer))
         let date1 = getFormattedDate(); 
         const newUUID1 = randomUUID();
-        const parsed2 = path.parse(`${date1}-${redact?.originalname}`);
-        await this.sambaService.writeFile(`${addBasePath}`,`${date1}-${newUUID1}${parsed2?.ext}`,Buffer.from(redact?.buffer))
+        let parsed2
+        if (redact) {
+          parsed2 = path.parse(`${date1}-${redact?.originalname}`);
+          await this.sambaService.writeFile(`${addBasePath}`,`${date1}-${newUUID1}${parsed2?.ext}`,Buffer.from(redact?.buffer))
+        }
 
         // await fs.writeFileSync(`${addBasePath}/${date}-${req?.file?.originalname}`, Buffer.from(req?.file?.buffer));
         let defaultDocument = await this.defaultEntitySettingsDbService.findOne({where:{entity_type:EntityType?.DOCUMENT,is_active:true,is_deleted:false}})
         const createDocumentBind = new Folder().bind({
           display_folder_name:`${newUUID}${parsed1?.ext}`,
           folder_name: `${date}-${newUUID}${parsed1?.ext}`,
-          redact_document_path:`temp/${date1}-${newUUID1}${parsed2?.ext}`,
+          redact_document_path: redact ? `temp/${date1}-${newUUID1}${parsed2?.ext}`: null,
           entity_type: EntityType?.DOCUMENT,
           temp_id: req?.body.temp_id,
           folder_path: `temp/${date}-${newUUID}${parsed1?.ext}`,
