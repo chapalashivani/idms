@@ -49,6 +49,9 @@ export class EntitySettingService {
         where: {
           name: body?.name,
           entity_type: body?.entity_type,
+          structure:{
+            id:body?.structure
+          },
           is_active: true,
           is_deleted: false
         }
