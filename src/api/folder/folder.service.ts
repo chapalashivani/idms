@@ -555,6 +555,94 @@ export class FolderService {
     }
   }
 
+  async duplicateFile(req, res): Promise<any> {
+    try {
+      const file = req?.files?.file?.[0];
+      if (!file) {
+        throw new CustomError({ code: 11002, source: "File" });
+      }
+      const redact = req?.files?.redact ? req?.files?.redact?.[0] : null;
+      const body = req?.body;
+      const created_by = req?.user?.id;
+
+      const findDocument = await this.folderDbService.findOne({
+        where: { temp_id: body?.temp_id,entity_type:EntityType?.DOCUMENT },
+        relations:['entity_setting','parent','structure']
+      });
+
+      let root_folder = await this.folderDbService.findOne({
+        where:{ claim_number:findDocument?.claim_number,is_root:true}
+      })
+      let defaultDocument = await this.defaultEntitySettingsDbService.findOne({where:{entity_type:EntityType?.DOCUMENT,is_active:true,is_deleted:false}})
+      if(findDocument) {
+        const { dir:dir1, name:name1, ext:ext1 } = path.parse(`${findDocument?.folder_path}`);
+        const {name:name2, ext:ext2} = path.parse(`${findDocument?.display_folder_name}`);
+        let date = getFormattedDate();
+        // await fs.writeFileSync(`${addBasePath}/${date}-${req?.file?.originalname}`, Buffer.from(req?.file?.buffer));
+        await this.sambaService.writeFile(`${dir1}`,`${date}-${findDocument?.display_folder_name}`,Buffer.from(file?.buffer))
+        let date1 = getFormattedDate();
+        if(redact) {
+          await this.sambaService.writeFile(`${dir1}`,`${date1}-${name2}-redact${ext2}`,Buffer.from(redact?.buffer))
+        }
+        
+
+        const createDocumentBind = new Folder().bind({
+          display_folder_name:`${name2}-${findDocument?.parent?.sub_folder_count+1}${ext2}`,
+          folder_name: `${date}-${findDocument?.display_folder_name}`,
+          redact_document_path: redact ? `${dir1}/${date1}-${name2}-redact-${findDocument?.parent?.sub_folder_count+1}${ext2}` : null,
+          entity_type: EntityType?.DOCUMENT,
+          temp_id: body.dup_temp_id,
+          folder_path: `${dir1}/${date}-${findDocument?.display_folder_name}`,
+          entity_setting: findDocument?.entity_setting
+            ? new EntitySettingsTable().bind({ id: findDocument?.entity_setting?.id })
+            : null,
+            default_entity_setting: new DefaultEntitySettingsTable().bind({id:defaultDocument?.id}),
+          folder_properties: {
+            document_type: findDocument?.entity_setting?.name,
+            document_description: findDocument?.entity_setting?.description
+          },
+          claim_number: findDocument?.claim_number,
+          sub_claim_number: findDocument?.sub_claim_number,
+          parent: new Folder().bind({ id:findDocument?.parent?.id  }),
+          created_by: created_by,
+          structure: new FolderStructure().bind({id:findDocument?.structure?.id}),
+          is_duplicate:true
+        });
+        let createDocument = await this.folderDbService.save(createDocumentBind);
+        const updateParentCount = new Folder().bind({
+          id: findDocument?.parent?.id,
+          sub_folder_count: findDocument?.parent ? findDocument?.parent?.sub_folder_count+1 : 1,
+          updated_by: created_by,
+        });
+        await this.folderDbService.save(updateParentCount);
+        const action = `${createDocument?.folder_name} file is uploaded in the ${findDocument?.parent?.folder_name}`
+        this.eventEmitter.emit('event.data.audit', {
+          action: action,
+          created_by: created_by,
+          audit_type: createDocument.entity_type,
+          folder: createDocument.id,
+        });
+        // let {dir,}
+        const { dir, name, ext } = path.parse(`${date}-${file?.originalname}`);
+        if(ext == '.pdf') {
+          file.originalname = `${name2}-${findDocument?.parent?.sub_folder_count+1}${ext2}`
+          await this.markedPageService.uploadFileToSplit(file,createDocument?.id,root_folder?.id)
+        }
+      }
+      return res
+          .status(200)
+          .send(
+            this.i18n.handleSuccess(
+              { actions: "imported", source: "Folder" },
+              "en",
+              findDocument?.parent?.id
+            )
+          );
+    } catch(error) {
+      return res.status(400).send(this.i18n.handleError(error?.message, "en"));
+    }
+  }
+
   //unshift folder
   folderUnshiftPath(folder) {
     let structure = [];
