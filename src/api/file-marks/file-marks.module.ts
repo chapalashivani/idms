@@ -9,11 +9,13 @@ import { MailService } from "../mail/mail.service";
 import { DbServicesModule } from "src/common/db-services/db-service.module";
 import { FileMarksController } from "./file-marks.controller";
 import { FileMarksService } from "./file-marks.service";
+import { SocketModule } from "src/api/socket/socket.module";
 
 @Module({
   imports: [
     DbServicesModule,
     I18nIdmsModule,
+    SocketModule
   ],
   controllers: [FileMarksController],
   providers: [

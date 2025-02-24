@@ -41,5 +41,10 @@ export default () => ({
   },
   folder:{
     folder_path:process.env.FOLDERS_BASE_PATH
-  }
+  },
+  samba:{
+    host:process.env.SAMBA_HOST,
+    username:process.env.SAMBA_USER,
+    password:process.env.SAMBA_PASSWORD
+  },
 });

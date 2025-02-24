@@ -9,6 +9,7 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 import { MailService } from "../mail/mail.service";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { DbServicesModule } from "src/common/db-services/db-service.module";
+import { SocketModule } from "src/api/socket/socket.module";
 
 
 @Module({
@@ -26,6 +27,7 @@ import { DbServicesModule } from "src/common/db-services/db-service.module";
       inject: [ConfigService],
     }),
     I18nIdmsModule,
+    SocketModule
   ],
   controllers: [ElasticSearchController],
   providers: [ElasticService, JwtService, AuthService, MailService],

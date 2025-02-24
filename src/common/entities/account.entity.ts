@@ -14,6 +14,7 @@ import {
   Unique,
   UpdateDateColumn,
 } from "typeorm";
+import { SocketSession } from "./socket-session.entity";
 
 @Entity("tbl_account")
 @Unique(["email"])
@@ -87,6 +88,9 @@ export class Account {
   @ManyToOne(() => Account, { nullable: true })
   @JoinColumn()
   updated_by: Account;
+
+  @OneToMany(() => SocketSession, (session) => session.user)
+  socket_session: SocketSession[];
 
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;

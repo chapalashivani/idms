@@ -29,6 +29,7 @@ import { AccountDbService } from "src/common/db-services/account.db-service";
 import { Account } from "src/common/entities/account.entity";
 import { FolderStructureDbService } from "src/common/db-services/folder-structure.db-service";
 import { permissionList } from "src/utility/constants.utils";
+
 @Injectable()
 export class EntitySettingService {
 
@@ -48,6 +49,9 @@ export class EntitySettingService {
         where: {
           name: body?.name,
           entity_type: body?.entity_type,
+          structure:{
+            id:body?.structure
+          },
           is_active: true,
           is_deleted: false
         }
@@ -283,6 +287,22 @@ export class EntitySettingService {
           this.i18n.handleSuccess({ actions: "retrived", source: 'User permission' }, "en", findUsers)
         );
     } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async getAllEntityName(req, res, body): Promise<any> {
+    try {
+      if (!body?.entity_type) {
+        throw new CustomError({ code: 110032, source: "Entity" })
+      }
+      const getAllEntityName = await this.entitySettingsTableDbService.find({where: {entity_type: body?.entity_type}})
+      return res
+      .status(200)
+      .send(
+        this.i18n.handleSuccess({ actions: "retrived", source: 'Entity settings' },"en", getAllEntityName)
+      )
+    } catch(e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }

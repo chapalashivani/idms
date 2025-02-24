@@ -28,6 +28,7 @@ import { PaginationMapper } from "src/utility/search/pagination.mapper";
 import { OrderMapper } from "src/utility/search/order.mapper";
 import { PaginationResponse } from "src/utility/search/pagination.response";
 import { GroupDbService } from "src/common/db-services/group.db-service";
+import { SocketGateway } from "src/api/socket/socket.gateway";
 
 @Injectable()
 export class AccountService {
@@ -38,7 +39,8 @@ export class AccountService {
     private readonly i18n: I18nIdmsService,
     // private ldapService: LdapService,
     private readonly groupDbService: GroupDbService,
-    private mailService: MailService
+    private mailService: MailService,
+    private socketGateway: SocketGateway
   ) {}
 
   async editAccount(
@@ -57,6 +59,8 @@ export class AccountService {
         throw new CustomError({ code: 11002, source: "Account" });
       }
 
+      const wasActive = account.is_active;
+
       let accountBind = await new Account().bind({
         ...editAccountDTO,
         id: accountId,
@@ -66,6 +70,11 @@ export class AccountService {
       });
 
       const updatedAccount = await this.accountDbService.save(accountBind);
+
+      // if (wasActive && !updatedAccount.is_active) {
+      //   this.socketGateway.handleAccountDeactivation({accountId: updatedAccount.id, message: "Account Deactivated"});
+      // }
+
       return res
         .status(200)
         .send(
