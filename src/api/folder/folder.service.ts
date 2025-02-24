@@ -421,6 +421,12 @@ export class FolderService {
                   created_by: created_by,
                   structure: new FolderStructure().bind({id:obj?.id})
                 });
+                const updateParentCount = new Folder().bind({
+                  id: findParentFolder?.id,
+                  sub_folder_count: findParentFolder?.sub_folder_count + 1,
+                  updated_by: created_by,
+                });
+                await this.folderDbService.save(updateParentCount);
                 savedFolder = await this.folderDbService.save(folder);
                 const action = `${savedFolder?.folder_name} file is uploaded in the ${findParentFolder?.folder_name}`
                 this.eventEmitter.emit('event.data.audit', {
