@@ -57,8 +57,7 @@ export class FolderService {
     private readonly sambaService:SambaService,
     private readonly defaultEntitySettingsDbService:DefaultEntitySettingsDbService,
   ) {
-    this.basePath = 'IDMS_Folders/IDMS_File_Storage'
-    // this.configService.get<string>("FOLDERS_BASE_PATH");
+    this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");
   }
 
   async findFieldNames(req, res): Promise<any> {
