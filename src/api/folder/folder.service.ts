@@ -2183,7 +2183,15 @@ export class FolderService {
     try {
       const rootFolder = await this.folderDbService.findOne({
         where: { id: req?.params.id, is_active: true, is_root: true },
-        relations: ["sub_folder", "sub_folder.sub_folder", "created_by"],
+        relations: [
+          "sub_folder",
+          "sub_folder.sub_folder",
+          "created_by",
+          "entity_setting",
+          "entity_setting.folder_properties",
+          "default_entity_setting",
+          "default_entity_setting.folder_properties"
+        ],
       });
 
       const tempFolder = await this.folderDbService.findOne({where: { folder_name: 'temp' }})
