@@ -15,7 +15,7 @@ export class FolderPropertiesDTO {
     @IsEnum(FieldType)
     field_type: FieldType;
 
-    @IsNotEmpty()
+    @IsOptional()
     @IsString()
     placeholder: string;
 
