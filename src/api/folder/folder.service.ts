@@ -575,6 +575,10 @@ export class FolderService {
         relations:['entity_setting','parent','structure']
       });
 
+      if (!findDocument) {
+        throw new CustomError({ code: 11002, source: "File" });
+      }
+
       let root_folder = await this.folderDbService.findOne({
         where:{ claim_number:findDocument?.claim_number,is_root:true}
       })
@@ -611,7 +615,8 @@ export class FolderService {
           parent: new Folder().bind({ id:findDocument?.parent?.id  }),
           created_by: created_by,
           structure: new FolderStructure().bind({id:findDocument?.structure?.id}),
-          is_duplicate:true
+          is_duplicate:true,
+          duplicate_description:`Files ${findDocument?.display_folder_name} and ${name2}-${findDocument?.parent?.sub_folder_count+1}${ext2} are duplicates`
         });
         let createDocument = await this.folderDbService.save(createDocumentBind);
         const updateParentCount = new Folder().bind({
@@ -640,7 +645,7 @@ export class FolderService {
             this.i18n.handleSuccess(
               { actions: "imported", source: "Folder" },
               "en",
-              findDocument?.parent?.id
+              { id:findDocument?.parent?.id}
             )
           );
     } catch(error) {
