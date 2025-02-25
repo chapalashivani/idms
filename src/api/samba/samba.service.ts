@@ -139,6 +139,24 @@ export class SambaService {
     }
   }
 
+  async isDirectory(path: string): Promise<boolean> {
+    try {
+      const output = await this.execute("dir", [`"${this.basePath}/${path}"`]);
+      return !output.includes("NT_STATUS_OBJECT_NAME_NOT_FOUND");
+    } catch (error) {
+      return false;
+    }
+  }
+
+  async listFiles(directoryPath: string): Promise<string[]> {
+    try {
+      const output = await this.execute("ls", [`"${this.basePath}/${directoryPath}"`]);
+      return output.split("\n").map(line => line.trim()).filter(line => line.length > 0);
+    } catch (error) {
+      return [];
+    }
+  }
+
 
   //   async readFile(filePath) {
 //     return new Promise((resolve, reject) => {

@@ -1697,15 +1697,15 @@ export class FolderService {
         if (isAnnotations) {
             // if redact document path is present download redact with annotations
             if (folder.redact_document_path) {
-                validFolderPaths.push(path.join(this.basePath, folder.redact_with_annotations));
+                validFolderPaths.push(folder.redact_with_annotations);
             } else if (folder.annotations_document_path) {
-                validFolderPaths.push(path.join(this.basePath, folder.annotations_document_path));
+                validFolderPaths.push(folder.annotations_document_path);
             } 
         } else {
             if (folder.redact_document_path) {
-                validFolderPaths.push(path.join(this.basePath, folder.redact_document_path));
+                validFolderPaths.push(folder.redact_document_path);
             } else {
-                validFolderPaths.push(path.join(this.basePath, folder.folder_path));
+                validFolderPaths.push(folder.folder_path);
             }
         }
     });
@@ -1731,20 +1731,31 @@ export class FolderService {
       // Add folders and files to the archive
       for (const folderPath of validFolderPaths) {
         const folderName = path.basename(folderPath);
-        if (fs.existsSync(folderPath)) {
-          const stats = fs.statSync(folderPath);
-          if (stats.isDirectory()) {
-            archive.directory(folderPath, folderName);
-            if (fs.readdirSync(folderPath).length === 0) {
-              archive.append(null, { name: `${folderName}/` });
+        const folderExists = await this.sambaService.folderExists(folderPath);
+        if (!folderExists) {
+          throw new CustomError({ code: 110014, source: "Folder" });
+        }
+        const tempDownloadPath = path.join(__dirname, '../../../', `uploads/${folderName}`);
+        if (await this.sambaService.isDirectory(folderPath)) {
+          const folderContents = await this.sambaService.listFiles(folderPath);
+          if (folderContents.length === 0) {
+            archive.append(null, { name: `${folderName}/` });
+          } else {
+            await fs.promises.mkdir(tempDownloadPath, { recursive: true });
+
+            for (const file of folderContents) {
+              const filePath = `${folderPath}/${file}`;
+              const { buffer } = await this.sambaService.readFile(filePath);
+              const localFilePath = path.join(tempDownloadPath, file);
+      
+              await fs.promises.writeFile(localFilePath, buffer);
             }
-          } else if (stats.isFile()) {
-            archive.file(folderPath, { name: folderName });
+      
+            archive.directory(tempDownloadPath, folderName);
           }
         } else {
-          console.error(`Path does not exist: ${folderPath}`);
-          throw new CustomError({ code: 110014, source: "Folder" });
-
+          const { buffer } = await this.sambaService.readFile(folderPath);
+          archive.append(buffer, { name: folderName });
         }
       }
 
@@ -1809,22 +1820,22 @@ export class FolderService {
         if (isAnnotations) {
           if (file.redact_document_path) {
               // If isAnnotations is true and redact_document_path exists, download redact_with_annotations
-              filePath = path.join(this.basePath, file.redact_with_annotations);
+              filePath = file.redact_with_annotations;
           } else {
               // If redact_document_path is null, download annotations_document_path
-              filePath = path.join(this.basePath, file.annotations_document_path);
+              filePath = file.annotations_document_path;
           }
       } else {
           if (file.redact_document_path) {
               // If isAnnotations is false and redact_document_path exists, download redact_document_path
-              filePath = path.join(this.basePath, file.redact_document_path);
+              filePath = file.redact_document_path;
           } else {
               // If redact_document_path is null, download folder_path
-              filePath = path.join(this.basePath, file.folder_path);
+              filePath = file.folder_path;
           }
       }
         // Read file and send response
-        const pdfBytes = fs.readFileSync(filePath);
+        const { buffer } = await this.sambaService.readFile(filePath)
 
         this.eventEmitter.emit("event.data.audit", {
             action: auditAction,
@@ -1837,7 +1848,7 @@ export class FolderService {
         res.setHeader("Content-Disposition", `attachment; filename="${file.folder_name || "downloaded-file"}.pdf"`);
         res.setHeader("X-Success-Message", "File downloaded successfully");
 
-        return res.send(pdfBytes);
+        return res.send(buffer);
 
     } catch (e) {
         return res.status(400).send(this.i18n.handleError(e?.message, user?.language));
