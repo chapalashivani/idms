@@ -605,16 +605,16 @@ export class FolderService {
           entity_setting: findDocument?.entity_setting
             ? new EntitySettingsTable().bind({ id: findDocument?.entity_setting?.id })
             : null,
-            default_entity_setting: new DefaultEntitySettingsTable().bind({id:defaultDocument?.id}),
+          default_entity_setting: defaultDocument ? new DefaultEntitySettingsTable().bind({id:defaultDocument?.id}) : null,
           folder_properties: {
             document_type: findDocument?.entity_setting?.name,
             document_description: findDocument?.entity_setting?.description
           },
           claim_number: findDocument?.claim_number,
           sub_claim_number: findDocument?.sub_claim_number,
-          parent: new Folder().bind({ id:findDocument?.parent?.id  }),
+          parent: findDocument?.parent ? new Folder().bind({ id:findDocument?.parent?.id  }) : null,
           created_by: created_by,
-          structure: new FolderStructure().bind({id:findDocument?.structure?.id}),
+          structure: findDocument?.structure ? new FolderStructure().bind({id:findDocument?.structure?.id}) : null,
           is_duplicate:true,
           duplicate_description:`Files ${findDocument?.display_folder_name} and ${name2}-${findDocument?.parent?.sub_folder_count+1}${ext2} are duplicates`
         });
