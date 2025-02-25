@@ -1613,7 +1613,7 @@ export class FolderService {
           relations: [
             "folder_type",
             "structure",
-            "structure.sub_folder",
+            "structure.sub_folder"
           ],
         })
         folderStructure = findFolder?.structure
@@ -1635,11 +1635,11 @@ export class FolderService {
           const structure = folder.structure
           const isPathValid = folderStructure?.sub_folder.some(sub => sub.id === structure.id);
           if (!isPathValid) {
-            throw new CustomError({ code: 11002, source: 'Entity' })
+            throw new CustomError({ code: 110033, source: folder?.structure?.folder_name })
           }
         } else if (folder.entity_type === EntityType.DOCUMENT) {
           if (folder.entity_setting.structure.folder_name !== folderStructure.folder_name) {
-            throw new CustomError({ code: 11002, source: 'Entity' })
+            throw new CustomError({ code: 110034, source: folder.entity_setting?.name })
           }
         }
       }
@@ -1656,12 +1656,12 @@ export class FolderService {
               : `${folderData?.folder_name}`;
           } else {
             movePath = parent_id
-              ? `${findFolder?.folder_name}/${folderData?.folder_name}`
+              ? `${findFolder?.folder_path}/${folderData?.folder_name}`
               : `${folderData?.folder_name}`;
           }
-          const destPath = path.join(this.basePath, movePath);
-          const sourcePath = path.join(this.basePath, folderData?.folder_path);
-          await this.sambaService.renameFile(sourcePath,destPath);
+          // const destPath = path.join(this.basePath, movePath);
+          // const sourcePath = path.join(this.basePath, folderData?.folder_path);
+          await this.sambaService.renameFile(folderData?.folder_path,movePath);
           // Move the folder
           // fs.renameSync(sourcePath, destPath);
           // if (fs.existsSync(destPath)) {
