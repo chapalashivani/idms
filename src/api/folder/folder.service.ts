@@ -1661,12 +1661,13 @@ export class FolderService {
           }
           const destPath = path.join(this.basePath, movePath);
           const sourcePath = path.join(this.basePath, folderData?.folder_path);
+          await this.sambaService.renameFile(sourcePath,destPath);
           // Move the folder
           // fs.renameSync(sourcePath, destPath);
-          if (fs.existsSync(destPath)) {
-            fs.rmSync(destPath, { recursive: true, force: true });
-          }
-          fs.renameSync(sourcePath, destPath);
+          // if (fs.existsSync(destPath)) {
+          //   fs.rmSync(destPath, { recursive: true, force: true });
+          // }
+          // fs.renameSync(sourcePath, destPath);
         }
         // Create a Folder instance and bind data
         const folderBinded = new Folder().bind({
