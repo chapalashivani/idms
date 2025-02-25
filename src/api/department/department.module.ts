@@ -9,11 +9,13 @@ import { JwtService } from "@nestjs/jwt";
 import { AuthService } from "../auth/auth.service";
 import { MailService } from "../mail/mail.service";
 import { DbServicesModule } from "src/common/db-services/db-service.module";
+import { SocketModule } from "src/api/socket/socket.module";
 
 @Module({
   imports: [
     DbServicesModule,
     I18nIdmsModule,
+    SocketModule
   ],
   controllers: [DepartmentController],
   providers: [

@@ -16,13 +16,15 @@ import { plainToInstance } from "class-transformer";
 import { FolderNotesListResponseDto } from "./types/folder-notes.type";
 import { In } from "typeorm";
 import { AuditType } from "src/common/entities/audit.entity";
+import { FolderDbService } from "src/common/db-services/folder.db-service";
 
 @Injectable()
 export class FolderNotesService {
   constructor(
     private eventEmitter: EventEmitter2,
     private readonly i18n: I18nIdmsService,
-    private readonly folderNotesTableDbService: FolderNotesTableDbService
+    private readonly folderNotesTableDbService: FolderNotesTableDbService,
+    private readonly folderDbService: FolderDbService
   ) {}
 
   async create(
@@ -31,19 +33,22 @@ export class FolderNotesService {
     createFolderNotesDto: CreateFolderNotesDto
   ): Promise<any> {
     try {
+      const folder = await this.folderDbService.findOne({
+        where: { id: createFolderNotesDto.folder },
+      });
       const folderNotesBind = await new FolderNotes().bind({
         ...createFolderNotesDto,
         created_by: req?.user?.id,
       });
       const createFolderNotes =
         await this.folderNotesTableDbService.save(folderNotesBind);
-        const action = 'Folder note created'
-        this.eventEmitter.emit('event.data.audit', {
-          action: action,
-          created_by: req?.user?.id,
-          audit_type: AuditType.FOLDER,
-          folder: createFolderNotesDto.folder,
-        });
+      const action = `Folder note created for ${folder?.folder_name}`;
+      this.eventEmitter.emit("event.data.audit", {
+        action: action,
+        created_by: req?.user?.id,
+        audit_type: AuditType.FOLDER,
+        folder: createFolderNotesDto.folder,
+      });
 
       return res.status(200).send(
         this.i18n.handleSuccess(
@@ -61,6 +66,7 @@ export class FolderNotesService {
 
   async edit(req, res, editFolderNotesDto: EditFolderNotesDto): Promise<any> {
     try {
+      const folder = await this.folderDbService.findOne({ where: {id: editFolderNotesDto.folder} });
       const findFolderNotes = await this.folderNotesTableDbService.findOne({
         where: { id: req?.params.id, is_active: true },
       });
@@ -74,13 +80,13 @@ export class FolderNotesService {
       });
       const updateFolderNote =
         await this.folderNotesTableDbService.save(folderNotesBind);
-        const action = 'Folder note created'
-        this.eventEmitter.emit('event.data.audit', {
-          action: action,
-          created_by: req?.user?.id,
-          audit_type: AuditType.FOLDER,
-          folder: editFolderNotesDto.folder,
-        });
+      const action = `Folder note is edited in ${folder?.folder_name}`;
+      this.eventEmitter.emit("event.data.audit", {
+        action: action,
+        created_by: req?.user?.id,
+        audit_type: AuditType.FOLDER,
+        folder: editFolderNotesDto.folder,
+      });
       return res.status(200).send(
         this.i18n.handleSuccess(
           { actions: "update", source: "Folder note" },
@@ -165,6 +171,7 @@ export class FolderNotesService {
       const folderNoteId = req?.params.id;
       const findFolderNotes = await this.folderNotesTableDbService.findOne({
         where: { id: folderNoteId },
+        relations: ["folder"]
       });
 
       if (!findFolderNotes) {
@@ -180,13 +187,13 @@ export class FolderNotesService {
           deleted_by: req?.user?.id,
         })
       );
-      const action = 'Folder note deleted'
-        this.eventEmitter.emit('event.data.audit', {
-          action: action,
-          created_by: req?.user?.id,
-          audit_type: AuditType.FOLDER,
-          folder: req?.params.id,
-        });
+      const action = `Folder note deleted in ${findFolderNotes?.folder.folder_name}`;
+      this.eventEmitter.emit("event.data.audit", {
+        action: action,
+        created_by: req?.user?.id,
+        audit_type: AuditType.FOLDER,
+        folder: req?.params.id,
+      });
       return res.status(200).send(
         this.i18n.handleSuccess(
           { actions: "deleted", source: "Folder note" },

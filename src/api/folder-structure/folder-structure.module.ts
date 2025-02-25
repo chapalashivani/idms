@@ -6,13 +6,15 @@ import { DbServicesModule } from "src/common/db-services/db-service.module";
 import { AuthService } from "../auth/auth.service";
 import { MailService } from "../mail/mail.service";
 import { JwtService } from "@nestjs/jwt";
+import { SocketModule } from "src/api/socket/socket.module";
 
 
 @Module({
 
     imports: [
         DbServicesModule,
-        I18nIdmsModule
+        I18nIdmsModule,
+        SocketModule
     ],
     controllers: [FolderStructureController],
     providers: [ FolderStructureService,AuthService,MailService,JwtService]

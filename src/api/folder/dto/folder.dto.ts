@@ -64,6 +64,19 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
 
   }
 
+  export class DupFileUploadDTO {
+
+    @IsString()
+    @IsNotEmpty()
+    dup_temp_id: string;
+
+    @IsString()
+    @IsNotEmpty()
+    temp_id: string;
+
+  }
+
+
   export class CreateManualFolderDto {
    
     @ValidateIf((o) => o.entity_type === EntityType.FOLDER)
