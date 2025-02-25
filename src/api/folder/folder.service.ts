@@ -1460,146 +1460,146 @@ export class FolderService {
     }
   }
 
+  // async moveFileOrFolder(req, res) {
+  //   try {
+  //     const { folders, parent_id } = req?.body;
+  //     const created_by = req?.user?.id;
+
+
+  //     let findFolder;
+  //     if (parent_id) {
+  //       findFolder = await this.folderDbService.findOne(
+  //         {
+  //           where: {
+  //             id: parent_id, is_active: true, is_deleted: false
+  //           },
+  //           relations: ['parent']
+  //         }
+  //       )
+  //       if (!findFolder) {
+  //         throw new CustomError({
+  //           code: 11002,
+  //           source: "Folder"
+  //         });
+  //       }
+  //     }
+
+
+  //     const findFolders = await this.folderDbService.find({ where: { id: In(folders) }, relations: ["sub_folder", 'parent'] })
+
+  //     const invalidFolderIds = folders.filter(id => !findFolders.map(i => i.id).includes(id));
+  //     if (invalidFolderIds.length) {
+  //       throw new Error(`Invalid File/Folder are ${invalidFolderIds}`);
+  //     }
+  //     // const moveFolders = async (
+  //     //   folderData: any,
+  //     // ) => {
+  //     //   const movePath = parent_id ? `${findFolder?.folder_name}/${folderData?.folder_name}` : `${folderData?.folder_name}`
+  //     //   const destPath = path.join(this.basePath,movePath)
+  //     //   const sourcePath = path.join(this.basePath,folderData?.folder_path)
+  //     //   await fs.renameSync(sourcePath, destPath);
+  //     //   return new Folder().bind({
+  //     //     id:folderData?.id,
+  //     //     folder_path:movePath,
+  //     //     parent: parent_id ? new Folder().bind({id:parent_id}) : null,
+  //     //     updated_by:created_by
+  //     //   })
+  //     //   if (folderData.sub_folder && folderData.sub_folder.length > 0) {
+  //     //     for (const child of folderData.sub_folder) {
+  //     //       await moveFolders(child);
+  //     //     }
+  //     //   }
+  //     // }
+  //     // let folderBinded = await Promise.all(findFolders.map(async key=>{
+  //     //   this.moveFolders(key)
+  //     // }))
+  //     const moveFolders = async (folderData: any, parent_id?: string, is_child?: boolean) => {
+  //       let movePath;
+  //       if (is_child) {
+  //         movePath = parent_id
+  //           ? `${folderData?.parent?.folder_path}/${folderData?.folder_name}`
+  //           : `${folderData?.folder_name}`;
+  //       } else {
+  //         if (findFolder?.parent?.folder_path) {
+  //           movePath = parent_id
+  //             ? `${findFolder?.parent?.folder_path}/${findFolder?.folder_name}/${folderData?.folder_name}`
+  //             : `${folderData?.folder_name}`;
+  //         } else {
+  //           movePath = parent_id
+  //             ? `${findFolder?.folder_name}/${folderData?.folder_name}`
+  //             : `${folderData?.folder_name}`;
+  //         }
+  //         const destPath = path.join(this.basePath, movePath);
+  //         const sourcePath = path.join(this.basePath, folderData?.folder_path);
+  //         // Move the folder
+  //         // fs.renameSync(sourcePath, destPath);
+  //         if (fs.existsSync(destPath)) {
+  //           fs.rmSync(destPath, { recursive: true, force: true });
+  //         }
+  //         fs.renameSync(sourcePath, destPath);
+  //       }
+  //       // Create a Folder instance and bind data
+  //       const folderBinded = new Folder().bind({
+  //         id: folderData?.id,
+  //         folder_path: movePath,
+  //         parent: parent_id ? new Folder().bind({ id: parent_id }) : null,
+  //         updated_by: created_by,
+  //       });
+  //       const folder = await this.folderDbService.save(folderBinded);
+
+  //       const findFolders = await this.folderDbService.findOne({ where: { id: folderData?.id }, relations: ["sub_folder", 'parent'] })
+
+  //       // Recursively process subfolders
+  //       if (findFolders.sub_folder && findFolders.sub_folder.length > 0) {
+  //         for (const child of findFolders.sub_folder) {
+  //           await moveFolders(child, findFolders.id, true);
+  //         }
+  //       }
+
+  //       return folder;
+  //     };
+
+  //     const folderMoved = await Promise.all(
+  //       findFolders.map((key) => {
+  //         return moveFolders(key, parent_id)
+  //       })
+  //     );
+
+  //     //Parent count
+  //     if (parent_id) {
+  //       const parentBind = new Folder().bind({
+  //         id: parent_id,
+  //         sub_folder_count: findFolder?.sub_folder_count + folders.length,
+  //         updated_by: created_by
+  //       })
+  //       await this.folderDbService.save(parentBind)
+  //     }
+
+  //     for(const folder of findFolders) {
+  //       const action = ` ${folder.folder_name} ${folder.entity_type === 'document' ? 'file' : 'folder'} moved to ${findFolder.folder_name}`
+  //       this.eventEmitter.emit('event.data.audit', {
+  //         action: action,
+  //         created_by: created_by,
+  //         audit_type: folder.entity_type,
+  //         folder: folder.id,
+  //       });
+  //     }
+
+  //     return res
+  //       .status(200)
+  //       .send(
+  //         this.i18n.handleSuccess(
+  //           { actions: "paste", source: "Folder" },
+  //           'en',
+  //           folderMoved
+  //         )
+  //       );
+  //   } catch (error) {
+  //     return res.status(400).send(this.i18n.handleError(error?.message, 'en'));
+  //   }
+  // }
+
   async moveFileOrFolder(req, res) {
-    try {
-      const { folders, parent_id } = req?.body;
-      const created_by = req?.user?.id;
-
-
-      let findFolder;
-      if (parent_id) {
-        findFolder = await this.folderDbService.findOne(
-          {
-            where: {
-              id: parent_id, is_active: true, is_deleted: false
-            },
-            relations: ['parent']
-          }
-        )
-        if (!findFolder) {
-          throw new CustomError({
-            code: 11002,
-            source: "Folder"
-          });
-        }
-      }
-
-
-      const findFolders = await this.folderDbService.find({ where: { id: In(folders) }, relations: ["sub_folder", 'parent'] })
-
-      const invalidFolderIds = folders.filter(id => !findFolders.map(i => i.id).includes(id));
-      if (invalidFolderIds.length) {
-        throw new Error(`Invalid File/Folder are ${invalidFolderIds}`);
-      }
-      // const moveFolders = async (
-      //   folderData: any,
-      // ) => {
-      //   const movePath = parent_id ? `${findFolder?.folder_name}/${folderData?.folder_name}` : `${folderData?.folder_name}`
-      //   const destPath = path.join(this.basePath,movePath)
-      //   const sourcePath = path.join(this.basePath,folderData?.folder_path)
-      //   await fs.renameSync(sourcePath, destPath);
-      //   return new Folder().bind({
-      //     id:folderData?.id,
-      //     folder_path:movePath,
-      //     parent: parent_id ? new Folder().bind({id:parent_id}) : null,
-      //     updated_by:created_by
-      //   })
-      //   if (folderData.sub_folder && folderData.sub_folder.length > 0) {
-      //     for (const child of folderData.sub_folder) {
-      //       await moveFolders(child);
-      //     }
-      //   }
-      // }
-      // let folderBinded = await Promise.all(findFolders.map(async key=>{
-      //   this.moveFolders(key)
-      // }))
-      const moveFolders = async (folderData: any, parent_id?: string, is_child?: boolean) => {
-        let movePath;
-        if (is_child) {
-          movePath = parent_id
-            ? `${folderData?.parent?.folder_path}/${folderData?.folder_name}`
-            : `${folderData?.folder_name}`;
-        } else {
-          if (findFolder?.parent?.folder_path) {
-            movePath = parent_id
-              ? `${findFolder?.parent?.folder_path}/${findFolder?.folder_name}/${folderData?.folder_name}`
-              : `${folderData?.folder_name}`;
-          } else {
-            movePath = parent_id
-              ? `${findFolder?.folder_name}/${folderData?.folder_name}`
-              : `${folderData?.folder_name}`;
-          }
-          const destPath = path.join(this.basePath, movePath);
-          const sourcePath = path.join(this.basePath, folderData?.folder_path);
-          // Move the folder
-          // fs.renameSync(sourcePath, destPath);
-          if (fs.existsSync(destPath)) {
-            fs.rmSync(destPath, { recursive: true, force: true });
-          }
-          fs.renameSync(sourcePath, destPath);
-        }
-        // Create a Folder instance and bind data
-        const folderBinded = new Folder().bind({
-          id: folderData?.id,
-          folder_path: movePath,
-          parent: parent_id ? new Folder().bind({ id: parent_id }) : null,
-          updated_by: created_by,
-        });
-        const folder = await this.folderDbService.save(folderBinded);
-
-        const findFolders = await this.folderDbService.findOne({ where: { id: folderData?.id }, relations: ["sub_folder", 'parent'] })
-
-        // Recursively process subfolders
-        if (findFolders.sub_folder && findFolders.sub_folder.length > 0) {
-          for (const child of findFolders.sub_folder) {
-            await moveFolders(child, findFolders.id, true);
-          }
-        }
-
-        return folder;
-      };
-
-      const folderMoved = await Promise.all(
-        findFolders.map((key) => {
-          return moveFolders(key, parent_id)
-        })
-      );
-
-      //Parent count
-      if (parent_id) {
-        const parentBind = new Folder().bind({
-          id: parent_id,
-          sub_folder_count: findFolder?.sub_folder_count + folders.length,
-          updated_by: created_by
-        })
-        await this.folderDbService.save(parentBind)
-      }
-
-      for(const folder of findFolders) {
-        const action = ` ${folder.folder_name} ${folder.entity_type === 'document' ? 'file' : 'folder'} moved to ${findFolder.folder_name}`
-        this.eventEmitter.emit('event.data.audit', {
-          action: action,
-          created_by: created_by,
-          audit_type: folder.entity_type,
-          folder: folder.id,
-        });
-      }
-
-      return res
-        .status(200)
-        .send(
-          this.i18n.handleSuccess(
-            { actions: "paste", source: "Folder" },
-            'en',
-            folderMoved
-          )
-        );
-    } catch (error) {
-      return res.status(400).send(this.i18n.handleError(error?.message, 'en'));
-    }
-  }
-
-  async moveFileOrFolder1(req, res) {
     try {
       const { folders, parent_id } = req?.body;
       const created_by = req?.user?.id;
