@@ -8,8 +8,10 @@ import { MailService } from "../mail/mail.service";
 import { JwtService } from "@nestjs/jwt";
 import { MulterModule } from "@nestjs/platform-express";
 import { fileFilter } from "src/utility/file-upload.util";
+import { SocketModule } from "src/api/socket/socket.module";
 import { SambaService } from "../samba/samba.service";
 import { ConfigModule, ConfigService } from "@nestjs/config";
+
 @Module({
   imports: [
     MulterModule.registerAsync({
@@ -24,6 +26,7 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
           }),
         }),
     DbServicesModule,
+    SocketModule
   ],
   controllers: [UploadsController],
   providers: [

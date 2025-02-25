@@ -26,7 +26,8 @@ import {
   saveLinkedFolderDto,
   AdvanceSearchDto,
   AddFileMarkerDto,
-  removeLinkedFolderDto
+  removeLinkedFolderDto,
+  DupFileUploadDTO
 } from "./dto/folder.dto";
 import { UpdateFolderPropertiesDTO } from "./dto/folder.dto";
 import { ConfigService } from "@nestjs/config";
@@ -83,6 +84,22 @@ export class FolderController {
     return this.folderService.uploadFile(req, res);
   }
 
+  @Post("duplicate-file")
+  @UseInterceptors(
+    FileFieldsInterceptor([
+      { name: "file", maxCount: 1 },
+      { name: "redact", maxCount: 1 },
+    ])
+  )
+  async DuplicateFile(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: DupFileUploadDTO,
+    @UploadedFiles() files: { file?: Express.Multer.File[]; redact?: Express.Multer.File[] }
+  ): Promise<any> {
+    return this.folderService.duplicateFile(req, res);
+  }
+
   @Post("move")
   @UseGuards(AuthGuard)
   async moveFilesOrFolder(
@@ -91,6 +108,16 @@ export class FolderController {
     @Body() body: MoveDto
   ) {
     return this.folderService.moveFileOrFolder(req, res);
+  }
+
+  @Post("move1")
+  @UseGuards(AuthGuard)
+  async moveFilesOrFolder1(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: MoveDto
+  ) {
+    return this.folderService.moveFileOrFolder1(req, res);
   }
 
   @Post("copy")

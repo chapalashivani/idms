@@ -9,11 +9,13 @@ import { MailService } from "../mail/mail.service";
 import { DbServicesModule } from "src/common/db-services/db-service.module";
 import { ClientController } from "./client.controller";
 import { ClientService } from "./client.service";
+import { SocketModule } from "src/api/socket/socket.module";
 
 @Module({
   imports: [
     DbServicesModule,
     I18nIdmsModule,
+    SocketModule
   ],
   controllers: [ClientController],
   providers: [
