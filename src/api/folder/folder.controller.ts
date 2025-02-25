@@ -110,6 +110,16 @@ export class FolderController {
     return this.folderService.moveFileOrFolder(req, res);
   }
 
+  @Post("move1")
+  @UseGuards(AuthGuard)
+  async moveFilesOrFolder1(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: MoveDto
+  ) {
+    return this.folderService.moveFileOrFolder1(req, res);
+  }
+
   @Post("copy")
   @UseGuards(AuthGuard)
   async copyFilesOrFolder(
