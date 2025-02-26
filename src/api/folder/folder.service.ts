@@ -706,6 +706,10 @@ export class FolderService {
 
         // await fs.writeFileSync(`${addBasePath}/${date}-${req?.file?.originalname}`, Buffer.from(req?.file?.buffer));
         let defaultDocument = await this.defaultEntitySettingsDbService.findOne({where:{entity_type:EntityType?.DOCUMENT,is_active:true,is_deleted:false}})
+        let findDocumentByTempId;
+        if(body?.dup_files && body?.dup_files.length) {
+          findDocumentByTempId = await this.folderDbService.find({where:{temp_id:In(body?.dup_files)}});
+        }
         const createDocumentBind = new Folder().bind({
           display_folder_name:`${newUUID}${parsed1?.ext}`,
           folder_name: `${date}-${newUUID}${parsed1?.ext}`,
@@ -718,6 +722,10 @@ export class FolderService {
           parent: new Folder().bind({ id: tempFolder?.id }),
           created_by: req?.user?.id,
           default_entity_setting: new DefaultEntitySettingsTable().bind({id:defaultDocument?.id}),
+          is_duplicate: findDocumentByTempId && findDocumentByTempId.length ? true : false,
+          duplicate_files :findDocumentByTempId && findDocumentByTempId.length ? findDocumentByTempId.map((d) => {
+            return new Folder().bind({ id: d?.id });
+          }) : null,
         });
         let createDocument = await this.folderDbService.save(createDocumentBind);
         // if(parsed1?.ext == '.pdf') {
