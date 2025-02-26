@@ -798,12 +798,12 @@ export class FolderService {
       filter_input.is_deleted = false
       const filters = FilterMapper(filter_input, query);
       const { skip, take } = pagination;
-      order["sub_folder"] = {
-        "sub_folder":{
-           'created_at': 'ASC'
-        },
-        'created_at': 'ASC'
-      }
+      // order["sub_folder"] = {
+      //   "sub_folder":{
+      //      'created_at': 'ASC'
+      //   },
+      //   'created_at': 'ASC'
+      // }
       const searchFilter: any = {
         where: filters,
         skip,
@@ -1438,8 +1438,13 @@ export class FolderService {
             is_manual: true,
             default_entity_setting: new DefaultEntitySettingsTable().bind({id:defaultEntity?.id})
           }))
-          const folderPath = parent_id ? path.join(this.basePath, `/${parentFolder?.folder_path}/${date}-${obj.originalname}`) : path.join(this.basePath,`${date}-${obj.originalname}`)
-          await fs.writeFileSync(folderPath, Buffer.from(obj.buffer));
+          // const folderPath = parent_id ? path.join(this.basePath, `/${parentFolder?.folder_path}/${date}-${obj.originalname}`) : path.join(this.basePath,`${date}-${obj.originalname}`)
+          // await fs.writeFileSync(folderPath, Buffer.from(obj.buffer));
+          // await this.sambaService.writeFile(folderPath,Buffer.from(obj?.buffer)) 
+          const folderPath = parent_id ? `/${parentFolder?.folder_path}/${date}-${obj.originalname}` : `${date}-${obj.originalname}`;
+
+          const { dir, name, ext } = path.parse(folderPath);
+          await this.sambaService.writeFile(`${dir}`,`${name}${ext}`,Buffer.from(obj?.buffer))
         }
         savedFolder = await this.folderDbService.saveMultiple(documentBind);
         for (const folder of savedFolder) {
