@@ -1430,6 +1430,7 @@ export class FolderService {
         for (let i = 0; i < req?.files.length; i++) {
           let obj = req?.files[i];
           documentBind.push(new Folder().bind({
+            display_folder_name:obj.originalname,
             folder_name: `${date}-${obj.originalname}`,
             entity_type: EntityType?.DOCUMENT,
             folder_path: parentFolder ? path.join(parentFolder?.folder_path,`${date}-${obj.originalname}`) : `${date}-${obj.originalname}`,
