@@ -798,6 +798,12 @@ export class FolderService {
       filter_input.is_deleted = false
       const filters = FilterMapper(filter_input, query);
       const { skip, take } = pagination;
+      order["sub_folder"] = {
+        "sub_folder":{
+           'created_at': 'ASC'
+        },
+        'created_at': 'ASC'
+      }
       const searchFilter: any = {
         where: filters,
         skip,
