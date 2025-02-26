@@ -7,6 +7,7 @@ import { JwtService } from "@nestjs/jwt";
 import { DbServicesModule } from "src/common/db-services/db-service.module";
 import { MulterModule } from "@nestjs/platform-express";
 import { fileFilter } from "src/utility/file-upload.util";
+import { SocketModule } from "src/api/socket/socket.module";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 
 @Module({
@@ -23,6 +24,7 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
           }),
         }),
     DbServicesModule,
+    SocketModule
   ],
   controllers: [SqlController],
   providers: [SqlService, AuthService, MailService, JwtService],

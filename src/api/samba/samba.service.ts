@@ -16,18 +16,12 @@ export class SambaService {
     private readonly configService: ConfigService,
     private readonly folderDbService: FolderDbService,
   ) {
-    this.basePath = "IDMS_Folders/IDMS_File_Storage"
-    // this.configService.get<string>("FOLDERS_BASE_PATH");
-    // this.smbClient = new SMB({
-    //   address: '\\\\172.20.1.21\\secure-share', // SMB server share path
-    //   username: 'idms_nfs_user',
-    //   password: 'AUrxRlJzLF',
-    //   // domain: 'your-domain', // If applicable
-    // });
+    this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");
   }
 
   async execute(command: string, args: string[], workingDir?: string): Promise<string> {
-    const cmd = `smbclient //172.20.1.21/secure-share -U idms_nfs_user%AUrxRlJzLF -c '${command} ${args.join(" ")}'`
+    const samba = await this.configService.get("samba");
+    const cmd = `smbclient //${samba?.host}/secure-share -U ${samba?.username}%${samba?.password} -c '${command} ${args.join(" ")}'`
   
     // if (workingDir) {
     //   cmd.push(`-D "${workingDir}"`);

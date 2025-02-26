@@ -167,7 +167,8 @@ export class AuthService {
         id: account.id,
         time_zone: time_zone
       })
-      await this.accountDbService.save(accountBind)
+      await this.accountDbService.save(accountBind);
+      
       const token = await this.generateToken(payload);
       const action = `${account.account_name} is signed in`
       this.eventEmitter.emit('event.data.audit', {
@@ -175,6 +176,10 @@ export class AuthService {
         created_by: account.id,
         audit_type: AuditType.LOGIN
       });
+
+      // const socketId = 
+      // await this.socketGateway.sessionConnect("j",account?.id)
+
       return res
       .status(200)
       .send(
