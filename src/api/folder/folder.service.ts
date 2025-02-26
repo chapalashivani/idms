@@ -444,8 +444,10 @@ export class FolderService {
                 if(redact) {
                   await this.sambaService.writeFile(`${addBasePath}`,`${date1}-${redact?.originalname}`,Buffer.from(redact?.buffer))
                 }
-                
-                let findDocumentByTempId = await this.folderDbService.find({where:{temp_id:In(body?.dup_files)}});
+                let findDocumentByTempId;
+                if(body?.dup_files) {
+                  findDocumentByTempId = await this.folderDbService.find({where:{temp_id:In(body?.dup_files)}});
+                }
                 const createDocumentBind = new Folder().bind({
                   display_folder_name:`${file?.originalname}`,
                   folder_name: `${date}-${file?.originalname}`,
