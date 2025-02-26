@@ -445,7 +445,7 @@ export class FolderService {
                   await this.sambaService.writeFile(`${addBasePath}`,`${date1}-${redact?.originalname}`,Buffer.from(redact?.buffer))
                 }
                 
-
+                let findDocumentByTempId = await this.folderDbService.find({where:{temp_id:In(body?.dup_files)}});
                 const createDocumentBind = new Folder().bind({
                   display_folder_name:`${file?.originalname}`,
                   folder_name: `${date}-${file?.originalname}`,
@@ -465,8 +465,12 @@ export class FolderService {
                   sub_claim_number: body?.sub_claim_number,
                   parent: new Folder().bind({ id: savedFolder ? savedFolder?.id : existingClaimFolder?.id }),
                   created_by: created_by,
-                  structure: new FolderStructure().bind({id:findEntity?.structure?.id})
-                });
+                  structure: new FolderStructure().bind({id:findEntity?.structure?.id}),
+                  is_duplicate: findDocumentByTempId && findDocumentByTempId.length ? true : false,
+                  duplicate_files :findDocumentByTempId && findDocumentByTempId.length ? findDocumentByTempId.map((d) => {
+                    return new Folder().bind({ id: d?.id });
+                  }) : null,
+                }); 
                 let createDocument = await this.folderDbService.save(createDocumentBind);
                 const action = `${createDocument?.folder_name} file is uploaded in the ${savedFolder ? savedFolder?.folder_name : existingClaimFolder?.folder_name}`
                 this.eventEmitter.emit('event.data.audit', {
@@ -748,7 +752,8 @@ export class FolderService {
           "linked_files.department",
           "default_entity_setting",
           "default_entity_setting.folder_properties",
-          "structure" 
+          "structure",
+          "duplicate_files"
         ],
         depth: 2,
       });
@@ -809,7 +814,7 @@ export class FolderService {
         skip,
         take,
         order,
-        relations: ["linked_files","created_by", "sub_folder.sub_folder", "folder_type", "department",'file_marks',"entity_setting","structure","sub_folder.structure","sub_folder.sub_folder.structure"],
+        relations: ["sub_folder.duplicate_files","sub_folder.sub_folder.duplicate_files","duplicate_files","linked_files","created_by", "sub_folder.sub_folder", "folder_type", "department",'file_marks',"entity_setting","structure","sub_folder.structure","sub_folder.sub_folder.structure"],
       };
       const [data, total] =await this.folderDbService.findAndCount(searchFilter);
         data.map(async element => {
@@ -839,7 +844,7 @@ export class FolderService {
       if (!query?.search && query?.search != "temp" && !filter_input.id) {
           tempFolder = await this.folderDbService.findOne({
             where: { folder_name: "temp",is_root:1,is_manual:false },
-            relations:["folder_type", "department","sub_folder","entity_setting","structure"],
+            relations:["folder_type", "department","sub_folder","entity_setting","structure","sub_folder.duplicate_files","duplicate_files"],
             depth:2
           });
           send_data = { data: [tempFolder, ...data], total, pagination };

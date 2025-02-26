@@ -62,6 +62,10 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsOptional()
     temp_id: string;
 
+    @IsArray()
+    @IsOptional()
+    dup_files: string[];
+
   }
 
   export class DupFileUploadDTO {
