@@ -1214,9 +1214,10 @@ export class FolderService {
         audit_type: folderRecord.entity_type,
         folder: req?.params.id,
       });
+      let renamedFolder = await this.folderDbService.find({ where: { id: folderRecord.id }, relations: ["structure","default_entity_setting","parent"] })
 
       return res.status(200).send(
-        this.i18n.handleSuccess({ actions: "rename", source: "Document" }, "en",folderRecordUpdated)
+        this.i18n.handleSuccess({ actions: "rename", source: "Document" }, "en",renamedFolder)
       );
     } catch(e){
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
@@ -1391,7 +1392,7 @@ export class FolderService {
             code: 110031,
             source: "A folder with this name already exists."
         });
-    }
+      }
 
       // Generate folder ID and create entity
       let savedFolder;
@@ -1452,7 +1453,10 @@ export class FolderService {
           const { dir, name, ext } = path.parse(folderPath);
           await this.sambaService.writeFile(`${dir}`,`${name}${ext}`,Buffer.from(obj?.buffer))
         }
-        savedFolder = await this.folderDbService.saveMultiple(documentBind);
+        const saveFolder = await this.folderDbService.saveMultiple(documentBind);
+        const folderIds = saveFolder.map(folder => folder.id);
+        savedFolder = await this.folderDbService.find({ where: { id: In(folderIds) }, relations: ["structure","default_entity_setting","parent"] })
+
         for (const folder of savedFolder) {
           const action = `${folder.folder_name} document created`
           this.eventEmitter.emit('event.data.audit', {
