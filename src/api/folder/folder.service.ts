@@ -1183,7 +1183,7 @@ export class FolderService {
       
       const existingFolder = await this.folderDbService.findOne({
         where: {
-            folder_name: body.folder_name,
+            display_folder_name: body.folder_name,
             parent: folderRecord?.parent ? { id: folderRecord?.parent?.id } : null,
             is_active: true,
             is_deleted: false,
@@ -1202,15 +1202,15 @@ export class FolderService {
       let date = getFormattedDate();
       // const parentPath = oldFolderPath.substring(0, oldFolderPath.lastIndexOf("/"));
       const { dir, name, ext } = path.parse(folderRecord.folder_path);
-      const newPath = `${dir}/${date}-${body.folder_name}${ext}`;
+      const newPath = `${dir}/${date}-${body.folder_name}`;
 
 
       // await fs.renameSync(fullPath, newPath);
       await this.sambaService.renameFile(oldPath,newPath);
       const folderUpdate = new Folder().bind({
         id: folderRecord.id,
-        folder_name:`${date}-${body.folder_name}${ext}`,
-        display_folder_name:`${body.folder_name}${ext}`,
+        folder_name:`${date}-${body.folder_name}`,
+        display_folder_name:`${body.folder_name}`,
         folder_path: newPath,
         updated_by: user.id,
       });
