@@ -139,24 +139,23 @@ export class SambaService {
     }
   }
 
-  async isDirectory(path: string): Promise<boolean> {
+  async downloadFile(remoteFilePath: string, localFilePath: string): Promise<void> {
     try {
-      const output = await this.execute("dir", [`"${this.basePath}/${path}"`]);
-      return !output.includes("NT_STATUS_OBJECT_NAME_NOT_FOUND");
+      let safePath = remoteFilePath.replace(/\\/g, '/');
+      const { dir, name, ext } = path.parse(safePath);
+      let localPath = path.join(localFilePath, `${name}${ext}`)
+      safePath = safePath.split('/').map(segment => {
+        if (segment.includes(' ')) {
+            return `"${segment}"`;
+        }
+        return segment;
+      }).join('/');
+      const data = await this.execute("get", [`"${this.basePath}/${remoteFilePath}"`,`"${localPath}"`]);
     } catch (error) {
-      return false;
+      console.log(error)
+      throw new Error(`Failed to download file: ${error.message}`);
     }
   }
-
-  async listFiles(directoryPath: string): Promise<string[]> {
-    try {
-      const output = await this.execute("ls", [`"${this.basePath}/${directoryPath}"`]);
-      return output.split("\n").map(line => line.trim()).filter(line => line.length > 0);
-    } catch (error) {
-      return [];
-    }
-  }
-
 
   //   async readFile(filePath) {
 //     return new Promise((resolve, reject) => {

@@ -1689,26 +1689,11 @@ export class FolderService {
 
       const folders = await this.folderDbService.find({
         where: { id: In(folderIds), entity_type: entity_type, is_active: true, is_deleted: false },
+        relations: ["sub_folder", "sub_folder.sub_folder"]
       });
 
       const validFolderPaths = [];
 
-      folders.forEach((folder) => {
-        if (isAnnotations) {
-            // if redact document path is present download redact with annotations
-            if (folder.redact_document_path) {
-                validFolderPaths.push(folder.redact_with_annotations);
-            } else if (folder.annotations_document_path) {
-                validFolderPaths.push(folder.annotations_document_path);
-            } 
-        } else {
-            if (folder.redact_document_path) {
-                validFolderPaths.push(folder.redact_document_path);
-            } else {
-                validFolderPaths.push(folder.folder_path);
-            }
-        }
-    });
       const validFolderIds = folders.map((folder) => folder.id);
         // Identify invalid folder IDs
       const invalidFolderIds = folderIds.filter((id) => !validFolderIds.includes(id));
@@ -1717,47 +1702,79 @@ export class FolderService {
         throw new Error(`Invalid Documents: ${invalidFolderIds.join(", ")}`);
       }
 
+      let dirPath = path.join(__dirname, '../../../', `uploads/temp`);
 
-      const archive = archiver("zip", { zlib: { level: 9 } });
-      const zipName = `downloaded-folders-${Date.now()}`;
-      res.setHeader("Content-Type", "application/zip");
-      res.setHeader(
-        "Content-Disposition",
-        `attachment; filename=${zipName}.zip`
-      );
+      const createFolderStructure = async (parentPath: string, folder: any) => {
 
-      archive.pipe(res);
+        let folderPath = path.join(parentPath, folder.folder_name);
 
-      // Add folders and files to the archive
-      for (const folderPath of validFolderPaths) {
-        const folderName = path.basename(folderPath);
-        const folderExists = await this.sambaService.folderExists(folderPath);
-        if (!folderExists) {
-          throw new CustomError({ code: 110014, source: "Folder" });
+        if (!fs.existsSync(folderPath)) {
+          await fs.mkdirSync(folderPath, { recursive: true });
         }
-        const tempDownloadPath = path.join(__dirname, '../../../', `uploads/${folderName}`);
-        if (await this.sambaService.isDirectory(folderPath)) {
-          const folderContents = await this.sambaService.listFiles(folderPath);
-          if (folderContents.length === 0) {
-            archive.append(null, { name: `${folderName}/` });
-          } else {
-            await fs.promises.mkdir(tempDownloadPath, { recursive: true });
 
-            for (const file of folderContents) {
-              const filePath = `${folderPath}/${file}`;
-              const { buffer } = await this.sambaService.readFile(filePath);
-              const localFilePath = path.join(tempDownloadPath, file);
-      
-              await fs.promises.writeFile(localFilePath, buffer);
+        if (folder.sub_folder && folder.sub_folder.length > 0) {
+          for (const sub of folder.sub_folder) {
+            if (sub.entity_type === EntityType.FOLDER) {
+
+              await createFolderStructure(folderPath, sub);
+            } else if (sub.entity_type === EntityType.DOCUMENT) {
+              if (isAnnotations) {
+                if (sub.redact_document_path) {
+                  await this.sambaService.downloadFile(sub.redact_with_annotations, folderPath)
+                } else if (sub.annotations_document_path) {
+                  await this.sambaService.downloadFile(sub.annotations_document_path, folderPath)
+                }
+              } else {
+                if (sub.redact_document_path) {
+                  await this.sambaService.downloadFile(sub.redact_document_path, folderPath)
+                } else {
+                  await this.sambaService.downloadFile(sub.folder_path, folderPath)
+                }
+              }
             }
-      
-            archive.directory(tempDownloadPath, folderName);
           }
-        } else {
-          const { buffer } = await this.sambaService.readFile(folderPath);
-          archive.append(buffer, { name: folderName });
+        }
+      };
+
+      for (const fol of folders) {
+        if (fol.entity_type === EntityType.FOLDER) {
+          const folder = await this.folderDbService.findDescendantsTree(fol)
+          await createFolderStructure(dirPath, folder);
+        } else if (fol.entity_type === EntityType.DOCUMENT) {
+          if (isAnnotations) {
+            if (fol.redact_document_path) {
+              await this.sambaService.downloadFile(fol.redact_with_annotations, dirPath)
+            } else if (fol.annotations_document_path) {
+              await this.sambaService.downloadFile(fol.annotations_document_path, dirPath)
+            }
+          } else {
+            if (fol.redact_document_path) {
+              await this.sambaService.downloadFile(fol.redact_document_path, dirPath)
+            } else {
+              await this.sambaService.downloadFile(fol.folder_path, dirPath)
+            }
+          }
         }
       }
+
+      const zipName = `downloaded-folders-${Date.now()}.zip`;
+      res.setHeader("Content-Type", "application/zip");
+      res.setHeader("Content-Disposition", `attachment; filename=${zipName}`);
+
+      const archive = archiver('zip', {
+        zlib: { level: 9 },
+      });
+
+
+      archive.on('error', (err) => {
+      });
+
+    archive.pipe(res);
+    archive.directory(dirPath, false);
+    await archive.finalize();
+
+    fs.rmSync(dirPath, { recursive: true, force: true });
+    fs.mkdirSync(dirPath, { recursive: true })
 
       for(const folder of folders) {
         const action = `${folder?.folder_name} ${folder.entity_type === 'document' ? 'file' : 'folder'} is downloaded`
@@ -1768,12 +1785,6 @@ export class FolderService {
           folder: folder,
         });
       }
-
-      archive.on("error", (e) => {
-        return res.status(400).send(this.i18n.handleError(e?.message, "en"));
-      });
-
-      await archive.finalize();
 
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, user?.language));
