@@ -2439,12 +2439,11 @@ export class FolderService {
   async getBasicInfoDetails(req,res){
     try{
      const folder=await this.folderDbService.findOne(
-      { where: { id: req?.params.id, is_active: true, is_deleted: false}, relations: ["folder_type"]},
+      { where: { id: req?.params.id, is_active: true, is_deleted: false}, relations: ["folder_type","department"]},
    )
-    
     const basicInfoDetails = await this.fileOptionsTableDbService.findAll();
 
-    let response = {};
+    let fileOptions = {};
         basicInfoDetails.forEach(option => {
             let value = folder.hasOwnProperty(option.key) ? folder[option.key] : null;
 
@@ -2452,8 +2451,11 @@ export class FolderService {
             if (option.key === "folder_type" && value && typeof value === "object" && value.hasOwnProperty("name")) {
                 value = value.name;
             }
+            if (option.key === "department" && value && typeof value === "object" && value.hasOwnProperty("department_name")) {
+              value = value.department_name;
+            }
 
-            response[option.name] = value;
+            fileOptions[option.name] = value;
         });
         
         return res
@@ -2462,7 +2464,7 @@ export class FolderService {
           this.i18n.handleSuccess(
             { actions: "retrived", source: "Basic Info" },
             "en",
-            response
+            fileOptions
           )
         );
     
