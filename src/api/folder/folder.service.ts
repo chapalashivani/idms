@@ -1201,16 +1201,16 @@ export class FolderService {
       const oldPath = folderRecord.folder_path;
       let date = getFormattedDate();
       // const parentPath = oldFolderPath.substring(0, oldFolderPath.lastIndexOf("/"));
-      const { dir, name, ext } = path.parse(folderRecord.folder_path);
-      const newPath = `${dir}/${date}-${body.folder_name}${ext}`;
+      const { dir, name } = path.parse(folderRecord.folder_path);
+      const newPath = `${dir}/${date}-${body.folder_name}`;
 
 
       // await fs.renameSync(fullPath, newPath);
       await this.sambaService.renameFile(oldPath,newPath);
       const folderUpdate = new Folder().bind({
         id: folderRecord.id,
-        folder_name:`${date}-${body.folder_name}${ext}`,
-        display_folder_name:`${body.folder_name}${ext}`,
+        folder_name:`${date}-${body.folder_name}`,
+        display_folder_name:`${body.folder_name}`,
         folder_path: newPath,
         updated_by: user.id,
       });
