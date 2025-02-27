@@ -52,7 +52,7 @@ import { SocketModule } from './api/socket/socket.module';
     EventEmitterModule.forRoot(),
     ElasticSearchModule,
     SocketModule,
-    MongodbDataModule
+    // MongodbDataModule
   ],
   controllers: [AppController],
   providers: [AppService],

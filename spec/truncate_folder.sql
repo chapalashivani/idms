@@ -23,3 +23,6 @@ SET FOREIGN_KEY_CHECKS = 1;
 SET FOREIGN_KEY_CHECKS = 0;
 TRUNCATE TABLE idms_backend.tbl_basic_information;
 SET FOREIGN_KEY_CHECKS = 1;
+SET FOREIGN_KEY_CHECKS = 0;
+TRUNCATE TABLE idms_backend.tbl_duplicate_files;
+SET FOREIGN_KEY_CHECKS = 1;

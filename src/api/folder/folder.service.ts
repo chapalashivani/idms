@@ -1183,7 +1183,7 @@ export class FolderService {
       
       const existingFolder = await this.folderDbService.findOne({
         where: {
-            folder_name: body.folder_name,
+            display_folder_name: body.folder_name,
             parent: folderRecord?.parent ? { id: folderRecord?.parent?.id } : null,
             is_active: true,
             is_deleted: false,
@@ -1201,7 +1201,7 @@ export class FolderService {
       const oldPath = folderRecord.folder_path;
       let date = getFormattedDate();
       // const parentPath = oldFolderPath.substring(0, oldFolderPath.lastIndexOf("/"));
-      const { dir, name } = path.parse(folderRecord.folder_path);
+      const { dir, name, ext } = path.parse(folderRecord.folder_path);
       const newPath = `${dir}/${date}-${body.folder_name}`;
 
 
