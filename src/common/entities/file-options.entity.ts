@@ -18,6 +18,9 @@ export class FileOptions {
   @Column()
   name: string;
 
+  @Column({nullable:true})
+  key:string;
+
   @ManyToOne(() => FileSettings, (FileSettings) => FileSettings.file_options)
   @JoinColumn()
   file_setting: FileSettings;
@@ -57,6 +60,7 @@ export class FileOptions {
     if (obj.is_active !== undefined) this.is_active = obj.is_active;
     if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
     if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
+    if (obj.key !== undefined) this.key = obj.key;
     return this;
   }
 }

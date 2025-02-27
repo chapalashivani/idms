@@ -296,6 +296,15 @@ export class FolderController {
     return this.folderService.listFileMarksForFolder(req, res)
   }
 
+  @Get('basic-info/:id')
+  @UseGuards(AuthGuard)
+  async getBasicInfoDetails(
+    @Req() req: Request,
+    @Res() res: Response,
+  ): Promise<any> {
+    return this.folderService.getBasicInfoDetails(req, res)
+  }
+
 }
 
 

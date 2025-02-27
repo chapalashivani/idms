@@ -34,6 +34,7 @@ export class FileSettingsService {
       const fileOptionBind = await new FileOptions().bind({
         name: body.name,
         created_by: req?.user?.id,
+        key:body.key
       });
       const createFileOption =
         await this.fileOptionsTableDbService.save(fileOptionBind);

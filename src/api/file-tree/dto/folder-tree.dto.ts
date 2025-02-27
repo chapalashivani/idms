@@ -9,6 +9,10 @@ export class CreateFileTreeSettingsDto {
   @IsString({ each: true })
   @IsOptional()
   option_ids: string[];
+
+  @IsNotEmpty()
+  @IsString()
+  key:string
 }
 
 export class UpdateFileTreeSettingsDto {
