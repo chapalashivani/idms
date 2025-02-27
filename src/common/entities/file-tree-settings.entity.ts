@@ -10,9 +10,6 @@ export class FileTreeSettings {
   @Column()
   name: string;
 
-  @Column()
-  key: string;
-
   @OneToMany(() => FileTreeOptions, (option) => option.file_tree_setting)
   file_tree_options: FileTreeOptions[];
 
@@ -51,7 +48,6 @@ export class FileTreeSettings {
     if (obj.is_active !== undefined) this.is_active = obj.is_active;
     if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
     if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
-    if (obj.key !== undefined) this.key = obj.key;
     return this;
   }
 }
