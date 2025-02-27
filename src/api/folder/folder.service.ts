@@ -1443,13 +1443,16 @@ export class FolderService {
       } else {
         let documentBind = [];
         let date = getFormattedDate();
+
         for (let i = 0; i < req?.files.length; i++) {
           let obj = req?.files[i];
+          const newUUID = randomUUID();
+          const { dir:dir1, name:name1, ext:ext1 } = path.parse(obj.originalname);
           documentBind.push(new Folder().bind({
             display_folder_name:obj.originalname,
-            folder_name: `${date}-${obj.originalname}`,
+            folder_name: `${date}-${newUUID}${ext1}`,
             entity_type: EntityType?.DOCUMENT,
-            folder_path: parentFolder ? path.join(parentFolder?.folder_path,`${date}-${obj.originalname}`) : `${date}-${obj.originalname}`,
+            folder_path: parentFolder ? path.join(parentFolder?.folder_path,`${date}-${newUUID}${ext1}`) : `${date}-${newUUID}${ext1}`,
             parent: parent_id ? new Folder().bind({ id: parent_id }) : null,
             created_by: req?.user?.id,
             is_manual: true,
@@ -1458,7 +1461,7 @@ export class FolderService {
           // const folderPath = parent_id ? path.join(this.basePath, `/${parentFolder?.folder_path}/${date}-${obj.originalname}`) : path.join(this.basePath,`${date}-${obj.originalname}`)
           // await fs.writeFileSync(folderPath, Buffer.from(obj.buffer));
           // await this.sambaService.writeFile(folderPath,Buffer.from(obj?.buffer)) 
-          const folderPath = parent_id ? `/${parentFolder?.folder_path}/${date}-${obj.originalname}` : `${date}-${obj.originalname}`;
+          const folderPath = parent_id ? `/${parentFolder?.folder_path}/${date}-${newUUID}${ext1}` : `${date}-${newUUID}${ext1}`;
 
           const { dir, name, ext } = path.parse(folderPath);
           await this.sambaService.writeFile(`${dir}`,`${name}${ext}`,Buffer.from(obj?.buffer))
