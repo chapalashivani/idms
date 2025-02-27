@@ -327,9 +327,8 @@ export class FolderService {
         // console.log(findEntity)
         if (findEntity) {
           const existingClaimFolder = await this.folderDbService.findOne({
-            where: { folder_name: root_path },
+            where: { claim_number: body?.claim_number, is_root:true },
           });
-          
           if (!existingClaimFolder) {
             throw new CustomError({ code: 11002, source: "Root folder" });
           }
