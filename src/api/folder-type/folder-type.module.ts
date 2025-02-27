@@ -6,9 +6,10 @@ import { JwtService } from "@nestjs/jwt";
 import { DbServicesModule } from "src/common/db-services/db-service.module";
 import { FolderTypeController } from "./folder-type.controller";
 import { FolderTypeService } from "./folder-type.service";
+import { SocketModule } from "src/api/socket/socket.module";
 
 @Module({
-  imports: [DbServicesModule, I18nIdmsModule],
+  imports: [DbServicesModule, I18nIdmsModule,SocketModule],
   controllers: [FolderTypeController],
   providers: [FolderTypeService, AuthService, MailService, JwtService],
 })
