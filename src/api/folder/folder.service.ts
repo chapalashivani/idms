@@ -1183,7 +1183,7 @@ export class FolderService {
       
       const existingFolder = await this.folderDbService.findOne({
         where: {
-            folder_name: body.folder_name,
+            folder_name: body.folder_name +'.pdf',
             parent: folderRecord?.parent ? { id: folderRecord?.parent?.id } : null,
             is_active: true,
             is_deleted: false,
