@@ -415,7 +415,7 @@ export class FolderService {
                     folder_description: entity?.description
                   },
                   claim_number: body?.claim_number,
-                  temp_id: body?.temp_id,
+                  // temp_id: body?.temp_id,
                   sub_claim_number: findParentFolder?.sub_claim_number,
                   parent: new Folder().bind({ id: findParentFolder?.id }),
                   created_by: created_by,
