@@ -16,18 +16,12 @@ export class SambaService {
     private readonly configService: ConfigService,
     private readonly folderDbService: FolderDbService,
   ) {
-    this.basePath = "IDMS_Folders/IDMS_File_Storage"
-    // this.configService.get<string>("FOLDERS_BASE_PATH");
-    // this.smbClient = new SMB({
-    //   address: '\\\\172.20.1.21\\secure-share', // SMB server share path
-    //   username: 'idms_nfs_user',
-    //   password: 'AUrxRlJzLF',
-    //   // domain: 'your-domain', // If applicable
-    // });
+    this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");
   }
 
   async execute(command: string, args: string[], workingDir?: string): Promise<string> {
-    const cmd = `smbclient //172.20.1.21/secure-share -U idms_nfs_user%AUrxRlJzLF -c '${command} ${args.join(" ")}'`
+    const samba = await this.configService.get("samba");
+    const cmd = `smbclient //${samba?.host}/secure-share -U ${samba?.username}%${samba?.password} -c '${command} ${args.join(" ")}'`
   
     // if (workingDir) {
     //   cmd.push(`-D "${workingDir}"`);
@@ -139,24 +133,23 @@ export class SambaService {
     }
   }
 
-  async isDirectory(path: string): Promise<boolean> {
+  async downloadFile(remoteFilePath: string, localFilePath: string): Promise<void> {
     try {
-      const output = await this.execute("dir", [`"${this.basePath}/${path}"`]);
-      return !output.includes("NT_STATUS_OBJECT_NAME_NOT_FOUND");
+      let safePath = remoteFilePath.replace(/\\/g, '/');
+      const { dir, name, ext } = path.parse(safePath);
+      let localPath = path.join(localFilePath, `${name}${ext}`)
+      safePath = safePath.split('/').map(segment => {
+        if (segment.includes(' ')) {
+            return `"${segment}"`;
+        }
+        return segment;
+      }).join('/');
+      const data = await this.execute("get", [`"${this.basePath}/${remoteFilePath}"`,`"${localPath}"`]);
     } catch (error) {
-      return false;
+      console.log(error)
+      throw new Error(`Failed to download file: ${error.message}`);
     }
   }
-
-  async listFiles(directoryPath: string): Promise<string[]> {
-    try {
-      const output = await this.execute("ls", [`"${this.basePath}/${directoryPath}"`]);
-      return output.split("\n").map(line => line.trim()).filter(line => line.length > 0);
-    } catch (error) {
-      return [];
-    }
-  }
-
 
   //   async readFile(filePath) {
 //     return new Promise((resolve, reject) => {
