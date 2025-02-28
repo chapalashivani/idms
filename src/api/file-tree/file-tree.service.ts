@@ -107,24 +107,53 @@ export class FileTreeService {
   async updateFileTreeSettings(
     req,
     res,
+    updateFileTreeSettingsDtos: UpdateFileTreeSettingsDto[]
   ): Promise<any> {
-    let user = req?.user;
     try {
-      
-      let body = req?.body;
-      //To remove selected items
-      await this.fileTreeOptionsTableDbService.unSelectAll()
-      let bindedData = await body?.option_ids.map(option=>{
-        return new FileTreeOptions().bind({
-          id:option,
-          is_selected:true,
-          updated_by:user?.id
-        })
-      })
+      const updatePromises = updateFileTreeSettingsDtos.map(
+        async (updateFileTreeSettingsDto) => {
+          const { id, name, option_ids, ...updateData } =
+            updateFileTreeSettingsDto;
 
-      const updatedFileTreeSettings = await Promise.all(bindedData);
+          const existingSettings =
+            await this.fileTreeSettingsTableDbService.findOne({
+              where: { id },
+            });
 
-      const savedSettings = await this.fileTreeOptionsTableDbService.saveMultiple(updatedFileTreeSettings);
+          if (!existingSettings) {
+            throw new CustomError({ code: 11002, source: "File tree setting" });
+          }
+
+          if (name && name !== existingSettings.name) {
+            const duplicateNameSetting =
+              await this.fileTreeSettingsTableDbService.findOne({
+                where: { name },
+              });
+
+            if (duplicateNameSetting) {
+              throw new CustomError({ code: 11015, source: "File tree setting" });
+            }
+          }
+
+          const options = option_ids
+            ? await this.fileTreeOptionsTableDbService.findByIds(option_ids)
+            : existingSettings.file_tree_options;
+
+          existingSettings.bind({
+            ...updateData,
+            name,
+            file_tree_options: options,
+          });
+
+          return existingSettings;
+        }
+      );
+
+      const updatedFileTreeSettings = await Promise.all(updatePromises);
+
+      const savedSettings = await this.fileTreeSettingsTableDbService.save(
+        updatedFileTreeSettings
+      );
 
       return res
         .status(200)
@@ -143,11 +172,6 @@ export class FileTreeService {
     try {
       const result = await this.fileTreeSettingsTableDbService.find({
         relations: ["created_by", "file_tree_options"],
-        order:{
-          "file_tree_options":{
-            name:'ASC'
-          }
-        }
       });
       return res.status(200).send(
         this.i18n.handleSuccess(

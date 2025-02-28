@@ -50,7 +50,8 @@ export class FileTreeController {
   ): Promise<any> {
     return await this.fileTreeService.updateFileTreeSettings(
       req,
-      res
+      res,
+      updateFileTreeSettingsDto
     );
   }
 
