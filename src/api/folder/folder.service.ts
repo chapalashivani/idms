@@ -1193,7 +1193,7 @@ export class FolderService {
       if (existingFolder && existingFolder.folder_name) {
         throw new CustomError({
             code: 110031,
-            source: "A document with this name already exists."
+            source: "Document"
         });
       }
 
@@ -1399,7 +1399,7 @@ export class FolderService {
       if (existingFolder && existingFolder.folder_name && existingFolder.entity_type !== EntityType.DOCUMENT) {
         throw new CustomError({
             code: 110031,
-            source: "A folder with this name already exists."
+            source: "Folder"
         });
       }
 
@@ -1673,7 +1673,7 @@ export class FolderService {
           if (!isPathValid) {
             throw new CustomError({ code: 110033, source: folder?.structure?.folder_name })
           }
-        } else if (folder.entity_type === EntityType.DOCUMENT) {
+        } else if (folder.entity_type === EntityType.DOCUMENT && folder.is_manual === false) {
           if (folder.entity_setting.structure.folder_name !== folderStructure.folder_name) {
             throw new CustomError({ code: 110034, source: folder.entity_setting?.name })
           }
