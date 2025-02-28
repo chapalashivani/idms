@@ -135,7 +135,8 @@ import { FileOptionsTableDbService } from "./file-options.db-service";
         SocketDbService,
         DrawerOptionsTableDbService,
         DrawerSettingsTableDbService,
-        FileOptionsTableDbService
+        FileOptionsTableDbService,
+        FileTreeSettingsTableDbService
     ],
 })
 export class DbServicesModule { }

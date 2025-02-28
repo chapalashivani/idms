@@ -12,8 +12,16 @@ export class CreateFileTreeSettingsDto {
 }
 
 export class UpdateFileTreeSettingsDto {
+  @IsNotEmpty()
+  @IsString()
+  id: string;
+
+  @IsString()
+  @IsOptional()
+  name?: string;
+
   @IsArray()
   @IsString({ each: true })
-  @IsNotEmpty()
-  option_ids: string[];
+  @IsOptional()
+  option_ids?: string[];
 }
