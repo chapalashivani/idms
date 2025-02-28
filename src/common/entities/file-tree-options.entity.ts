@@ -11,7 +11,6 @@ export class FileTreeOptions {
   name: string;
 
   @ManyToOne(() => FileTreeSettings, (fileTreeSetting) => fileTreeSetting.file_tree_options)
-  @JoinColumn()
   file_tree_setting: FileTreeSettings;
 
   @ManyToOne(() => Account, { onDelete: 'SET NULL' })
@@ -38,6 +37,9 @@ export class FileTreeOptions {
 
   @Column({ type: 'boolean', default: false  })
   is_deleted: boolean;
+
+  @Column({ type: 'boolean',nullable:true})
+  is_selected: boolean;
   
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
@@ -49,6 +51,7 @@ export class FileTreeOptions {
     if (obj.is_active !== undefined) this.is_active = obj.is_active;
     if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
     if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
+    if (obj.is_selected !== undefined) this.is_selected = obj.is_selected;
     return this;
   }
 }
