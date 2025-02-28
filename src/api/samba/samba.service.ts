@@ -103,7 +103,16 @@ export class SambaService {
       // path.join(__dirname,`./uploads/${filename}`)
       await fs.writeFileSync(localPath,buffer);
       remotePath = `${remotePath}/${filename}`;
-      await this.execute("put", [localPath,`"${this.basePath}/${remotePath}"`])
+      // remotePath = remotePath.split('/').map(segment => {
+      //   if (segment.includes(' ')) {
+      //       return `"${segment}"`;
+      //   }
+      //   return segment;
+      // }).join('/');
+
+      // \"${this.basePath}/${sourcePath}\"
+      await this.execute("put", [`"${localPath}"`,`"${this.basePath}/${remotePath}"`])
+      // await this.execute("put", [localPath,`"${this.basePath}/${remotePath}"`])
       // console.log(data,"data")
       await fs.unlinkSync(localPath);
     } catch (error) {
@@ -119,6 +128,13 @@ export class SambaService {
       const { dir, name, ext } = path.parse(safePath);
       // let localPath = path.join(__dirname,`../../../uploads/${name}${ext}`)
       let localPath = path.join(__dirname, '../../../', `uploads/${name}${ext}`)
+      // safePath = safePath.split('/').map(segment => {
+      //   if (segment.includes(' ')) {
+      //       return `"${segment}"`;
+      //   }
+      //   return segment;
+      // }).join('/');
+      // let data = await this.execute("get", [`"${this.basePath}/${filePath}"`,`"${localPath}"`]);
       safePath = safePath.split('/').map(segment => {
         if (segment.includes(' ')) {
             return `"${segment}"`;

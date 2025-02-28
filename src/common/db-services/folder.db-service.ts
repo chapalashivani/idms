@@ -35,7 +35,8 @@ export class FolderDbService {
         try {
             let folder = await this.FolderRepository.findOne(query);
             if(folder) {
-                return await this.FolderRepository.findDescendantsTree(folder,{relations:query?.relations,depth:query?.depth});
+                let treeData = await this.FolderRepository.findDescendantsTree(folder,{relations:query?.relations,depth:query?.depth});
+                return await this.sortTree(treeData)
             } else{
                 return;
             }
@@ -50,6 +51,19 @@ export class FolderDbService {
         } catch (err) {
             throw new CustomError({code:11004,error:err?.message})
         } 
+    }
+    
+    private sortTree(treeData: any): any {
+        if (treeData.sub_folder) {
+          // Sorting children by created_at in ascending order (oldest first)
+          treeData.sub_folder.sort((a, b) => 
+            new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+          );
+          
+          // Recursively apply sorting to all children
+          treeData.sub_folder.forEach(child => this.sortTree(child.sub_folder));
+        }
+        return treeData;
     }
 
     async find(query: FindManyOptions<Folder>): Promise<any> {
