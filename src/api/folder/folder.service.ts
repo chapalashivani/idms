@@ -1751,6 +1751,7 @@ export class FolderService {
           folder: folder.id,
         });
       }
+      const updatedFolders = await this.folderDbService.find({ where: { id: In(folders) }, relations: ["structure","entity_setting", "entity_setting.structure", "entity_setting.structure.sub_folder"] })
 
       return res
         .status(200)
@@ -1758,7 +1759,7 @@ export class FolderService {
           this.i18n.handleSuccess(
             { actions: "paste", source: "Folder" },
             'en',
-            folderMoved
+            updatedFolders
           )
         );
     } catch (error) {
