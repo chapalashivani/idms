@@ -18,7 +18,7 @@ export class FileOptions {
   @Column()
   name: string;
 
-  @Column()
+  @Column({nullable:true})
   key:string;
 
   @ManyToOne(() => FileSettings, (FileSettings) => FileSettings.file_options)
