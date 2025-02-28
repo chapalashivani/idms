@@ -8,7 +8,7 @@ import {
   UpdateDateColumn,
 } from "typeorm";
 import { Account } from "./account.entity";
-
+import { FileSettings } from "./file-settings.entity";
 
 @Entity("tbl_file_options")
 export class FileOptions {
@@ -18,6 +18,9 @@ export class FileOptions {
   @Column()
   name: string;
 
+  @ManyToOne(() => FileSettings, (FileSettings) => FileSettings.file_options)
+  @JoinColumn()
+  file_setting: FileSettings;
 
   @ManyToOne(() => Account, { onDelete: "SET NULL" })
   created_by: Account;

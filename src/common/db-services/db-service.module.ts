@@ -48,9 +48,11 @@ import { SocketDbService } from "./socket.db-service";
 import { DrawerOptions } from "../entities/drawer-option.entity";
 import { DrawerSettings } from "../entities/drawer-settings.entity";
 import { FileOptions } from "../entities/file-options.entity";
+import { FileSettings } from "../entities/file-settings.entity";
 import { DrawerOptionsTableDbService } from "./drawer-options.db-service";
 import { DrawerSettingsTableDbService } from "./drawer-settings.db-service";
 import { FileOptionsTableDbService } from "./file-options.db-service";
+import { FileSettingsTableDbService } from "./file-settings.db-service";
 
 @Module({
     imports: [
@@ -80,6 +82,7 @@ import { FileOptionsTableDbService } from "./file-options.db-service";
           DrawerOptions,
           DrawerSettings,
           FileOptions,
+          FileSettings
         ])],
     providers: [
         I18nIdmsService,
@@ -107,7 +110,8 @@ import { FileOptionsTableDbService } from "./file-options.db-service";
         SocketDbService,
         DrawerOptionsTableDbService,
         DrawerSettingsTableDbService,
-        FileOptionsTableDbService
+        FileOptionsTableDbService,
+        FileSettingsTableDbService
     ],
     exports: [
         I18nIdmsService,
