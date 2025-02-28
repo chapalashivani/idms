@@ -1399,7 +1399,7 @@ export class FolderService {
       if (existingFolder && existingFolder.folder_name && existingFolder.entity_type !== EntityType.DOCUMENT) {
         throw new CustomError({
             code: 110031,
-            source: "A folder with this name already exists."
+            source: "Folder"
         });
       }
 
