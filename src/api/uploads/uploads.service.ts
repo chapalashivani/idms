@@ -28,7 +28,7 @@ export class UploadsService {
         try {
 
             const { body } = req
-            let findFolder = await this.folderDbService.findOne({ where: { folder_path: body?.folder_path } })
+            let findFolder = await this.folderDbService.findOne({ where: { folder_path: body?.folder_path }, relations: ["parent"] })
             if (!findFolder) {
                 throw new CustomError({ code: 11002, source: "Folder" })
             }
