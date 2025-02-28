@@ -1193,7 +1193,7 @@ export class FolderService {
       if (existingFolder && existingFolder.folder_name) {
         throw new CustomError({
             code: 110031,
-            source: "A document with this name already exists."
+            source: "Document"
         });
       }
 
