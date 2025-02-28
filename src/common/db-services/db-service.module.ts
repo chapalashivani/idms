@@ -79,7 +79,7 @@ import { FileOptionsTableDbService } from "./file-options.db-service";
           SocketSession,
           DrawerOptions,
           DrawerSettings,
-          FileOptions,
+          FileOptions
         ])],
     providers: [
         I18nIdmsService,

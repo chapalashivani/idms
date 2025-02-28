@@ -9,7 +9,6 @@ import {
 } from "typeorm";
 import { Account } from "./account.entity";
 
-
 @Entity("tbl_file_options")
 export class FileOptions {
   @PrimaryGeneratedColumn("uuid")

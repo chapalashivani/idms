@@ -5,6 +5,7 @@ import { CustomError, I18nIdmsService } from "src/api/i18n/i18nIdms.service";
 import { Folder } from "../entities/folder.entity";
 import { TreeRepository } from 'typeorm';
 import { EntityType } from "../entities/entity-settings.entity";
+import { error } from "console";
 @Injectable()
 export class FolderDbService {
     constructor(
@@ -44,6 +45,14 @@ export class FolderDbService {
         }
     }
 
+    async findDescendantsTree(folder: any): Promise<Folder> {
+        try {
+            return await this.FolderRepository.findDescendantsTree(folder)
+        } catch (err) {
+            throw new CustomError({code:11004,error:err?.message})
+        } 
+    }
+    
     private sortTree(treeData: any): any {
         if (treeData.sub_folder) {
           // Sorting children by created_at in ascending order (oldest first)
