@@ -62,6 +62,10 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsOptional()
     temp_id: string;
 
+    @IsArray()
+    @IsOptional()
+    dup_files: string[];
+
   }
 
   export class DupFileUploadDTO {
@@ -114,7 +118,7 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @ArrayNotEmpty({ message: 'No Folder have added' })
     folders: string[];
 
-    @IsOptional()
+    @IsNotEmpty()
     @IsString()
     parent_id: string;
 

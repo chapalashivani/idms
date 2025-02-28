@@ -132,8 +132,12 @@ export class Folder {
   @Column({ type: 'boolean', default: false })
   is_duplicate: boolean;
 
-  @Column({ nullable: true,type: 'text' })
-  duplicate_description: string;
+
+  @ManyToMany(() => Folder)
+  @JoinTable({ 
+    name: 'tbl_duplicate_files',
+  })
+  duplicate_files: Folder[];
 
   @Column({ nullable: true })
   temp_id: string;
@@ -189,7 +193,7 @@ export class Folder {
     if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
     if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
     if (obj.is_duplicate !== undefined) this.is_duplicate = obj.is_duplicate;
-    if (obj.duplicate_description !== undefined) this.duplicate_description = obj.duplicate_description;
+    if (obj.duplicate_files !== undefined) this.duplicate_files = obj.duplicate_files;
     if (obj.linked_files !== undefined) this.linked_files = obj.linked_files;
     if (obj.folder_type !== undefined) this.folder_type = obj.folder_type;
     if (obj.marked_page !== undefined) this.marked_page = obj.marked_page;

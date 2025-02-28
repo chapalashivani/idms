@@ -52,7 +52,7 @@ import { DrawerSettingsModule } from "./drawer-settings/drawer-settings.module";
     GroupsModule,
     FolderTypeModule,
     UploadsModule,
-    MongodbDataModule,
+    // MongodbDataModule,
     UploadsModule,
     AuditModule,
     FileMarksModule,
