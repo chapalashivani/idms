@@ -437,7 +437,7 @@ export class FolderService {
               }
               if (obj?.folder_name == findEntity?.structure?.folder_name) {
                 let date = getFormattedDate();
-                // await fs.writeFileSync(`${addBasePath}/${date}-${req?.file?.originalname}`, Buffer.from(req?.file?.buffer));
+                // await fs.writeFileSync(`${addBasePath}/${date}-${file?.originalname}`, Buffer.from(file?.buffer));
                 await this.sambaService.writeFile(`${addBasePath}`,`${date}-${file?.originalname}`,Buffer.from(file?.buffer))
                 let date1 = getFormattedDate();
                 if(redact) {
@@ -1193,7 +1193,7 @@ export class FolderService {
       if (existingFolder && existingFolder.folder_name) {
         throw new CustomError({
             code: 110031,
-            source: "A document with this name already exists."
+            source: "Document"
         });
       }
 
@@ -1399,7 +1399,7 @@ export class FolderService {
       if (existingFolder && existingFolder.folder_name && existingFolder.entity_type !== EntityType.DOCUMENT) {
         throw new CustomError({
             code: 110031,
-            source: "A folder with this name already exists."
+            source: "Folder"
         });
       }
 
@@ -1945,25 +1945,16 @@ export class FolderService {
     try {
       const { folderIds,isAnnotations } = req?.body;
       if (!folderIds || !Array.isArray(folderIds) || folderIds.length === 0) {
-        throw new CustomError({ code: 11002, source: "Folder", message: "No folder IDs provided." });
+        throw new CustomError({ code: 11002, source: "Folder" });
       }
 
       const folders = await this.folderDbService.find({
         where: { id: In(folderIds), entity_type: entity_type, is_active: true, is_deleted: false },
+        relations: ["sub_folder", "sub_folder.sub_folder"]
       });
 
       const validFolderPaths = [];
 
-      if (isAnnotations) {
-        // Only include annotation document paths
-        folders
-          .filter((folder) => folder.annotations_document_path) // Exclude null annotation paths
-          .forEach((folder) => validFolderPaths.push(path.join(this.basePath, folder.annotations_document_path)));
-      } else {
-        // Include normal folder paths
-        folders.forEach((folder) => validFolderPaths.push(path.join(this.basePath, folder.folder_path)));
-      }
-  
       const validFolderIds = folders.map((folder) => folder.id);
         // Identify invalid folder IDs
       const invalidFolderIds = folderIds.filter((id) => !validFolderIds.includes(id));
@@ -1972,36 +1963,79 @@ export class FolderService {
         throw new Error(`Invalid Documents: ${invalidFolderIds.join(", ")}`);
       }
 
+      let dirPath = path.join(__dirname, '../../../', `uploads/temp`);
 
-      const archive = archiver("zip", { zlib: { level: 9 } });
-      const zipName = `downloaded-folders-${Date.now()}`;
-      res.setHeader("Content-Type", "application/zip");
-      res.setHeader(
-        "Content-Disposition",
-        `attachment; filename=${zipName}.zip`
-      );
+      const createFolderStructure = async (parentPath: string, folder: any) => {
 
-      archive.pipe(res);
+        let folderPath = path.join(parentPath, folder.folder_name);
 
-      // Add folders and files to the archive
-      for (const folderPath of validFolderPaths) {
-        const folderName = path.basename(folderPath);
-        if (fs.existsSync(folderPath)) {
-          const stats = fs.statSync(folderPath);
-          if (stats.isDirectory()) {
-            archive.directory(folderPath, folderName);
-            if (fs.readdirSync(folderPath).length === 0) {
-              archive.append(null, { name: `${folderName}/` });
+        if (!fs.existsSync(folderPath)) {
+          await fs.mkdirSync(folderPath, { recursive: true });
+        }
+
+        if (folder.sub_folder && folder.sub_folder.length > 0) {
+          for (const sub of folder.sub_folder) {
+            if (sub.entity_type === EntityType.FOLDER) {
+
+              await createFolderStructure(folderPath, sub);
+            } else if (sub.entity_type === EntityType.DOCUMENT) {
+              if (isAnnotations) {
+                if (sub.redact_document_path) {
+                  await this.sambaService.downloadFile(sub.redact_with_annotations, folderPath)
+                } else if (sub.annotations_document_path) {
+                  await this.sambaService.downloadFile(sub.annotations_document_path, folderPath)
+                }
+              } else {
+                if (sub.redact_document_path) {
+                  await this.sambaService.downloadFile(sub.redact_document_path, folderPath)
+                } else {
+                  await this.sambaService.downloadFile(sub.folder_path, folderPath)
+                }
+              }
             }
-          } else if (stats.isFile()) {
-            archive.file(folderPath, { name: folderName });
           }
-        } else {
-          console.error(`Path does not exist: ${folderPath}`);
-          throw new CustomError({ code: 110014, source: "Folder" });
+        }
+      };
 
+      for (const fol of folders) {
+        if (fol.entity_type === EntityType.FOLDER) {
+          const folder = await this.folderDbService.findDescendantsTree(fol)
+          await createFolderStructure(dirPath, folder);
+        } else if (fol.entity_type === EntityType.DOCUMENT) {
+          if (isAnnotations) {
+            if (fol.redact_document_path) {
+              await this.sambaService.downloadFile(fol.redact_with_annotations, dirPath)
+            } else if (fol.annotations_document_path) {
+              await this.sambaService.downloadFile(fol.annotations_document_path, dirPath)
+            }
+          } else {
+            if (fol.redact_document_path) {
+              await this.sambaService.downloadFile(fol.redact_document_path, dirPath)
+            } else {
+              await this.sambaService.downloadFile(fol.folder_path, dirPath)
+            }
+          }
         }
       }
+
+      const zipName = `downloaded-folders-${Date.now()}.zip`;
+      res.setHeader("Content-Type", "application/zip");
+      res.setHeader("Content-Disposition", `attachment; filename=${zipName}`);
+
+      const archive = archiver('zip', {
+        zlib: { level: 9 },
+      });
+
+
+      archive.on('error', (err) => {
+      });
+
+    archive.pipe(res);
+    archive.directory(dirPath, false);
+    await archive.finalize();
+
+    fs.rmSync(dirPath, { recursive: true, force: true });
+    fs.mkdirSync(dirPath, { recursive: true })
 
       for(const folder of folders) {
         const action = `${folder?.folder_name} ${folder.entity_type === 'document' ? 'file' : 'folder'} is downloaded`
@@ -2013,92 +2047,86 @@ export class FolderService {
         });
       }
 
-      archive.on("error", (e) => {
-        return res.status(400).send(this.i18n.handleError(e?.message, "en"));
-      });
-
-      await archive.finalize();
-
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, user?.language));
     }
   }
-
-
 
   async downloadFile(req, res) {
     const user = req?.user;
     try {
-      const { folderIds,isAnnotations } = req?.body;
-      // Case 1: Single File
-      if (!folderIds || folderIds.length === 0) {
-        throw new CustomError({ code: 11001, Source: "Folder", message: "No folder IDs provided." });
-      }
-      const allFolders = await this.folderDbService.find({
-        where: { id: In(folderIds), entity_type: EntityType?.DOCUMENT, is_active: true, is_deleted: false }, // Fetch all matching folder IDs from the database
-      });
+        const { folderIds, isAnnotations } = req?.body;
 
-      if (allFolders.length) {
+        // Validate folderIds
+        if (!folderIds || folderIds.length === 0) {
+            throw new CustomError({ code: 11001, Source: "Folder", message: "No folder IDs provided." });
+        }
+
+        // Fetch matching folders from the database
+        const allFolders = await this.folderDbService.find({
+            where: { id: In(folderIds), entity_type: EntityType.DOCUMENT, is_active: true, is_deleted: false },
+        });
+
+        if (!allFolders.length) {
+            throw new CustomError({ code: 11002, source: "File" });
+        }
+
+        // Identify invalid folder IDs
         const validFolderIds = allFolders.map((folder) => folder.id);
         const invalidFolderIds = folderIds.filter((id) => !validFolderIds.includes(id));
+
         if (invalidFolderIds.length > 0) {
-          throw new Error(`Invalid Document are ${invalidFolderIds}`)
+            throw new Error(`Invalid Documents: ${invalidFolderIds}`);
         }
-      } else {
-        throw new CustomError({ code: 11002, source: "File" })
-      }
 
-      // Case 1: Single File
-      if (folderIds.length === 1) {
+        // If multiple files, call downloadFolder
+        if (folderIds.length > 1) {
+            return await this.downloadFolder(req, res, EntityType.DOCUMENT);
+        }
+
+        // Single folder case
         const file = allFolders[0];
-          // Handle annotation download
-          if (isAnnotations) {
-            if (!file.annotations_document_path) {
-              throw new CustomError({ code: 110028, source: "Folder" });
-            }
 
-            const annotationFilePath = path.join(this.basePath, file.annotations_document_path);
-            const pdfBytes = fs.readFileSync(annotationFilePath);
+        let filePath = null;
+        let auditAction = `${file.folder_name} file downloaded`;
+        if (isAnnotations) {
+          if (file.redact_document_path) {
+              // If isAnnotations is true and redact_document_path exists, download redact_with_annotations
+              filePath = file.redact_with_annotations;
+          } else {
+              // If redact_document_path is null, download annotations_document_path
+              filePath = file.annotations_document_path;
+          }
+      } else {
+          if (file.redact_document_path) {
+              // If isAnnotations is false and redact_document_path exists, download redact_document_path
+              filePath = file.redact_document_path;
+          } else {
+              // If redact_document_path is null, download folder_path
+              filePath = file.folder_path;
+          }
+      }
+        // Read file and send response
+        const { buffer } = await this.sambaService.readFile(filePath)
 
-            this.eventEmitter.emit("event.data.audit", {
-              action: "Annotation File Downloaded",
-              created_by: user,
-              audit_type: file.entity_type,
-              folder: file.id,
-            });
-            res.setHeader("Content-Type", "application/pdf");
-            res.setHeader(
-              "Content-Disposition",
-              `attachment; filename="${file.folder_name || "downloaded-file"}.pdf"`
-            );
-            res.setHeader("X-Success-Message", "File downloaded successfully");
-            return res.send(pdfBytes);
-            }
-            // Handle normal file download
-          const filePath = path.join(this.basePath, file.folder_path);
-          const pdfBytes = fs.readFileSync(filePath);
-
-          const action = `${file.folder_name} ${file.entity_type === 'document' ? 'file' : 'folder'} is downloaded`
-          this.eventEmitter.emit("event.data.audit", {
-            action: action,
+        this.eventEmitter.emit("event.data.audit", {
+            action: auditAction,
             created_by: user,
             audit_type: file.entity_type,
             folder: file.id,
-          });
+        });
 
-          res.setHeader("Content-Type", "application/pdf");
-          res.setHeader("Content-Disposition", `attachment; filename="${file.folder_name || "downloaded-file"}.pdf"`);
-          res.setHeader("X-Success-Message", "File downloaded successfully");
-          return res.send(pdfBytes);
-      }
-       
-      else {
-        await this.downloadFolder(req, res, EntityType.DOCUMENT);
-      }
+        res.setHeader("Content-Type", "application/pdf");
+        res.setHeader("Content-Disposition", `attachment; filename="${file.folder_name || "downloaded-file"}.pdf"`);
+        res.setHeader("X-Success-Message", "File downloaded successfully");
+
+        return res.send(buffer);
+
     } catch (e) {
-      return res.status(400).send(this.i18n.handleError(e?.message, user?.language));
+        return res.status(400).send(this.i18n.handleError(e?.message, user?.language));
     }
-  }
+}
+
 
   async advanceSearch(req, res) {
     try {
