@@ -31,7 +31,7 @@
     "110028": "No Annotations found for the file",
     "110029":"Entity name must be unique,please give a different entity name",
     "110030":"File mark with same name already exists",
-    "110031":"A folder with this name already exists",
+    "110031":"{source} with this name already exists",
     "110032":"Entity type is not given",
     "110033":"{source} with name already exists",
     "110034":"{source} name is not available in sub folder of this folder",

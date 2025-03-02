@@ -11,7 +11,6 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
 import configServiceConfig from './config/configService.config';
 import { ElasticSearchModule } from './api/elastic-search/elasticsearch.module';
 import { MongodbDataModule } from './api/mongodb-data/mongodb-data.module';
-// import { MongodbDataModule } from './api/mongodb-data/mongodb-data.module';
 import { SocketModule } from './api/socket/socket.module';
 
 @Module({
