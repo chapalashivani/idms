@@ -29,6 +29,7 @@ export class FolderStructureDbService {
             let folder = await this.folderStructureRepository.findOne(query);
             if(folder) {
                 return await this.folderStructureRepository.findDescendantsTree(folder,{relations:query?.relations,depth:query?.depth});
+                
             } else{
                 return;
             }

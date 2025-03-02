@@ -45,11 +45,7 @@ import { AutomaskTable } from "../entities/automask.entity";
 import { AutomaskTableDbService } from "./automask.db-service";
 import { SocketSession } from "../entities/socket-session.entity";
 import { SocketDbService } from "./socket.db-service";
-import { DrawerOptions } from "../entities/drawer-option.entity";
-import { DrawerSettings } from "../entities/drawer-settings.entity";
 import { FileOptions } from "../entities/file-options.entity";
-import { DrawerOptionsTableDbService } from "./drawer-options.db-service";
-import { DrawerSettingsTableDbService } from "./drawer-settings.db-service";
 import { FileOptionsTableDbService } from "./file-options.db-service";
 
 @Module({
@@ -77,8 +73,6 @@ import { FileOptionsTableDbService } from "./file-options.db-service";
           DefaultEntitySettingsTable,
           AutomaskTable,
           SocketSession,
-          DrawerOptions,
-          DrawerSettings,
           FileOptions
         ])],
     providers: [
@@ -105,8 +99,6 @@ import { FileOptionsTableDbService } from "./file-options.db-service";
         DefaultEntitySettingsDbService,
         AutomaskTableDbService,
         SocketDbService,
-        DrawerOptionsTableDbService,
-        DrawerSettingsTableDbService,
         FileOptionsTableDbService
     ],
     exports: [
@@ -133,8 +125,6 @@ import { FileOptionsTableDbService } from "./file-options.db-service";
         DefaultEntitySettingsDbService,
         AutomaskTableDbService,
         SocketDbService,
-        DrawerOptionsTableDbService,
-        DrawerSettingsTableDbService,
         FileOptionsTableDbService
     ],
 })

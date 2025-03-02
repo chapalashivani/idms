@@ -1,0 +1,4 @@
+INSERT INTO idms_backend.tbl_role (id, role_name, created_at, updated_at, deleted_at, is_deleted, createdById, updatedById) VALUES('8c1797fe-f373-11ef-ad74-70cd0d7eaa27', 'Super Admin', '2025-02-25 17:55:33.368611', '2025-02-25 17:55:33.368611', NULL, 0, NULL, NULL);
+INSERT INTO idms_backend.tbl_group (id, group_name, created_at, updated_at, deleted_at, is_deleted, createdById, updatedById) VALUES('15d15e7a-f374-11ef-ad74-70cd0d7eaa27', 'Super Admin', '2025-02-25 17:59:08.336642', '2025-02-25 17:59:08.336642', NULL, 0, NULL, NULL);
+INSERT INTO idms_backend.tbl_group_roles (group_id, role_id) VALUES('15d15e7a-f374-11ef-ad74-70cd0d7eaa27', '8c1797fe-f373-11ef-ad74-70cd0d7eaa27');
+INSERT INTO idms_backend.tbl_group_users (group_id, user_id) VALUES('15d15e7a-f374-11ef-ad74-70cd0d7eaa27', 'd6c4f3a9-6bd5-442b-808c-cb559350b4fc');

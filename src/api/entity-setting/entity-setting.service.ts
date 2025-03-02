@@ -90,7 +90,8 @@ export class EntitySettingService {
 
       const dynamicPermissions = permissionList.map(action => {
         return new Permission().bind({
-          permission_name:`${body?.name}:${action}`,
+          permission_name:`${body?.name}:${action.toLowerCase()}`,
+          permission_description:`${action} ${body?.name}`,
           entity_setting: new EntitySettingsTable().bind({id:createEntitySetting?.id})
         })
       });

@@ -107,7 +107,7 @@
                             {
                                 "folder_name": "Representative",
                                 "Document":[
-                                    "Cliamant Attorney",
+                                    "Claimant Attorney",
                                     "Letter from Attorney Represent Insurance",
                                     "NF2",
                                     "Provider Attorney"
@@ -295,7 +295,7 @@
                                 "Document":[
                                     "Appearance Report",
                                     "Case Status Report",
-                                    "Cliamant Attorney",
+                                    "Claimant Attorney",
                                     "Consent to Charge Attorney",
                                     "Provider Attorney"
                                 ]
@@ -377,7 +377,7 @@
                             {
                                 "folder_name": "Representative",
                                 "Document":[
-                                    "Cliamant Attorney"
+                                    "Claimant Attorney"
                                 ]
                             },{
                                 "folder_name":"Verification",
@@ -473,7 +473,7 @@
                                 "Document":[
                                     "1st Party Carrier Notice",
                                     "3rd Party Rep",
-                                    "Cliamant Attorney",
+                                    "Claimant Attorney",
                                     "DOP - 3rd Party"
                                 ]
                             },
