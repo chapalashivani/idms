@@ -88,7 +88,7 @@ export class FileSettingsService {
             .status(200)
             .send(
               this.i18n.handleSuccess(
-                { actions: "update", source: "File tree settings" },
+                { actions: "update", source: "File Option settings" },
                 "en"
               )
             );
