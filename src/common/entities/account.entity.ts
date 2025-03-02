@@ -43,7 +43,7 @@ export class Account {
   @Column({ type: 'boolean', default: false  })
   is_deleted: boolean;
 
-  @Column({ type: 'varchar'  })
+  @Column({ type: 'varchar',nullable:true})
   time_zone: string;
 
   @Column({default:"en"})
