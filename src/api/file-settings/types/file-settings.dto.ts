@@ -11,6 +11,9 @@ export class FileOptionDto {
 
   @Expose()
   key: string;
+
+  @Expose()
+  is_selected:boolean;
 }
 
 @Exclude()

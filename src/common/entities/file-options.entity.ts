@@ -17,8 +17,11 @@ export class FileOptions {
   @Column()
   name: string;
 
-  @Column()
+  @Column({nullable:true})
   key:string;
+
+  @Column({type:"boolean", default: false })
+  is_selected:boolean;
 
   @ManyToOne(() => Account, { onDelete: "SET NULL" })
   created_by: Account;
@@ -55,6 +58,7 @@ export class FileOptions {
     if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
     if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
     if (obj.key !== undefined) this.key = obj.key;
+    if (obj.is_selected !== undefined) this.is_selected = obj.is_selected;
     return this;
   }
 }

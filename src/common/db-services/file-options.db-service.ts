@@ -21,6 +21,14 @@ export class FileOptionsTableDbService {
     }
   }
 
+  async saveMultiple(payload: FileOptions[]): Promise<FileOptions[]> {
+    try {
+      return await this.fileOptionsRepository.save(payload);
+    } catch (err) {
+      throw new CustomError({ code: 11004, error: err?.message });
+    }
+  }
+
   async findOne(query: FindOneOptions<FileOptions>): Promise<any> {
     try {
       return await this.fileOptionsRepository.findOne(query);
@@ -56,6 +64,15 @@ export class FileOptionsTableDbService {
   async findAll(): Promise<any> {
     try {
       return await this.fileOptionsRepository.find();
+    } catch (err) {
+      throw new CustomError({ code: 11004, error: err?.message });
+    }
+  }
+
+  async unSelectAll(): Promise<any> {
+    try {
+      return await this.fileOptionsRepository.query(`UPDATE tbl_file_options SET is_selected = false`);
+ 
     } catch (err) {
       throw new CustomError({ code: 11004, error: err?.message });
     }

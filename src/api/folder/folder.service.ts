@@ -35,7 +35,6 @@ import { DefaultEntitySettingsTable } from 'src/common/entities/default-entity-s
 import { getFormattedDate } from 'src/utility/constants.utils';
 import { FolderStructure } from 'src/common/entities/folder-structure.entity';
 import { SambaService } from '../samba/samba.service';
-import { FileSettingsTableDbService } from 'src/common/db-services/file-settings.db-service';
 import { FileOptionsTableDbService } from "src/common/db-services/file-options.db-service";
 const archiver = require('archiver');
 
@@ -58,7 +57,6 @@ export class FolderService {
     private readonly markedPageDbService:MarkedPageDbService,
     private readonly sambaService:SambaService,
     private readonly defaultEntitySettingsDbService:DefaultEntitySettingsDbService,
-    private fileSettingsTableDbService: FileSettingsTableDbService,
     private fileOptionsTableDbService: FileOptionsTableDbService,
   ) {
     this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");
@@ -2472,7 +2470,7 @@ export class FolderService {
      const folder=await this.folderDbService.findOne(
       { where: { id: req?.params.id, is_active: true, is_deleted: false}, relations: ["folder_type","department"]},
    )
-    const basicInfoDetails = await this.fileOptionsTableDbService.findAll();
+   const basicInfoDetails = await this.fileOptionsTableDbService.find({ where: {is_selected: true }});
 
     let fileOptions = {};
         basicInfoDetails.forEach(option => {

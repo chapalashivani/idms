@@ -51,7 +51,6 @@ import { FileOptions } from "../entities/file-options.entity";
 import { DrawerOptionsTableDbService } from "./drawer-options.db-service";
 import { DrawerSettingsTableDbService } from "./drawer-settings.db-service";
 import { FileOptionsTableDbService } from "./file-options.db-service";
-import { FileSettingsTableDbService } from "./file-settings.db-service";
 
 @Module({
     imports: [
@@ -108,8 +107,7 @@ import { FileSettingsTableDbService } from "./file-settings.db-service";
         SocketDbService,
         DrawerOptionsTableDbService,
         DrawerSettingsTableDbService,
-        FileOptionsTableDbService,
-        FileSettingsTableDbService
+        FileOptionsTableDbService
     ],
     exports: [
         I18nIdmsService,
@@ -137,8 +135,7 @@ import { FileSettingsTableDbService } from "./file-settings.db-service";
         SocketDbService,
         DrawerOptionsTableDbService,
         DrawerSettingsTableDbService,
-        FileOptionsTableDbService,
-        FileSettingsTableDbService
+        FileOptionsTableDbService
     ],
 })
 export class DbServicesModule { }

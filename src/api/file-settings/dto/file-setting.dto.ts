@@ -25,3 +25,13 @@ export class UpdateFileSettingsDto {
   @IsOptional()
   option_ids?: string[];
 }
+
+export class UpdateFileOptionsDto {
+  @IsArray()
+  @IsString({ each: true })
+  option_ids?: string[];
+}
+
+
+
+
