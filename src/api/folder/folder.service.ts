@@ -35,6 +35,7 @@ import { DefaultEntitySettingsTable } from 'src/common/entities/default-entity-s
 import { getFormattedDate } from 'src/utility/constants.utils';
 import { FolderStructure } from 'src/common/entities/folder-structure.entity';
 import { SambaService } from '../samba/samba.service';
+import { FileOptionsTableDbService } from "src/common/db-services/file-options.db-service";
 const archiver = require('archiver');
 
 
@@ -56,6 +57,7 @@ export class FolderService {
     private readonly markedPageDbService:MarkedPageDbService,
     private readonly sambaService:SambaService,
     private readonly defaultEntitySettingsDbService:DefaultEntitySettingsDbService,
+    private fileOptionsTableDbService: FileOptionsTableDbService,
   ) {
     this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");
   }
@@ -2156,6 +2158,7 @@ export class FolderService {
 
         //File Marks
         if (filter_input?.file.file_marks) {
+        console.log("file.file_marks",filter_input.file.file_marks)
         // const fileMarkIds = filter_input.file.file_marks.map(mark => mark.id);
 
         // Fetch folders that have any of the specified fileMarks
@@ -2460,6 +2463,45 @@ export class FolderService {
     catch(e){
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
+  }
+
+  async getBasicInfoDetails(req,res){
+    try{
+     const folder=await this.folderDbService.findOne(
+      { where: { id: req?.params.id, is_active: true, is_deleted: false}, relations: ["folder_type","department"]},
+   )
+   const basicInfoDetails = await this.fileOptionsTableDbService.find({ where: {is_selected: true }});
+
+    let fileOptions = {};
+        basicInfoDetails.forEach(option => {
+            let value = folder.hasOwnProperty(option.key) ? folder[option.key] : null;
+
+            // Extract 'name' only if key is 'folder_type' and the value is an object
+            if (option.key === "folder_type" && value && typeof value === "object" && value.hasOwnProperty("name")) {
+                value = value.name;
+            }
+            if (option.key === "department" && value && typeof value === "object" && value.hasOwnProperty("department_name")) {
+              value = value.department_name;
+            }
+
+            fileOptions[option.name] = value;
+        });
+        
+        return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Basic Info" },
+            "en",
+            fileOptions
+          )
+        );
+    
+    }
+    catch(e){
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+
   }
  
 }
