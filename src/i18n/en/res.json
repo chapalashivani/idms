@@ -35,7 +35,8 @@
     "110032":"Entity type is not given",
     "110033":"{source} with name already exists",
     "110034":"{source} name is not available in sub folder of this folder",
-    "110035":"{source} document is not available in entity setting of this folder"
+    "110035":"{source} document is not available in entity setting of this folder",
+    "110036":"{source} folder is not available in folder structure"
   },
   "success": {
     "create":"{source} created successfully",

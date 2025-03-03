@@ -1673,11 +1673,11 @@ export class FolderService {
           const structure = folder.structure
           const isPathValid = folderStructure?.sub_folder.some(sub => sub.id === structure.id);
           if (!isPathValid) {
-            throw new CustomError({ code: 110033, source: folder?.structure?.folder_name })
+            throw new CustomError({ code: 110036, source: folder?.structure?.folder_name })
           }
         } else if (folder.entity_type === EntityType.DOCUMENT && folder.is_manual === false) {
           if (folder.entity_setting.structure.folder_name !== folderStructure.folder_name) {
-            throw new CustomError({ code: 110034, source: folder.entity_setting?.name })
+            throw new CustomError({ code: 110035, source: folder.entity_setting?.name })
           }
         }
       }
