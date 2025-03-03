@@ -1449,7 +1449,14 @@ export class FolderService {
           let obj = req?.files[i];
           const newUUID = randomUUID();
           const { dir:dir1, name:name1, ext:ext1 } = path.parse(obj.originalname); 
-          const existingFile = await this.folderDbService.findOne({ where: { display_folder_name: obj.originalname } });
+          const existingFile = await this.folderDbService.findOne({
+            where: {
+              display_folder_name: obj.originalname,
+              parent: parent_id ? { id: parent_id } : null,
+              is_active: true,
+              is_deleted: false
+            }
+          });
           if (existingFile) {
             throw new CustomError({code: 110031,  source: "Document" });
           }
