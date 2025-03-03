@@ -1448,7 +1448,11 @@ export class FolderService {
         for (let i = 0; i < req?.files.length; i++) {
           let obj = req?.files[i];
           const newUUID = randomUUID();
-          const { dir:dir1, name:name1, ext:ext1 } = path.parse(obj.originalname);
+          const { dir:dir1, name:name1, ext:ext1 } = path.parse(obj.originalname); 
+          const existingFile = await this.folderDbService.findOne({ where: { display_folder_name: obj.originalname } });
+          if (existingFile) {
+            throw new CustomError({code: 110031,  source: "Document" });
+          }
           documentBind.push(new Folder().bind({
             display_folder_name:obj.originalname,
             folder_name: `${date}-${newUUID}${ext1}`,
