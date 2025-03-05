@@ -825,7 +825,19 @@ export class FolderService {
         skip,
         take,
         order,
-        relations: ["sub_folder.duplicate_files","sub_folder.sub_folder.duplicate_files","duplicate_files","linked_files","created_by", "sub_folder.sub_folder", "folder_type", "department",'file_marks',"entity_setting","structure","sub_folder.structure","sub_folder.sub_folder.structure"],
+        relations: [
+          "sub_folder.duplicate_files",
+          "sub_folder.sub_folder.duplicate_files",
+          "duplicate_files",
+          "linked_files",
+          "created_by", 
+          "sub_folder.sub_folder", 
+          "folder_type", 
+          "department",
+          'file_marks',
+          "sub_folder.entity_setting",
+          "sub_folder.sub_folder.entity_setting",
+          "structure","sub_folder.structure","sub_folder.sub_folder.structure"],
       };
       const [data, total] =await this.folderDbService.findAndCount(searchFilter);
         data.map(async element => {
