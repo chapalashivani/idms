@@ -92,7 +92,6 @@ export class AuthService {
             userDetails[doc?.type] = doc?.values?.[0];
           });
           const { sAMAccountName, mail } = userDetails;
-          console.log(sAMAccountName, mail)
 
           // get user details from DB. if userDetails not found in DB create user
           const userData: Account =

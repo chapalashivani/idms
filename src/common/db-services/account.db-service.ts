@@ -16,8 +16,6 @@ export class AccountDbService {
         try {
             return await this.accountRepository.save(payload);
         } catch (err) {
-            console.log(err)
-            console.log(err?.message)
             throw new CustomError({code:11004})
         }
     }
