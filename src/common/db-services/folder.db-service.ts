@@ -76,10 +76,26 @@ export class FolderDbService {
 
     async findAndCount(query: FindManyOptions<Folder>): Promise<any> {
         try {
-            return await this.FolderRepository.findAndCount(query);
+            let totalData = await this.FolderRepository.findAndCount(query);
+            let sortData = await this.sortTreeByCreatedAt(totalData[0]);
+            return [sortData,totalData[1]]
         } catch (err) {
             throw new CustomError({code:11004,error:err?.message})
         }
+    }
+
+    async sortTreeByCreatedAt(folder: any[]): Promise<any[]> {
+        if (!Array.isArray(folder)) return []; // Ensure folder is an array
+    
+        const sortedNodes = await Promise.all(
+            folder.map(async (node) => ({
+                ...node,
+                sub_folder: node.sub_folder?.length ? await this.sortTreeByCreatedAt(node.sub_folder) : [],
+            }))
+        );
+    
+        // Now that sub-folders are sorted, sort the main level
+        return sortedNodes.sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()); // Oldest first
     }
 
     async findAndCountTree(query: FindManyOptions<Folder>,filter?:boolean): Promise<any> {
