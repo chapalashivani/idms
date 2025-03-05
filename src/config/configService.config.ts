@@ -45,6 +45,7 @@ export default () => ({
   samba:{
     host:process.env.SAMBA_HOST,
     username:process.env.SAMBA_USER,
-    password:process.env.SAMBA_PASSWORD
+    password:process.env.SAMBA_PASSWORD,
+    secure:process.env.SAMBA_SECURE
   },
 });
