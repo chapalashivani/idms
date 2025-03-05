@@ -21,4 +21,4 @@ export function getFormattedDate() {
     return `${month}-${day}-${year}_${hours}-${minutes}-${seconds}-${milliseconds}`;
 }
 
-export const permissionList = ["Delete", "Download", "View", "Edit", "Share"];
+export const permissionList = ["Delete", "Download", "View", "Edit", "Share","Create"];
