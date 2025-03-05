@@ -76,9 +76,9 @@ export class FolderDbService {
 
     async findAndCount(query: FindManyOptions<Folder>): Promise<any> {
         try {
-            let totalData = await this.FolderRepository.findAndCount(query);
-            let sortData = await this.sortTreeByCreatedAt(totalData[0]);
-            return [sortData,totalData[1]]
+            return await this.FolderRepository.findAndCount(query);
+            // let sortData = await this.sortTreeByCreatedAt(totalData[0]);
+            // return [sortData,totalData[1]]
         } catch (err) {
             throw new CustomError({code:11004,error:err?.message})
         }
