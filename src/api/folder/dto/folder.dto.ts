@@ -68,6 +68,36 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
 
   }
 
+  export class MoveFileDTO {
+    @IsString()
+    @IsOptional()
+    claim_number: string;
+
+    @IsString()
+    @IsOptional()
+    claimant_name: string;
+
+    @IsString()
+    @IsOptional()
+    sub_claim_number: string;
+
+
+    @IsOptional()
+    value: object;
+
+    @IsString()
+    @IsNotEmpty()
+    name: string;
+
+    @IsString()
+    @IsNotEmpty()
+    file_type: string;
+
+    @IsString()
+    @IsNotEmpty()
+    id: string;
+  }
+
   export class DupFileUploadDTO {
 
     @IsString()
