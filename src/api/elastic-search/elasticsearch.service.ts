@@ -59,14 +59,28 @@ export class ElasticService {
         from: from,
         size: perPage,
         query: {
-          multi_match: {
-            query: param.search,
-            fields: [
-              "claim_no",
-              "doc_data",
-              "doc_type",
-              "temp_id",
-              "file_name",
+          bool: {
+            must: [
+              {
+                multi_match: {
+                  query: param.search,
+                  fields: ["claim_no", "doc_data", "doc_type", "temp_id", "file_name"],
+                },
+              },
+            ],
+            must_not: [
+              {
+                term: {
+                  claim_no: "",
+                },
+              },
+              {
+                bool: {
+                  must_not: {
+                    exists: { field: "claim_no" },
+                  },
+                },
+              },
             ],
           },
         },
@@ -79,7 +93,6 @@ export class ElasticService {
           },
         },
       };
-
       const esResponse: any = await this.elasticsearchService.search({
         index,
         body: searchQuery,
