@@ -9,9 +9,10 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import { StepsService } from "./steps.service";
-import { AuthGuard } from "@nestjs/passport";
+// import { AuthGuard } from "@nestjs/passport";
 import { CreateStepDto, DeleteStepDto } from "./dto/steps.dto";
 import { SearchInputDto } from "src/utility/search/search.input.dto";
+import { AuthGuard } from "src/guard/auth.guard";
 
 @Controller("steps")
 export class StepsController {
