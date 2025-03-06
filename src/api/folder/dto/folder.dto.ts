@@ -85,9 +85,6 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsOptional()
     value: object;
 
-    @IsString()
-    @IsNotEmpty()
-    name: string;
 
     @IsString()
     @IsNotEmpty()
