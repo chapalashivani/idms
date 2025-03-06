@@ -169,7 +169,7 @@ export class AutomaskService {
         .status(200)
         .send(
           this.i18n.handleSuccess(
-            { actions: "retrived", source: "Entity" },
+            { actions: "retrived", source: "Automask" },
             "en",
             send_data
           )
@@ -205,7 +205,7 @@ export class AutomaskService {
 
       await this.automaskTableDbService.save(updatedData);
       return res.status(200).send(
-        this.i18n.handleSuccess({ actions: "delete", source: "Entity" }, "en", {
+        this.i18n.handleSuccess({ actions: "delete", source: "Automask" }, "en", {
           message: "Data deleted successfully",
         })
       );
