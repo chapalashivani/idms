@@ -47,8 +47,6 @@ import { SocketSession } from "../entities/socket-session.entity";
 import { SocketDbService } from "./socket.db-service";
 import { FileOptions } from "../entities/file-options.entity";
 import { FileOptionsTableDbService } from "./file-options.db-service";
-import { StepsTableDbService } from "./steps.db-service";
-import { StepsTable } from "../entities/steps.entity";
 
 @Module({
     imports: [
@@ -75,8 +73,7 @@ import { StepsTable } from "../entities/steps.entity";
           DefaultEntitySettingsTable,
           AutomaskTable,
           SocketSession,
-          FileOptions,
-          StepsTable
+          FileOptions
         ])],
     providers: [
         I18nIdmsService,
@@ -102,8 +99,7 @@ import { StepsTable } from "../entities/steps.entity";
         DefaultEntitySettingsDbService,
         AutomaskTableDbService,
         SocketDbService,
-        FileOptionsTableDbService,
-        StepsTableDbService
+        FileOptionsTableDbService
     ],
     exports: [
         I18nIdmsService,
@@ -129,8 +125,7 @@ import { StepsTable } from "../entities/steps.entity";
         DefaultEntitySettingsDbService,
         AutomaskTableDbService,
         SocketDbService,
-        FileOptionsTableDbService,
-        StepsTableDbService
+        FileOptionsTableDbService
     ],
 })
 export class DbServicesModule { }
