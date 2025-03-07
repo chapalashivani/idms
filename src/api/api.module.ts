@@ -28,6 +28,7 @@ import { AutomaskModule } from './automask/automask.module';
 import { SocketModule } from "src/api/socket/socket.module";
 import { SambaModule } from "./samba/samba.modules";
 import { FileSettingsModule } from "./file-settings/file-settings.module";
+import { StepsModule } from "./steps/steps.module";
 
 
 @Module({
@@ -62,7 +63,8 @@ import { FileSettingsModule } from "./file-settings/file-settings.module";
     PageMarkerModule,
     AutomaskModule,
     SambaModule,
-    FileSettingsModule
+    FileSettingsModule,
+    StepsModule
   ],
 })
 export class ApiModule {}
