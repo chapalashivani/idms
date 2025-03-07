@@ -81,4 +81,13 @@ export class EntitySettingController {
     return this.entitySettingService.getAllEntityName(req,res, body)
   }
 
+  @Post('/list-by-department')
+  async getEntityNameByDrawer(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: any
+  ): Promise<any> {
+    return this.entitySettingService.getEntityNameByDrawer(req,res,body)
+  }
+
 }

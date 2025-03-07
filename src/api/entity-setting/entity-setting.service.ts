@@ -308,4 +308,20 @@ export class EntitySettingService {
     }
   }
 
+  async getEntityNameByDrawer(req, res, body): Promise<any> {
+    try {
+      if (!body.department_id) {
+        throw new CustomError({ code: 110032, source: "Department" })
+      }
+      const getAllEntityName = await this.entitySettingsTableDbService.find({where: {structure: { department : {id : body?.department_id }} , entity_type: EntityType.DOCUMENT }})
+      return res
+      .status(200)
+      .send(
+        this.i18n.handleSuccess({ actions: "retrived", source: 'Entity settings' },"en", getAllEntityName)
+      )
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"))
+    }
+  }
+
 }
