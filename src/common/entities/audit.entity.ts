@@ -71,6 +71,12 @@ export class Audit {
   @Column({ nullable: true })
   removed_data: string;
 
+  @Column({ nullable: true })
+  claim_number: string;
+
+  @Column({ nullable: true })
+  folder_name: string;
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.action !== undefined) this.action = obj.action;
@@ -85,6 +91,8 @@ export class Audit {
     if (obj.add_data !== undefined) this.add_data = obj.add_data;
     if (obj.removed_data !== undefined) this.removed_data = obj.removed_data;
     if(obj.temp_id !== undefined) this.temp_id = obj.temp_id;
+    if(obj.claim_number !== undefined) this.claim_number = obj.claim_number;
+    if(obj.folder_name !== undefined) this.folder_name = obj.folder_name;
     return this;
   }
 }
