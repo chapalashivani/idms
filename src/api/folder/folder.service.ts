@@ -1758,11 +1758,13 @@ export class FolderService {
           // }
           // fs.renameSync(sourcePath, destPath);
         }
-        const parentFolder = new Folder().bind({
-          id: folderData?.parent?.id,
-          sub_folder_count: folderData?.parent?.sub_folder_count - 1,
-        })
-        await this.folderDbService.save(parentFolder);
+        if (folderData.parent) {
+          const parentFolder = new Folder().bind({
+            id: folderData?.parent?.id,
+            sub_folder_count: folderData?.parent?.sub_folder_count - 1,
+          })
+          await this.folderDbService.save(parentFolder);
+        }
         // Create a Folder instance and bind data
         const folderBinded = new Folder().bind({
           id: folderData?.id,
