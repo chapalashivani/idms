@@ -29,13 +29,14 @@ export class TaskController {
     return this.taskService.createManualTask(req, res, body);
   }
 
-  @Get("list-all")
+  @Post("list-all")
   async getTaskList(
     @Req() req: Request,
     @Res() res: Response,
-    @Query() param: SearchInputDto
+    @Query() param: SearchInputDto,
+    @Body() body: any
   ) {
-    return this.taskService.getTaskList(req, res, param);
+    return this.taskService.getTaskList(req, res, param, body);
   }
 
   @Get("my-task")

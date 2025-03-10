@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Query, Req, Res, UseGuards } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, Res, UseGuards } from "@nestjs/common";
 import { TaskMasterService } from "./task-master.service";
 import {
   CreateTaskMasterDto,
@@ -20,22 +20,23 @@ export class TaskMasterController {
     return this.taskMasterService.createTaskMaster(req, res, body);
   }
 
-  @Get("list-all")
+  @Post("list-all")
   async getListAll(
     @Req() req: Request,
     @Res() res: Response,
-    @Query() param: SearchInputDto
+    @Query() param: SearchInputDto,
+    @Body() body: any
   ) {
-    return this.taskMasterService.getListAll(req, res, param);
+    return this.taskMasterService.getListAll(req, res, param, body);
   }
 
-  @Post("delete")
+  @Delete("/:id")
   async deleteTaskMaster(
     @Req() req: Request,
     @Res() res: Response,
-    @Body() body: DeleteTaskMasterDto
+    @Param("id") id: string
   ) {
-    return this.taskMasterService.deleteTaskMaster(req, res, body);
+    return this.taskMasterService.deleteTaskMaster(req, res, id);
   }
 
   @Patch("/:id")
@@ -45,7 +46,6 @@ export class TaskMasterController {
     @Body() body: CreateTaskMasterDto,
     @Param("id") id: string
   ): Promise<any> {
-    console.log("id", id)
-    return this.taskMasterService.updateTaskMaster(req, res, body);
+    return this.taskMasterService.updateTaskMaster(req, res, id, body);
   }
 }
