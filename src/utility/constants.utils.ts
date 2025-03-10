@@ -22,3 +22,8 @@ export function getFormattedDate() {
 }
 
 export const permissionList = ["Delete", "Download", "View", "Edit", "Share","Create"];
+
+export const ENTITY_FIELD_LIST = {
+    "CLAIMANT":"claimant",
+    "SERVICE_PROVIDER":"service_provider"
+}

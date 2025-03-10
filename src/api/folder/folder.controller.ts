@@ -28,7 +28,8 @@ import {
   AddFileMarkerDto,
   removeLinkedFolderDto,
   DupFileUploadDTO,
-  MoveFileDTO
+  MoveFileDTO,
+  SubClaimantListDto
 } from "./dto/folder.dto";
 import { UpdateFolderPropertiesDTO } from "./dto/folder.dto";
 import { ConfigService } from "@nestjs/config";
@@ -314,6 +315,41 @@ export class FolderController {
   ): Promise<any> {
     return this.folderService.getBasicInfoDetails(req, res)
   }
+
+
+  @Post("sub-claimant/list")
+  @UseGuards(AuthGuard)
+  async subClaimantList(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: SubClaimantListDto
+  ) {
+    return this.folderService.listSubClaimant(req, res);
+  }
+
+
+  @Post("service-provider/list")
+  @UseGuards(AuthGuard)
+  async serviceProviderList(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: SubClaimantListDto
+  ) {
+    return this.folderService.serviceProviderList(req, res);
+  }
+
+
+  // @Post("sub-claimant/list")
+  // @UseGuards(AuthGuard)
+  // async subClaimantList(
+  //   @Req() req: Request,
+  //   @Res() res: Response,
+  //   @Query() param: SearchInputDto,
+  //   @Body() body: any
+  // ) {
+  //   return this.folderService.listSubClaimant(req, res);
+  // }
+
 
 }
 
