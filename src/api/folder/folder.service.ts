@@ -1713,7 +1713,7 @@ export class FolderService {
           });
         }
       }
-      const findFolders = await this.folderDbService.find({ where: { id: In(folders) }, relations: ["structure","entity_setting", "entity_setting.structure", "entity_setting.structure.sub_folder"] })
+      const findFolders = await this.folderDbService.find({ where: { id: In(folders) }, relations: ["structure","entity_setting", "entity_setting.structure", "entity_setting.structure.sub_folder", "parent"] })
 
       const invalidFolderIds = folders.filter(id => !findFolders.map(i => i.id).includes(id));
       if (invalidFolderIds.length) {
@@ -1757,6 +1757,13 @@ export class FolderService {
           //   fs.rmSync(destPath, { recursive: true, force: true });
           // }
           // fs.renameSync(sourcePath, destPath);
+        }
+        if (folderData.parent) {
+          const parentFolder = new Folder().bind({
+            id: folderData?.parent?.id,
+            sub_folder_count: folderData?.parent?.sub_folder_count - 1,
+          })
+          await this.folderDbService.save(parentFolder);
         }
         // Create a Folder instance and bind data
         const folderBinded = new Folder().bind({
