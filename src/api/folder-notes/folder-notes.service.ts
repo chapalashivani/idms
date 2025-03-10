@@ -197,7 +197,7 @@ export class FolderNotesService {
         created_by: req?.user?.id,
         audit_type: AuditType.FOLDER,
         folder: req?.params.id,
-        claim_nme: findFolderNotes?.folder?.claim_number,
+        claim_name: findFolderNotes?.folder?.claim_number,
         folder_name: findFolderNotes?.folder?.folder_name,
       });
       return res.status(200).send(
