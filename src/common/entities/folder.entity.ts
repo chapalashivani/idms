@@ -163,7 +163,7 @@ export class Folder {
   redact_with_annotations: string;
 
   @Column({ type: 'boolean', default: false })
-  is_annotations: true;
+  is_annotations: boolean;
 
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
