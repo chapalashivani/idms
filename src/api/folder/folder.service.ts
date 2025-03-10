@@ -2776,7 +2776,7 @@ export class FolderService {
           this.i18n.handleSuccess(
             { actions: "imported", source: "Folder" },
             "en",
-            existingClaimFolder ? existingClaimFolder?.id : rootFolder?.id
+            existingClaimFolder ? existingClaimFolder : rootFolder
           )
         );
     } catch (error) {
