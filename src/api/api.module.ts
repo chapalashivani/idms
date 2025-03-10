@@ -28,6 +28,9 @@ import { AutomaskModule } from './automask/automask.module';
 import { SocketModule } from "src/api/socket/socket.module";
 import { SambaModule } from "./samba/samba.modules";
 import { FileSettingsModule } from "./file-settings/file-settings.module";
+import { TaskModule } from "./task/task.module";
+import { StepsModule } from "./steps/steps.module";
+import { TaskMasterModule } from './task-master/task-master.module';
 
 
 @Module({
@@ -62,7 +65,10 @@ import { FileSettingsModule } from "./file-settings/file-settings.module";
     PageMarkerModule,
     AutomaskModule,
     SambaModule,
-    FileSettingsModule
+    FileSettingsModule,
+    TaskModule,
+    StepsModule,
+    TaskMasterModule
   ],
 })
 export class ApiModule {}

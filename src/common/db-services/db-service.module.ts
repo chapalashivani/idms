@@ -47,6 +47,12 @@ import { SocketSession } from "../entities/socket-session.entity";
 import { SocketDbService } from "./socket.db-service";
 import { FileOptions } from "../entities/file-options.entity";
 import { FileOptionsTableDbService } from "./file-options.db-service";
+import { StepsTableDbService } from "./steps.db-service";
+import { StepsTable } from "../entities/steps.entity";
+import { TaskTable } from "../entities/task.entity";
+import { TaskTableDbService } from "./task.db-service";
+import { TaskMasterTable } from "../entities/task-master.entity";
+import { TaskMasterTableDbService } from "./task-master.db-service";
 
 @Module({
     imports: [
@@ -73,7 +79,10 @@ import { FileOptionsTableDbService } from "./file-options.db-service";
           DefaultEntitySettingsTable,
           AutomaskTable,
           SocketSession,
-          FileOptions
+          FileOptions,
+          StepsTable,
+          TaskTable,
+          TaskMasterTable
         ])],
     providers: [
         I18nIdmsService,
@@ -99,7 +108,10 @@ import { FileOptionsTableDbService } from "./file-options.db-service";
         DefaultEntitySettingsDbService,
         AutomaskTableDbService,
         SocketDbService,
-        FileOptionsTableDbService
+        FileOptionsTableDbService,
+        StepsTableDbService,
+        TaskTableDbService,
+        TaskMasterTableDbService
     ],
     exports: [
         I18nIdmsService,
@@ -125,7 +137,10 @@ import { FileOptionsTableDbService } from "./file-options.db-service";
         DefaultEntitySettingsDbService,
         AutomaskTableDbService,
         SocketDbService,
-        FileOptionsTableDbService
+        FileOptionsTableDbService,
+        StepsTableDbService,
+        TaskTableDbService,
+        TaskMasterTableDbService
     ],
 })
 export class DbServicesModule { }
