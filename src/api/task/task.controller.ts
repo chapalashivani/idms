@@ -55,7 +55,6 @@ export class TaskController {
       @Body() body: UpdateTaskDto,
       @Param("id") id: string
     ): Promise<any> {
-      console.log("id", id)
-      return this.taskService.updateTaskDetails(req, res, body);
+      return this.taskService.updateTaskDetails(req, res, id, body);
     }
 }

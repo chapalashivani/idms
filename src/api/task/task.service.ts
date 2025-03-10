@@ -151,13 +151,13 @@ export class TaskService {
     }
   }
 
-  async updateTaskDetails(req, res, body: UpdateTaskDto) {
+  async updateTaskDetails(req, res, id: string, body: UpdateTaskDto) {
     try {
-      const update_id = req?.params.id;
       const existingData = await this.taskTableDbService.findOne({
         where: {
-          id: update_id,
+          id,
           is_deleted: false,
+          is_active: true
         },
       });
       if (!existingData) {
