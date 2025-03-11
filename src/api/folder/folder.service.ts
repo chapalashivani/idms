@@ -2503,7 +2503,7 @@ export class FolderService {
           is_active: true,
           is_deleted: false,
         },
-        relations:['page_mark','created_by']
+        relations:['page_mark','created_by','folder.parent']
       });
       let transformedData;
       if(findMarkedPage.length) {
