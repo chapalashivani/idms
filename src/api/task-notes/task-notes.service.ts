@@ -12,6 +12,7 @@ import { EditTaskNotesDto } from "./dto/task-notes.dto";
 import { plainToInstance } from "class-transformer";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import { AuditType } from "src/common/entities/audit.entity";
+import { TaskTableDbService } from "src/common/db-services/task.db-service";
 
 
 @Injectable()
@@ -20,13 +21,15 @@ export class TaskNotesService {
     private readonly taskNotesDbService:TaskNotesDbService,
     private readonly i18n: I18nIdmsService,
     private readonly departmentsDbService: DepartmentDbService,
+    private readonly taskDbService:TaskTableDbService,
     private eventEmitter: EventEmitter2,
   ) {}
 
   async createTaskNotes(req, res): Promise<any> {
     try {
       const {body} =req;
-      const task = await this.departmentsDbService.findOne({where:{id:body?.taskId},relations:["folder"]})
+      const task = await this.taskDbService.findOne({where:{id:body?.task},relations:["folder"]})
+      console.log("task",task)
       if(!task){
         throw new CustomError({ code: 11002, source: "Task" });
       }
@@ -40,9 +43,9 @@ export class TaskNotesService {
         action: action,
         created_by: req?.user?.id,
         audit_type: AuditType.TASK,
-        folder: body?.taskId?.folder,
-        claim_number:  body?.taskId?.folder?.claim_number,
-        folder_name:  body?.taskId?.folder?.folder_name
+        folder: body?.task?.folder,
+        claim_number:  task?.folder?.claim_number,
+        folder_name:  task?.folder?.folder_name
       });
       return res
         .status(200)
@@ -77,7 +80,9 @@ export class TaskNotesService {
         await this.taskNotesDbService.findAndCount(searchFilter);
       const send_data = { data: data, total, pagination };
    
-    return res.status(200).send(this.i18n.handleSuccess({ actions: "get", source: 'Task Notes' }, "en",  PaginationResponse(send_data) ));
+    return res.status(200).send(
+      this.i18n.handleSuccess({ actions: "create", source: 'Task Notes' },
+       "en",  PaginationResponse(send_data)));
   } catch (e) {
     return res.status(400).send(this.i18n.handleError(e?.message, "en"));
   }
@@ -86,28 +91,28 @@ export class TaskNotesService {
  async edit(req, res): Promise<any> {
   try {
     const {body}=req
-    const task = await this.taskNotesDbService.findOne({ where: {id: body.taskId} });
-    const findFolderNotes = await this.taskNotesDbService.findOne({
+    const task = await this.taskNotesDbService.findOne({ where: {id: body.task} });
+    const findTaskNotes = await this.taskNotesDbService.findOne({
       where: { id: req?.params.id, is_active: true },relations:["folder"]
     });
-    if (!findFolderNotes) {
+    if (!findTaskNotes) {
       throw new CustomError({ code: 11002, source: "Task note" });
     }
-    let folderNotesBind = await new TaskNotes().bind({
+    let TaskNotesBind = await new TaskNotes().bind({
       ...body,
       id: req?.params.id,
       created_by: req?.user?.id,
     });
     const updateTaskNote =
-      await this.taskNotesDbService.save(folderNotesBind);
+      await this.taskNotesDbService.save(TaskNotesBind);
     const action = `Task note is edited in ${task?.folder?.folder_name}`;
     this.eventEmitter.emit("event.data.audit", {
       action: action,
       created_by: req?.user?.id,
       audit_type: AuditType.TASK,
-      folder: body?.taskId?.folder,
-      claim_name: body?.taskId?.folder?.claim_number,
-      folder_name: body?.taskId?.folder?.folder_name,
+      folder: body?.task?.folder,
+      claim_name: task?.folder?.claim_number,
+      folder_name: task?.folder?.folder_name,
     });
     return res.status(200).send(
       this.i18n.handleSuccess(
@@ -127,8 +132,9 @@ async getTaskNote(req, res): Promise<any> {
   try {
     const findTaskNote = await this.taskNotesDbService.findOne({
       where: { id: req?.params.id, is_active: true },
-      relations: ["created_by"],
+      relations: ["created_by","task"],
     });
+    console.log("findTaskNote",findTaskNote)
     return res
       .status(200)
       .send(

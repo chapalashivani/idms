@@ -1,14 +1,15 @@
 import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import { Account } from "./account.entity";
 import { Department } from "./department.entity";
+import { TaskTable } from "./task.entity";
 
 @Entity("tbl_task_notes")
 export class TaskNotes{
- @PrimaryGeneratedColumn("uuid") 
- id:string;
+  @PrimaryGeneratedColumn("uuid") 
+  id:string;
 
- @ManyToOne(() => Department, { onDelete: "SET NULL" })
- department: Department;
+  @ManyToOne(() => TaskTable, { onDelete: "SET NULL" })
+  task: TaskTable;
 
   @Column({ type: "boolean", default: false })
   is_deleted: boolean;
@@ -41,6 +42,7 @@ export class TaskNotes{
 
   public bind(obj){
     if(obj.id!=undefined) this.id=obj.id;
+    if(obj.task!=undefined) this.task=obj.task;
     if(obj.is_deleted!=undefined) this.is_deleted=obj.is_deleted;
     if(obj.is_active!=undefined) this.is_active=obj.is_active;
     if(obj.created_by!=undefined) this.created_by=obj.created_by;

@@ -36,7 +36,9 @@
     "110033":"{source} with name already exists",
     "110034":"{source} name is not available in sub folder of this folder",
     "110035":"{source} document does not belong to this folder",
-    "110036":"{source} folder type cannot be moved outside the configured structure!"
+    "110036":"{source} folder type cannot be moved outside the configured structure!",
+    "110037":"{source} with same name already exists"
+
   },
   "success": {
     "create":"{source} created successfully",

@@ -8,7 +8,7 @@ export class TaskNotesDTO {
 
     @IsNotEmpty()
     @IsString()
-    taskId:string
+    task:string
   
   }
 

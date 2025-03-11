@@ -778,7 +778,8 @@ export class FolderService {
           "default_entity_setting",
           "default_entity_setting.folder_properties",
           "structure",
-          "duplicate_files"
+          "duplicate_files",
+          "task_details"
         ],
         depth: 2,
       });
@@ -1713,7 +1714,7 @@ export class FolderService {
           });
         }
       }
-      const findFolders = await this.folderDbService.find({ where: { id: In(folders) }, relations: ["structure","entity_setting", "entity_setting.structure", "entity_setting.structure.sub_folder"] })
+      const findFolders = await this.folderDbService.find({ where: { id: In(folders) }, relations: ["structure","entity_setting", "entity_setting.structure", "entity_setting.structure.sub_folder", "parent"] })
 
       const invalidFolderIds = folders.filter(id => !findFolders.map(i => i.id).includes(id));
       if (invalidFolderIds.length) {
@@ -1757,6 +1758,13 @@ export class FolderService {
           //   fs.rmSync(destPath, { recursive: true, force: true });
           // }
           // fs.renameSync(sourcePath, destPath);
+        }
+        if (folderData.parent) {
+          const parentFolder = new Folder().bind({
+            id: folderData?.parent?.id,
+            sub_folder_count: folderData?.parent?.sub_folder_count - 1,
+          })
+          await this.folderDbService.save(parentFolder);
         }
         // Create a Folder instance and bind data
         const folderBinded = new Folder().bind({
@@ -2776,7 +2784,7 @@ export class FolderService {
           this.i18n.handleSuccess(
             { actions: "imported", source: "Folder" },
             "en",
-            existingClaimFolder ? existingClaimFolder?.id : rootFolder?.id
+            existingClaimFolder ? existingClaimFolder : rootFolder
           )
         );
     } catch (error) {

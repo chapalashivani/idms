@@ -49,8 +49,12 @@ import { FileOptions } from "../entities/file-options.entity";
 import { FileOptionsTableDbService } from "./file-options.db-service";
 import { StepsTableDbService } from "./steps.db-service";
 import { StepsTable } from "../entities/steps.entity";
-import { TaskNotesDbService } from "./task-notes.db-service";
+import { TaskTable } from "../entities/task.entity";
+import { TaskTableDbService } from "./task.db-service";
+import { TaskMasterTable } from "../entities/task-master.entity";
+import { TaskMasterTableDbService } from "./task-master.db-service";
 import { TaskNotes } from "../entities/task-notes.entity";
+import { TaskNotesDbService } from "./task-notes.db-service";
 
 @Module({
     imports: [
@@ -79,7 +83,9 @@ import { TaskNotes } from "../entities/task-notes.entity";
           SocketSession,
           FileOptions,
           StepsTable,
-          TaskNotes
+          TaskNotes,
+          TaskTable,
+          TaskMasterTable
         ])],
     providers: [
         I18nIdmsService,
@@ -107,7 +113,9 @@ import { TaskNotes } from "../entities/task-notes.entity";
         SocketDbService,
         FileOptionsTableDbService,
         StepsTableDbService,
-        TaskNotesDbService
+        TaskNotesDbService,
+        TaskTableDbService,
+        TaskMasterTableDbService
     ],
     exports: [
         I18nIdmsService,
@@ -135,7 +143,10 @@ import { TaskNotes } from "../entities/task-notes.entity";
         SocketDbService,
         FileOptionsTableDbService,
         StepsTableDbService,
-        TaskNotesDbService
+        TaskNotesDbService,
+        TaskTableDbService,
+        TaskMasterTableDbService
+
     ],
 })
 export class DbServicesModule { }
