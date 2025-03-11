@@ -17,57 +17,7 @@ export class AutomaskService {
     private readonly i18n: I18nIdmsService
   ) {}
 
-  // async createData(req, res, body: CreateAutomaskDto[]) {
-  //   try {
-  //     // Iterate over each data entry in the request body
-  //     for (let i = 0; i < body.length; i++) {
-  //       const dataItem = body[i];
-  
-  //       // Check if the data already exists in the database
-  //       const validate = await this.automaskTableDbService.findOne({
-  //         where: {
-  //           data: dataItem.data,
-  //         },
-  //       });
-  
-  //       // If data exists and is_deleted is true, update is_deleted to false
-  //       if (validate && validate.is_deleted === true) {
-  //         await this.automaskTableDbService.save(
-  //           new AutomaskTable().bind({
-  //             ...validate,
-  //             is_deleted: false,
-  //             is_active: dataItem.is_active,
-  //             updated_at: new Date(),
-  //             updated_by: req?.user?.id,
-  //           })
-  //         );
-  //       } 
-  //       // If data does not exist, create a new entry
-  //       else if (!validate) {
-  //         await this.automaskTableDbService.save(
-  //           new AutomaskTable().bind({
-  //             data: dataItem.data,
-  //             is_active: dataItem.is_active,
-  //             created_by: req?.user?.id,
-  //             created_at: new Date(),
-  //           })
-  //         );
-  //       }
-  //     }
-  
-  //     return res.status(200).send(
-  //       this.i18n.handleSuccess(
-  //         { actions: "create", source: "Automask" },
-  //         "en",
-  //         {
-  //           message: "Data processed successfully.",
-  //         }
-  //       )
-  //     );
-  //   } catch (e) {
-  //     return res.status(400).send(this.i18n.handleError(e?.message, "en"));
-  //   }
-  // }
+
 
   async createData(req, res, body: CreateAutomaskDto[]) {
     try {
@@ -110,9 +60,8 @@ export class AutomaskService {
 
         return res.status(200).send(
             this.i18n.handleSuccess(
-                { actions: "create", source: "Automask" },
+                { actions: "create", source: "Data" },
                 "en",
-                { message: "Data added successfully." }
             )
         );
     } catch (e) {
@@ -144,7 +93,7 @@ export class AutomaskService {
         .status(200)
         .send(
           this.i18n.handleSuccess(
-            { actions: "retrived", source: "Entity" },
+            { actions: "retrived", source: "Automask" },
             "en",
             PaginationResponse(send_data)
           )
@@ -169,7 +118,7 @@ export class AutomaskService {
         .status(200)
         .send(
           this.i18n.handleSuccess(
-            { actions: "retrived", source: "Entity" },
+            { actions: "retrived", source: "Automask" },
             "en",
             send_data
           )
@@ -205,8 +154,8 @@ export class AutomaskService {
 
       await this.automaskTableDbService.save(updatedData);
       return res.status(200).send(
-        this.i18n.handleSuccess({ actions: "delete", source: "Entity" }, "en", {
-          message: "Data deleted successfully",
+        this.i18n.handleSuccess({ actions: "delete", source: "Automask" }, "en", {
+          message: "Deleted successfully",
         })
       );
     } catch (e) {
@@ -239,9 +188,10 @@ export class AutomaskService {
       }));
 
       await this.automaskTableDbService.save(updatedData);
+      const message = is_active ? "Actvated" : "De-activated"
       return res.status(200).send(
         this.i18n.handleSuccess({ actions: "delete", source: "Entity" }, "en", {
-          message: "Status updated successfully",
+          message: `${message} successfully`,
         })
       );
 
