@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Patch, Post, Query, Req, Res, UseGuards } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Patch, Post, Query, Req, Res, UseGuards } from "@nestjs/common";
 import { TaskNotesService } from "./task-notes.service";
 import { AuthGuard } from "src/guard/auth.guard";
 import { EditTaskNotesDto, TaskNotesDTO } from "./dto/task-notes.dto";
@@ -26,17 +26,17 @@ export class TaskNotesController{
     @Query() param: SearchInputDto,
     @Body() body: any
   ) {
-    return this.taskNotesService.listTaskNotes(req, res,param);
+    return this.taskNotesService.listTaskNotes(req, res,param,body);
   }
   
   @UseGuards(AuthGuard)
   @Patch("/:id")
-  async updateFolderNotes(
+  async updateTaskNotes(
     @Req() req: Request,
     @Res() res: Response,
-    @Body() editFolderNotesDto: EditTaskNotesDto
+    @Body() body: EditTaskNotesDto
   ): Promise<any> {
-    return await this.taskNotesService.edit(req, res);
+    return await this.taskNotesService.edit(req, res,body);
   }
 
   @UseGuards(AuthGuard)
@@ -46,6 +46,15 @@ export class TaskNotesController{
     @Res() res: Response,
   ): Promise<any> {
     return await this.taskNotesService.getTaskNote(req, res);
+  }
+  
+  @UseGuards(AuthGuard)
+  @Delete("/:id")
+  async deleteTaskNotes(
+    @Req() req: Request,
+    @Res() res: Response
+  ): Promise<any> {
+    return await this.taskNotesService.deleteTaskNotes(req,res)
   }
 
 

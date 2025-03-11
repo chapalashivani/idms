@@ -16,7 +16,7 @@ export class TaskNotesDTO {
    
     @IsOptional()
     @IsString()
-    taskId: string;
+    task: string;
 
     @IsOptional()
     @IsString()

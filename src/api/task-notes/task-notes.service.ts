@@ -59,7 +59,7 @@ export class TaskNotesService {
   }
 }
 
- async listTaskNotes(req, res,param: SearchInputDto): Promise<any> {
+ async listTaskNotes(req, res,param: SearchInputDto,body:any): Promise<any> {
   try {
     const { query, body } = req;
       const pagination = PaginationMapper(query);
@@ -95,16 +95,21 @@ export class TaskNotesService {
   }
 }
 
- async edit(req, res): Promise<any> {
+ async edit(req, res,body:EditTaskNotesDto): Promise<any> {
   try {
-    const {body}=req
-    const task = await this.taskDbService.findOne({ where: {id: body.task},relations:["folder"] });
+    const task = await this.taskDbService.findOne({ where: {id: body.task},relations:["folder","created_by"] });
     const findTaskNotes = await this.taskNotesDbService.findOne({
       where: { id: req?.params.id, is_active: true }
     });
     if (!findTaskNotes) {
       throw new CustomError({ code: 11002, source: "Task note" });
     }
+
+    if (findTaskNotes?.created_by.id !== req?.user?.id) {
+      throw new CustomError({ code: 110038,source:"Task note" });
+    }
+
+
     let TaskNotesBind = await new TaskNotes().bind({
       ...body,
       id: req?.params.id,
@@ -117,7 +122,7 @@ export class TaskNotesService {
       action: action,
       created_by: req?.user?.id,
       audit_type: AuditType.TASK,
-      folder: body?.task?.folder,
+      folder: task?.folder,
       claim_name: task?.folder?.claim_number,
       folder_name: task?.folder?.folder_name,
     });
@@ -152,6 +157,55 @@ async getTaskNote(req, res): Promise<any> {
           }),
         )
       );
+  } catch (e) {
+    return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+  }
+}
+
+async deleteTaskNotes(req, res): Promise<any> {
+  try {
+    const{user}=req
+    const taskNoteId = req?.params.id;
+    const findTaskNotes = await this.taskNotesDbService.findOne({
+      where: { id: taskNoteId },
+      relations: ["task","task.folder","created_by"]
+    });
+
+    if (!findTaskNotes) {
+      throw new CustomError({ code: 11002, source: "Folder note" });
+    }
+
+    if (findTaskNotes?.created_by.id !== req?.user?.id) {
+      throw new CustomError({ code: 110038,source:"Task note" });
+    }
+
+    const deletedTaskNote = await this.taskNotesDbService.save(
+      new TaskNotes().bind({
+        ...findTaskNotes,
+        is_deleted: true,
+        is_active: false,
+        deleted_at: new Date(),
+        deleted_by: req?.user?.id,
+      })
+    );
+    const action = `Task note deleted in ${findTaskNotes?.task?.folder?.folder_name}`;
+    this.eventEmitter.emit("event.data.audit", {
+      action: action,
+      created_by: req?.user?.id,
+      audit_type: AuditType.TASK,
+      folder: req?.params.id,
+      claim_name: findTaskNotes?.folder?.claim_number,
+      folder_name: findTaskNotes?.folder?.folder_name,
+    });
+    return res.status(200).send(
+      this.i18n.handleSuccess(
+        { actions: "deleted", source: "Task note" },
+        "en",
+        {
+          id: deletedTaskNote?.id,
+        }
+      )
+    );
   } catch (e) {
     return res.status(400).send(this.i18n.handleError(e?.message, "en"));
   }

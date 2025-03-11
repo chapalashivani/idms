@@ -132,7 +132,7 @@ export class TaskTable {
     if (obj.user !== undefined) this.user = obj.user;
     if (obj.assigned_to !== undefined) this.assigned_to = obj.assigned_to;
     if (obj.department !== undefined) this.department = obj.department;
-    // if (obj.task_notes !== undefined) this.task_notes = obj.task_notes;
+    if (obj.task_notes !== undefined) this.task_notes = obj.task_notes;
     // if (obj.task_history !== undefined) this.task_history = obj.task_history;
     if (obj.created_by !== undefined) this.created_by = obj.created_by;
     if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;
