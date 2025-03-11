@@ -338,19 +338,6 @@ export class FolderController {
     return this.folderService.serviceProviderList(req, res);
   }
 
-
-  // @Post("sub-claimant/list")
-  // @UseGuards(AuthGuard)
-  // async subClaimantList(
-  //   @Req() req: Request,
-  //   @Res() res: Response,
-  //   @Query() param: SearchInputDto,
-  //   @Body() body: any
-  // ) {
-  //   return this.folderService.listSubClaimant(req, res);
-  // }
-
-
 }
 
 

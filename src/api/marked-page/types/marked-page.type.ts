@@ -20,6 +20,18 @@ export class PageMarkerResponseDto {
 
 }
 
+
+@Exclude()
+export class FolderResponseDto {
+  @Expose()
+  id: string;
+
+  @Expose()
+  @Type(() => FolderResponseDto)
+  parent:FolderResponseDto
+
+}
+
 @Exclude()
 export class MarkedPageListResponseDto {
   @Expose()
@@ -38,6 +50,10 @@ export class MarkedPageListResponseDto {
   @Expose()
   @Type(() => AccountResponseDto)
   created_by: AccountResponseDto;
+
+  @Expose()
+  @Type(() => FolderResponseDto)
+  folder: FolderResponseDto;
 
   @Expose()
   created_at: Date;
