@@ -6,10 +6,12 @@ import { I18nIdmsModule } from '../i18n/i18nIdms.module';
 import { JwtService } from '@nestjs/jwt';
 import { MailService } from '../mail/mail.service';
 import { AuthService } from '../auth/auth.service';
+import { TaskHistoryService } from '../task-history/task-history.service';
+import { TaskHistoryModule } from '../task-history/task-hostory.module';
 
 @Module({
-  imports: [DbServicesModule, I18nIdmsModule],
+  imports: [DbServicesModule, I18nIdmsModule,TaskHistoryModule],
   controllers: [TaskController],
-  providers: [TaskService, AuthService, MailService, JwtService],
+  providers: [TaskService, AuthService, MailService, JwtService,TaskHistoryService],
 })
 export class TaskModule {}

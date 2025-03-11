@@ -15,6 +15,8 @@ import { Not } from "typeorm";
 import { Account } from "src/common/entities/account.entity";
 import { StepsTableDbService } from "src/common/db-services/steps.db-service";
 import { StepsTable } from "src/common/entities/steps.entity";
+import { TaskHistoryService } from "../task-history/task-history.service";
+import { TaskHistoryDbService } from "src/common/db-services/task-history.db-service";
 
 @Injectable()
 export class TaskService {
@@ -23,7 +25,9 @@ export class TaskService {
     private readonly i18n: I18nIdmsService,
     private readonly folderDbService: FolderDbService,
     private readonly accountDbService: AccountDbService,
-    private readonly stepDbService: StepsTableDbService
+    private readonly stepDbService: StepsTableDbService,
+    private readonly taskHistoryService: TaskHistoryService,
+    private readonly taskHistoryDbService:TaskHistoryDbService
   ) {}
 
   async createManualTask(req, res, body: CreateTaskDto) {
@@ -68,6 +72,12 @@ export class TaskService {
       });
 
       const createTask = await this.taskTableDbService.save(taskBind);
+    
+      // const history= {
+        
+      // }
+
+      // const taskHistory=await this.taskHistoryService.create(history)
 
       return res.status(200).send(
         this.i18n.handleSuccess({ actions: "create", source: "Task" }, "en", {

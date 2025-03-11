@@ -1,9 +1,9 @@
 import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import { Account } from "./account.entity";
 import { Folder } from "./folder.entity";
-import { Department } from "./department.entity";
+import { TaskTable } from "./task.entity";
 import { FolderType } from "./folder-type.entity";
-
+import { Department } from "./department.entity";
 export enum Status {
     TODO = "todo",
     IN_PROGRESS = "in_progress",
@@ -19,8 +19,9 @@ export enum Priority{
     LEAST="least"
 }
 
+
 @Entity('tbl_task_history')
-export class taskHistory{
+export class TaskHistory{
     @PrimaryGeneratedColumn("uuid")
     id: string;
 
@@ -36,13 +37,14 @@ export class taskHistory{
     @ManyToOne(() => FolderType, { onDelete: "SET NULL" })
     folder_type: FolderType;
 
- 
-    // @ManyToOne(()=>Task,{onDelete:"SET NULL"})
-    // task: Task
+    @ManyToOne(() => Folder, { onDelete: "SET NULL" })
+    folder: Folder;
+    
+    @ManyToOne(()=>TaskTable,{onDelete:"SET NULL"})
+    task: TaskTable
 
     @ManyToOne(() => Account, { onDelete: "SET NULL" })
     user:Account
-
     @ManyToOne(() => Folder, { onDelete: "SET NULL" })
     document: Folder;
 
@@ -86,9 +88,7 @@ export class taskHistory{
         if (obj. user!== undefined) this.user = obj.user;
         if (obj.assigned_to !== undefined) this.assigned_to = obj.assigned_to;
         if (obj.is_active !== undefined) this.is_active = obj.is_active;
-        if (obj.document !== undefined) this.document = obj.document;
-        if (obj.department !== undefined) this.department = obj.department;
-        if (obj.status !== undefined) this.status = obj.status;
+        if (obj.task !== undefined) this.task = obj.task;
         if (obj.created_at !== undefined) this.created_at = obj.created_at;
         if (obj.updated_at !== undefined) this.updated_at = obj.updated_at;
         if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;

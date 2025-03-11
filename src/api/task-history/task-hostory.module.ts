@@ -15,7 +15,9 @@ import { TaskHistoryService } from './task-history.service';
   ],
   controllers: [],
   providers: [TaskHistoryService,AuthService,JwtService,MailService],
+  exports: [TaskHistoryService]
 })
+
 export class TaskHistoryModule {
     
 }

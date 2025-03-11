@@ -8,26 +8,26 @@ import { OrderMapper } from 'src/utility/search/order.mapper';
 import { FilterMapper } from 'src/utility/filter.mapper';
 import { PaginationMapper } from 'src/utility/search/pagination.mapper';
 import { SearchInputDto } from 'src/utility/search/search.input.dto';
-import { TaskHistoryDbServcie } from 'src/common/db-services/task-history.db-service';
-import { taskHistory } from 'src/common/entities/task-history.entity';
+import { TaskHistoryDbService } from 'src/common/db-services/task-history.db-service';
+import { TaskHistory } from 'src/common/entities/task-history.entity';
 import { EventEmitter2 } from "@nestjs/event-emitter";
 
 @Injectable()
 export class TaskHistoryService {
 
     constructor(
-        private readonly taskHistoryDbService: TaskHistoryDbServcie,
+        private readonly taskHistoryDbService: TaskHistoryDbService,
         private readonly i18n: I18nIdmsService,
         private eventEmitter: EventEmitter2
     ) {}
-    onModuleInit(): any {
-        this.eventEmitter.on("event.data.taskHistory", this.create.bind(this));
-      }
+    // onModuleInit(): any {
+    //     this.eventEmitter.on("event.data.taskHistory", this.create.bind(this));
+    //   }
 
 
-    async create(data: TaskHistoryDbServcie): Promise<any> {
+    async create(data: TaskHistory): Promise<any> {
       try {
-        let taskHistoryDetails = await new taskHistory().bind({
+        let taskHistoryDetails = await new TaskHistory().bind({
           ...data,
         });
         await this.taskHistoryDbService.save(taskHistoryDetails);
