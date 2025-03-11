@@ -2835,14 +2835,14 @@ export class FolderService {
                   }) : null,
                 });
                 createDocument = await this.folderDbService.save(createDocumentBind);
-                const action = `${createDocument?.folder_name} file is moved this ${savedFolder ? savedFolder?.folder_name : existingClaimFolder?.folder_name}`
+                const action = `${file?.folder_name} file is moved to this ${savedFolder ? savedFolder?.folder_name : existingClaimFolder?.folder_name}`
                 this.eventEmitter.emit('event.data.audit', {
                   action: action,
                   created_by: created_by,
                   audit_type: createDocument.entity_type,
                   folder: createDocument.id,
                   claim_folder: createDocument?.claim_number,
-                  folder_name: createDocument?.folder_name,
+                  folder_name: file?.folder_name,
                 });
               }
               if (savedFolder || existingClaimFolder) {
