@@ -40,6 +40,12 @@ export class Folder {
   @Column({ nullable: true })
   insured_name: string;
 
+  @Column({ nullable: true })
+  sub_claimant_name: string;
+
+  @Column({ nullable: true })
+  service_provider: string;
+
   @Column()
   folder_path: string;
 
@@ -208,6 +214,8 @@ export class Folder {
     if (obj.redact_with_annotations !== undefined) this.redact_with_annotations = obj.redact_with_annotations;
     if (obj.is_annotations !== undefined) this.is_annotations = obj.is_annotations;
     if (obj.task_details !== undefined) this.task_details = obj.task_details;
+    if (obj.sub_claimant_name !== undefined) this.sub_claimant_name = obj.sub_claimant_name;
+    if (obj.service_provider !== undefined) this.service_provider = obj.service_provider;
     return this;
   }
 }

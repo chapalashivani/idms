@@ -224,4 +224,20 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsString({ each: true })
     folderMarkIds:string[];
   }
+
+  export class SubClaimantListDto {
+    @IsString()
+    @IsNotEmpty()
+    claimant_number: string;
+
+    @IsString()
+    @IsOptional()
+    search: string;
+  }
   
+  // export class SubClaimantListDto {
+  //   @IsNotEmptyObject()
+  //   @ValidateNested()
+  //   @Type(() => FilterDto)
+  //   filter: FilterDto;
+  // }

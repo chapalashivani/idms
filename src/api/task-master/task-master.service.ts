@@ -24,43 +24,31 @@ export class TaskMasterService {
 
   async createTaskMaster(req, res, body: CreateTaskMasterDto) {
     try {
-      // Need to find where the task was already exist or not
-      const validate = await this.taskMasterTableDbService.findOne({
+      const isNameExist = await this.taskMasterTableDbService.findOne({
         where: {
           task_name: body?.task_name,
+          is_active: true,
+          is_deleted: false,
         },
       });
 
-      let taskMasterbind: any = {};
-
-      console.log("Validate", validate);
-
-      if (validate) {
-        if (validate.is_deleted === true) {
-          taskMasterbind = new TaskMasterTable().bind({
-            ...validate,
-            is_deleted: false,
-            updated_by: req?.user?.id,
-          });
-        } else {
-          throw new CustomError({ code: 11015, source: "Task" });
-        }
-      } else {
-        taskMasterbind = new TaskMasterTable().bind({
-          ...body,
-          created_by: req?.user?.id,
-        });
+      if (isNameExist) {
+        throw new CustomError({ code: 110037, source: "Task" });
       }
-      console.log("taskMasterbind", taskMasterbind);
-      const create = await this.taskMasterTableDbService.save(taskMasterbind);
-      console.log("create", create);
 
+      const taskMasterbind = new TaskMasterTable().bind({
+        ...body,
+        created_by: req?.user?.id,
+      });
+
+      const create = await this.taskMasterTableDbService.save(taskMasterbind);
       return res
         .status(200)
         .send(
           this.i18n.handleSuccess(
             { actions: "create", source: "Task Master" },
-            "en"
+            "en",
+            { id: create.id }
           )
         );
     } catch (e) {
@@ -68,55 +56,55 @@ export class TaskMasterService {
     }
   }
 
-  async deleteTaskMaster(req, res, body: DeleteTaskMasterDto) {
+  async deleteTaskMaster(req, res, id: string) {
     try {
-      const deleteId = body.id;
+      // const deleteId = req?.param.id;
       const validate = await this.taskMasterTableDbService.findOne({
         where: {
-          id: deleteId,
+          id,
           is_deleted: false,
         },
       });
-      if (validate) {
-        const taskMasterbind = new TaskMasterTable().bind({
-          ...validate,
-          is_deleted: true,
-          deleted_by: req?.user?.id,
-          deleted_at: new Date(),
-        });
-        const update = await this.taskMasterTableDbService.save(taskMasterbind);
-        return res
-          .status(200)
-          .send(
-            this.i18n.handleSuccess(
-              { actions: "delete", source: "Task Master" },
-              "en",
-              { id: validate.id }
-            )
-          );
-      } else {
+      if (!validate) {
         throw new CustomError({ code: 11002, source: "Task Master" });
       }
+      const taskMasterbind = new TaskMasterTable().bind({
+        ...validate,
+        is_deleted: true,
+        is_active: false,
+        deleted_by: req?.user?.id,
+        deleted_at: new Date(),
+      });
+      const update = await this.taskMasterTableDbService.save(taskMasterbind);
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "delete", source: "Task Master" },
+            "en",
+            { id: update.id }
+          )
+        );
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
 
-  async getListAll(req, res, param: SearchInputDto) {
+  async getListAll(req, res, param: SearchInputDto, body: any) {
     try {
-      const { query, body } = req;
-      const pagination = PaginationMapper(query);
-      const order = OrderMapper(query);
+      const pagination = PaginationMapper(param);
+      const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.is_deleted = false;
+      filter_input.is_active = true;
       filter_input.search_by = "task_name";
       // If it was in relation need to create object and pass the ID
       if (filter_input.created_by) {
         filter_input["created_by"] = {
-          id: filter_input.created_by
-        }
+          id: filter_input.created_by,
+        };
       }
-      
+
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
       console.log("filters", filters);
@@ -125,7 +113,7 @@ export class TaskMasterService {
         skip,
         take,
         order,
-        relations: ["created_by"]
+        relations: ["created_by"],
       };
       const [data, total] =
         await this.taskMasterTableDbService.findAndCount(searchFilter);
@@ -144,13 +132,13 @@ export class TaskMasterService {
     }
   }
 
-  async updateTaskMaster(req, res, body: CreateTaskMasterDto) {
+  async updateTaskMaster(req, res, id, body: CreateTaskMasterDto) {
     try {
-      const update_id = req?.params.id;
       const existingData = await this.taskMasterTableDbService.findOne({
         where: {
-          id: update_id,
+          id,
           is_deleted: false,
+          is_active: true
         },
       });
       if (!existingData) {
@@ -161,7 +149,7 @@ export class TaskMasterService {
         where: {
           task_name: body.task_name,
           is_deleted: false,
-          id: Not(update_id), // Exclude the current record
+          id: Not(id),
         },
       });
       if (duplicateTask) {

@@ -12,6 +12,9 @@ import { Folder } from "src/common/entities/folder.entity";
 import { AccountDbService } from "src/common/db-services/account.db-service";
 import { CreateTaskDto, UpdateTaskDto } from "./dto/task.dto";
 import { Not } from "typeorm";
+import { Account } from "src/common/entities/account.entity";
+import { StepsTableDbService } from "src/common/db-services/steps.db-service";
+import { StepsTable } from "src/common/entities/steps.entity";
 
 @Injectable()
 export class TaskService {
@@ -19,32 +22,48 @@ export class TaskService {
     private readonly taskTableDbService: TaskTableDbService,
     private readonly i18n: I18nIdmsService,
     private readonly folderDbService: FolderDbService,
-    private readonly accountDbService: AccountDbService
+    private readonly accountDbService: AccountDbService,
+    private readonly stepDbService: StepsTableDbService
   ) {}
 
   async createManualTask(req, res, body: CreateTaskDto) {
     try {
-      console.log("body", body);
-
       const folder = await this.folderDbService.findOne({
         where: { id: body?.folder, is_active: true, is_deleted: false },
-      });
-
-      const from_user = await this.accountDbService.findOne({
-        where: { id: body?.user, is_active: true, is_deleted: false },
-      });
-
-      const assigned_user = await this.accountDbService.findOne({
-        where: { id: body?.assigned_to, is_active: true, is_deleted: false },
       });
 
       if (!folder) {
         throw new CustomError({ code: 11002, source: "Folder" });
       }
 
+      const from_user = await this.accountDbService.findOne({
+        where: { id: body?.user, is_active: true, is_deleted: false },
+      });
+
+      if (!from_user) {
+        throw new CustomError({ code: 11002, source: "From User" });
+      }
+
+      const assigned_user = await this.accountDbService.findOne({
+        where: { id: body?.assigned_to, is_active: true, is_deleted: false },
+      });
+      if (!assigned_user) {
+        throw new CustomError({ code: 11002, source: "Assigned User" });
+      }
+
+      const step = await this.stepDbService.findOne({
+        where: { id: body?.step, is_active: true, is_deleted: false },
+      });
+      if (!step) {
+        throw new CustomError({ code: 11002, source: "Step" });
+      }
+
       const taskBind = new TaskTable().bind({
         ...body,
-        folder: new Folder().bind({ id: body?.folder }),
+        step: new StepsTable().bind({id: step.id}),
+        user: new Account().bind({id: from_user.id}),
+        assigned_to: new Account().bind({id: assigned_user.id}),
+        folder: new Folder().bind({ id: folder.id }),
         created_by: req?.user?.id,
       });
 
@@ -56,15 +75,14 @@ export class TaskService {
         })
       );
     } catch (e) {
-      console.log("Error", e);
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
 
-  async getTaskList(req, res, param: SearchInputDto) {
+  async getTaskList(req, res, param: SearchInputDto, body: any) {
     try {
-      const { query, body } = req;
-      const pagination = PaginationMapper(query);
-      const order = OrderMapper(query);
+      const pagination = PaginationMapper(param);
+      const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.is_deleted = false;
       // filter_input.search_by = "step_name";
@@ -133,13 +151,13 @@ export class TaskService {
     }
   }
 
-  async updateTaskDetails(req, res, body: UpdateTaskDto) {
+  async updateTaskDetails(req, res, id: string, body: UpdateTaskDto) {
     try {
-      const update_id = req?.params.id;
       const existingData = await this.taskTableDbService.findOne({
         where: {
-          id: update_id,
+          id,
           is_deleted: false,
+          is_active: true
         },
       });
       if (!existingData) {

@@ -1,6 +1,6 @@
 import { BadGatewayException, Injectable } from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
-import { FindManyOptions, FindOneOptions, Repository } from "typeorm";
+import { InjectConnection, InjectRepository } from "@nestjs/typeorm";
+import { Connection, FindManyOptions, FindOneOptions, Repository } from "typeorm";
 import { CustomError, I18nIdmsService } from "src/api/i18n/i18nIdms.service";
 import { Folder } from "../entities/folder.entity";
 import { TreeRepository } from 'typeorm';
@@ -11,7 +11,8 @@ export class FolderDbService {
     constructor(
         private readonly i18n: I18nIdmsService,
         @InjectRepository(Folder)
-        private readonly FolderRepository: TreeRepository<Folder>
+        private readonly FolderRepository: TreeRepository<Folder>,
+        @InjectConnection() private readonly connection: Connection
     ) { }
    
 
@@ -36,7 +37,8 @@ export class FolderDbService {
             let folder = await this.FolderRepository.findOne(query);
             if(folder) {
                 let treeData = await this.FolderRepository.findDescendantsTree(folder,{relations:query?.relations,depth:query?.depth});
-                return await this.sortTree(treeData)
+                let sortedData = await this.sortTreeByCreatedAt([treeData])
+                return sortedData[0];
             } else{
                 return;
             }
@@ -53,18 +55,6 @@ export class FolderDbService {
         } 
     }
     
-    private sortTree(treeData: any): any {
-        if (treeData.sub_folder) {
-          // Sorting children by created_at in ascending order (oldest first)
-          treeData.sub_folder.sort((a, b) => 
-            new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
-          );
-          
-          // Recursively apply sorting to all children
-          treeData.sub_folder.forEach(child => this.sortTree(child.sub_folder));
-        }
-        return treeData;
-    }
 
     async find(query: FindManyOptions<Folder>): Promise<any> {
         try {
@@ -113,6 +103,48 @@ export class FolderDbService {
             } else {
                 return await this.FolderRepository.findAndCount(query);
             }
+        } catch (err) {
+            throw new CustomError({ code: 11004, error: err?.message })
+        }
+    }
+
+    async listSubClaimantName(body): Promise<any> {
+        try {
+            let query = `SELECT tf.sub_claimant_name 
+                FROM tbl_folder tf 
+                WHERE tf.sub_claimant_name IS NOT NULL
+                AND tf.claim_number=${body?.claimant_number}`
+            const queryParams: any[] = [];
+            if (body?.search) {
+                query += ` AND tf.sub_claimant_name LIKE ?`;
+                queryParams.push(`%${body.search}%`);
+            }
+            query += ` GROUP BY tf.sub_claimant_name
+                ORDER BY tf.sub_claimant_name`
+
+            return await this.connection.query(query, queryParams);
+
+        } catch (err) {
+            throw new CustomError({ code: 11004, error: err?.message })
+        }
+    }
+
+    async serviceProviderList(body): Promise<any> {
+        try {
+            let query = `SELECT tf.service_provider 
+                FROM tbl_folder tf 
+                WHERE tf.service_provider IS NOT NULL
+                AND tf.claim_number=${body?.claimant_number}`
+            const queryParams: any[] = [];
+            if (body?.search) {
+                query += ` AND tf.service_provider LIKE ?`;
+                queryParams.push(`%${body.search}%`);
+            }
+            query += ` GROUP BY tf.service_provider
+                ORDER BY tf.service_provider`
+
+            return await this.connection.query(query, queryParams);
+
         } catch (err) {
             throw new CustomError({ code: 11004, error: err?.message })
         }
