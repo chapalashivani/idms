@@ -9,7 +9,7 @@ export class TaskNotesController{
     constructor (private readonly taskNotesService:TaskNotesService){}
 
   @UseGuards(AuthGuard)
-  @Post("/create")
+  @Post()
   async createTask(
     @Req() req: Request,
     @Res() res: Response,
@@ -19,11 +19,12 @@ export class TaskNotesController{
   }
 
   @UseGuards(AuthGuard) 
-  @Get("/list")
+  @Post("/list")
   async getTask(
     @Req() req: Request,
     @Res() res: Response,
-    @Query() param: SearchInputDto
+    @Query() param: SearchInputDto,
+    @Body() body: any
   ) {
     return this.taskNotesService.listTaskNotes(req, res,param);
   }

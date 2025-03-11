@@ -13,6 +13,7 @@ import { plainToInstance } from "class-transformer";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import { AuditType } from "src/common/entities/audit.entity";
 import { TaskTableDbService } from "src/common/db-services/task.db-service";
+import { TaskNotesResponseDto } from "./types/task-notesResponse.type";
 
 
 @Injectable()
@@ -29,7 +30,6 @@ export class TaskNotesService {
     try {
       const {body} =req;
       const task = await this.taskDbService.findOne({where:{id:body?.task},relations:["folder"]})
-      console.log("task",task)
       if(!task){
         throw new CustomError({ code: 11002, source: "Task" });
       }
@@ -74,14 +74,21 @@ export class TaskNotesService {
         skip,
         take,
         order,
-        relations: ["created_by"],
+        relations: ["created_by","task"],
       }
       const [data, total] =
         await this.taskNotesDbService.findAndCount(searchFilter);
-      const send_data = { data: data, total, pagination };
+      const transformedData = plainToInstance(
+        TaskNotesResponseDto,
+        data,
+        {
+          excludeExtraneousValues: true,
+        }
+      );
+      const send_data = { data: transformedData, total, pagination };
    
     return res.status(200).send(
-      this.i18n.handleSuccess({ actions: "create", source: 'Task Notes' },
+      this.i18n.handleSuccess({ actions: "retrived", source: 'Task Notes' },
        "en",  PaginationResponse(send_data)));
   } catch (e) {
     return res.status(400).send(this.i18n.handleError(e?.message, "en"));
@@ -91,9 +98,9 @@ export class TaskNotesService {
  async edit(req, res): Promise<any> {
   try {
     const {body}=req
-    const task = await this.taskNotesDbService.findOne({ where: {id: body.task} });
+    const task = await this.taskDbService.findOne({ where: {id: body.task},relations:["folder"] });
     const findTaskNotes = await this.taskNotesDbService.findOne({
-      where: { id: req?.params.id, is_active: true },relations:["folder"]
+      where: { id: req?.params.id, is_active: true }
     });
     if (!findTaskNotes) {
       throw new CustomError({ code: 11002, source: "Task note" });
@@ -134,14 +141,15 @@ async getTaskNote(req, res): Promise<any> {
       where: { id: req?.params.id, is_active: true },
       relations: ["created_by","task"],
     });
-    console.log("findTaskNote",findTaskNote)
     return res
       .status(200)
       .send(
         this.i18n.handleSuccess(
           { actions: "retrived", source: "Task note" },
           "en",
-         findTaskNote
+          plainToInstance(TaskNotesResponseDto, findTaskNote, {
+            excludeExtraneousValues: true,
+          }),
         )
       );
   } catch (e) {
