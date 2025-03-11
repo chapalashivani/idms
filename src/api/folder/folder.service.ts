@@ -799,7 +799,8 @@ export class FolderService {
           "default_entity_setting",
           "default_entity_setting.folder_properties",
           "structure",
-          "duplicate_files"
+          "duplicate_files",
+          "task_details"
         ],
         depth: 2,
       });
