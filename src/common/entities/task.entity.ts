@@ -14,6 +14,7 @@ import { StepsTable } from "./steps.entity";
 import { Account } from "./account.entity";
 import { Department } from "./department.entity";
 import { Folder } from "./folder.entity";
+import { TaskNotes } from "./task-notes.entity";
 
 export enum PriorityType {
   HIGH = "high",
@@ -74,11 +75,11 @@ export class TaskTable {
   @ManyToOne(() => Department, { onDelete: "SET NULL" })
   department: Department;
 
-  // @OneToMany(
-  //   () => TaskNotesTable,
-  //   (task_notes) => task_notes.task
-  // )
-  // task_notes: TaskNotesTable[];
+  @OneToMany(
+    () => TaskNotes,
+    (task_notes) => task_notes.task
+  )
+  task_notes: TaskNotes[];
 
   // @OneToMany(
   //   () => TaskHistoryTable,
