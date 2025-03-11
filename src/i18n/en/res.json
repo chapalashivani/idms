@@ -58,6 +58,8 @@
     "downloaded":"{source} downloaded successfully",
     "added":"{source} added successfully",
     "imported":"Imported successfully",
-    "removeLinked":"linked file removed successfully"
+    "removeLinked":"linked file removed successfully",
+    "activated": "{source} Activated successfully",
+    "deActivated": "{source} Deactivated successfully"
   }
 }
