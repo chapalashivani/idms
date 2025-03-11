@@ -15,7 +15,7 @@ export class TaskNotesController{
     @Res() res: Response,
     @Body() body: TaskNotesDTO
   ) {
-    return this.taskNotesService.createTaskNotes(req, res);
+    return this.taskNotesService.createTaskNotes(req, res,body);
   }
 
   @UseGuards(AuthGuard) 

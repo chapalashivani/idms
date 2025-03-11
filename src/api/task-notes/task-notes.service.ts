@@ -8,7 +8,7 @@ import { OrderMapper } from "src/utility/search/order.mapper";
 import { FilterMapper } from "src/utility/filter.mapper";
 import { SearchInputDto } from "src/utility/search/search.input.dto";
 import { PaginationResponse } from "src/utility/search/pagination.response";
-import { EditTaskNotesDto } from "./dto/task-notes.dto";
+import { EditTaskNotesDto, TaskNotesDTO } from "./dto/task-notes.dto";
 import { plainToInstance } from "class-transformer";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import { AuditType } from "src/common/entities/audit.entity";
@@ -26,9 +26,8 @@ export class TaskNotesService {
     private eventEmitter: EventEmitter2,
   ) {}
 
-  async createTaskNotes(req, res): Promise<any> {
+  async createTaskNotes(req, res,body:TaskNotesDTO): Promise<any> {
     try {
-      const {body} =req;
       const task = await this.taskDbService.findOne({where:{id:body?.task},relations:["folder"]})
       if(!task){
         throw new CustomError({ code: 11002, source: "Task" });
@@ -43,7 +42,7 @@ export class TaskNotesService {
         action: action,
         created_by: req?.user?.id,
         audit_type: AuditType.TASK,
-        folder: body?.task?.folder,
+        folder: task?.folder,
         claim_number:  task?.folder?.claim_number,
         folder_name:  task?.folder?.folder_name
       });
@@ -194,8 +193,8 @@ async deleteTaskNotes(req, res): Promise<any> {
       created_by: req?.user?.id,
       audit_type: AuditType.TASK,
       folder: req?.params.id,
-      claim_name: findTaskNotes?.folder?.claim_number,
-      folder_name: findTaskNotes?.folder?.folder_name,
+      claim_name: findTaskNotes?.task?.folder?.claim_number,
+      folder_name: findTaskNotes?.task?.folder?.folder_name,
     });
     return res.status(200).send(
       this.i18n.handleSuccess(
