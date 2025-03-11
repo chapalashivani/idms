@@ -29,13 +29,14 @@ export class StepsController {
     return this.stepsService.createStep(req, res, body);
   }
 
-  @Get("list-all")
+  @Post("list-all")
   async getStepList(
     @Req() req: Request,
     @Res() res: Response,
-    @Query() param: SearchInputDto
+    @Query() param: SearchInputDto,
+    @Body() body: any
   ) {
-    return this.stepsService.getStepList(req, res, param);
+    return this.stepsService.getStepList(req, res, param, body);
   }
 
   @Get()
