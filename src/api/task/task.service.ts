@@ -1,0 +1,187 @@
+import { Injectable } from "@nestjs/common";
+import { TaskTableDbService } from "src/common/db-services/task.db-service";
+import { FilterMapper } from "src/utility/filter.mapper";
+import { OrderMapper } from "src/utility/search/order.mapper";
+import { PaginationMapper } from "src/utility/search/pagination.mapper";
+import { SearchInputDto } from "src/utility/search/search.input.dto";
+import { CustomError, I18nIdmsService } from "../i18n/i18nIdms.service";
+import { PaginationResponse } from "src/utility/search/pagination.response";
+import { TaskTable } from "src/common/entities/task.entity";
+import { FolderDbService } from "src/common/db-services/folder.db-service";
+import { Folder } from "src/common/entities/folder.entity";
+import { AccountDbService } from "src/common/db-services/account.db-service";
+import { CreateTaskDto, UpdateTaskDto } from "./dto/task.dto";
+import { Not } from "typeorm";
+import { Account } from "src/common/entities/account.entity";
+import { StepsTableDbService } from "src/common/db-services/steps.db-service";
+import { StepsTable } from "src/common/entities/steps.entity";
+
+@Injectable()
+export class TaskService {
+  constructor(
+    private readonly taskTableDbService: TaskTableDbService,
+    private readonly i18n: I18nIdmsService,
+    private readonly folderDbService: FolderDbService,
+    private readonly accountDbService: AccountDbService,
+    private readonly stepDbService: StepsTableDbService
+  ) {}
+
+  async createManualTask(req, res, body: CreateTaskDto) {
+    try {
+      const folder = await this.folderDbService.findOne({
+        where: { id: body?.folder, is_active: true, is_deleted: false },
+      });
+
+      if (!folder) {
+        throw new CustomError({ code: 11002, source: "Folder" });
+      }
+
+      const from_user = await this.accountDbService.findOne({
+        where: { id: body?.user, is_active: true, is_deleted: false },
+      });
+
+      if (!from_user) {
+        throw new CustomError({ code: 11002, source: "From User" });
+      }
+
+      const assigned_user = await this.accountDbService.findOne({
+        where: { id: body?.assigned_to, is_active: true, is_deleted: false },
+      });
+      if (!assigned_user) {
+        throw new CustomError({ code: 11002, source: "Assigned User" });
+      }
+
+      const step = await this.stepDbService.findOne({
+        where: { id: body?.step, is_active: true, is_deleted: false },
+      });
+      if (!step) {
+        throw new CustomError({ code: 11002, source: "Step" });
+      }
+
+      const taskBind = new TaskTable().bind({
+        ...body,
+        step: new StepsTable().bind({id: step.id}),
+        user: new Account().bind({id: from_user.id}),
+        assigned_to: new Account().bind({id: assigned_user.id}),
+        folder: new Folder().bind({ id: folder.id }),
+        created_by: req?.user?.id,
+      });
+
+      const createTask = await this.taskTableDbService.save(taskBind);
+
+      return res.status(200).send(
+        this.i18n.handleSuccess({ actions: "create", source: "Task" }, "en", {
+          id: createTask?.id,
+        })
+      );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async getTaskList(req, res, param: SearchInputDto, body: any) {
+    try {
+      const pagination = PaginationMapper(param);
+      const order = OrderMapper(param);
+      const filter_input = body?.filter ? { ...body.filter } : {};
+      filter_input.is_deleted = false;
+      // filter_input.search_by = "step_name";
+      const filters = FilterMapper(filter_input, param);
+      const { skip, take } = pagination;
+      const searchFilter: any = {
+        where: filters,
+        skip,
+        take,
+        order,
+        relations: ["folder", "step", "user", "assigned_to"],
+      };
+      const [data, total] =
+        await this.taskTableDbService.findAndCount(searchFilter);
+      const send_data = { data: data, total, pagination };
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Steps" },
+            "en",
+            PaginationResponse(send_data)
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async getUserTaskList(req, res, param: SearchInputDto) {
+    try {
+      const { query, body } = req;
+      const pagination = PaginationMapper(query);
+      const order = OrderMapper(query);
+      const filter_input = body?.filter ? { ...body.filter } : {};
+      filter_input.is_deleted = false;
+      // filter_input.search_by = "step_name";
+      if (filter_input.assigned_to) {
+        filter_input["assigned_to"] = {
+          id: filter_input.assigned_to,
+        };
+      }
+      const filters = FilterMapper(filter_input, param);
+      const { skip, take } = pagination;
+      const searchFilter: any = {
+        where: filters,
+        skip,
+        take,
+        order,
+        relations: ["folder", "step", "user", "assigned_to"],
+      };
+      const [data, total] =
+        await this.taskTableDbService.findAndCount(searchFilter);
+      const send_data = { data: data, total, pagination };
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Steps" },
+            "en",
+            PaginationResponse(send_data)
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async updateTaskDetails(req, res, id: string, body: UpdateTaskDto) {
+    try {
+      const existingData = await this.taskTableDbService.findOne({
+        where: {
+          id,
+          is_deleted: false,
+          is_active: true
+        },
+      });
+      if (!existingData) {
+        throw new CustomError({ code: 11002, source: "Task Master" });
+      }
+      const taskBind = new TaskTable().bind({
+        ...existingData,
+        ...body,
+        id: req?.params.id,
+        updated_by: req?.user?.id,
+      });
+      const updateTask = await this.taskTableDbService.save(taskBind);
+
+      return res.status(200).send(
+        this.i18n.handleSuccess(
+          { actions: "update", source: "Task Master" },
+          "en",
+          {
+            id: updateTask?.id,
+          }
+        )
+      );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+}
