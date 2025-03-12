@@ -2707,6 +2707,7 @@ export class FolderService {
           let temp = root_path;
           let createDocument
           let parentFolder = [];
+          let claim_folder = [];
           for (let i = 0; i < extractedPath.length; i++) {
             let obj = extractedPath[i];
             let folder_name;
@@ -2735,6 +2736,7 @@ export class FolderService {
               const claimFolder = await this.folderDbService.findOne({
                 where: { folder_path: temp },
               });
+              claim_folder.push(claimFolder)
               obj["is_not_created"] = false;
               let addBasePath = temp;
               let savedFolder;
@@ -2868,13 +2870,14 @@ export class FolderService {
               }
             }
           }
+          const folder = await this.folderDbService.findOne({where:{id:!existingClaimFolder ? rootFolder?.id : (parentFolder[0] ? parentFolder[0]?.id : claim_folder[claim_folder.length - 1]?.id)},relations:['sub_folder'],depth: 2});
       return res
         .status(200)
         .send(
           this.i18n.handleSuccess(
             { actions: "imported", source: "Folder" },
             "en",
-            !existingClaimFolder ? rootFolder : parentFolder[0]
+            folder
           )
         );
     } catch (error) {
