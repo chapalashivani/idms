@@ -25,19 +25,20 @@ export class AutomaskController {
   async createData(
     @Req() req: Request,
     @Res() res: Response,
-    @Body() body: CreateAutomaskDto[]
+    @Body() body: CreateAutomaskDto
   ){
     return this.automaskService.createData(req, res, body);
   }
 
-  @Get("list")
-  // @UseGuards(AuthGuard)
+  @Post("list")
+  @UseGuards(AuthGuard)
   async listData(
     @Req() req: Request,
     @Res() res: Response,
-    @Query() param: SearchInputDto
+    @Query() param: SearchInputDto,
+    @Body() body: any
   ){
-    return this.automaskService.listData(req, res, param);
+    return this.automaskService.listData(req, res, param, body);
   }
 
   @Get("active-list")

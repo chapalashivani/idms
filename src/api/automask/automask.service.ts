@@ -17,66 +17,45 @@ export class AutomaskService {
     private readonly i18n: I18nIdmsService
   ) {}
 
-
-
-  async createData(req, res, body: CreateAutomaskDto[]) {
+  async createData(req, res, body: CreateAutomaskDto) {
     try {
-        const recordsToSave: any = [];
 
-        for (const dataItem of body) {
-            const validate = await this.automaskTableDbService.findOne({
-                where: { data: dataItem.data },
-            });
+      const isDataExist = await this.automaskTableDbService.findOne({
+        where: {
+          data: body?.data,
+          is_deleted: false,
+        },
+      });
 
-            if (validate) {
-                // If data exists and is deleted, update it
-                if (validate.is_deleted === true) {
-                    recordsToSave.push(
-                        new AutomaskTable().bind({
-                            ...validate,
-                            is_deleted: false,
-                            is_active: dataItem.is_active,
-                            updated_at: new Date(),
-                            updated_by: req?.user?.id,
-                        })
-                    );
-                }
-            } else {
-                // If data does not exist, insert new record
-                recordsToSave.push(
-                    new AutomaskTable().bind({
-                        data: dataItem.data,
-                        is_active: dataItem.is_active,
-                        created_by: req?.user?.id,
-                        created_at: new Date(),
-                    })
-                );
-            }
-        }
+      if (isDataExist) {
+        throw new CustomError({ code: 110037, source: "Auto-Mask Rule" });
+      }
 
-        if (recordsToSave.length > 0) {
-            await this.automaskTableDbService.save(recordsToSave);
-        }
+      const automaskBind = new AutomaskTable().bind({
+        ...body,
+        created_by: req?.user?.id,
+      });
 
-        return res
-          .status(200)
-          .send(
-            this.i18n.handleSuccess(
-              { actions: "create", source: "Auto-Mask Rule" },
-              "en"
-            )
+      const create = await this.automaskTableDbService.save(automaskBind);
+
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "create", source: "Auto-Mask Rule" },
+            "en",
+            {id: create.id}
+          )
         );
     } catch (e) {
-        return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
-}
+  }
 
-  
-  async listData(req, res, param: SearchInputDto) {
+  async listData(req, res, param: SearchInputDto, body: any) {
     try {
-      const { query, body } = req;
-      const pagination = PaginationMapper(query);
-      const order = OrderMapper(query);
+      const pagination = PaginationMapper(param);
+      const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.is_deleted = false;
       filter_input.search_by = "data";
@@ -194,12 +173,16 @@ export class AutomaskService {
 
       await this.automaskTableDbService.save(updatedData);
       const action = is_active ? "activated" : "deActivated";
-      return res.status(200).send(
-        this.i18n.handleSuccess({ actions: action, source: "Auto-Mask Rule" }, "en")
-      );
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: action, source: "Auto-Mask Rule" },
+            "en"
+          )
+        );
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
-
 }
