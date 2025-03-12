@@ -86,14 +86,18 @@ export class StepsService {
     }
   }
   // Get steps list
-  async getStepList(req, res, param: SearchInputDto) {
+  async getStepList(req, res, param: SearchInputDto, body: any) {
     try {
-      const { query, body } = req;
-      const pagination = PaginationMapper(query);
-      const order = OrderMapper(query);
+      const pagination = PaginationMapper(param);
+      const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.is_deleted = false;
       filter_input.search_by = "step_name";
+      if (filter_input.department) {
+        filter_input["department"] = {
+          id: filter_input.department,
+        };
+      }
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
       const searchFilter: any = {
