@@ -2637,7 +2637,7 @@ export class FolderService {
     try {
       const body = req?.body;
       const created_by = req?.user?.id;
-      const file = await this.folderDbService.findOne({where: {id: body?.id},relation:['parent']})
+      const file = await this.folderDbService.findOne({where: {id: body?.id}, relations:['parent']});
       if (!file) {
         throw new CustomError({ code: 11002, source: "File" });
       }
@@ -2706,6 +2706,8 @@ export class FolderService {
           let extractedPath = await this.folderUnshiftPath(entityStructure);
           let temp = root_path;
           let createDocument
+          let parentFolder = [];
+          let claim_folder = [];
           for (let i = 0; i < extractedPath.length; i++) {
             let obj = extractedPath[i];
             let folder_name;
@@ -2734,6 +2736,7 @@ export class FolderService {
               const claimFolder = await this.folderDbService.findOne({
                 where: { folder_path: temp },
               });
+              claim_folder.push(claimFolder)
               obj["is_not_created"] = false;
               let addBasePath = temp;
               let savedFolder;
@@ -2743,7 +2746,9 @@ export class FolderService {
                 let removeLastPath = temp.replace(/\/[^\/]+$/, '')
                 const findParentFolder = await this.folderDbService.findOne({
                   where: { folder_path: removeLastPath },
+                  relations: ["parent"],
                 });
+                parentFolder.push(findParentFolder);
                 const entity = await this.entitySettingsTableDbService.findOne({
                   where: {
                     structure: {
@@ -2835,6 +2840,16 @@ export class FolderService {
                   }) : null,
                 });
                 createDocument = await this.folderDbService.save(createDocumentBind);
+                const { dir, name, ext } = path.parse(`${temp}/${file?.folder_name}`);
+                const marked_page = await this.markedPageDbService.find({where:{folder: {id: file?.id}}});
+                if (marked_page.length > 0) {
+                  await this.markedPageService.updateMarkedPage(marked_page, existingClaimFolder ? existingClaimFolder?.id : rootFolder?.id);
+                } else if(marked_page <= 0 && ext === '.pdf') {
+                  const filePath = await this.sambaService.readFile(`${temp}/${file?.folder_name}`);
+                  filePath.originalname = file?.folder_name;
+                  await this.markedPageService.uploadFileToSplit(filePath,createDocument?.id,existingClaimFolder ? existingClaimFolder?.id : rootFolder?.id);
+                  fs.rmSync(filePath.localPath, { recursive: true, force: true });
+                }
                 const action = `${file?.folder_name} file is moved to this ${savedFolder ? savedFolder?.folder_name : existingClaimFolder?.folder_name}`
                 this.eventEmitter.emit('event.data.audit', {
                   action: action,
@@ -2855,13 +2870,14 @@ export class FolderService {
               }
             }
           }
+          const folder = await this.folderDbService.findOne({where:{id:!existingClaimFolder ? rootFolder?.id : (parentFolder[0] ? parentFolder[0]?.id : claim_folder[claim_folder.length - 1]?.id)},relations:['sub_folder'],depth: 2});
       return res
         .status(200)
         .send(
           this.i18n.handleSuccess(
             { actions: "imported", source: "Folder" },
             "en",
-            createDocument
+            folder
           )
         );
     } catch (error) {
