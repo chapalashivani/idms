@@ -20,20 +20,16 @@ export class TaskHistoryService {
         private readonly i18n: I18nIdmsService,
         private eventEmitter: EventEmitter2
     ) {}
-    // onModuleInit(): any {
-    //     this.eventEmitter.on("event.data.taskHistory", this.create.bind(this));
-    //   }
 
-
-    async create(data: TaskHistory): Promise<any> {
-      try {
+    async create(data: any): Promise<any> {
+      // try {
         let taskHistoryDetails = await new TaskHistory().bind({
           ...data,
         });
-        await this.taskHistoryDbService.save(taskHistoryDetails);
-      } catch (error) {
-        console.log("can not create task history", error);
-      }
+        return await this.taskHistoryDbService.save(taskHistoryDetails);
+      // } catch (error) {
+        // console.log("can not create task history", error);
+      // }
     }
 
     async listTaskHistory(req, res, param: SearchInputDto, body) {

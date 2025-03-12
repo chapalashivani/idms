@@ -55,6 +55,8 @@ import { TaskMasterTable } from "../entities/task-master.entity";
 import { TaskMasterTableDbService } from "./task-master.db-service";
 import { TaskHistoryDbService } from "./task-history.db-service";
 import { TaskHistory } from "../entities/task-history.entity";
+import { SubTaskHistoryDbService } from "./sub-task-history.db-service";
+import { SubTaskHistory } from "../entities/sub_task_history.entity";
 
 @Module({
     imports: [
@@ -85,7 +87,8 @@ import { TaskHistory } from "../entities/task-history.entity";
           StepsTable,
           TaskTable,
           TaskMasterTable,
-          TaskHistory
+          TaskHistory,
+          SubTaskHistory
           
         ])],
     providers: [
@@ -116,7 +119,8 @@ import { TaskHistory } from "../entities/task-history.entity";
         StepsTableDbService,
         TaskTableDbService,
         TaskMasterTableDbService,
-        TaskHistoryDbService
+        TaskHistoryDbService,
+        SubTaskHistoryDbService
     ],
     exports: [
         I18nIdmsService,
@@ -146,7 +150,8 @@ import { TaskHistory } from "../entities/task-history.entity";
         StepsTableDbService,
         TaskTableDbService,
         TaskMasterTableDbService,
-        TaskHistoryDbService
+        TaskHistoryDbService,
+        SubTaskHistoryDbService
 
     ],
 })

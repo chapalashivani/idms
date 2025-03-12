@@ -8,9 +8,10 @@ import { MailService } from '../mail/mail.service';
 import { AuthService } from '../auth/auth.service';
 import { TaskHistoryService } from '../task-history/task-history.service';
 import { TaskHistoryModule } from '../task-history/task-hostory.module';
+import { SubTaskHistoryModule } from '../sub-task-history/sub-task-history.module';
 
 @Module({
-  imports: [DbServicesModule, I18nIdmsModule,TaskHistoryModule],
+  imports: [DbServicesModule, I18nIdmsModule,TaskHistoryModule,SubTaskHistoryModule],
   controllers: [TaskController],
   providers: [TaskService, AuthService, MailService, JwtService,TaskHistoryService],
 })

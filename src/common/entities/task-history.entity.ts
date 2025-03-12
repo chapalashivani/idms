@@ -1,23 +1,24 @@
-import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn,JoinTable,OneToMany,ManyToMany } from "typeorm";
 import { Account } from "./account.entity";
 import { Folder } from "./folder.entity";
 import { TaskTable } from "./task.entity";
 import { FolderType } from "./folder-type.entity";
 import { Department } from "./department.entity";
-export enum Status {
+import { SubTaskHistory } from './sub_task_history.entity';
+export enum StatusType {
+    UNASSIGNED = "unassigned",
     TODO = "todo",
     IN_PROGRESS = "in_progress",
     IN_REVIEW = "in_review",
-    COMPLETED="completed",
-    UNASSIGNED="unassigned"
+    COMPLETED = "completed",
   }
 
-export enum Priority{
-    HIGH="high",
-    LOW="low",
-    MEDIUM="medium",
-    LEAST="least"
-}
+  export enum PriorityType {
+    HIGH = "high",
+    MEDIUM = "medium",
+    LOW = "low",
+    LEAST = "least",
+  }
 
 
 @Entity('tbl_task_history')
@@ -28,34 +29,55 @@ export class TaskHistory{
     @ManyToOne(() => Account, { onDelete: "SET NULL" })
     assigned_to:Account
 
-    @Column()
+    @Column({nullable:true})
+    task_description:string
+
+    @Column({nullable:true})
     date_initiated:Date
     
-    @Column()
+    @Column({nullable:true})
     document_date_captured:Date
-
-    @ManyToOne(() => FolderType, { onDelete: "SET NULL" })
-    folder_type: FolderType;
-
-    @ManyToOne(() => Folder, { onDelete: "SET NULL" })
-    folder: Folder;
     
     @ManyToOne(()=>TaskTable,{onDelete:"SET NULL"})
     task: TaskTable
 
-    @ManyToOne(() => Account, { onDelete: "SET NULL" })
-    user:Account
     @ManyToOne(() => Folder, { onDelete: "SET NULL" })
-    document: Folder;
+    folder: Folder;
 
-    @ManyToOne(()=>Department, { onDelete: "SET NULL" })
-    department: Department;
+    @Column({ nullable:true})
+    document_name: string;
 
-    @Column({type: "enum", enum: Status })
-    status: Status;
+    @Column({ nullable:true})
+    folder_name: string;
 
-    @Column({ type: "enum",enum: Priority})
-    priority: Priority;
+    @Column({ nullable:true})
+    document_type: string;
+
+    @Column({ nullable:true})
+    folder_type: string;
+
+
+    @Column({ nullable:true})
+    department: string;
+
+    @Column({ nullable:true})
+    modified_date: Date;
+
+    @Column({ nullable:true})
+    file_number: string;
+
+    @Column({ nullable:true})
+    sub_claim_number: string;
+
+    @Column({type: "enum", enum: StatusType })
+    status: StatusType;
+
+    @Column({ type: "enum",enum: PriorityType})
+    priority: PriorityType;
+
+    @OneToMany(() => SubTaskHistory, (task) => task.parent_task_history)
+    sub_task_history: SubTaskHistory[];
+
 
     @ManyToOne(() => Account, { onDelete: "SET NULL" })
     created_by: Account;
@@ -82,11 +104,24 @@ export class TaskHistory{
     @Column({ type: "timestamp", nullable: true })
     deleted_at?: Date;
 
-    
+
     public bind(obj){
         if (obj.id !== undefined) this.id = obj.id;
-        if (obj. user!== undefined) this.user = obj.user;
+        if (obj. task_description!== undefined) this.task_description = obj.task_description;
         if (obj.assigned_to !== undefined) this.assigned_to = obj.assigned_to;
+        if (obj.date_initiated !== undefined) this.date_initiated = obj.date_initiated;
+        if (obj.document_name !== undefined) this.document_name = obj.document_name;
+        if (obj.folder_type !== undefined) this.folder_type = obj.folder_type;
+        if (obj.document_type !== undefined) this.document_type = obj.document_type;
+        if (obj.folder_name !== undefined) this.folder_name = obj.folder_name;
+        if (obj.file_number !== undefined) this.file_number = obj.file_number;
+        if (obj.sub_claim_number !== undefined) this.sub_claim_number = obj.sub_claim_number;
+        if (obj.document_date_captured!== undefined) this.document_date_captured = obj.document_date_captured;
+        if (obj.sub_task_history!== undefined) this.sub_task_history = obj.sub_task_history;
+        if (obj.department !== undefined) this.department = obj.department;
+        if (obj.modified_date !== undefined) this.modified_date = obj.modified_date;
+        if (obj.status !== undefined) this.status = obj.status;
+        if (obj.priority !== undefined) this.priority = obj.priority;
         if (obj.is_active !== undefined) this.is_active = obj.is_active;
         if (obj.task !== undefined) this.task = obj.task;
         if (obj.created_at !== undefined) this.created_at = obj.created_at;

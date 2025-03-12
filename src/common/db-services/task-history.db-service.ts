@@ -13,11 +13,11 @@ export class TaskHistoryDbService {
     private readonly taskHistoryDbServcie: Repository<TaskHistory>;
 
     async save(payload: TaskHistory): Promise<TaskHistory> {
-        try {
+        // try {
             return await this.taskHistoryDbServcie.save(payload);
-        } catch (err) {
-            throw new CustomError({code:11004,error:err?.message})
-        }
+        // } catch (err) {
+            // throw new CustomError({code:11004,error:err?.message})
+        // }
     }
 
     async findOne(query: FindOneOptions<TaskHistory>): Promise<any> {
