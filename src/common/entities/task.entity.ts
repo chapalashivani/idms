@@ -14,6 +14,7 @@ import { StepsTable } from "./steps.entity";
 import { Account } from "./account.entity";
 import { Department } from "./department.entity";
 import { Folder } from "./folder.entity";
+import { TaskNotes } from "./task-notes.entity";
 
 export enum PriorityType {
   HIGH = "high",
@@ -74,11 +75,11 @@ export class TaskTable {
   @ManyToOne(() => Department, { onDelete: "SET NULL" })
   department: Department;
 
-  // @OneToMany(
-  //   () => TaskNotesTable,
-  //   (task_notes) => task_notes.task
-  // )
-  // task_notes: TaskNotesTable[];
+  @OneToMany(
+    () => TaskNotes,
+    (task_notes) => task_notes.task
+  )
+  task_notes: TaskNotes[];
 
   // @OneToMany(
   //   () => TaskHistoryTable,
@@ -131,7 +132,7 @@ export class TaskTable {
     if (obj.user !== undefined) this.user = obj.user;
     if (obj.assigned_to !== undefined) this.assigned_to = obj.assigned_to;
     if (obj.department !== undefined) this.department = obj.department;
-    // if (obj.task_notes !== undefined) this.task_notes = obj.task_notes;
+    if (obj.task_notes !== undefined) this.task_notes = obj.task_notes;
     // if (obj.task_history !== undefined) this.task_history = obj.task_history;
     if (obj.created_by !== undefined) this.created_by = obj.created_by;
     if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;

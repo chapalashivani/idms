@@ -93,7 +93,7 @@ export class TaskService {
         skip,
         take,
         order,
-        relations: ["folder", "step", "user", "assigned_to"],
+        relations: ["folder", "step", "user", "assigned_to","task_notes"],
       };
       const [data, total] =
         await this.taskTableDbService.findAndCount(searchFilter);
@@ -132,7 +132,7 @@ export class TaskService {
         skip,
         take,
         order,
-        relations: ["folder", "step", "user", "assigned_to"],
+        relations: ["folder", "step", "user", "assigned_to","task_notes"],
       };
       const [data, total] =
         await this.taskTableDbService.findAndCount(searchFilter);

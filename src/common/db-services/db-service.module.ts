@@ -53,6 +53,8 @@ import { TaskTable } from "../entities/task.entity";
 import { TaskTableDbService } from "./task.db-service";
 import { TaskMasterTable } from "../entities/task-master.entity";
 import { TaskMasterTableDbService } from "./task-master.db-service";
+import { TaskNotes } from "../entities/task-notes.entity";
+import { TaskNotesDbService } from "./task-notes.db-service";
 
 @Module({
     imports: [
@@ -81,6 +83,7 @@ import { TaskMasterTableDbService } from "./task-master.db-service";
           SocketSession,
           FileOptions,
           StepsTable,
+          TaskNotes,
           TaskTable,
           TaskMasterTable
         ])],
@@ -110,6 +113,7 @@ import { TaskMasterTableDbService } from "./task-master.db-service";
         SocketDbService,
         FileOptionsTableDbService,
         StepsTableDbService,
+        TaskNotesDbService,
         TaskTableDbService,
         TaskMasterTableDbService
     ],
@@ -139,6 +143,7 @@ import { TaskMasterTableDbService } from "./task-master.db-service";
         SocketDbService,
         FileOptionsTableDbService,
         StepsTableDbService,
+        TaskNotesDbService,
         TaskTableDbService,
         TaskMasterTableDbService
 

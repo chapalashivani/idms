@@ -31,6 +31,7 @@ import { FileSettingsModule } from "./file-settings/file-settings.module";
 import { TaskModule } from "./task/task.module";
 import { StepsModule } from "./steps/steps.module";
 import { TaskMasterModule } from './task-master/task-master.module';
+import { TaskNotesModule } from "./task-notes/task-notes.module";
 
 
 @Module({
@@ -68,7 +69,8 @@ import { TaskMasterModule } from './task-master/task-master.module';
     FileSettingsModule,
     TaskModule,
     StepsModule,
-    TaskMasterModule
+    TaskMasterModule,
+    TaskNotesModule
   ],
 })
 export class ApiModule {}
