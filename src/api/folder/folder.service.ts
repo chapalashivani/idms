@@ -1895,8 +1895,16 @@ export class FolderService {
 
 
       let findFolder;
+      let folderStructure;
       if (parent_id) {
-        findFolder = await this.folderDbService.findOne({ where: { id: parent_id, is_active: true, is_deleted: false } })
+        findFolder = await this.folderDbService.findOne({ where: { id: parent_id, is_active: true, is_deleted: false },
+          relations: [
+            "folder_type",
+            "structure",
+            "structure.sub_folder"
+          ],
+        })
+        folderStructure = findFolder?.structure
         if (!findFolder) {
           throw new CustomError({
             code: 11002,
@@ -1906,11 +1914,25 @@ export class FolderService {
       }
 
 
-      const findFolders = await this.folderDbService.find({ where: { id: In(folders) }, relations: ["sub_folder", 'parent','entity_setting'] })
+      const findFolders = await this.folderDbService.find({ where: { id: In(folders) }, relations: ["sub_folder", 'parent','entity_setting', 'entity_setting.structure', 'entity_setting.structure.sub_folder', 'structure'] })
 
       const invalidFolderIds = folders.filter(id => !findFolders.map(i => i.id).includes(id));
       if (invalidFolderIds.length) {
         throw new Error(`Invalid File/Folder are ${invalidFolderIds}`);
+      }
+
+      for(let folder of findFolders) {
+        if (folder.entity_type === EntityType.FOLDER) {
+          const structure = folder.structure
+          const isPathValid = folderStructure?.sub_folder.some(sub => sub.id === structure.id);
+          if (!isPathValid) {
+            throw new CustomError({ code: 110036, source: folder?.structure?.folder_name })
+          }
+        } else if (folder.entity_type === EntityType.DOCUMENT && folder.is_manual === false) {
+          if (folder.entity_setting.structure.folder_name !== folderStructure.folder_name) {
+            throw new CustomError({ code: 110035, source: folder.entity_setting?.name })
+          }
+        }
       }
 
 
@@ -1920,6 +1942,31 @@ export class FolderService {
           copyPath = parent_id
             ? `${folder_path}/${folderData?.folder_name}`
             : `${folderData?.folder_name}`;
+            console.log(copyPath)
+            let dirPath = path.join(__dirname, '../../../', `uploads`);
+            console.log(folderData)
+            if (folderData.entity_type === EntityType.FOLDER) {
+              await this.sambaService.createDirectory(copyPath);
+            }
+            if (folderData.entity_type === EntityType.DOCUMENT) {
+              if (folderData.folder_path) {
+                const file = await this.sambaService.downloadFile(folderData.folder_path, dirPath);
+                console.log(file.localPath)
+                await this.sambaService.writeFileToFolder(copyPath, file.localPath);
+              }
+              if (folderData.redact_document_path) {
+                const file = await this.sambaService.downloadFile(folderData.redact_document_path, dirPath);
+                await this.sambaService.writeFileToFolder(copyPath, file.localPath);
+              }
+              if (folderData.redact_with_annotations) {
+                const file = await this.sambaService.downloadFile(folderData.redact_with_annotations, dirPath);
+                await this.sambaService.writeFileToFolder(copyPath, file.localPath);
+              }
+              if (folderData.annotations_document_path) {
+                const file = await this.sambaService.downloadFile(folderData.annotations_document_path, dirPath);
+                await this.sambaService.writeFileToFolder(copyPath, file.localPath);
+              }
+            }
         } else {
           let count=1
           const findName = async (folderData:any,count?:number) =>{
@@ -1939,7 +1986,6 @@ export class FolderService {
                   folderData.folder_name = `${name}-copy_${count}${ext}`;
                 }
               }
-
               count++;
               await findName(folderData,count)
             } else {
@@ -1949,16 +1995,33 @@ export class FolderService {
           }
           await findName(folderData,count)
           copyPath = parent_id
-            ? `${findFolder?.folder_name}/${folderData?.folder_name}`
-            : `${folderData?.folder_name}`;
-          const destPath = path.join(this.basePath, copyPath);
-          const sourcePath = path.join(this.basePath, folderData?.folder_path);
-          // Move the folder
-          // fs.renameSync(sourcePath, destPath);
-          if (fs.existsSync(destPath)) {
-            fs.rmSync(destPath, { recursive: true, force: true });
-          }
-          fs.cpSync(sourcePath, destPath, { recursive: true });
+            ? `${findFolder?.folder_path}/${folderData?.folder_name}`
+            : `${findFolder?.folder_name}`;
+            console.log(copyPath)
+
+            let dirPath = path.join(__dirname, '../../../', `uploads`);
+            console.log(folderData)
+            if (folderData.entity_type === EntityType.FOLDER) {
+              await this.sambaService.createDirectory(copyPath);
+            }
+            if (folderData.entity_type === EntityType.DOCUMENT) {
+              if (folderData.folder_path) {
+                const file = await this.sambaService.downloadFile(folderData.folder_path, dirPath);
+                await this.sambaService.writeFileToFolder(copyPath, file.localPath);
+              }
+              if (folderData.redact_document_path) {
+                const file = await this.sambaService.downloadFile(folderData.redact_document_path, dirPath);
+                await this.sambaService.writeFileToFolder(copyPath, file.localPath);
+              }
+              if (folderData.redact_with_annotations) {
+                const file = await this.sambaService.downloadFile(folderData.redact_with_annotations, dirPath);
+                await this.sambaService.writeFileToFolder(copyPath, file.localPath);
+              }
+              if (folderData.annotations_document_path) {
+                const file = await this.sambaService.downloadFile(folderData.annotations_document_path, dirPath);
+                await this.sambaService.writeFileToFolder(copyPath, file.localPath);
+              }
+            }
         }
         // Create a Folder instance and bind data
         const folderBinded = new Folder().bind({
@@ -2000,8 +2063,9 @@ export class FolderService {
       };
 
       const folderMoved = await Promise.all(
-        findFolders.map((key) => {
-          return copyFolders(key, parent_id)
+        findFolders.map(async (key) => {
+          const folder = await this.folderDbService.findDescendantsTree(key)
+          return copyFolders(folder, parent_id)
         })
       );
 
