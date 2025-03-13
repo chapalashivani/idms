@@ -17,115 +17,45 @@ export class AutomaskService {
     private readonly i18n: I18nIdmsService
   ) {}
 
-  // async createData(req, res, body: CreateAutomaskDto[]) {
-  //   try {
-  //     // Iterate over each data entry in the request body
-  //     for (let i = 0; i < body.length; i++) {
-  //       const dataItem = body[i];
-  
-  //       // Check if the data already exists in the database
-  //       const validate = await this.automaskTableDbService.findOne({
-  //         where: {
-  //           data: dataItem.data,
-  //         },
-  //       });
-  
-  //       // If data exists and is_deleted is true, update is_deleted to false
-  //       if (validate && validate.is_deleted === true) {
-  //         await this.automaskTableDbService.save(
-  //           new AutomaskTable().bind({
-  //             ...validate,
-  //             is_deleted: false,
-  //             is_active: dataItem.is_active,
-  //             updated_at: new Date(),
-  //             updated_by: req?.user?.id,
-  //           })
-  //         );
-  //       } 
-  //       // If data does not exist, create a new entry
-  //       else if (!validate) {
-  //         await this.automaskTableDbService.save(
-  //           new AutomaskTable().bind({
-  //             data: dataItem.data,
-  //             is_active: dataItem.is_active,
-  //             created_by: req?.user?.id,
-  //             created_at: new Date(),
-  //           })
-  //         );
-  //       }
-  //     }
-  
-  //     return res.status(200).send(
-  //       this.i18n.handleSuccess(
-  //         { actions: "create", source: "Automask" },
-  //         "en",
-  //         {
-  //           message: "Data processed successfully.",
-  //         }
-  //       )
-  //     );
-  //   } catch (e) {
-  //     return res.status(400).send(this.i18n.handleError(e?.message, "en"));
-  //   }
-  // }
-
-  async createData(req, res, body: CreateAutomaskDto[]) {
+  async createData(req, res, body: CreateAutomaskDto) {
     try {
-        const recordsToSave: any = [];
 
-        for (const dataItem of body) {
-            const validate = await this.automaskTableDbService.findOne({
-                where: { data: dataItem.data },
-            });
+      const isDataExist = await this.automaskTableDbService.findOne({
+        where: {
+          data: body?.data,
+          is_deleted: false,
+        },
+      });
 
-            if (validate) {
-                // If data exists and is deleted, update it
-                if (validate.is_deleted === true) {
-                    recordsToSave.push(
-                        new AutomaskTable().bind({
-                            ...validate,
-                            is_deleted: false,
-                            is_active: dataItem.is_active,
-                            updated_at: new Date(),
-                            updated_by: req?.user?.id,
-                        })
-                    );
-                }
-            } else {
-                // If data does not exist, insert new record
-                recordsToSave.push(
-                    new AutomaskTable().bind({
-                        data: dataItem.data,
-                        is_active: dataItem.is_active,
-                        created_by: req?.user?.id,
-                        created_at: new Date(),
-                    })
-                );
-            }
-        }
+      if (isDataExist) {
+        throw new CustomError({ code: 110037, source: "Auto-Mask Rule" });
+      }
 
-        if (recordsToSave.length > 0) {
-            await this.automaskTableDbService.save(recordsToSave);
-        }
+      const automaskBind = new AutomaskTable().bind({
+        ...body,
+        created_by: req?.user?.id,
+      });
 
-        return res.status(200).send(
-            this.i18n.handleSuccess(
-                { actions: "create", source: "Automask" },
-                "en",
-                { message: "Data added successfully." }
-            )
+      const create = await this.automaskTableDbService.save(automaskBind);
+
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "create", source: "Auto-Mask Rule" },
+            "en",
+            {id: create.id}
+          )
         );
     } catch (e) {
-        return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
-}
+  }
 
-  
-  async listData(req, res, param: SearchInputDto) {
+  async listData(req, res, param: SearchInputDto, body: any) {
     try {
-      const { query, body } = req;
-      const pagination = PaginationMapper(query);
-      const order = OrderMapper(query);
+      const pagination = PaginationMapper(param);
+      const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.is_deleted = false;
       filter_input.search_by = "data";
@@ -144,7 +74,7 @@ export class AutomaskService {
         .status(200)
         .send(
           this.i18n.handleSuccess(
-            { actions: "retrived", source: "Entity" },
+            { actions: "retrived", source: "Auto-Mask Rule" },
             "en",
             PaginationResponse(send_data)
           )
@@ -169,7 +99,7 @@ export class AutomaskService {
         .status(200)
         .send(
           this.i18n.handleSuccess(
-            { actions: "retrived", source: "Entity" },
+            { actions: "retrived", source: "Auto-Mask Rule" },
             "en",
             send_data
           )
@@ -183,7 +113,7 @@ export class AutomaskService {
     try {
       const deleteId = req?.body.ids;
       if (deleteId && deleteId.length === 0) {
-        throw new CustomError({ code: 11002, source: "Automask" });
+        throw new CustomError({ code: 11002, source: "Auto-Mask Rule" });
       }
       const validate = await this.automaskTableDbService.find({
         where: {
@@ -192,7 +122,7 @@ export class AutomaskService {
       });
 
       if (validate.length !== deleteId.length) {
-        throw new CustomError({ code: 11002, source: "Automask" });
+        throw new CustomError({ code: 11002, source: "Auto-Mask Rule" });
       }
 
       const updatedData = validate.map((record: AutomaskTable) => ({
@@ -204,11 +134,14 @@ export class AutomaskService {
       }));
 
       await this.automaskTableDbService.save(updatedData);
-      return res.status(200).send(
-        this.i18n.handleSuccess({ actions: "delete", source: "Entity" }, "en", {
-          message: "Data deleted successfully",
-        })
-      );
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "deleted", source: "Auto-Mask Rule" },
+            "en"
+          )
+        );
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
@@ -219,7 +152,7 @@ export class AutomaskService {
       const ids = req?.body.ids;
       const is_active = req?.body?.is_active;
       if (ids && ids.length === 0) {
-        throw new CustomError({ code: 11002, source: "Automask" });
+        throw new CustomError({ code: 11002, source: "Auto-Mask Rule" });
       }
       const validate = await this.automaskTableDbService.find({
         where: {
@@ -228,7 +161,7 @@ export class AutomaskService {
       });
 
       if (validate.length !== ids.length) {
-        throw new CustomError({ code: 11002, source: "Automask" });
+        throw new CustomError({ code: 11002, source: "Auto-Mask Rule" });
       }
 
       const updatedData = validate.map((record: AutomaskTable) => ({
@@ -239,16 +172,17 @@ export class AutomaskService {
       }));
 
       await this.automaskTableDbService.save(updatedData);
-      return res.status(200).send(
-        this.i18n.handleSuccess({ actions: "delete", source: "Entity" }, "en", {
-          message: "Status updated successfully",
-        })
-      );
-
-
+      const action = is_active ? "activated" : "deActivated";
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: action, source: "Auto-Mask Rule" },
+            "en"
+          )
+        );
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
-
 }

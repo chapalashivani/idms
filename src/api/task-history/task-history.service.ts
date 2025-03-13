@@ -14,22 +14,42 @@ import { EventEmitter2 } from "@nestjs/event-emitter";
 
 @Injectable()
 export class TaskHistoryService {
-
     constructor(
         private readonly taskHistoryDbService: TaskHistoryDbService,
         private readonly i18n: I18nIdmsService,
-        private eventEmitter: EventEmitter2
+        private eventEmitter: EventEmitter2,
+        
     ) {}
 
     async create(data: any): Promise<any> {
-      // try {
-        let taskHistoryDetails = await new TaskHistory().bind({
+      try { 
+        const history= new TaskHistory().bind({
           ...data,
+        })
+      return await this.taskHistoryDbService.save(history);
+        } catch (error) {
+          console.log("can not create task history", error);
+        }
+    }
+
+    async getTaskHistoryByTaskId(req,res){
+      try{
+        const taskHistory = await this.taskHistoryDbService.find({
+          where:{task:{id:req.param.id}}
         });
-        return await this.taskHistoryDbService.save(taskHistoryDetails);
-      // } catch (error) {
-        // console.log("can not create task history", error);
-      // }
+        return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "TaskRetrieved", source: "Task History" },
+            "en",
+            taskHistory
+          )
+        );
+      }
+      catch(e){
+        return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+      }
     }
 
     async listTaskHistory(req, res, param: SearchInputDto, body) {
@@ -37,47 +57,25 @@ export class TaskHistoryService {
         const pagination = PaginationMapper(param);
         const order = OrderMapper(param);
         const filter_input = body?.filter ? { ...body.filter } : {};
-        filter_input.search_by = "folder_name,claim_number";
-  
-        if (filter_input?.assigned_to) {
-          filter_input.assigned_to = {
-            id: filter_input?.assigned_to,
-          };
-          delete filter_input.assigned_to;
-        }
-  
-        if (filter_input?.department) {
-          filter_input.department = {
-            id: filter_input?.department,
-          };
-          delete filter_input.department;
-        }
   
         const filters = FilterMapper(filter_input, param);
         const { skip, take } = pagination;
         const searchFilter: any = {
           where:
-            filter_input.temp_id ? [
-            { folder: filter_input.folder },
-            { temp_id: filter_input.temp_id },
-            { created_by: filter_input.created_by}
-          ] : filters,
+          filters,
           skip,
           take,
           order,
-          relations: ["created_by", "folder"],
+          relations: ["assigned_to", "task"],
         };
         const [data, total] =
           await this.taskHistoryDbService.findAndCount(searchFilter);
-        // const transformedData = plainToInstance(, data, {
-        //   excludeExtraneousValues: true,
-        // });
         const send_data = { data: data, total, pagination };
         return res
           .status(200)
           .send(
             this.i18n.handleSuccess(
-              { actions: "retrived", source: "Audit" },
+              { actions: "retrived", source: "Task History" },
               "en",
               PaginationResponse(send_data)
             )
@@ -85,16 +83,73 @@ export class TaskHistoryService {
       } catch (e) {
         return res.status(400).send(this.i18n.handleError(e?.message, "en"));
       }
+      
     }
 
-   
+    async getLatestTaskHistoryList(req, res, param: SearchInputDto) {
+      try {
+        const { query, body } = req;
+        const pagination = PaginationMapper(query);
+        const order = OrderMapper(query);
+        const filter_input = body?.filter ? { ...body.filter } : {};
+        filter_input.is_deleted = false;
+       
+        const filters = FilterMapper(filter_input, param);
+        const { skip, take } = pagination;
+        
+        const searchFilter: any = {
+          where: filters,
+          skip,
+          take,
+          order,
+          relations: [  "task", "assigned_to", ],
+        };
+        
+        const [data, total] = await this.taskHistoryDbService.findAndCount(searchFilter);
+        const latestHistory = Object.values(
+          data.reduce((acc, item) => {
+            const taskId = item.task.id;
+            if (!acc[taskId] || new Date(item.created_at) > new Date(acc[taskId].created_at)) {
+              acc[taskId] = item;
+            }
+            return acc;
+          }, {})
+        );
+        
+        const send_data = { data: latestHistory, total:latestHistory.length, pagination };
+        return res
+          .status(200)
+          .send(
+            this.i18n.handleSuccess(
+              { actions: "retrieved", source: "Task History" },
+              "en",
+              PaginationResponse(send_data)
+            )
+          );
+      } catch (e) {
+        return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+      }
+  }
 
+  async getTaskHistoryInfo(req, res) {
+    try {
+      const taskHistory = await this.taskHistoryDbService.findOne({
+        where: { id: req.param.id },
+        relations: ["task",  "assigned_to"],
+      });
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Task History" },
+            "en",
+            taskHistory
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  } 
 
-
-  
-
-
-
- 
       
 }

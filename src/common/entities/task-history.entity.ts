@@ -2,9 +2,7 @@ import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGenerat
 import { Account } from "./account.entity";
 import { Folder } from "./folder.entity";
 import { TaskTable } from "./task.entity";
-import { FolderType } from "./folder-type.entity";
-import { Department } from "./department.entity";
-import { SubTaskHistory } from './sub_task_history.entity';
+
 export enum StatusType {
     UNASSIGNED = "unassigned",
     TODO = "todo",
@@ -75,10 +73,6 @@ export class TaskHistory{
     @Column({ type: "enum",enum: PriorityType})
     priority: PriorityType;
 
-    @OneToMany(() => SubTaskHistory, (task) => task.parent_task_history)
-    sub_task_history: SubTaskHistory[];
-
-
     @ManyToOne(() => Account, { onDelete: "SET NULL" })
     created_by: Account;
 
@@ -117,7 +111,6 @@ export class TaskHistory{
         if (obj.file_number !== undefined) this.file_number = obj.file_number;
         if (obj.sub_claim_number !== undefined) this.sub_claim_number = obj.sub_claim_number;
         if (obj.document_date_captured!== undefined) this.document_date_captured = obj.document_date_captured;
-        if (obj.sub_task_history!== undefined) this.sub_task_history = obj.sub_task_history;
         if (obj.department !== undefined) this.department = obj.department;
         if (obj.modified_date !== undefined) this.modified_date = obj.modified_date;
         if (obj.status !== undefined) this.status = obj.status;

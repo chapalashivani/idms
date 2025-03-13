@@ -6,6 +6,7 @@ import { JwtService } from '@nestjs/jwt';
 import { MailService } from '../mail/mail.service';
 import { SocketModule } from 'src/api/socket/socket.module';
 import { TaskHistoryService } from './task-history.service';
+import { TaskHistoryController } from './task-history.controller';
 
 @Module({
   imports: [
@@ -13,8 +14,8 @@ import { TaskHistoryService } from './task-history.service';
     I18nIdmsModule,
     SocketModule
   ],
-  controllers: [],
-  providers: [TaskHistoryService,AuthService,JwtService,MailService],
+  controllers: [TaskHistoryController],
+  providers: [DbServicesModule,TaskHistoryService,AuthService,JwtService,MailService],
   exports: [TaskHistoryService]
 })
 

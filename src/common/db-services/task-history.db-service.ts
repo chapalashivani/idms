@@ -13,11 +13,11 @@ export class TaskHistoryDbService {
     private readonly taskHistoryDbServcie: Repository<TaskHistory>;
 
     async save(payload: TaskHistory): Promise<TaskHistory> {
-        // try {
+        try {
             return await this.taskHistoryDbServcie.save(payload);
-        // } catch (err) {
-            // throw new CustomError({code:11004,error:err?.message})
-        // }
+        } catch (err) {
+            throw new CustomError({code:11004,error:err?.message})
+        }
     }
 
     async findOne(query: FindOneOptions<TaskHistory>): Promise<any> {
@@ -31,14 +31,6 @@ export class TaskHistoryDbService {
     async find(query: FindManyOptions<TaskHistory>): Promise<any> {
         try {
             return await this.taskHistoryDbServcie.find(query);
-        } catch (err) {
-            throw new CustomError({code:11004,error:err?.message})
-        }
-    }
-
-    async delete(query: FindOptionsWhere<TaskHistory>): Promise<any> {
-        try {
-            return await this.taskHistoryDbServcie.delete(query);
         } catch (err) {
             throw new CustomError({code:11004,error:err?.message})
         }

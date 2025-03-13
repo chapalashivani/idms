@@ -18,7 +18,7 @@ export enum AuditType {
   GROUP = "user group",
   ROLE = "role",
   LOGOUT = "logout",
-  Task="task"
+  TASK="task"
 }
 
 @Entity("tbl_audit")

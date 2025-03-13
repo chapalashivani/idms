@@ -55,8 +55,8 @@ import { TaskMasterTable } from "../entities/task-master.entity";
 import { TaskMasterTableDbService } from "./task-master.db-service";
 import { TaskHistoryDbService } from "./task-history.db-service";
 import { TaskHistory } from "../entities/task-history.entity";
-import { SubTaskHistoryDbService } from "./sub-task-history.db-service";
-import { SubTaskHistory } from "../entities/sub_task_history.entity";
+import { TaskNotes } from "../entities/task-notes.entity";
+import { TaskNotesDbService } from "./task-notes.db-service";
 
 @Module({
     imports: [
@@ -85,10 +85,10 @@ import { SubTaskHistory } from "../entities/sub_task_history.entity";
           SocketSession,
           FileOptions,
           StepsTable,
+          TaskNotes,
           TaskTable,
           TaskMasterTable,
-          TaskHistory,
-          SubTaskHistory
+          TaskHistory
           
         ])],
     providers: [
@@ -117,10 +117,10 @@ import { SubTaskHistory } from "../entities/sub_task_history.entity";
         SocketDbService,
         FileOptionsTableDbService,
         StepsTableDbService,
+        TaskNotesDbService,
         TaskTableDbService,
         TaskMasterTableDbService,
-        TaskHistoryDbService,
-        SubTaskHistoryDbService
+        TaskHistoryDbService
     ],
     exports: [
         I18nIdmsService,
@@ -148,10 +148,10 @@ import { SubTaskHistory } from "../entities/sub_task_history.entity";
         SocketDbService,
         FileOptionsTableDbService,
         StepsTableDbService,
+        TaskNotesDbService,
         TaskTableDbService,
         TaskMasterTableDbService,
-        TaskHistoryDbService,
-        SubTaskHistoryDbService
+        TaskHistoryDbService
 
     ],
 })
