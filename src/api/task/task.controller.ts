@@ -16,7 +16,7 @@ import { SearchInputDto } from "src/utility/search/search.input.dto";
 import { AuthGuard } from "src/guard/auth.guard";
 
 @Controller("task")
-// @UseGuards(AuthGuard)
+@UseGuards(AuthGuard)
 export class TaskController {
   constructor(private readonly taskService: TaskService) {}
 
