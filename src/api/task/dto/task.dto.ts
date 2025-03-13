@@ -19,7 +19,7 @@ export class CreateTaskDto {
   @IsString()
   claim_number: string;
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsString()
   sub_claim_number: string;
 

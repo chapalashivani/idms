@@ -30,6 +30,15 @@ export class TaskMasterController {
     return this.taskMasterService.getListAll(req, res, param, body);
   }
 
+  @Get("/:id")
+  async getTaskMaster(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Param("id") id: string
+  ): Promise<any> {
+    return await this.taskMasterService.getTaskMaster(req, res, id);
+  }
+
   @Delete("/:id")
   async deleteTaskMaster(
     @Req() req: Request,

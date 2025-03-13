@@ -90,13 +90,7 @@ export class TaskService {
           folder_name:folder.parent.folder_name,
           task:createTask.id,
         }
-
         const taskHistory=await this.taskHistoryService.create(taskHistoryDetails)
-
-          
-        
-
-
         return res.status(200).send(
           this.i18n.handleSuccess({ actions: "create", source: "Task" }, "en", {
             id: createTask?.id,
@@ -140,17 +134,21 @@ export class TaskService {
     }
   }
 
-  async getUserTaskList(req, res, param: SearchInputDto) {
+  async getUserTaskList(req, res, param: SearchInputDto, body: any) {
     try {
-      const { query, body } = req;
-      const pagination = PaginationMapper(query);
-      const order = OrderMapper(query);
+      const pagination = PaginationMapper(param);
+      const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.is_deleted = false;
       // filter_input.search_by = "step_name";
       if (filter_input.assigned_to) {
         filter_input["assigned_to"] = {
           id: filter_input.assigned_to,
+        };
+      }
+      if (filter_input.folder) {
+        filter_input["folder"] = {
+          id: filter_input.folder,
         };
       }
       const filters = FilterMapper(filter_input, param);
@@ -241,4 +239,71 @@ export class TaskService {
         return res.status(400).send(this.i18n.handleError(e?.message, "en"));
       }
     }
-}
+
+    async getTaskDetail(req, res, id): Promise<any> {
+      try {
+        const findTask = await this.taskTableDbService.findOne({
+          where: { id, is_active: true, is_deleted: false },
+          relations: ["folder", "step", "user", "assigned_to","task_notes"]
+        });
+        return res
+          .status(200)
+          .send(
+            this.i18n.handleSuccess(
+              { actions: "retrived", source: "Task" },
+              "en",
+              {data: findTask}
+            )
+          );
+      } catch (e) {
+        return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+      }
+    }
+
+    async getDocumentTaskList(req, res, param, body): Promise<any> {
+      try {
+        const pagination = PaginationMapper(param);
+        const order = OrderMapper(param);
+        const filter_input = body?.filter ? { ...body.filter } : {};
+        filter_input.is_deleted = false;
+        // filter_input.search_by = "step_name";
+        if (filter_input.folder) {
+          filter_input["folder"] = {
+            id: filter_input.folder,
+          };
+        }
+        const filters = FilterMapper(filter_input, param);
+        const { skip, take } = pagination;
+        const searchFilter: any = {
+          where: filters,
+          skip,
+          take,
+          order,
+          relations: [
+            "folder", 
+            // "step", "user", "assigned_to","task_notes"
+          ],
+        };
+        const [data, total] =
+          await this.taskTableDbService.findAndCount(searchFilter);
+        const send_data = { data: data, total, pagination };
+        return res
+          .status(200)
+          .send(
+            this.i18n.handleSuccess(
+              { actions: "retrived", source: "Task details" },
+              "en",
+              PaginationResponse(send_data)
+            )
+          );
+      } catch (e) {
+        return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+      }
+    }
+
+  }
+
+  
+
+  
+
