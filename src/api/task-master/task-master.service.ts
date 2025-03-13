@@ -13,13 +13,16 @@ import { OrderMapper } from "src/utility/search/order.mapper";
 import { FilterMapper } from "src/utility/filter.mapper";
 import { PaginationResponse } from "src/utility/search/pagination.response";
 import { Not } from "typeorm";
+import { EventEmitter2 } from "@nestjs/event-emitter";
+import { AuditType } from "src/common/entities/audit.entity";
 
 @Injectable()
 export class TaskMasterService {
   constructor(
     private readonly taskMasterTableDbService: TaskMasterTableDbService,
     private readonly i18n: I18nIdmsService,
-    private readonly accountDbService: AccountDbService
+    private readonly accountDbService: AccountDbService,
+    private eventEmitter: EventEmitter2
   ) {}
 
   async createTaskMaster(req, res, body: CreateTaskMasterDto) {
@@ -42,6 +45,12 @@ export class TaskMasterService {
       });
 
       const create = await this.taskMasterTableDbService.save(taskMasterbind);
+      const action = `Task Description created for- ${body?.task_name}`;
+      this.eventEmitter.emit("event.data.audit", {
+        action: action,
+        created_by: req?.user?.id,
+        audit_type: AuditType.TASK,
+      });
       return res
         .status(200)
         .send(
@@ -76,6 +85,12 @@ export class TaskMasterService {
         deleted_at: new Date(),
       });
       const update = await this.taskMasterTableDbService.save(taskMasterbind);
+      const action = `Task Description deleted - ${validate?.task_name}`;
+      this.eventEmitter.emit("event.data.audit", {
+        action: action,
+        created_by: req?.user?.id,
+        audit_type: AuditType.TASK,
+      });
       return res
         .status(200)
         .send(
@@ -138,7 +153,7 @@ export class TaskMasterService {
         where: {
           id,
           is_deleted: false,
-          is_active: true
+          is_active: true,
         },
       });
       if (!existingData) {
@@ -163,7 +178,12 @@ export class TaskMasterService {
       });
       const updateTaskMaster =
         await this.taskMasterTableDbService.save(taskMasterBind);
-
+        const action = `Task Description updated - ${existingData?.task_name}`;
+        this.eventEmitter.emit("event.data.audit", {
+          action: action,
+          created_by: req?.user?.id,
+          audit_type: AuditType.TASK,
+        });
       return res.status(200).send(
         this.i18n.handleSuccess(
           { actions: "update", source: "Task Master" },
@@ -173,6 +193,26 @@ export class TaskMasterService {
           }
         )
       );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async getTaskMaster(req, res, id): Promise<any> {
+    try {
+      const findTaskMaster = await this.taskMasterTableDbService.findOne({
+        where: { id, is_active: true, is_deleted: false },
+      });
+      console.log("findTaskMaster", findTaskMaster);
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Task Master" },
+            "en",
+            { data: findTaskMaster }
+          )
+        );
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }

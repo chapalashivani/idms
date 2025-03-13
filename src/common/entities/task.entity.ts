@@ -51,7 +51,7 @@ export class TaskTable {
   @Column({ nullable: false })
   claim_number: string;
 
-  @Column({ nullable: false })
+  @Column({ nullable: true })
   sub_claim_number: string;
 
   @ManyToOne(() => StepsTable, { onDelete: "SET NULL" })
