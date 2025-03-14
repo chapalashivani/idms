@@ -98,7 +98,7 @@ export class TaskNotesService {
   try {
     const task = await this.taskDbService.findOne({ where: {id: body.task},relations:["folder","created_by"] });
     const findTaskNotes = await this.taskNotesDbService.findOne({
-      where: { id: req?.params.id, is_active: true }
+      where: { id: req?.params.id, is_active: true },relations:["created_by"]
     });
     if (!findTaskNotes) {
       throw new CustomError({ code: 11002, source: "Task note" });
