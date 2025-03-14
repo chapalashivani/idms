@@ -9,6 +9,7 @@ import { FilterMapper } from 'src/utility/filter.mapper';
 import { PaginationMapper } from 'src/utility/search/pagination.mapper';
 import { SearchInputDto } from 'src/utility/search/search.input.dto';
 import { TaskHistoryDbService } from 'src/common/db-services/task-history.db-service';
+import { TaskTableDbService } from 'src/common/db-services/task.db-service';
 import { TaskHistory } from 'src/common/entities/task-history.entity';
 import { EventEmitter2 } from "@nestjs/event-emitter";
 
@@ -18,6 +19,7 @@ export class TaskHistoryService {
         private readonly taskHistoryDbService: TaskHistoryDbService,
         private readonly i18n: I18nIdmsService,
         private eventEmitter: EventEmitter2,
+        private readonly taskTableDbService: TaskTableDbService
         
     ) {}
 
@@ -27,30 +29,46 @@ export class TaskHistoryService {
           ...data,
         })
       return await this.taskHistoryDbService.save(history);
-        } catch (error) {
+      }
+       catch (error) {
           console.log("can not create task history", error);
         }
     }
 
-    async getTaskHistoryByTaskId(req,res){
+    async getTaskHistoryByTaskId(req,res,param: SearchInputDto, body){
       try{
-        const taskHistory = await this.taskHistoryDbService.find({
-          where:{task:{id:req.param.id}}
-        });
+        const pagination = PaginationMapper(param);
+        const order = OrderMapper(param);
+        const filter_input = body?.filter ? { ...body.filter } : {};
+        const filters = FilterMapper(filter_input, param);
+        const { skip, take } = pagination;
+        const searchFilter: any = {
+          where: {
+            task: { id: req.params.id },
+            ...filters,
+          },
+          skip,
+          take,
+          order,
+          relations: ["assigned_to"],
+        };
+        const [data, total] =
+          await this.taskHistoryDbService.findAndCount(searchFilter);
+        const send_data = { data: data, total, pagination };
         return res
-        .status(200)
-        .send(
-          this.i18n.handleSuccess(
-            { actions: "TaskRetrieved", source: "Task History" },
-            "en",
-            taskHistory
-          )
-        );
+            .status(200)
+            .send(
+              this.i18n.handleSuccess(
+                { actions: "TaskRetrieved", source: "Task History" },
+                "en",
+                PaginationResponse(send_data)
+              )
+            );
       }
       catch(e){
         return res.status(400).send(this.i18n.handleError(e?.message, "en"));
       }
-    }
+   }
 
     async listTaskHistory(req, res, param: SearchInputDto, body) {
       try {
@@ -86,7 +104,7 @@ export class TaskHistoryService {
       
     }
 
-    async getLatestTaskHistoryList(req, res, param: SearchInputDto) {
+    async getAllTaskHistoryList(req, res, param: SearchInputDto) {
       try {
         const { query, body } = req;
         const pagination = PaginationMapper(query);
@@ -102,26 +120,16 @@ export class TaskHistoryService {
           skip,
           take,
           order,
-          relations: [  "task", "assigned_to", ],
+        relations: [  "task_history", "assigned_to", ]
         };
         
-        const [data, total] = await this.taskHistoryDbService.findAndCount(searchFilter);
-        const latestHistory = Object.values(
-          data.reduce((acc, item) => {
-            const taskId = item.task.id;
-            if (!acc[taskId] || new Date(item.created_at) > new Date(acc[taskId].created_at)) {
-              acc[taskId] = item;
-            }
-            return acc;
-          }, {})
-        );
-        
-        const send_data = { data: latestHistory, total:latestHistory.length, pagination };
+        const [data, total] = await this.taskTableDbService.findAndCount(searchFilter);
+        const send_data = { data: data, total, pagination };
         return res
           .status(200)
           .send(
             this.i18n.handleSuccess(
-              { actions: "retrieved", source: "Task History" },
+              { actions: "retrived", source: "Tasks" },
               "en",
               PaginationResponse(send_data)
             )
@@ -131,25 +139,25 @@ export class TaskHistoryService {
       }
   }
 
-  async getTaskHistoryInfo(req, res) {
-    try {
-      const taskHistory = await this.taskHistoryDbService.findOne({
-        where: { id: req.param.id },
-        relations: ["task",  "assigned_to"],
-      });
-      return res
-        .status(200)
-        .send(
-          this.i18n.handleSuccess(
-            { actions: "retrived", source: "Task History" },
-            "en",
-            taskHistory
-          )
-        );
-    } catch (e) {
-      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
-    }
-  } 
+    async getTaskHistoryInfo(req, res) {
+      try {
+        const taskHistory = await this.taskHistoryDbService.findOne({
+          where: { id: req.param.id },
+          relations: ["task",  "assigned_to"],
+        });
+        return res
+          .status(200)
+          .send(
+            this.i18n.handleSuccess(
+              { actions: "retrived", source: "Task History" },
+              "en",
+              taskHistory
+            )
+          );
+      } catch (e) {
+        return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+      }
+    } 
 
       
 }

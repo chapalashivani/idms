@@ -22,8 +22,10 @@ export class TaskHistoryController {
    @Get("task/:id")
     async getTaskHistory(
       @Req() req:Request,
-      @Res() res:Response){
-      return this.taskHistoryService.getTaskHistoryByTaskId(req,res);
+      @Res() res:Response,
+      @Query() param: SearchInputDto,
+      @Body() body: any){
+      return this.taskHistoryService.getTaskHistoryByTaskId(req,res, param, body);
     }
 
     @Post("latest-all")
@@ -32,7 +34,7 @@ export class TaskHistoryController {
       @Res() res: Response,
       @Query() param: SearchInputDto
     ) {
-      return this.taskHistoryService.getLatestTaskHistoryList(req, res, param);
+      return this.taskHistoryService.getAllTaskHistoryList(req, res, param);
     }
 
     @Get("/:id")
