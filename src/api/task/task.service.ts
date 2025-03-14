@@ -102,6 +102,39 @@ export class TaskService {
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.is_deleted = false;
       // filter_input.search_by = "step_name";
+
+      filter_input.search_by = "claim_number,task_name,task_description";
+      
+
+      //Date Filter
+      if (filter_input?.created_at) {
+        filter_input.created_at = Between(startOfDay(new Date(filter_input?.created_at)), endOfDay(new Date(filter_input?.created_at)))
+      }
+
+      //Due date
+      if (filter_input?.due_date) {
+        filter_input.due_date = Between(startOfDay(new Date(filter_input?.due_date)), endOfDay(new Date(filter_input?.due_date)))
+      }
+
+      //Department
+      if (filter_input.department) {
+        filter_input["department"] = {
+          id: filter_input.department,
+        };
+      }
+
+      if (filter_input.step) {
+        filter_input["step"] = {
+          id: filter_input.step,
+        };
+      }
+      
+      if (filter_input.assigned_to) {
+        filter_input["assigned_to"] = {
+          id: filter_input.assigned_to,
+        };
+      }
+
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
       const searchFilter: any = {
@@ -118,7 +151,7 @@ export class TaskService {
         .status(200)
         .send(
           this.i18n.handleSuccess(
-            { actions: "retrived", source: "Steps" },
+            { actions: "retrived", source: "Task" },
             "en",
             PaginationResponse(send_data)
           )
