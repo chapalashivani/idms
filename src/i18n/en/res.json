@@ -61,6 +61,7 @@
     "imported":"Imported successfully",
     "removeLinked":"linked file removed successfully",
     "activated": "{source} Activated successfully",
-    "deActivated": "{source} Deactivated successfully"
+    "deActivated": "{source} Deactivated successfully",
+    "TaskRetrieved":"{source} for the  Task Retrieved successfully"
   }
 }

@@ -20,7 +20,7 @@ export class TaskNotesDTO {
 
     @IsOptional()
     @IsString()
-    note: string;
+    notes: string;
   
    
   }
