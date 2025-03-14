@@ -120,6 +120,15 @@ export class SambaService {
     }
   }
 
+  async writeFileToFolder(remotePath: string,localPath:string): Promise<void> {
+    try {
+      await this.execute("put", [`"${localPath}"`,`"${this.basePath}/${remotePath}"`])
+      await fs.unlinkSync(localPath);
+    } catch (error) {
+      throw new Error(`Failed to upload file: ${error.message}`);
+    }
+  }
+
   async readFile(filePath): Promise<any> {
     try {
       // let filePath = req.query.path;
@@ -149,7 +158,7 @@ export class SambaService {
     }
   }
 
-  async downloadFile(remoteFilePath: string, localFilePath: string): Promise<void> {
+  async downloadFile(remoteFilePath: string, localFilePath: string): Promise<any> {
     try {
       let safePath = remoteFilePath.replace(/\\/g, '/');
       const { dir, name, ext } = path.parse(safePath);
@@ -161,6 +170,7 @@ export class SambaService {
         return segment;
       }).join('/');
       const data = await this.execute("get", [`"${this.basePath}/${remoteFilePath}"`,`"${localPath}"`]);
+      return {data,localPath};
     } catch (error) {
       console.log(error)
       throw new Error(`Failed to download file: ${error.message}`);
