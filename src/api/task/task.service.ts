@@ -136,7 +136,7 @@ export class TaskService {
         skip,
         take,
         order,
-        relations: ["folder", "step", "user", "assigned_to","task_notes"],
+        relations: ["folder", "step", "user", "assigned_to","task_notes", "department"],
       };
       const [data, total] =
         await this.taskTableDbService.findAndCount(searchFilter);
@@ -193,7 +193,7 @@ export class TaskService {
     try {
       const findTask = await this.taskTableDbService.findOne({
         where: { id, is_active: true, is_deleted: false },
-        relations: ["folder", "step", "user", "assigned_to","task_notes"]
+        relations: ["folder", "step", "user", "assigned_to","task_notes","department"]
       });
       return res
         .status(200)
