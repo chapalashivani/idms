@@ -1,0 +1,122 @@
+import { Type } from "class-transformer";
+import { IsBoolean, IsEnum, IsNotEmpty, IsOptional, IsString } from "class-validator";
+import { PriorityType, StatusType } from "src/common/entities/task.entity";
+
+export class CreateTaskDto {
+  @IsNotEmpty()
+  @IsString()
+  task_name: string;
+
+  @IsNotEmpty()
+  @IsString()
+  folder: string;
+
+  @IsNotEmpty()
+  @IsString()
+  root_id: string;
+
+  @IsNotEmpty()
+  @IsString()
+  claim_number: string;
+
+  @IsOptional()
+  @IsString()
+  sub_claim_number: string;
+
+  @IsNotEmpty()
+  @IsString()
+  step: string;
+
+  @IsNotEmpty()
+  @IsEnum(PriorityType)
+  priority: PriorityType;
+
+  @IsNotEmpty()
+  @IsString()
+  task_description: string
+
+  @IsNotEmpty()
+  @IsEnum(StatusType)
+  status: StatusType;
+
+  @IsNotEmpty()
+  @IsString()
+  due_date: string;
+
+  @IsOptional()
+  @IsBoolean()
+  is_active: boolean;
+
+  @IsOptional()
+  @IsString()
+  user?: string;
+
+  @IsOptional()
+  @IsString()
+  assigned_to: string;
+
+  @IsOptional()
+  @IsString()
+  department: string;
+
+
+}
+
+export class UpdateTaskDto {
+  @IsOptional()
+  @IsString()
+  task_name: string;
+
+  @IsOptional()
+  @IsString()
+  folder: string;
+
+  @IsOptional()
+  @IsString()
+  root_id: string;
+
+  @IsOptional()
+  @IsString()
+  claim_number: string;
+
+  @IsOptional()
+  @IsString()
+  sub_claim_number: string;
+
+  @IsOptional()
+  @IsString()
+  step: string;
+
+  @IsOptional()
+  @IsEnum(PriorityType)
+  priority: PriorityType;
+
+  @IsOptional()
+  @IsString()
+  task_description: string
+
+  @IsOptional()
+  @IsEnum(StatusType)
+  status: StatusType;
+
+  @IsOptional()
+  @IsString()
+  due_date: string;
+
+  @IsOptional()
+  @IsBoolean()
+  is_active: boolean;
+
+  @IsOptional()
+  @IsString()
+  user?: string;
+
+  @IsOptional()
+  @IsString()
+  assigned_to: string;
+
+  @IsOptional()
+  @IsString()
+  department: string;
+}
+

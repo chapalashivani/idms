@@ -36,7 +36,10 @@
     "110033":"{source} with name already exists",
     "110034":"{source} name is not available in sub folder of this folder",
     "110035":"{source} document does not belong to this folder",
-    "110036":"{source} folder type cannot be moved outside the configured structure!"
+    "110036":"{source} folder type cannot be moved outside the configured structure!",
+    "110037":"{source} with same name already exists",
+    "110038":"{source} can be deleted only by the user who created it"
+
   },
   "success": {
     "create":"{source} created successfully",
@@ -45,7 +48,7 @@
     "deleted" : "{source} deleted successfully",
     "paste":"{source} pasted successfully",
     "otpSend": "OTP sent successfully",
-    "reSendOtpSend": "OTP Resend successfully",
+    "reSendOtpSend": "OTP Resent successfully",
     "otpVerified": "OTP verified successfully",
     "passwordUpdate": "Password updated successfully",
     "LoggedIn": "User logged in successfully",
@@ -56,6 +59,8 @@
     "downloaded":"{source} downloaded successfully",
     "added":"{source} added successfully",
     "imported":"Imported successfully",
-    "removeLinked":"linked file removed successfully"
+    "removeLinked":"linked file removed successfully",
+    "activated": "{source} Activated successfully",
+    "deActivated": "{source} Deactivated successfully"
   }
 }

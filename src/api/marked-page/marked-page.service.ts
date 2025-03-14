@@ -139,6 +139,17 @@ export class MarkedPageService {
         }
     }
 
+    async updateMarkedPage(markedPage, rootFolderId): Promise<any> {
+        let markedFileBind = []
+        for (const marked_page of markedPage) {
+            markedFileBind.push(new MarkedPage().bind({
+                id: marked_page.id,
+                root_folder: rootFolderId
+            }));
+        }
+        await this.markedPageDbService.saveMultiple(markedFileBind);
+    }
+
     async findOne(req, res): Promise<any> {
         try {
 

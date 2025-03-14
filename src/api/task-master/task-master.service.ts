@@ -1,0 +1,220 @@
+import { Injectable } from "@nestjs/common";
+import {
+  CreateTaskMasterDto,
+  DeleteTaskMasterDto,
+} from "./dto/task-master.dto";
+import { AccountDbService } from "src/common/db-services/account.db-service";
+import { CustomError, I18nIdmsService } from "../i18n/i18nIdms.service";
+import { TaskMasterTableDbService } from "src/common/db-services/task-master.db-service";
+import { TaskMasterTable } from "src/common/entities/task-master.entity";
+import { SearchInputDto } from "src/utility/search/search.input.dto";
+import { PaginationMapper } from "src/utility/search/pagination.mapper";
+import { OrderMapper } from "src/utility/search/order.mapper";
+import { FilterMapper } from "src/utility/filter.mapper";
+import { PaginationResponse } from "src/utility/search/pagination.response";
+import { Not } from "typeorm";
+import { EventEmitter2 } from "@nestjs/event-emitter";
+import { AuditType } from "src/common/entities/audit.entity";
+
+@Injectable()
+export class TaskMasterService {
+  constructor(
+    private readonly taskMasterTableDbService: TaskMasterTableDbService,
+    private readonly i18n: I18nIdmsService,
+    private readonly accountDbService: AccountDbService,
+    private eventEmitter: EventEmitter2
+  ) {}
+
+  async createTaskMaster(req, res, body: CreateTaskMasterDto) {
+    try {
+      const isNameExist = await this.taskMasterTableDbService.findOne({
+        where: {
+          task_name: body?.task_name,
+          is_active: true,
+          is_deleted: false,
+        },
+      });
+
+      if (isNameExist) {
+        throw new CustomError({ code: 110037, source: "Task" });
+      }
+
+      const taskMasterbind = new TaskMasterTable().bind({
+        ...body,
+        created_by: req?.user?.id,
+      });
+
+      const create = await this.taskMasterTableDbService.save(taskMasterbind);
+      const action = `Task Description created for- ${body?.task_name}`;
+      this.eventEmitter.emit("event.data.audit", {
+        action: action,
+        created_by: req?.user?.id,
+        audit_type: AuditType.TASK,
+      });
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "create", source: "Task Master" },
+            "en",
+            { id: create.id }
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async deleteTaskMaster(req, res, id: string) {
+    try {
+      // const deleteId = req?.param.id;
+      const validate = await this.taskMasterTableDbService.findOne({
+        where: {
+          id,
+          is_deleted: false,
+        },
+      });
+      if (!validate) {
+        throw new CustomError({ code: 11002, source: "Task Master" });
+      }
+      const taskMasterbind = new TaskMasterTable().bind({
+        ...validate,
+        is_deleted: true,
+        is_active: false,
+        deleted_by: req?.user?.id,
+        deleted_at: new Date(),
+      });
+      const update = await this.taskMasterTableDbService.save(taskMasterbind);
+      const action = `Task Description deleted - ${validate?.task_name}`;
+      this.eventEmitter.emit("event.data.audit", {
+        action: action,
+        created_by: req?.user?.id,
+        audit_type: AuditType.TASK,
+      });
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "delete", source: "Task Master" },
+            "en",
+            { id: update.id }
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async getListAll(req, res, param: SearchInputDto, body: any) {
+    try {
+      const pagination = PaginationMapper(param);
+      const order = OrderMapper(param);
+      const filter_input = body?.filter ? { ...body.filter } : {};
+      filter_input.is_deleted = false;
+      filter_input.is_active = true;
+      filter_input.search_by = "task_name";
+      // If it was in relation need to create object and pass the ID
+      if (filter_input.created_by) {
+        filter_input["created_by"] = {
+          id: filter_input.created_by,
+        };
+      }
+
+      const filters = FilterMapper(filter_input, param);
+      const { skip, take } = pagination;
+      console.log("filters", filters);
+      const searchFilter: any = {
+        where: filters,
+        skip,
+        take,
+        order,
+        relations: ["created_by"],
+      };
+      const [data, total] =
+        await this.taskMasterTableDbService.findAndCount(searchFilter);
+      const send_data = { data: data, total, pagination };
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Task Master" },
+            "en",
+            PaginationResponse(send_data)
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async updateTaskMaster(req, res, id, body: CreateTaskMasterDto) {
+    try {
+      const existingData = await this.taskMasterTableDbService.findOne({
+        where: {
+          id,
+          is_deleted: false,
+          is_active: true,
+        },
+      });
+      if (!existingData) {
+        throw new CustomError({ code: 11002, source: "Task Master" });
+      }
+
+      const duplicateTask = await this.taskMasterTableDbService.findOne({
+        where: {
+          task_name: body.task_name,
+          is_deleted: false,
+          id: Not(id),
+        },
+      });
+      if (duplicateTask) {
+        throw new CustomError({ code: 110037, source: "Task" });
+      }
+
+      const taskMasterBind = new TaskMasterTable().bind({
+        ...body,
+        id: req?.params.id,
+        updated_by: req?.user?.id,
+      });
+      const updateTaskMaster =
+        await this.taskMasterTableDbService.save(taskMasterBind);
+        const action = `Task Description updated - ${existingData?.task_name}`;
+        this.eventEmitter.emit("event.data.audit", {
+          action: action,
+          created_by: req?.user?.id,
+          audit_type: AuditType.TASK,
+        });
+      return res.status(200).send(
+        this.i18n.handleSuccess(
+          { actions: "update", source: "Task Master" },
+          "en",
+          {
+            id: updateTaskMaster?.id,
+          }
+        )
+      );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async getTaskMaster(req, res, id): Promise<any> {
+    try {
+      const findTaskMaster = await this.taskMasterTableDbService.findOne({
+        where: { id, is_active: true, is_deleted: false },
+      });
+      console.log("findTaskMaster", findTaskMaster);
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Task Master" },
+            "en",
+            { data: findTaskMaster }
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+}

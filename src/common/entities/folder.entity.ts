@@ -23,6 +23,7 @@ import { Department } from "./department.entity";
 import { MarkedPage } from "./marked-page.entity";
 import { FileMarks } from "./file-marker.entity";
 import { FolderStructure } from "./folder-structure.entity";
+import { TaskTable } from "./task.entity";
 
 @Entity("tbl_folder")
 @Tree("closure-table")
@@ -171,6 +172,9 @@ export class Folder {
   @Column({ type: 'boolean', default: false })
   is_annotations: true;
 
+  @OneToMany(() => TaskTable, (task) => task.folder)
+  task_details: TaskTable[];
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.folder_name !== undefined) this.folder_name = obj.folder_name;
@@ -209,6 +213,7 @@ export class Folder {
     if (obj.redact_document_path !== undefined) this.redact_document_path = obj.redact_document_path;
     if (obj.redact_with_annotations !== undefined) this.redact_with_annotations = obj.redact_with_annotations;
     if (obj.is_annotations !== undefined) this.is_annotations = obj.is_annotations;
+    if (obj.task_details !== undefined) this.task_details = obj.task_details;
     if (obj.sub_claimant_name !== undefined) this.sub_claimant_name = obj.sub_claimant_name;
     if (obj.service_provider !== undefined) this.service_provider = obj.service_provider;
     return this;
