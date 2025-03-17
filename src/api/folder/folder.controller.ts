@@ -147,6 +147,12 @@ export class FolderController {
     return this.folderService.getFolderInfo(req, res);
   }
 
+  @Get("/:id/full-tree")
+  @UseGuards(AuthGuard)
+  async getFullFolderInfo(@Req() req: Request, @Res() res: Response) {
+    return this.folderService.getFullFolderInfo(req, res);
+  }
+
   @Post("list")
   @UseGuards(AuthGuard)
   async listFolder(
