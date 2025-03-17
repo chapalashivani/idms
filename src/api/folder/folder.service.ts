@@ -1936,15 +1936,14 @@ export class FolderService {
       }
 
 
+      let actual_count = findFolder?.sub_folder_count;
       const copyFolders = async (folderData: any, parent_id?: string, folder_path?: string, is_child?: boolean) => {
         let copyPath;
         if (is_child) {
           copyPath = parent_id
             ? `${folder_path}/${folderData?.folder_name}`
             : `${folderData?.folder_name}`;
-            console.log(copyPath)
             let dirPath = path.join(__dirname, '../../../', `uploads`);
-            console.log(folderData)
             if (folderData.entity_type === EntityType.FOLDER) {
               await this.sambaService.createDirectory(copyPath);
             }
@@ -1968,39 +1967,29 @@ export class FolderService {
               }
             }
         } else {
-          let count=1
-          const findName = async (folderData:any,count?:number) =>{
-            let findNameExist = await this.folderDbService.findOne({ where: { folder_name:folderData?.folder_name,parent:{ id:parent_id} , is_active: true, is_deleted: false } })
-            if(findNameExist) {
-              if(folderData?.entity_type == EntityType?.FOLDER) {
-                if(folderData.folder_name.includes('copy_')) {
-                  folderData.folder_name = folderData.folder_name.replace(/(\d+)(?=\.\w+$|$)/, count)
-                } else {
-                  folderData.folder_name = `${folderData?.folder_name}-copy_${count}`
+            let count = findFolder?.sub_folder_count+1;
+              if(folderData.folder_name.includes('copy_')) {
+                folderData.folder_name = folderData.folder_name.replace(/(\d+)(?=\.\w+$|$)/, count);
+                if(folderData?.entity_type ==EntityType?.DOCUMENT) {
+                  folderData.display_folder_name = folderData.display_folder_name.replace(/(\d+)(?=\.\w+$|$)/, count);
                 }
               } else {
-                if(folderData.folder_name.includes('copy_')) {
-                  folderData.folder_name = folderData.folder_name.replace(/(\d+)(?=\.\w+$)/, count)
+                if(folderData?.entity_type == EntityType?.FOLDER) {
+                    folderData.folder_name = `${folderData?.folder_name}-copy_${count}`
                 } else {
                   const { dir, name, ext } = path.parse(folderData.folder_name);
                   folderData.folder_name = `${name}-copy_${count}${ext}`;
+                  if(folderData?.entity_type == EntityType?.DOCUMENT) {
+                    const { dir, name, ext } = path.parse(folderData.display_folder_name);
+                    folderData.display_folder_name = `${name}-copy_${count}${ext}`;
+                  }
                 }
               }
-              count++;
-              await findName(folderData,count)
-            } else {
-              folderData.folder_name = `${folderData?.folder_name}`;
-              return;
-            }
-          }
-          await findName(folderData,count)
           copyPath = parent_id
             ? `${findFolder?.folder_path}/${folderData?.folder_name}`
             : `${findFolder?.folder_name}`;
-            console.log(copyPath)
 
             let dirPath = path.join(__dirname, '../../../', `uploads`);
-            console.log(folderData)
             if (folderData.entity_type === EntityType.FOLDER) {
               await this.sambaService.createDirectory(copyPath);
             }
@@ -2026,7 +2015,7 @@ export class FolderService {
         // Create a Folder instance and bind data
         const folderBinded = new Folder().bind({
           folder_name: folderData?.folder_name,
-          display_folder_name: folderData?.display_folder_name,
+          display_folder_name:folderData?.display_folder_name || null,
           entity_type: folderData?.entity_type,
           folder_path: copyPath,
           claim_number: folderData?.claim_number,
