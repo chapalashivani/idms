@@ -170,7 +170,7 @@ export class Folder {
   redact_with_annotations: string;
 
   @Column({ type: 'boolean', default: false })
-  is_annotations: true;
+  is_annotations: boolean;
 
   @OneToMany(() => TaskTable, (task) => task.folder)
   task_details: TaskTable[];

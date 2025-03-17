@@ -98,7 +98,7 @@ export class TaskNotesService {
   try {
     const task = await this.taskDbService.findOne({ where: {id: body.task},relations:["folder","created_by"] });
     const findTaskNotes = await this.taskNotesDbService.findOne({
-      where: { id: req?.params.id, is_active: true }
+      where: { id: req?.params.id, is_active: true },relations:["created_by"]
     });
     if (!findTaskNotes) {
       throw new CustomError({ code: 11002, source: "Task note" });
@@ -163,7 +163,6 @@ async getTaskNote(req, res): Promise<any> {
 
 async deleteTaskNotes(req, res): Promise<any> {
   try {
-    const{user}=req
     const taskNoteId = req?.params.id;
     const findTaskNotes = await this.taskNotesDbService.findOne({
       where: { id: taskNoteId },
@@ -192,7 +191,7 @@ async deleteTaskNotes(req, res): Promise<any> {
       action: action,
       created_by: req?.user?.id,
       audit_type: AuditType.TASK,
-      folder: req?.params.id,
+      folder: findTaskNotes?.task.folder,
       claim_name: findTaskNotes?.task?.folder?.claim_number,
       folder_name: findTaskNotes?.task?.folder?.folder_name,
     });
@@ -205,7 +204,8 @@ async deleteTaskNotes(req, res): Promise<any> {
         }
       )
     );
-  } catch (e) {
+  }
+   catch (e) {
     return res.status(400).send(this.i18n.handleError(e?.message, "en"));
   }
 }

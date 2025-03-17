@@ -32,6 +32,7 @@ import { TaskModule } from "./task/task.module";
 import { StepsModule } from "./steps/steps.module";
 import { TaskMasterModule } from './task-master/task-master.module';
 import { TaskNotesModule } from "./task-notes/task-notes.module";
+import { TaskHistoryModule } from "./task-history/task-hostory.module";
 
 
 @Module({
@@ -70,7 +71,8 @@ import { TaskNotesModule } from "./task-notes/task-notes.module";
     TaskModule,
     StepsModule,
     TaskMasterModule,
-    TaskNotesModule
+    TaskNotesModule,
+    TaskHistoryModule
   ],
 })
 export class ApiModule {}

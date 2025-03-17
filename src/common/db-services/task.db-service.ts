@@ -54,6 +54,14 @@ export class TaskTableDbService {
         }
     }
 
+    async count(query: FindManyOptions<TaskTable>): Promise<any> {
+        try {
+            return await this.taskRepository.count(query);
+        } catch (err) {
+            throw new CustomError({code:11004,error:err?.message})
+        }
+    }
+
     async findByIds(payload): Promise<any> {
       try {
           return await this.taskRepository.findByIds(payload);

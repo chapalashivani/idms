@@ -901,7 +901,7 @@ export class FolderService {
         let send_data;
    
       if (!query?.search && query?.search != "temp" && !filter_input.id) {
-          tempFolder = await this.folderDbService.findOne({
+          tempFolder = await this.folderDbService.findOneSortDesc({
             where: { folder_name: "temp",is_root:1,is_manual:false },
             relations:["folder_type", "department","sub_folder","entity_setting","structure","sub_folder.duplicate_files","duplicate_files"],
             depth:2
@@ -2949,6 +2949,19 @@ export class FolderService {
     }
   }
  
+  async deleteManualDocument(req, res): Promise<any> {
+    try{
+      let id = req?.params?.id;
+      const findDocument = await this.folderDbService.findOne({
+        where: { id: req?.params.id, is_active: true,is_manual:true,entity_type:EntityType?.DOCUMENT}
+      });
+      if(!findDocument) {
+        throw new CustomError({ code: 11002, source: "Document" });
+      }
+    }catch(e){
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
 }
 
 

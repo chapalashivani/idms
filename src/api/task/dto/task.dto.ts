@@ -55,7 +55,7 @@ export class CreateTaskDto {
   @IsString()
   assigned_to: string;
 
-  @IsOptional()
+  @IsNotEmpty()
   @IsString()
   department: string;
 
