@@ -37,6 +37,9 @@ export class TaskTable {
   @PrimaryGeneratedColumn("uuid")
   id: string;
 
+  @Column({ type: "varchar", nullable: true})
+  task_id: string;
+
   @Column({ type: "varchar", nullable: false, length: 100 })
   task_name: string;
 
