@@ -75,7 +75,7 @@ export class TaskController {
     return this.taskService.getUserTaskList(req, res, param, body);
   }
 
-  @Post("task/count")
+  @Post("count")
   async getTaskCount(
     @Req() req: Request,
     @Res() res: Response,
