@@ -753,6 +753,15 @@ export class FolderService {
           duplicate_files :findDocumentByTempId && findDocumentByTempId.length ? findDocumentByTempId.map((d) => {
             return new Folder().bind({ id: d?.id });
           }) : null,
+          reason:{
+            reason:body?.reason,
+            claim_number:body?.claim_number,
+            claimant_name:body?.claimant_name,
+            sub_claim_number:body?.sub_claim_number,
+            sub_claimant_name:body?.value[ENTITY_FIELD_LIST?.CLAIMANT]|| null,
+            service_provider:body?.value[ENTITY_FIELD_LIST?.SERVICE_PROVIDER]|| null,
+            file_type:body?.file_type
+          }
         });
         let createDocument = await this.folderDbService.save(createDocumentBind);
         // if(parsed1?.ext == '.pdf') {
