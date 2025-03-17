@@ -15,7 +15,7 @@ import { Between, In, Not } from "typeorm";
 import { Account } from "src/common/entities/account.entity";
 import { StepsTableDbService } from "src/common/db-services/steps.db-service";
 import { StepsTable } from "src/common/entities/steps.entity";
-import { format } from "fast-csv";
+import * as ExcelJS from 'exceljs';
 import * as puppeteer from "puppeteer";
 import * as fs from "fs";
 import * as path from "path";
@@ -341,24 +341,38 @@ export class TaskService {
 
         return { stream: Buffer.from(pdfBuffer), filename: `task_list_${currentDate}.pdf`, format: "pdf" };
       } else {
-        const csvData = data.map((record) => ({
-          "Task Name": record?.task_name || "-",
-          "Task Description": record?.task_description || "-",
-          "Claim Number": record?.claim_number || "-",
-          "Date Initiated": formatDate(record?.created_at),
-          "Assigned To": record?.assigned_to?.user_name || "-",
-          Status: record?.status || "-",
-          "Task Priority": record?.priority || "-",
-          "Due Date": formatDate(record?.due_date),
-          "Completion Date": formatDate(record?.completed_date),
-        }));
-  
-        const csvStream = format({ headers: true });
-        csvData.forEach((record) => csvStream.write(record));
-        csvStream.end();
-  
+        const workbook = new ExcelJS.Workbook();
+        const worksheet = workbook.addWorksheet('Tasks');
+        worksheet.addRow([
+          "Task Name",
+          "Task Description",
+          "Claim Number",
+          "Date Initiated",
+          "Assigned To",
+          "Status",
+          "Task Priority",
+          "Due Date",
+          "Completion Date",
+        ]);
+
+        data.forEach((record) => {
+          worksheet.addRow([
+            record?.task_name || "-",
+            record?.task_description || "-",
+            record?.claim_number || "-",
+            formatDate(record?.created_at),
+            record?.assigned_to?.user_name || "-",
+            record?.status || "-",
+            record?.priority || "-",
+            formatDate(record?.due_date),
+            formatDate(record?.completed_date),
+          ]);
+        });
+
+        const csvBuffer = await workbook.csv.writeBuffer();
+
         const filename = `task_list_${currentDate}.csv`;
-        return { stream: csvStream, filename, format: "csv" };
+        return { stream: csvBuffer, filename, format: "csv" };
       }
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));

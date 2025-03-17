@@ -45,10 +45,10 @@ export class TaskController {
 
       if (format === "pdf") {
         res.setHeader("Content-Type", "application/pdf");
-        res.end(stream);
+        res.send(stream);
       } else {
         res.setHeader("Content-Type", "text/csv");
-        stream.pipe(res);
+        res.send(stream);
       }
     } catch (error) {
       res.status(400).send({ message: error.message });

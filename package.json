@@ -46,6 +46,7 @@
     "crypto": "^1.0.1",
     "date-fns": "^4.1.0",
     "event-emitter": "^0.3.5",
+    "exceljs": "^4.4.0",
     "fast-csv": "^5.0.2",
     "ldapjs": "^3.0.5",
     "mongoose": "^8.8.3",
