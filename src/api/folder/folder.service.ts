@@ -2026,6 +2026,7 @@ export class FolderService {
         // Create a Folder instance and bind data
         const folderBinded = new Folder().bind({
           folder_name: folderData?.folder_name,
+          display_folder_name: folderData?.display_folder_name,
           entity_type: folderData?.entity_type,
           folder_path: copyPath,
           claim_number: folderData?.claim_number,
