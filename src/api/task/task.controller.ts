@@ -49,14 +49,14 @@ export class TaskController {
     return this.taskService.getUserTaskList(req, res, param, body);
   }
 
-  @Post("my-task/count")
-  async getUserTaskCount(
+  @Post("task/count")
+  async getTaskCount(
     @Req() req: Request,
     @Res() res: Response,
     @Query() param: SearchInputDto,
     @Body() body: any
   ) {
-    return this.taskService.getUserTaskCount(req, res, param, body);
+    return this.taskService.getTaskCount(req, res, param, body);
   }
 
   @Patch("/:id")
