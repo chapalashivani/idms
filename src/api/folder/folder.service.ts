@@ -830,6 +830,43 @@ export class FolderService {
     }
   }
 
+  async getFullFolderInfo(req, res): Promise<any> {
+    try {
+      const findFolder = await this.folderDbService.findOne({
+        where: { id: req?.params.id, is_active: true, is_deleted: false },
+        relations: [
+          "created_by",
+          "folder_type",
+          "entity_setting",
+          "entity_setting.folder_properties",
+          "linked_files",
+          "linked_files.folder_type",
+          "linked_files.department",
+          "default_entity_setting",
+          "default_entity_setting.folder_properties",
+          "structure",
+          "duplicate_files",
+          "task_details"
+        ],
+      });
+      if (!findFolder) {
+        throw new CustomError({ code: 11002, source: "Folder" });
+      }
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Folder" },
+            "en",
+            findFolder
+          )
+        );
+    } catch (error) {
+      return res.status(400).send(this.i18n.handleError(error?.message, "en"));
+    }
+  }
+
+
   async listFolders(req, res) {
     try {
       const { query, body } = req;
