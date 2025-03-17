@@ -236,6 +236,7 @@ export class TaskService {
     }
   }
 
+
   async exportTask(
     res,
     req,
@@ -388,7 +389,7 @@ export class TaskService {
     }
   }
 
-  async getUserTaskCount(req, res, param: SearchInputDto, body: any) {
+  async getTaskCount(req, res, param: SearchInputDto, body: any) {
     try {
       const pagination = PaginationMapper(param);
       const order = OrderMapper(param);
@@ -464,6 +465,14 @@ export class TaskService {
       };
       data["completed"] = await this.taskTableDbService.count(searchFilter);
 
+      filter_input.status = StatusType?.UNASSIGNED
+      filters = FilterMapper(filter_input, param);
+      searchFilter = {
+        where: filters,
+        order
+      };
+      data["unassigned"] = await this.taskTableDbService.count(searchFilter);
+
       return res
         .status(200)
         .send(
@@ -497,7 +506,7 @@ export class TaskService {
         });
 
         if (!existingData) {
-          throw new CustomError({ code: 11002, source: "Task Master" });
+          throw new CustomError({ code: 11002, source: "Task" });
         }
         const taskBind = new TaskTable().bind({
           ...existingData,
