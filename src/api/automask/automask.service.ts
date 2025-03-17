@@ -9,12 +9,15 @@ import { OrderMapper } from "src/utility/search/order.mapper";
 import { FilterMapper } from "src/utility/filter.mapper";
 import { PaginationResponse } from "src/utility/search/pagination.response";
 import { In } from "typeorm";
+import { EventEmitter2 } from "@nestjs/event-emitter";
+import { AuditType } from "src/common/entities/audit.entity";
 
 @Injectable()
 export class AutomaskService {
   constructor(
     private readonly automaskTableDbService: AutomaskTableDbService,
-    private readonly i18n: I18nIdmsService
+    private readonly i18n: I18nIdmsService,
+    private eventEmitter: EventEmitter2,
   ) {}
 
   async createData(req, res, body: CreateAutomaskDto) {
@@ -37,6 +40,13 @@ export class AutomaskService {
       });
 
       const create = await this.automaskTableDbService.save(automaskBind);
+
+      const action = `New Auto mask ${create?.data} is created`;
+      this.eventEmitter.emit("event.data.audit", {
+        action: action,
+        created_by: req?.user?.id,
+        audit_type: AuditType.STEP,
+      });
 
       return res
         .status(200)
@@ -134,6 +144,14 @@ export class AutomaskService {
       }));
 
       await this.automaskTableDbService.save(updatedData);
+      validate.forEach((record: AutomaskTable) => {
+        const action = `Auto mask ${record?.data} is deleted`;
+        this.eventEmitter.emit("event.data.audit", {
+          action: action,
+          created_by: req?.user?.id,
+          audit_type: AuditType.STEP,
+        });
+      });
       return res
         .status(200)
         .send(
@@ -172,6 +190,14 @@ export class AutomaskService {
       }));
 
       await this.automaskTableDbService.save(updatedData);
+      validate.forEach((record: AutomaskTable) => {
+        const action = `Auto mask ${record?.data} is updated`;
+        this.eventEmitter.emit("event.data.audit", {
+          action: action,
+          created_by: req?.user?.id,
+          audit_type: AuditType.STEP,
+        });
+      });
       const action = is_active ? "activated" : "deActivated";
       return res
         .status(200)
