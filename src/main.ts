@@ -5,10 +5,14 @@ import { ValidationPipe, VersioningType } from '@nestjs/common';
 import * as express from 'express';
 import * as path from 'path';
 import * as cors from 'cors';
+import { NestExpressApplication } from '@nestjs/platform-express';
+import { join } from 'path';
 
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  app.setBaseViewsDir(join(__dirname, '..', 'views'));
+  app.setViewEngine('hbs');
   const configService = app.get(ConfigService);
 
   const port = configService.get<number>('BACKEND_PORT') || 3000;
