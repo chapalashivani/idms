@@ -15,6 +15,11 @@ import { Between, In, Not } from "typeorm";
 import { Account } from "src/common/entities/account.entity";
 import { StepsTableDbService } from "src/common/db-services/steps.db-service";
 import { StepsTable } from "src/common/entities/steps.entity";
+import * as ExcelJS from 'exceljs';
+import * as puppeteer from "puppeteer";
+import * as fs from "fs";
+import * as path from "path";
+import * as Handlebars from "handlebars";
 import { endOfDay, startOfDay } from "date-fns";
 import { TaskHistoryService } from "../task-history/task-history.service";
 import { TaskHistoryDbService } from "src/common/db-services/task-history.db-service";
@@ -226,6 +231,159 @@ export class TaskService {
             PaginationResponse(send_data)
           )
         );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+
+  async exportTask(
+    res,
+    req,
+    param,
+    body
+  ): Promise<{ stream: any; filename: string; format: string }> {
+    try {
+      const user = req?.user;
+      const order = OrderMapper(param);
+      const filter_input = body?.filter ? { ...body.filter } : {};
+      filter_input.is_deleted = false;
+  
+      if (filter_input.folder) {
+        filter_input["folder"] = { id: filter_input.folder };
+      }
+
+      if (filter_input.assigned_to) {
+        filter_input["assigned_to"] = {
+          id: filter_input.assigned_to,
+        };
+      }
+
+      if (filter_input?.created_at) {
+        filter_input.created_at = Between(startOfDay(new Date(filter_input?.created_at)), endOfDay(new Date(filter_input?.created_at)))
+      }
+
+      if (filter_input?.due_date) {
+        filter_input.due_date = Between(startOfDay(new Date(filter_input?.due_date)), endOfDay(new Date(filter_input?.due_date)))
+      }
+
+      if (filter_input.department) {
+        filter_input["department"] = {
+          id: filter_input.department,
+        };
+      }
+
+      if (filter_input.step) {
+        filter_input["step"] = {
+          id: filter_input.step,
+        };
+      }
+  
+      const filters = FilterMapper(filter_input, param);
+      const searchFilter: any = {
+        where: filters,
+        order,
+        relations: ["folder", "step", "user", "assigned_to", "task_notes"],
+      };
+  
+      const data = await this.taskTableDbService.find(searchFilter);
+      if (!data || data.length === 0) {
+        throw new Error("No tasks found");
+      }
+
+      const formatDate = (date: any) => {
+        if (!date) return "-";
+        return new Date(date)
+          .toLocaleString("en-US", {
+            timeZone: user?.time_zone,
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+          })
+          .replace(",", "")
+          .replace(/(\d{2})\/(\d{2})\/(\d{4})/, "$1-$2-$3");
+      };
+  
+      const formatType = body.format?.toLowerCase() || "csv";
+      const currentDate = new Date().toISOString().split("T")[0];
+  
+      if (formatType === "pdf") {
+        const templatePath = path.join(__dirname, "../../../views/task-report.hbs");
+        const templateHtml = fs.readFileSync(templatePath, "utf8");
+        const compiledTemplate = Handlebars.compile(templateHtml);
+
+        const taskData = data.map((record) => ({
+          taskName: record?.task_name || "-",
+          taskDescription: record?.task_description || "-",
+          claimNumber: record?.claim_number || "-",
+          dateInitiated: formatDate(record?.created_at),
+          assignedTo: record?.assigned_to?.user_name || "-",
+          status: record?.status || "-",
+          priority: record?.priority || "-",
+          dueDate: formatDate(record?.due_date),
+          completionDate: formatDate(record?.completed_date),
+        }));
+
+        const htmlContent = compiledTemplate({ tasks: taskData });
+
+        const browser = await puppeteer.launch({ headless: true });
+        const page = await browser.newPage();
+        await page.setContent(htmlContent, { waitUntil: "networkidle0" });
+
+        const pdfBuffer = await page.pdf({
+          format: "A4",
+          printBackground: true,
+        });
+
+        await browser.close();
+
+        return { stream: Buffer.from(pdfBuffer), filename: `task_list_${currentDate}.pdf`, format: "pdf" };
+      } else {
+        const workbook = new ExcelJS.Workbook();
+        const worksheet = workbook.addWorksheet('Tasks');
+
+        const headerRow = worksheet.addRow([
+          "Task Name",
+          "Task Description",
+          "Claim Number",
+          "Date Initiated",
+          "Assigned To",
+          "Status",
+          "Task Priority",
+          "Due Date",
+          "Completion Date",
+        ]);
+
+        headerRow.eachCell((cell) => {
+          cell.font = { bold: true };
+          cell.alignment = { horizontal: "left" };
+        });
+
+        data.forEach((record) => {
+          const row = worksheet.addRow([
+            record?.task_name || "-",
+            record?.task_description || "-",
+            `${record?.claim_number.toString()}` || "-",
+            formatDate(record?.created_at),
+            record?.assigned_to?.user_name || "-",
+            record?.status || "-",
+            record?.priority || "-",
+            formatDate(record?.due_date),
+            formatDate(record?.completed_date),
+          ]);
+          row.eachCell((cell) => {
+            cell.alignment = { horizontal: "left" };
+          });
+        } );
+
+        const csvBuffer = await workbook.csv.writeBuffer();
+
+        const filename = `task_list_${currentDate}.xlsx`;
+        return { stream: csvBuffer, filename, format: "csv" };
+      }
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }

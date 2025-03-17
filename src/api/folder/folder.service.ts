@@ -753,6 +753,15 @@ export class FolderService {
           duplicate_files :findDocumentByTempId && findDocumentByTempId.length ? findDocumentByTempId.map((d) => {
             return new Folder().bind({ id: d?.id });
           }) : null,
+          reason:{
+            reason:body?.reason,
+            claim_number:body?.claim_number,
+            claimant_name:body?.claimant_name,
+            sub_claim_number:body?.sub_claim_number,
+            sub_claimant_name:body?.value[ENTITY_FIELD_LIST?.CLAIMANT]|| null,
+            service_provider:body?.value[ENTITY_FIELD_LIST?.SERVICE_PROVIDER]|| null,
+            file_type:body?.file_type
+          }
         });
         let createDocument = await this.folderDbService.save(createDocumentBind);
         // if(parsed1?.ext == '.pdf') {
@@ -820,6 +829,43 @@ export class FolderService {
       return res.status(400).send(this.i18n.handleError(error?.message, "en"));
     }
   }
+
+  async getFullFolderInfo(req, res): Promise<any> {
+    try {
+      const findFolder = await this.folderDbService.findOne({
+        where: { id: req?.params.id, is_active: true, is_deleted: false },
+        relations: [
+          "created_by",
+          "folder_type",
+          "entity_setting",
+          "entity_setting.folder_properties",
+          "linked_files",
+          "linked_files.folder_type",
+          "linked_files.department",
+          "default_entity_setting",
+          "default_entity_setting.folder_properties",
+          "structure",
+          "duplicate_files",
+          "task_details"
+        ],
+      });
+      if (!findFolder) {
+        throw new CustomError({ code: 11002, source: "Folder" });
+      }
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Folder" },
+            "en",
+            findFolder
+          )
+        );
+    } catch (error) {
+      return res.status(400).send(this.i18n.handleError(error?.message, "en"));
+    }
+  }
+
 
   async listFolders(req, res) {
     try {

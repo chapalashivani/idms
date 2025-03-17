@@ -175,6 +175,9 @@ export class Folder {
   @OneToMany(() => TaskTable, (task) => task.folder)
   task_details: TaskTable[];
 
+  @Column({ type: 'json', nullable: true })
+  reason: any;
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.folder_name !== undefined) this.folder_name = obj.folder_name;
@@ -216,6 +219,7 @@ export class Folder {
     if (obj.task_details !== undefined) this.task_details = obj.task_details;
     if (obj.sub_claimant_name !== undefined) this.sub_claimant_name = obj.sub_claimant_name;
     if (obj.service_provider !== undefined) this.service_provider = obj.service_provider;
+    if (obj.reason !== undefined) this.reason = obj.reason;
     return this;
   }
 }

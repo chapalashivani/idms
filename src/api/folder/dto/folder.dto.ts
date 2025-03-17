@@ -66,6 +66,10 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsOptional()
     dup_files: string[];
 
+    @IsString()
+    @IsOptional()
+    reason: string;
+
   }
 
   export class MoveFileDTO {
