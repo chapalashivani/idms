@@ -14,6 +14,7 @@ import { TaskService } from "./task.service";
 import { CreateTaskDto, UpdateTaskDto } from "./dto/task.dto";
 import { SearchInputDto } from "src/utility/search/search.input.dto";
 import { AuthGuard } from "src/guard/auth.guard";
+import { Response, Request } from 'express';
 
 @Controller("task")
 @UseGuards(AuthGuard)
@@ -27,6 +28,31 @@ export class TaskController {
     @Body() body: CreateTaskDto
   ) {
     return this.taskService.createManualTask(req, res, body);
+  }
+
+
+  @Post("export-task")
+  async exportTask(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Query() param: SearchInputDto,
+    @Body() body: any
+  ): Promise<void> {
+    try {
+      const { stream, filename, format } = await this.taskService.exportTask(res, req, param, body);
+
+      res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+
+      if (format === "pdf") {
+        res.setHeader("Content-Type", "application/pdf");
+        res.send(stream);
+      } else {
+        res.setHeader("Content-Type", "text/csv");
+        res.send(stream);
+      }
+    } catch (error) {
+      res.status(400).send({ message: error.message });
+    }
   }
 
   @Post("list-all")
