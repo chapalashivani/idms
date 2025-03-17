@@ -343,7 +343,8 @@ export class TaskService {
       } else {
         const workbook = new ExcelJS.Workbook();
         const worksheet = workbook.addWorksheet('Tasks');
-        worksheet.addRow([
+
+        const headerRow = worksheet.addRow([
           "Task Name",
           "Task Description",
           "Claim Number",
@@ -355,11 +356,16 @@ export class TaskService {
           "Completion Date",
         ]);
 
+        headerRow.eachCell((cell) => {
+          cell.font = { bold: true };
+          cell.alignment = { horizontal: "left" };
+        });
+
         data.forEach((record) => {
-          worksheet.addRow([
+          const row = worksheet.addRow([
             record?.task_name || "-",
             record?.task_description || "-",
-            record?.claim_number || "-",
+            `${record?.claim_number.toString()}` || "-",
             formatDate(record?.created_at),
             record?.assigned_to?.user_name || "-",
             record?.status || "-",
@@ -367,11 +373,14 @@ export class TaskService {
             formatDate(record?.due_date),
             formatDate(record?.completed_date),
           ]);
-        });
+          row.eachCell((cell) => {
+            cell.alignment = { horizontal: "left" };
+          });
+        } );
 
         const csvBuffer = await workbook.csv.writeBuffer();
 
-        const filename = `task_list_${currentDate}.csv`;
+        const filename = `task_list_${currentDate}.xlsx`;
         return { stream: csvBuffer, filename, format: "csv" };
       }
     } catch (e) {
