@@ -332,6 +332,28 @@ export class FolderService {
       const created_by = req?.user?.id;
       const root_path = `${body?.claim_number}-${body?.claimant_name}`;
       if (body?.claim_number && body?.claimant_name) {
+        const topFolder = await this.folderDbService.findOne({
+          where: { claim_number: body?.claim_number,insured_name:body?.claimant_name,is_root:true },
+        });
+        if(!topFolder) {
+          let data = await this.uploadFileTemp(req, body)
+          const action = 'File uploaded in the temp folder'
+          this.eventEmitter.emit('event.data.audit', {
+            action: action,
+            created_by: created_by,
+            audit_type: AuditType.DOCUMENT,
+            folder: data.id,
+          });
+          return res
+            .status(200)
+            .send(
+              this.i18n.handleSuccess(
+                { actions: "imported", source: "Folder" },
+                "en",
+                data
+              )
+            );
+        }
         const value = JSON.parse(body.value)
         const findEntity = await this.entitySettingsTableDbService.findOne({
           where: {

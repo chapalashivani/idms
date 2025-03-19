@@ -15,7 +15,6 @@ import { Between, In, Not } from "typeorm";
 import { Account } from "src/common/entities/account.entity";
 import { StepsTableDbService } from "src/common/db-services/steps.db-service";
 import { StepsTable } from "src/common/entities/steps.entity";
-import * as ExcelJS from 'exceljs';
 import * as puppeteer from "puppeteer";
 import * as fs from "fs";
 import * as path from "path";
@@ -24,8 +23,9 @@ import { endOfDay, startOfDay } from "date-fns";
 import { TaskHistoryService } from "../task-history/task-history.service";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import { TaskHistoryDbService } from "src/common/db-services/task-history.db-service";
-import {TaskHistory} from "src/common/entities/task-history.entity"
+import { TaskHistory } from "src/common/entities/task-history.entity";
 import { AuditType } from "src/common/entities/audit.entity";
+import { xlsxExport } from "src/utility/xlsx.report";
 
 @Injectable()
 export class TaskService {
@@ -160,7 +160,7 @@ export class TaskService {
         skip,
         take,
         order,
-        relations: ["folder", "step", "user", "assigned_to","task_notes","task_history"],
+        relations: ["folder", "step", "user", "assigned_to","task_notes","task_history", "department"],
       };
       const [data, total] =
         await this.taskTableDbService.findAndCount(searchFilter);
@@ -260,7 +260,7 @@ export class TaskService {
       const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.is_deleted = false;
-  
+
       if (filter_input.folder) {
         filter_input["folder"] = { id: filter_input.folder };
       }
@@ -272,11 +272,17 @@ export class TaskService {
       }
 
       if (filter_input?.created_at) {
-        filter_input.created_at = Between(startOfDay(new Date(filter_input?.created_at)), endOfDay(new Date(filter_input?.created_at)))
+        filter_input.created_at = Between(
+          startOfDay(new Date(filter_input?.created_at)),
+          endOfDay(new Date(filter_input?.created_at))
+        );
       }
 
       if (filter_input?.due_date) {
-        filter_input.due_date = Between(startOfDay(new Date(filter_input?.due_date)), endOfDay(new Date(filter_input?.due_date)))
+        filter_input.due_date = Between(
+          startOfDay(new Date(filter_input?.due_date)),
+          endOfDay(new Date(filter_input?.due_date))
+        );
       }
 
       if (filter_input.department) {
@@ -290,14 +296,14 @@ export class TaskService {
           id: filter_input.step,
         };
       }
-  
+
       const filters = FilterMapper(filter_input, param);
       const searchFilter: any = {
         where: filters,
         order,
         relations: ["folder", "step", "user", "assigned_to", "task_notes"],
       };
-  
+
       const data = await this.taskTableDbService.find(searchFilter);
       if (!data || data.length === 0) {
         throw new Error("No tasks found");
@@ -318,12 +324,15 @@ export class TaskService {
           .replace(",", "")
           .replace(/(\d{2})\/(\d{2})\/(\d{4})/, "$1-$2-$3");
       };
-  
+
       const formatType = body.format?.toLowerCase() || "csv";
       const currentDate = new Date().toISOString().split("T")[0];
-  
+
       if (formatType === "pdf") {
-        const templatePath = path.join(__dirname, "../../../views/task-report.hbs");
+        const templatePath = path.join(
+          __dirname,
+          "../../../views/task-report.hbs"
+        );
         const templateHtml = fs.readFileSync(templatePath, "utf8");
         const compiledTemplate = Handlebars.compile(templateHtml);
 
@@ -352,12 +361,13 @@ export class TaskService {
 
         await browser.close();
 
-        return { stream: Buffer.from(pdfBuffer), filename: `task_list_${currentDate}.pdf`, format: "pdf" };
+        return {
+          stream: Buffer.from(pdfBuffer),
+          filename: `task_list_${currentDate}.pdf`,
+          format: "pdf",
+        };
       } else {
-        const workbook = new ExcelJS.Workbook();
-        const worksheet = workbook.addWorksheet('Tasks');
-
-        const headerRow = worksheet.addRow([
+        const headerRow = [
           "Task Name",
           "Task Description",
           "Claim Number",
@@ -367,41 +377,30 @@ export class TaskService {
           "Task Priority",
           "Due Date",
           "Completion Date",
+        ];
+
+        const taskData = data.map((record) => [
+          record?.task_name || "-",
+          record?.task_description || "-",
+          record?.claim_number || "-",
+          formatDate(record?.created_at),
+          record?.assigned_to?.user_name || "-",
+          record?.status || "-",
+          record?.priority || "-",
+          formatDate(record?.due_date),
+          formatDate(record?.completed_date),
         ]);
 
-        headerRow.eachCell((cell) => {
-          cell.font = { bold: true };
-          cell.alignment = { horizontal: "left" };
-        });
-
-        data.forEach((record) => {
-          const row = worksheet.addRow([
-            record?.task_name || "-",
-            record?.task_description || "-",
-            `${record?.claim_number.toString()}` || "-",
-            formatDate(record?.created_at),
-            record?.assigned_to?.user_name || "-",
-            record?.status || "-",
-            record?.priority || "-",
-            formatDate(record?.due_date),
-            formatDate(record?.completed_date),
-          ]);
-          row.eachCell((cell) => {
-            cell.alignment = { horizontal: "left" };
-          });
-        } );
-
-        const csvBuffer = await workbook.csv.writeBuffer();
-
         const filename = `task_list_${currentDate}.xlsx`;
-        return { stream: csvBuffer, filename, format: "csv" };
+        const csvBuffer = await xlsxExport(taskData, headerRow, "Task List");
+        return { stream: Buffer.from(csvBuffer), filename, format: "xlsx" };
       }
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
 
-  async getUserTaskCount(req, res, param: SearchInputDto, body: any) {
+  async getTaskCount(req, res, param: SearchInputDto, body: any) {
     try {
       const pagination = PaginationMapper(param);
       const order = OrderMapper(param);
@@ -477,6 +476,14 @@ export class TaskService {
       };
       data["completed"] = await this.taskTableDbService.count(searchFilter);
 
+      filter_input.status = StatusType?.UNASSIGNED
+      filters = FilterMapper(filter_input, param);
+      searchFilter = {
+        where: filters,
+        order
+      };
+      data["unassigned"] = await this.taskTableDbService.count(searchFilter);
+
       return res
         .status(200)
         .send(
@@ -510,7 +517,7 @@ export class TaskService {
         });
 
         if (!existingData) {
-          throw new CustomError({ code: 11002, source: "Task Master" });
+          throw new CustomError({ code: 11002, source: "Task" });
         }
         const taskBind = new TaskTable().bind({
           ...existingData,
@@ -568,7 +575,7 @@ export class TaskService {
       try {
         const findTask = await this.taskTableDbService.findOne({
           where: { id, is_active: true, is_deleted: false },
-          relations: ["folder", "step", "user", "assigned_to","task_notes","task_history"]
+          relations: ["folder", "step", "user", "assigned_to","task_notes","task_history", "task_notes.created_by"]
         });
         return res
           .status(200)
@@ -625,9 +632,61 @@ export class TaskService {
       }
     }
 
+    async bulkUpdateTask(req, res, body): Promise<any> {
+      try {
+        const user = req?.user;
+        const { task_ids,  assigned_to, status, priority, due_date} = body;
+        const tasks = await this.taskTableDbService.find({
+          where: { id: In(task_ids) },
+          relations: ["assigned_to", "user", "folder", "step", "task_notes", "task_history", "department", "folder.parent"],
+        });
+        if (!tasks || tasks.length === 0) {
+          throw new CustomError({ code: 11002, source: "Task" });
+        }
+        let updateTasks = []
+        let taskHistory = []
+        for (let task of tasks) {
+          updateTasks.push (new TaskTable().bind({
+            ...task,
+            status: status ? status : task.status,
+            priority: priority ? priority : task.priority,
+            due_date: due_date ? due_date : task.due_date,
+            assigned_to: assigned_to ? new Account().bind({ id: assigned_to }) : task.assigned_to,
+            updated_by: user?.id,
+          }));
+          taskHistory.push(new TaskHistory().bind({
+            assigned_to: assigned_to ? new Account().bind({ id: assigned_to }) : task?.assigned_to,
+            folder: task.folder.id,
+            date_initiated: task.created_at,
+            task_description: task.task_description,
+            document_date_captured: task.folder.created_at,
+            document_type: task.folder.folder_properties?.document_type,
+            folder_type: task.folder.parent?.folder_properties?.folder_type,
+            department: task.department.department_name,
+            status: status ? status : task.status,
+            priority: priority ? priority : task.priority,
+            file_number: task.claim_number,
+            sub_claim_number: task.sub_claim_number,
+            modified_date: new Date(),
+            document_name: task.folder.folder_name,
+            folder_name: task.folder.parent.folder_name,
+            task: task.id,
+            created_by: user?.id
+          }))
+        }
+        const updatedTasks = await this.taskTableDbService.saveMultiple(updateTasks);
+        await this.taskHistoryService.createMultiple(taskHistory)
+
+        return res.status(200).send(
+          this.i18n.handleSuccess(
+            { actions: "update", source: "Task" },
+            "en",
+            { ids: task_ids }
+          )
+        );
+      } catch (e) {
+        return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+      }
+    }
+
   }
-
-  
-
-  
-
