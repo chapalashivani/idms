@@ -19,7 +19,7 @@ export class TaskHistoryController {
     return this.taskHistoryService.listTaskHistory(req, res, param, body);
   }
 
-   @Get("task/:id")
+   @Post("task/:id")
     async getTaskHistory(
       @Req() req:Request,
       @Res() res:Response,

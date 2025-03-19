@@ -92,7 +92,7 @@ export class TaskHistoryService {
           skip,
           take,
           order,
-          relations: ["assigned_to"],
+          relations: ["assigned_to","task"],
         };
         const [data, total] =
           await this.taskHistoryDbService.findAndCount(searchFilter);

@@ -651,11 +651,10 @@ export class TaskService {
           const existingHistory = await this.taskHistoryDbService.findOne({
             where: { task: { id: tasks.id }, is_latest: true },});
    
-          const taskHistoryBind=new TaskHistory().bind({
+          taskHistory.push(new TaskHistory().bind({
             ...existingHistory,
             is_latest:false
-          })
-          await this.taskHistoryDbService.save(taskHistoryBind)
+          }))
           taskHistory.push(new TaskHistory().bind({
             assigned_to: assigned_to ? new Account().bind({ id: assigned_to }) : task?.assigned_to,
             folder: task.folder.id,
