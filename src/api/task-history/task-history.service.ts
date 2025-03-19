@@ -35,6 +35,14 @@ export class TaskHistoryService {
         }
     }
 
+    async createMultiple(data: any): Promise<any> {
+      try {
+        return await this.taskHistoryDbService.saveMultiple(data);
+      } catch (error) {
+        console.log("can not create task history", error);
+      }
+    }
+
     async getTaskHistoryByTaskId(req,res,param: SearchInputDto, body){
       try{
         const pagination = PaginationMapper(param);

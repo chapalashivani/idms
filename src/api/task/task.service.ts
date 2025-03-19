@@ -611,6 +611,63 @@ export class TaskService {
       }
     }
 
+    async bulkUpdateTask(req, res, body): Promise<any> {
+      try {
+        const user = req?.user;
+        const { task_ids,  assigned_to, status, priority, due_date} = body;
+        const tasks = await this.taskTableDbService.find({
+          where: { id: In(task_ids) },
+          relations: ["assigned_to", "user", "folder", "step", "task_notes", "task_history", "department", "folder.parent"],
+        });
+        if (!tasks || tasks.length === 0) {
+          throw new CustomError({ code: 11002, source: "Task" });
+        }
+        let updateTasks = []
+        let taskHistory = []
+        for (let task of tasks) {
+          updateTasks.push (new TaskTable().bind({
+            ...task,
+            status: status ? status : task.status,
+            priority: priority ? priority : task.priority,
+            due_date: due_date ? due_date : task.due_date,
+            assigned_to: assigned_to ? new Account().bind({ id: assigned_to }) : task.assigned_to,
+            updated_by: user?.id,
+          }));
+          taskHistory.push(new TaskHistory().bind({
+            assigned_to: assigned_to ? new Account().bind({ id: assigned_to }) : task?.assigned_to,
+            folder: task.folder.id,
+            date_initiated: task.created_at,
+            task_description: task.task_description,
+            document_date_captured: task.folder.created_at,
+            document_type: task.folder.folder_properties?.document_type,
+            folder_type: task.folder.parent?.folder_properties?.folder_type,
+            department: task.department.department_name,
+            status: status ? status : task.status,
+            priority: priority ? priority : task.priority,
+            file_number: task.claim_number,
+            sub_claim_number: task.sub_claim_number,
+            modified_date: new Date(),
+            document_name: task.folder.folder_name,
+            folder_name: task.folder.parent.folder_name,
+            task: task.id,
+            created_by: user?.id
+          }))
+        }
+        const updatedTasks = await this.taskTableDbService.saveMultiple(updateTasks);
+        await this.taskHistoryService.createMultiple(taskHistory)
+
+        return res.status(200).send(
+          this.i18n.handleSuccess(
+            { actions: "update", source: "Task" },
+            "en",
+            { ids: task_ids }
+          )
+        );
+      } catch (e) {
+        return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+      }
+    }
+
   }
 
   

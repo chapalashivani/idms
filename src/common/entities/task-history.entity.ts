@@ -108,6 +108,7 @@ export class TaskHistory{
         if (obj.folder_type !== undefined) this.folder_type = obj.folder_type;
         if (obj.document_type !== undefined) this.document_type = obj.document_type;
         if (obj.folder_name !== undefined) this.folder_name = obj.folder_name;
+        if (obj.folder !== undefined) this.folder = obj.folder;
         if (obj.file_number !== undefined) this.file_number = obj.file_number;
         if (obj.sub_claim_number !== undefined) this.sub_claim_number = obj.sub_claim_number;
         if (obj.document_date_captured!== undefined) this.document_date_captured = obj.document_date_captured;

@@ -20,6 +20,14 @@ export class TaskHistoryDbService {
         }
     }
 
+    async saveMultiple(payload: TaskHistory[]): Promise<TaskHistory[]> {
+        try {
+            return await this.taskHistoryDbServcie.save(payload);
+        } catch (err) {
+            throw new CustomError({code:11004,error:err?.message})
+        }
+    }
+
     async findOne(query: FindOneOptions<TaskHistory>): Promise<any> {
         try {
             return await this.taskHistoryDbServcie.findOne(query);
