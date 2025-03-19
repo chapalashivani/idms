@@ -11,7 +11,7 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import { TaskService } from "./task.service";
-import { CreateTaskDto, UpdateTaskDto } from "./dto/task.dto";
+import { CreateTaskDto, UpdateTaskDto, BulkUpdateTaskDto } from "./dto/task.dto";
 import { SearchInputDto } from "src/utility/search/search.input.dto";
 import { AuthGuard } from "src/guard/auth.guard";
 import { Response, Request } from 'express';
@@ -83,6 +83,15 @@ export class TaskController {
     @Body() body: any
   ) {
     return this.taskService.getTaskCount(req, res, param, body);
+  }
+
+  @Patch("bulk-update")
+  async bulkUpdateTask(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: any
+  ): Promise<any> {
+    return await this.taskService.bulkUpdateTask(req, res, body);
   }
 
   @Patch("/:id")
