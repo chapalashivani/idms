@@ -333,3 +333,12 @@ INSERT INTO idms_backend.tbl_entity (id, name, structure_path, entity_type, crea
 INSERT INTO idms_backend.tbl_entity (id, name, structure_path, entity_type, created_at, updated_at, deleted_at, is_active, is_deleted, structureId, createdById, updatedById, deletedById, description) VALUES('c7d154d5-38af-4e7c-963f-751d6e432f6d', 'Miscellaneous', 'File / Claimant / CC - Comp and Collision / Miscellaneous', 'folder', '2025-03-02 23:37:47.348033', '2025-03-02 23:37:47.348033', NULL, 1, 0, '64f8ce0d-ffe7-4397-a7f9-90b3ab22dc7d', 'd6c4f3a9-6bd5-442b-808c-cb559350b4fc', NULL, NULL, 'Miscellaneous');
 INSERT INTO idms_backend.tbl_entity (id, name, structure_path, entity_type, created_at, updated_at, deleted_at, is_active, is_deleted, structureId, createdById, updatedById, deletedById, description) VALUES('7f76fd7c-8a27-473c-9004-1c17fe0c5fe7', 'Archive', 'File / Claimant / CC - Comp and Collision / Archive', 'folder', '2025-03-02 23:38:04.782236', '2025-03-02 23:38:04.782236', NULL, 1, 0, '9bd29a41-7604-4110-8ea1-84c719f7b414', 'd6c4f3a9-6bd5-442b-808c-cb559350b4fc', NULL, NULL, 'Archive');
 INSERT INTO idms_backend.tbl_entity (id, name, structure_path, entity_type, created_at, updated_at, deleted_at, is_active, is_deleted, structureId, createdById, updatedById, deletedById, description) VALUES('ea00795d-8b82-4356-81e6-9a79477641fa', 'File', 'File', 'folder', '2025-03-03 15:19:16.179301', '2025-03-03 15:19:16.179301', NULL, 1, 0, '6440ab83-ac42-4f82-81c6-87bfb357fe0e', 'd6c4f3a9-6bd5-442b-808c-cb559350b4fc', NULL, NULL, 'File');
+--  Auto-generated SQL script #202503171011
+UPDATE idms_backend.tbl_entity
+	SET name='Insured Attorney'
+	WHERE id='17b5d50f-2cad-4cd2-aa9a-e4715da694e5';
+--  Auto-generated SQL script #202503171013
+UPDATE idms_backend.tbl_entity
+	SET name='Insured Inspection Estimate'
+	WHERE id='94c4e674-decd-465f-9e12-bcb1875c0f77';
+

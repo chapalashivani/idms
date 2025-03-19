@@ -1,5 +1,5 @@
 import { Type } from "class-transformer";
-import { IsBoolean, IsEnum, IsNotEmpty, IsOptional, IsString } from "class-validator";
+import { IsBoolean, IsEnum, IsNotEmpty, IsOptional, IsString, IsArray, ArrayNotEmpty } from "class-validator";
 import { PriorityType, StatusType } from "src/common/entities/task.entity";
 
 export class CreateTaskDto {
@@ -118,5 +118,28 @@ export class UpdateTaskDto {
   @IsOptional()
   @IsString()
   department: string;
+}
+
+export class BulkUpdateTaskDto {
+  @IsNotEmpty({ message: "task_ids should not be empty" })
+  @IsArray({ message: "task_ids must be an array" })
+  @ArrayNotEmpty({ message: "task_ids must not be an empty array" })
+  task_ids: string[];
+
+  @IsOptional()
+  @IsEnum(PriorityType)
+  priority: PriorityType;
+
+  @IsOptional()
+  @IsEnum(StatusType)
+  status: StatusType;
+
+  @IsOptional()
+  @IsString()
+  due_date: string;
+
+  @IsOptional()
+  @IsString()
+  assigned_to: string;
 }
 

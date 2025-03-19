@@ -76,11 +76,17 @@ export class TaskHistory{
     @ManyToOne(() => Account, { onDelete: "SET NULL" })
     created_by: Account;
 
+    @Column({ type: "timestamp", nullable: true })
+    due_date?: Date;
+
     @Column({ type: 'boolean', default: true })
     is_active: boolean;
 
     @Column({ type: 'boolean', default: false })
     is_deleted: boolean;
+
+    @Column({ type: 'boolean', default: true })
+    is_latest: boolean;
 
     @ManyToOne(() => Account, { onDelete: "SET NULL" })
     updated_by: Account;
@@ -108,6 +114,7 @@ export class TaskHistory{
         if (obj.folder_type !== undefined) this.folder_type = obj.folder_type;
         if (obj.document_type !== undefined) this.document_type = obj.document_type;
         if (obj.folder_name !== undefined) this.folder_name = obj.folder_name;
+        if (obj.folder !== undefined) this.folder = obj.folder;
         if (obj.file_number !== undefined) this.file_number = obj.file_number;
         if (obj.sub_claim_number !== undefined) this.sub_claim_number = obj.sub_claim_number;
         if (obj.document_date_captured!== undefined) this.document_date_captured = obj.document_date_captured;
@@ -123,6 +130,8 @@ export class TaskHistory{
         if (obj.created_by !== undefined) this.created_by = obj.created_by;
         if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;
         if (obj.deleted_by !== undefined) this.deleted_by = obj.deleted_by;
+        if (obj.due_date !== undefined) this.due_date = obj.due_date;
+        if (obj.is_latest !== undefined) this.is_latest = obj.is_latest;
     
         return this; 
     }

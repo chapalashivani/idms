@@ -13,6 +13,7 @@ import { plainToInstance } from "class-transformer";
 import { I18nIdmsService } from "../i18n/i18nIdms.service";
 import { PaginationResponse } from "src/utility/search/pagination.response";
 import { format } from "fast-csv";
+import { xlsxExport } from "src/utility/xlsx.report";
 
 @Injectable()
 export class AuditService implements OnModuleInit {
@@ -144,21 +145,29 @@ export class AuditService implements OnModuleInit {
       return localTime.replace(',', '').replace(/(\d{2})\/(\d{2})\/(\d{4})/, '$1-$2-$3');
       };
 
-      const csvData = data.map((record) => ({
-        User: record.created_by ? record.created_by.account_name : "System",
-        "Object Type": record.audit_type,
-        "Date & Time": `${convertDataFormat(record.created_at)}`,
-        Actions: record.action,
-      }));
+      const headerRow = [
+        "User",
+        "Object Type",
+        "Date & Time",
+        "Claim Number",
+        "Folder/Document Name",
+        "Actions",
+      ];
 
-      const csvStream = format({ headers: true });
-      csvData.forEach((record) => csvStream.write(record));
-      csvStream.end();
+      const auditData = data.map((record) => [
+        record.created_by ? record.created_by.account_name : "System",
+        record.audit_type || "-",
+        `${convertDataFormat(record.created_at)}` || "-",
+        record.claim_number || "-",
+        record.folder ? record.folder_name : "-",
+        record.action,
+      ]);
 
       const currentDate = new Date().toISOString().split("T")[0];
-      const filename = `departments_${currentDate}.csv`;
+      const filename = `audit_list_${currentDate}.xlsx`;
 
-      return { csvStream, filename };
+      const csvBuffer = await xlsxExport(auditData, headerRow, "Audit List");
+      return { csvBuffer, filename };
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }

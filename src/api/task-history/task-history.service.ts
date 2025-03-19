@@ -12,6 +12,8 @@ import { TaskHistoryDbService } from 'src/common/db-services/task-history.db-ser
 import { TaskTableDbService } from 'src/common/db-services/task.db-service';
 import { TaskHistory } from 'src/common/entities/task-history.entity';
 import { EventEmitter2 } from "@nestjs/event-emitter";
+import { Between } from 'typeorm';
+import { endOfDay, startOfDay } from 'date-fns';
 
 @Injectable()
 export class TaskHistoryService {
@@ -35,11 +37,51 @@ export class TaskHistoryService {
         }
     }
 
+    async createMultiple(data: any): Promise<any> {
+      try {
+        return await this.taskHistoryDbService.saveMultiple(data);
+      } catch (error) {
+        console.log("can not create task history", error);
+      }
+    }
+
     async getTaskHistoryByTaskId(req,res,param: SearchInputDto, body){
       try{
         const pagination = PaginationMapper(param);
         const order = OrderMapper(param);
         const filter_input = body?.filter ? { ...body.filter } : {};
+        filter_input.search_by = "file_number"
+
+        //Date Filter
+        if (filter_input?.date_initiated) {
+          filter_input.date_initiated = Between(startOfDay(new Date(filter_input?.date_initiated)), endOfDay(new Date(filter_input?.date_initiated)))
+        }
+        
+        //Due date
+        if (filter_input?.due_date) {
+          filter_input.due_date = Between(startOfDay(new Date(filter_input?.due_date)), endOfDay(new Date(filter_input?.due_date)))
+        }
+        
+        //department
+      if (filter_input.department) {
+        filter_input.department = filter_input.department;
+      }
+
+      //asssigned to
+      if (filter_input.assigned_to) {
+        filter_input["assigned_to"] = {
+          id: filter_input.assigned_to,
+        };
+      }
+
+      if (filter_input.document_name) {
+        filter_input.document_name = filter_input.document_name;
+      }
+      
+      if (filter_input.folder_name) {
+        filter_input.folder_name = filter_input.folder_name;
+      }
+        
         const filters = FilterMapper(filter_input, param);
         const { skip, take } = pagination;
         const searchFilter: any = {
@@ -50,7 +92,7 @@ export class TaskHistoryService {
           skip,
           take,
           order,
-          relations: ["assigned_to"],
+          relations: ["assigned_to","task"],
         };
         const [data, total] =
           await this.taskHistoryDbService.findAndCount(searchFilter);
@@ -75,6 +117,35 @@ export class TaskHistoryService {
         const pagination = PaginationMapper(param);
         const order = OrderMapper(param);
         const filter_input = body?.filter ? { ...body.filter } : {};
+        filter_input.is_latest = true;
+        //Date Filter
+        if (filter_input?.date_initiated) {
+          filter_input.date_initiated = Between(startOfDay(new Date(filter_input?.date_initiated)), endOfDay(new Date(filter_input?.date_initiated)))
+        }
+        
+        //Due date
+        if (filter_input?.due_date) {
+          filter_input.due_date = Between(startOfDay(new Date(filter_input?.due_date)), endOfDay(new Date(filter_input?.due_date)))
+        }
+        
+        //department
+      if (filter_input.department) {
+        filter_input.department = filter_input.department;
+      }
+       
+      if (filter_input.document_name) {
+        filter_input.document_name = filter_input.document_name;
+      }
+      if (filter_input.folder_name) {
+        filter_input.folder_name = filter_input.folder_name;
+      }
+
+      //asssigned to
+      if (filter_input.assigned_to) {
+        filter_input["assigned_to"] = {
+          id: filter_input.assigned_to,
+        };
+      }
   
         const filters = FilterMapper(filter_input, param);
         const { skip, take } = pagination;
@@ -104,40 +175,69 @@ export class TaskHistoryService {
       
     }
 
-    async getAllTaskHistoryList(req, res, param: SearchInputDto) {
-      try {
-        const { query, body } = req;
-        const pagination = PaginationMapper(query);
-        const order = OrderMapper(query);
-        const filter_input = body?.filter ? { ...body.filter } : {};
-        filter_input.is_deleted = false;
+  //   async getAllTaskHistoryList(req, res, param: SearchInputDto) {
+  //     try {
+  //       const { query, body } = req;
+  //       const pagination = PaginationMapper(query);
+  //       const order = OrderMapper(query);
+  //       const filter_input = body?.filter ? { ...body.filter } : {};
+  //       filter_input.is_deleted = false;
+  //       //Date Filter
+  //       if (filter_input?.date_initiated) {
+  //         filter_input.date_initiated = Between(startOfDay(new Date(filter_input?.date_initiated)), endOfDay(new Date(filter_input?.date_initiated)))
+  //       }
+        
+  //       //Due date
+  //       if (filter_input?.due_date) {
+  //         filter_input.due_date = Between(startOfDay(new Date(filter_input?.due_date)), endOfDay(new Date(filter_input?.due_date)))
+  //       }
+        
+  //       //department
+  //     if (filter_input.department) {
+  //       filter_input.department = filter_input.department;
+  //     }
        
-        const filters = FilterMapper(filter_input, param);
-        const { skip, take } = pagination;
+  //     if (filter_input.document_name) {
+  //       filter_input.document_name = filter_input.document_name;
+  //     }
+
+  //     if (filter_input.folder_name) {
+  //       filter_input.folder_name = filter_input.folder_name;
+  //     }
+
+  //     //asssigned to
+  //     if (filter_input.assigned_to) {
+  //       filter_input["assigned_to"] = {
+  //         id: filter_input.assigned_to,
+  //       };
+  //     }
+       
+  //       const filters = FilterMapper(filter_input, param);
+  //       const { skip, take } = pagination;
         
-        const searchFilter: any = {
-          where: filters,
-          skip,
-          take,
-          order,
-        relations: [  "task_history", "assigned_to", ]
-        };
+  //       const searchFilter: any = {
+  //         where: filters,
+  //         skip,
+  //         take,
+  //         order,
+  //       relations: [  "task_history", "assigned_to", ]
+  //       };
         
-        const [data, total] = await this.taskTableDbService.findAndCount(searchFilter);
-        const send_data = { data: data, total, pagination };
-        return res
-          .status(200)
-          .send(
-            this.i18n.handleSuccess(
-              { actions: "retrived", source: "Tasks" },
-              "en",
-              PaginationResponse(send_data)
-            )
-          );
-      } catch (e) {
-        return res.status(400).send(this.i18n.handleError(e?.message, "en"));
-      }
-  }
+  //       const [data, total] = await this.taskTableDbService.findAndCount(searchFilter);
+  //       const send_data = { data: data, total, pagination };
+  //       return res
+  //         .status(200)
+  //         .send(
+  //           this.i18n.handleSuccess(
+  //             { actions: "retrived", source: "Tasks" },
+  //             "en",
+  //             PaginationResponse(send_data)
+  //           )
+  //         );
+  //     } catch (e) {
+  //       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+  //     }
+  // }
 
     async getTaskHistoryInfo(req, res) {
       try {

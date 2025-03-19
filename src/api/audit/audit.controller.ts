@@ -27,12 +27,12 @@ export class AuditController {
     @Query() param: SearchInputDto,
     @Body() body: any
   ): Promise<void> {
-    const { csvStream, filename } = await this.auditService.getAuditsCsv(req, res, param, body);
+    const { csvBuffer, filename } = await this.auditService.getAuditsCsv(req, res, param, body);
 
     res.setHeader('Content-Type', 'text/csv');
     res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
 
-    csvStream.pipe(res);
+    res.send(csvBuffer);
   }
 
   @Post()
