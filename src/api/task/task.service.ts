@@ -21,6 +21,7 @@ import * as path from "path";
 import * as Handlebars from "handlebars";
 import { endOfDay, startOfDay } from "date-fns";
 import { TaskHistoryService } from "../task-history/task-history.service";
+import { EventEmitter2 } from "@nestjs/event-emitter";
 import { TaskHistoryDbService } from "src/common/db-services/task-history.db-service";
 import { TaskHistory } from "src/common/entities/task-history.entity";
 import { AuditType } from "src/common/entities/audit.entity";
@@ -35,6 +36,7 @@ export class TaskService {
     private readonly accountDbService: AccountDbService,
     private readonly stepDbService: StepsTableDbService,
     private readonly taskHistoryService: TaskHistoryService,
+    private eventEmitter: EventEmitter2,
     private readonly taskHistoryDbService:TaskHistoryDbService
 
   ) {}
@@ -73,6 +75,16 @@ export class TaskService {
         });
 
         const createTask = await this.taskTableDbService.save(taskBind);
+
+        const action = `Task created for ${createTask?.task_id} ${folder?.folder_name}`;
+        this.eventEmitter.emit("event.data.audit", {
+          action: action,
+          created_by: req?.user?.id,
+          audit_type: AuditType.TASK,
+          folder: folder?.id,
+          claim_name: folder?.claim_number,
+          folder_name: folder?.folder_name,
+        });
 
         const taskHistoryDetails={
           assigned_to:createTask.assigned_to,
@@ -518,6 +530,15 @@ export class TaskService {
         });
         const updateTask = await this.taskTableDbService.save(taskBind);
 
+        const action = `Task ${updateTask?.task_id} is updated`;
+        this.eventEmitter.emit("event.data.audit", {
+          action: action,
+          created_by: req?.user?.id,
+          audit_type: AuditType.TASK,
+          folder: folder?.id,
+          claim_name: folder?.claim_number,
+          folder_name: folder?.folder_name,
+        });
        const existingHistory = await this.taskHistoryDbService.findOne({
          where: { task: { id:id }, is_latest: true },});
 

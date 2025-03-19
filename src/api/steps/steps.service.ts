@@ -10,13 +10,16 @@ import { OrderMapper } from "src/utility/search/order.mapper";
 import { FilterMapper } from "src/utility/filter.mapper";
 import { SearchInputDto } from "src/utility/search/search.input.dto";
 import { PaginationResponse } from "src/utility/search/pagination.response";
+import { EventEmitter2 } from "@nestjs/event-emitter";
+import { AuditType } from "src/common/entities/audit.entity";
 
 @Injectable()
 export class StepsService {
   constructor(
     private readonly stepsTableDbService: StepsTableDbService,
     private readonly departmentDbService: DepartmentDbService,
-    private readonly i18n: I18nIdmsService
+    private readonly i18n: I18nIdmsService,
+    private eventEmitter: EventEmitter2,
   ) {}
 
   // Create step
@@ -75,6 +78,13 @@ export class StepsService {
       });
       
       const createStep = await this.stepsTableDbService.save(stepBind);
+
+      const action = `New step ${createStep?.step_name} created in ${department?.department_name}`;
+      this.eventEmitter.emit("event.data.audit", {
+        action: action,
+        created_by: req?.user?.id,
+        audit_type: AuditType.STEP,
+      });
 
       return res.status(200).send(
         this.i18n.handleSuccess({ actions: "create", source: "Step" }, "en", {
@@ -163,6 +173,12 @@ export class StepsService {
         deleted_at: new Date()
       });
       const result = await this.stepsTableDbService.save(updateData);
+      const action = `${result?.step_name} is deleted`;
+      this.eventEmitter.emit("event.data.audit", {
+        action: action,
+        created_by: req?.user?.id,
+        audit_type: AuditType.STEP,
+      });
       return res.status(200).send(
         this.i18n.handleSuccess({ actions: "delete", source: "Step" }, "en", {
           message: "Step deleted successfully",
@@ -185,6 +201,12 @@ export class StepsService {
       }));
 
       await this.stepsTableDbService.saveMultiple(updatedData);
+      const action = `All steps deleted`;
+      this.eventEmitter.emit("event.data.audit", {
+        action: action,
+        created_by: req?.user?.id,
+        audit_type: AuditType.STEP,
+      });
       return res.status(200).send(
         this.i18n.handleSuccess({ actions: "delete", source: "Step" }, "en", {
           message: "All steps deleted successfully",
