@@ -35,6 +35,7 @@ export class TaskService {
     private readonly accountDbService: AccountDbService,
     private readonly stepDbService: StepsTableDbService,
     private readonly taskHistoryService: TaskHistoryService,
+    private readonly taskHistoryDbService:TaskHistoryDbService
 
   ) {}
 
@@ -89,6 +90,8 @@ export class TaskService {
           document_name:folder.folder_name,
           folder_name:folder.parent.folder_name,
           task:createTask.id,
+          due_date:createTask.due_date,
+          is_latest: true
         }
         const taskHistory=await this.taskHistoryService.create(taskHistoryDetails)
         return res.status(200).send(
@@ -515,6 +518,16 @@ export class TaskService {
         });
         const updateTask = await this.taskTableDbService.save(taskBind);
 
+       const existingHistory = await this.taskHistoryDbService.findOne({
+         where: { task: { id:id }, is_latest: true },});
+
+         const taskHistoryBind=new TaskHistory().bind({
+          ...existingHistory,
+          is_latest:false
+          })
+        const updateTaskHistory = await this.taskHistoryDbService.save(taskHistoryBind)
+
+
         const taskHistoryDetails={
           assigned_to:updateTask.assigned_to,
           date_initiated:updateTask.created_at,
@@ -531,9 +544,12 @@ export class TaskService {
           document_name:folder.folder_name,
           folder_name:folder.parent.folder_name,
           task:updateTask.id,
+          due_date:updateTask.due_date,
+          is_latest:true
         }
 
         const taskHistory=await this.taskHistoryService.create(taskHistoryDetails)
+
 
         return res.status(200).send(
           this.i18n.handleSuccess(
@@ -632,6 +648,14 @@ export class TaskService {
             assigned_to: assigned_to ? new Account().bind({ id: assigned_to }) : task.assigned_to,
             updated_by: user?.id,
           }));
+          const existingHistory = await this.taskHistoryDbService.findOne({
+            where: { task: { id: tasks.id }, is_latest: true },});
+   
+          const taskHistoryBind=new TaskHistory().bind({
+            ...existingHistory,
+            is_latest:false
+          })
+          await this.taskHistoryDbService.save(taskHistoryBind)
           taskHistory.push(new TaskHistory().bind({
             assigned_to: assigned_to ? new Account().bind({ id: assigned_to }) : task?.assigned_to,
             folder: task.folder.id,
@@ -649,9 +673,12 @@ export class TaskService {
             document_name: task.folder.folder_name,
             folder_name: task.folder.parent.folder_name,
             task: task.id,
-            created_by: user?.id
+            created_by: user?.id,
+            due_date:due_date ? due_date : task.due_date,
+            is_latest: true
           }))
         }
+        
         const updatedTasks = await this.taskTableDbService.saveMultiple(updateTasks);
         await this.taskHistoryService.createMultiple(taskHistory)
 

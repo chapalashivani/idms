@@ -28,14 +28,14 @@ export class TaskHistoryController {
       return this.taskHistoryService.getTaskHistoryByTaskId(req,res, param, body);
     }
 
-    @Post("latest-all")
-    async getAllLatestTaskList(
-      @Req() req: Request,
-      @Res() res: Response,
-      @Query() param: SearchInputDto
-    ) {
-      return this.taskHistoryService.getAllTaskHistoryList(req, res, param);
-    }
+    // @Post("latest-all")
+    // async getAllLatestTaskList(
+    //   @Req() req: Request,
+    //   @Res() res: Response,
+    //   @Query() param: SearchInputDto
+    // ) {
+    //   return this.taskHistoryService.getAllTaskHistoryList(req, res, param);
+    // }
 
     @Get("/:id")
     async getTaskHistoryInfo(
