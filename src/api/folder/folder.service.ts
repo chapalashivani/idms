@@ -776,13 +776,13 @@ export class FolderService {
             return new Folder().bind({ id: d?.id });
           }) : null,
           reason:{
-            reason:body?.reason,
-            claim_number:body?.claim_number,
-            claimant_name:body?.claimant_name,
-            sub_claim_number:body?.sub_claim_number,
+            reason:body?.reason || null,
+            claim_number:body?.claim_number || null,
+            claimant_name:body?.claimant_name || null,
+            sub_claim_number:body?.sub_claim_number || null,
             sub_claimant_name:body?.value[ENTITY_FIELD_LIST?.CLAIMANT]|| null,
             service_provider:body?.value[ENTITY_FIELD_LIST?.SERVICE_PROVIDER]|| null,
-            file_type:body?.file_type
+            file_type:body?.file_type || null
           }
         });
         let createDocument = await this.folderDbService.save(createDocumentBind);
@@ -2389,7 +2389,7 @@ export class FolderService {
       filter_input.search_by = "claim_number";
 
       filter_input.is_deleted = false
-
+      filter_input.sub_folder=[]
       if(filter_input?.file) {
         filter_input.is_root = true;
         filter_input.folder_name = Not('temp');
@@ -2444,65 +2444,65 @@ export class FolderService {
 
       //Folder Type
       if (filter_input.file_type) {
-        filter_input.sub_folder = {
+        filter_input.sub_folder.push({
           entity_type: EntityType?.FOLDER,
           folder_properties: Raw(
             alias => `JSON_EXTRACT(${alias}, '$.folder_type') = :folder_type`,
             { folder_type: filter_input.file_type }
           ),
-        }
+        })
         delete filter_input.file_type;
       }
 
       //Folder description
       if (filter_input.file_desc) {
-        filter_input.sub_folder = {
+        filter_input.sub_folder.push({
           entity_type: EntityType?.FOLDER,
           folder_properties: Raw(
             alias => `JSON_EXTRACT(${alias}, '$.folder_description') = :folder_description`,
             { folder_description: filter_input.file_desc }
           ),
-        }
+        })
         delete filter_input.file_desc;
       }
 
       //document Type
       if (filter_input.doc_desc) {
-        filter_input.sub_folder = {
+        filter_input.sub_folder.push({
           entity_type: EntityType?.DOCUMENT,
           folder_properties: Raw(
             alias => `JSON_EXTRACT(${alias}, '$.document_description') = :document_description`,
             { document_description: filter_input.doc_desc }
           ),
-        }
+        })
         delete filter_input.doc_desc;
       }
 
       //document description
       if (filter_input.doc_type) {
-        filter_input.sub_folder = {
+        filter_input.sub_folder.push({
           entity_type: EntityType?.DOCUMENT,
           folder_properties: Raw(
             alias => `JSON_EXTRACT(${alias}, '$.document_type') = :document_type`,
             { document_type: filter_input.doc_type }
           ),
-        }
+        })
         delete filter_input.doc_type;
       }
 
       if (filter_input.captured_date) {
-        filter_input.sub_folder = {
+        filter_input.sub_folder.push({
           entity_type: EntityType?.DOCUMENT,
           created_at: Between(startOfDay(new Date(filter_input.captured_date)), endOfDay(new Date(filter_input.captured_date)))
-        }
+        })
         delete filter_input.captured_date;
       }
 
       if (filter_input.updated_at) {
-        filter_input.sub_folder = {
+        filter_input.sub_folder.push({
           entity_type: EntityType?.DOCUMENT,
           updated_at: Between(startOfDay(new Date(filter_input.updated_at)), endOfDay(new Date(filter_input.updated_at)))
-        }
+        })
         delete filter_input.updated_at;
       }
 
