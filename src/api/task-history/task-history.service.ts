@@ -14,6 +14,8 @@ import { TaskHistory } from 'src/common/entities/task-history.entity';
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import { Between } from 'typeorm';
 import { endOfDay, startOfDay } from 'date-fns';
+import { generatePDF } from 'src/utility/pdfGenerator';
+import { xlsxExport } from 'src/utility/xlsx.report';
 
 @Injectable()
 export class TaskHistoryService {
@@ -92,7 +94,7 @@ export class TaskHistoryService {
           skip,
           take,
           order,
-          relations: ["assigned_to","task","folder","folder.parent"],
+          relations: ["assigned_to","task","folder","folder.parent","step"],
         };
         const [data, total] =
           await this.taskHistoryDbService.findAndCount(searchFilter);
@@ -155,7 +157,7 @@ export class TaskHistoryService {
           skip,
           take,
           order,
-          relations: ["assigned_to", "task","folder","folder.parent"
+          relations: ["assigned_to", "task","folder","folder.parent", "step"
           ],
         };
         const [data, total] =
@@ -260,5 +262,95 @@ export class TaskHistoryService {
       }
     } 
 
+  async exportTaskHistory(
+    res,
+    req,
+    param,
+    body
+  ): Promise<{ stream: any; filename: string; format: string }> {
+    try {
+      const user = req?.user;
+      const order = OrderMapper(param);
+      const filter_input = body?.filter ? { ...body.filter } : {};
+      const headers = body?.headers
+      filter_input.is_latest = true;
+
+      if (filter_input?.date_initiated) {
+        filter_input.date_initiated = Between(startOfDay(new Date(filter_input?.date_initiated)), endOfDay(new Date(filter_input?.date_initiated)))
+      }
+
+      //Due date
+      if (filter_input?.due_date) {
+        filter_input.due_date = Between(startOfDay(new Date(filter_input?.due_date)), endOfDay(new Date(filter_input?.due_date)))
+      }
+
+      if (filter_input.assigned_to) {
+        filter_input["assigned_to"] = {
+          id: filter_input.assigned_to,
+        };
+      }
+
+      const filters = FilterMapper(filter_input, param);
+      const searchFilter: any = {
+        where: filters,
+        order,
+        relations: ["assigned_to", "task","folder","folder.parent", "step"],
+      };
+
+      const data = await this.taskHistoryDbService.find(searchFilter);
+      if (!data || data.length === 0) {
+        throw new Error("No tasks found");
+      }
+
+      const formatDate = (date: any) => {
+        if (!date) return "-";
+        return new Date(date)
+          .toLocaleString("en-US", {
+            timeZone: user?.time_zone,
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+          })
+          .replace(",", "")
+          .replace(/(\d{2})\/(\d{2})\/(\d{4})/, "$1-$2-$3");
+      };
+
+      const formatType = body.format?.toLowerCase() || "csv";
+      const currentDate = new Date().toISOString().split("T")[0];
+
+      const title = "Task History Report";
+
+      const columns = headers.map(header => header.name);
+      const rows = data.map(record =>
+        headers.map(header =>
+          (header.fieldname === "date_initiated" || header.fieldname === "due_date" || header.fieldname === "document_date_captured" || header.fieldname === "modified_date" || header.fieldname === "created_at" || header.fieldname === "updated_at" )
+            ? formatDate(record?.[header.fieldname]) || "-"
+            : record?.[header.fieldname] || "-"
+        )
+      );
+      if (formatType === "pdf") {
+        const pdfResult = await generatePDF(
+          "task-history-report",
+          title,
+          columns,
+          rows
+        );
+        return {
+          stream: Buffer.from(pdfResult),
+          filename: `task_list_${currentDate}.pdf`,
+          format: "pdf",
+        };
+      } else {
+        const filename = `task_list_${currentDate}.xlsx`;
+        const csvBuffer = await xlsxExport(rows, columns, "Task History Report");
+        return { stream: Buffer.from(csvBuffer), filename, format: "xlsx" };
+      }
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
       
 }

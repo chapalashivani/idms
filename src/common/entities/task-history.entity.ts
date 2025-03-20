@@ -2,6 +2,7 @@ import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGenerat
 import { Account } from "./account.entity";
 import { Folder } from "./folder.entity";
 import { TaskTable } from "./task.entity";
+import { StepsTable } from "./steps.entity";
 
 export enum StatusType {
     UNASSIGNED = "unassigned",
@@ -67,6 +68,9 @@ export class TaskHistory{
     @Column({ nullable:true})
     sub_claim_number: string;
 
+    @ManyToOne(() => StepsTable, { onDelete: "SET NULL" })
+    step: StepsTable;
+
     @Column({type: "enum", enum: StatusType })
     status: StatusType;
 
@@ -107,7 +111,7 @@ export class TaskHistory{
 
     public bind(obj){
         if (obj.id !== undefined) this.id = obj.id;
-        if (obj. task_description!== undefined) this.task_description = obj.task_description;
+        if (obj.task_description!== undefined) this.task_description = obj.task_description;
         if (obj.assigned_to !== undefined) this.assigned_to = obj.assigned_to;
         if (obj.date_initiated !== undefined) this.date_initiated = obj.date_initiated;
         if (obj.document_name !== undefined) this.document_name = obj.document_name;
@@ -121,6 +125,7 @@ export class TaskHistory{
         if (obj.department !== undefined) this.department = obj.department;
         if (obj.modified_date !== undefined) this.modified_date = obj.modified_date;
         if (obj.status !== undefined) this.status = obj.status;
+        if (obj.step !== undefined) this.step = obj.step;
         if (obj.priority !== undefined) this.priority = obj.priority;
         if (obj.is_active !== undefined) this.is_active = obj.is_active;
         if (obj.task !== undefined) this.task = obj.task;
