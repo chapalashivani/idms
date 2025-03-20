@@ -15,10 +15,6 @@ import { Between, In, Not } from "typeorm";
 import { Account } from "src/common/entities/account.entity";
 import { StepsTableDbService } from "src/common/db-services/steps.db-service";
 import { StepsTable } from "src/common/entities/steps.entity";
-import * as puppeteer from "puppeteer";
-import * as fs from "fs";
-import * as path from "path";
-import * as Handlebars from "handlebars";
 import { endOfDay, startOfDay } from "date-fns";
 import { TaskHistoryService } from "../task-history/task-history.service";
 import { EventEmitter2 } from "@nestjs/event-emitter";
@@ -26,6 +22,7 @@ import { TaskHistoryDbService } from "src/common/db-services/task-history.db-ser
 import { TaskHistory } from "src/common/entities/task-history.entity";
 import { AuditType } from "src/common/entities/audit.entity";
 import { xlsxExport } from "src/utility/xlsx.report";
+import { generatePDF } from "src/utility/pdfGenerator";
 
 @Injectable()
 export class TaskService {
@@ -103,7 +100,8 @@ export class TaskService {
           folder_name:folder.parent.folder_name,
           task:createTask.id,
           due_date:createTask.due_date,
-          is_latest: true
+          is_latest: true,
+          step: createTask.step
         }
         const taskHistory=await this.taskHistoryService.create(taskHistoryDetails)
         return res.status(200).send(
@@ -225,7 +223,6 @@ export class TaskService {
         };
       }
 
-      
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
       const searchFilter: any = {
@@ -332,40 +329,40 @@ export class TaskService {
       const currentDate = new Date().toISOString().split("T")[0];
 
       if (formatType === "pdf") {
-        const templatePath = path.join(
-          __dirname,
-          "../../../views/task-report.hbs"
+        const title = "Task List";
+        const columns = [
+          "Task Name",
+          "Description",
+          "Claim Number",
+          "Date Initiated",
+          "Assigned To",
+          "Status",
+          "Priority",
+          "Due Date",
+          "Completion Date",
+        ];
+
+        const rows = data.map((record) => [
+          record?.task_name || "-",
+          record?.task_description || "-",
+          record?.claim_number || "-",
+          formatDate(record?.created_at),
+          record?.assigned_to?.user_name || "-",
+          record?.status || "-",
+          record?.priority || "-",
+          formatDate(record?.due_date),
+          formatDate(record?.completed_date),
+        ]);
+
+        const pdfResult = await generatePDF(
+          "task-report",
+          title,
+          columns,
+          rows
         );
-        const templateHtml = fs.readFileSync(templatePath, "utf8");
-        const compiledTemplate = Handlebars.compile(templateHtml);
-
-        const taskData = data.map((record) => ({
-          taskName: record?.task_name || "-",
-          taskDescription: record?.task_description || "-",
-          claimNumber: record?.claim_number || "-",
-          dateInitiated: formatDate(record?.created_at),
-          assignedTo: record?.assigned_to?.user_name || "-",
-          status: record?.status || "-",
-          priority: record?.priority || "-",
-          dueDate: formatDate(record?.due_date),
-          completionDate: formatDate(record?.completed_date),
-        }));
-
-        const htmlContent = compiledTemplate({ tasks: taskData });
-
-        const browser = await puppeteer.launch({ headless: true });
-        const page = await browser.newPage();
-        await page.setContent(htmlContent, { waitUntil: "networkidle0" });
-
-        const pdfBuffer = await page.pdf({
-          format: "A4",
-          printBackground: true,
-        });
-
-        await browser.close();
 
         return {
-          stream: Buffer.from(pdfBuffer),
+          stream: Buffer.from(pdfResult),
           filename: `task_list_${currentDate}.pdf`,
           format: "pdf",
         };
@@ -566,7 +563,8 @@ export class TaskService {
           folder_name:folder.parent.folder_name,
           task:updateTask.id,
           due_date:updateTask.due_date,
-          is_latest:true
+          is_latest:true,
+          step: updateTask.step
         }
 
         const taskHistory=await this.taskHistoryService.create(taskHistoryDetails)
@@ -695,7 +693,8 @@ export class TaskService {
             task: task.id,
             created_by: user?.id,
             due_date:due_date ? due_date : task.due_date,
-            is_latest: true
+            is_latest: true,
+            step: task.step
           }))
         }
         

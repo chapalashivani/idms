@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Task List</title>
+    <title>{{title}}</title>
     <style>
         body { font-family: Arial, sans-serif; }
         table { width: 100%; border-collapse: collapse; margin-top: 20px; }
@@ -12,33 +12,21 @@
     </style>
 </head>
 <body>
-    <h2>Task List</h2>
+    <h2>{{title}}</h2>
     <table>
         <thead>
             <tr>
-                <th>Task Name</th>
-                <th>Description</th>
-                <th>Claim Number</th>
-                <th>Date Initiated</th>
-                <th>Assigned To</th>
-                <th>Status</th>
-                <th>Priority</th>
-                <th>Due Date</th>
-                <th>Completion Date</th>
+                {{#each columns}}
+                <th>{{this}}</th>
+                {{/each}}
             </tr>
         </thead>
         <tbody>
-            {{#each tasks}}
+            {{#each rows}}
             <tr>
-                <td>{{taskName}}</td>
-                <td>{{taskDescription}}</td>
-                <td>{{claimNumber}}</td>
-                <td>{{dateInitiated}}</td>
-                <td>{{assignedTo}}</td>
-                <td>{{status}}</td>
-                <td>{{priority}}</td>
-                <td>{{dueDate}}</td>
-                <td>{{completionDate}}</td>
+                {{#each this}}
+                <td>{{this}}</td>
+                {{/each}}
             </tr>
             {{/each}}
         </tbody>
