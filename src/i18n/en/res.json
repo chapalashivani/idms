@@ -38,7 +38,9 @@
     "110035":"{source} document does not belong to this folder",
     "110036":"{source} folder type cannot be moved outside the configured structure!",
     "110037":"{source} with same name already exists",
-    "110038":"{source} can be deleted only by the user who created it"
+    "110038":"{source} can be deleted only by the user who created it",
+    "110039":"{source} is already locked",
+    "110040":"{source} is already un locked"
 
   },
   "success": {

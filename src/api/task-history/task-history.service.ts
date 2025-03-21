@@ -94,7 +94,7 @@ export class TaskHistoryService {
           skip,
           take,
           order,
-          relations: ["assigned_to","task","folder","folder.parent","step"],
+          relations: ["assigned_to","task","folder","folder.parent","step","created_by"],
         };
         const [data, total] =
           await this.taskHistoryDbService.findAndCount(searchFilter);
@@ -158,7 +158,7 @@ export class TaskHistoryService {
           skip,
           take,
           order,
-          relations: ["assigned_to", "task","folder","folder.parent", "step"
+          relations: ["assigned_to", "task","folder","folder.parent", "step","created_by"
           ],
         };
         const [data, total] =

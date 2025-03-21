@@ -118,6 +118,10 @@ export class UpdateTaskDto {
   @IsOptional()
   @IsString()
   department: string;
+
+  @IsOptional()
+  @IsBoolean()
+  is_locked: boolean;
 }
 
 export class BulkUpdateTaskDto {
