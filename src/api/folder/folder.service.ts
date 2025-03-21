@@ -1844,7 +1844,7 @@ export class FolderService {
 
       const invalidFolderIds = folders.filter(id => !findFolders.map(i => i.id).includes(id));
       if (invalidFolderIds.length) {
-        throw new Error(`Invalid File/Folder are ${invalidFolderIds}`);
+        throw new Error(`Invalid Folder/Document are ${invalidFolderIds}`);
       }
       for(let folder of findFolders) {
         if (folder.entity_type === EntityType.FOLDER) {
@@ -1946,7 +1946,7 @@ export class FolderService {
         .status(200)
         .send(
           this.i18n.handleSuccess(
-            { actions: "paste", source: "Folder" },
+            { actions: "paste", source: "Folder/Document" },
             'en',
             updatedFolders
           )
@@ -1986,7 +1986,7 @@ export class FolderService {
 
       const invalidFolderIds = folders.filter(id => !findFolders.map(i => i.id).includes(id));
       if (invalidFolderIds.length) {
-        throw new Error(`Invalid File/Folder are ${invalidFolderIds}`);
+        throw new Error(`Invalid Folder/Document are ${invalidFolderIds}`);
       }
 
       for(let folder of findFolders) {
@@ -2142,7 +2142,7 @@ export class FolderService {
         .status(200)
         .send(
           this.i18n.handleSuccess(
-            { actions: "paste", source: "Folder" },
+            { actions: "paste", source: "Folder/Document" },
             'en',
             folderMoved
           )
