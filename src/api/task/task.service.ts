@@ -19,7 +19,7 @@ import { endOfDay, startOfDay } from "date-fns";
 import { TaskHistoryService } from "../task-history/task-history.service";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import { TaskHistoryDbService } from "src/common/db-services/task-history.db-service";
-import { TaskHistory } from "src/common/entities/task-history.entity";
+import { Operation, TaskHistory } from "src/common/entities/task-history.entity";
 import { AuditType } from "src/common/entities/audit.entity";
 import { xlsxExport } from "src/utility/xlsx.report";
 import { generatePDF } from "src/utility/pdfGenerator";
@@ -101,7 +101,8 @@ export class TaskService {
           task:createTask.id,
           due_date:createTask.due_date,
           is_latest: true,
-          step: createTask.step
+          step: createTask.step,
+          operation:Operation.CREATE
         }
         const taskHistory=await this.taskHistoryService.create(taskHistoryDetails)
         return res.status(200).send(
@@ -507,18 +508,13 @@ export class TaskService {
             is_active: true
           },
         });
-        const folder = await this.folderDbService.findOne({
-          where: { id: body?.folder, is_active: true, is_deleted: false },relations:["department","folder_type","parent","parent.folder_type"]
-        });
-
-
-        const step = await this.stepDbService.findOne({
-          where: { id: existingData?.step, is_active: true, is_deleted: false },relations:["department"],
-        });
-
         if (!existingData) {
           throw new CustomError({ code: 11002, source: "Task" });
         }
+        // **Validation: Prevent redundant updates to is_locked**
+        if (body.is_locked !== undefined && body.is_locked === existingData.is_locked) {
+          throw new CustomError({ code: body.is_locked ? 110039 : 110040, source: "Task" })
+          }
         const taskBind = new TaskTable().bind({
           ...existingData,
           ...body,
@@ -526,15 +522,19 @@ export class TaskService {
           updated_by: req?.user?.id,
         });
         const updateTask = await this.taskTableDbService.save(taskBind);
+        const updatedTask=await this.taskTableDbService.findOne({
+          where: { id: id, is_active: true, is_deleted: false },
+          relations: ["folder","folder.parent", "step","step.department", "user", "assigned_to","task_notes","task_history", "department"],
+        });
 
         const action = `Task ${updateTask?.task_id} is updated`;
         this.eventEmitter.emit("event.data.audit", {
           action: action,
           created_by: req?.user?.id,
           audit_type: AuditType.TASK,
-          folder: folder?.id,
-          claim_name: folder?.claim_number,
-          folder_name: folder?.folder_name,
+          folder: updatedTask?.folder?.id,
+          claim_name: updatedTask?.folder?.claim_number,
+          folder_name: updatedTask?.folder?.folder_name,
         });
        const existingHistory = await this.taskHistoryDbService.findOne({
          where: { task: { id:id }, is_latest: true },});
@@ -547,26 +547,26 @@ export class TaskService {
 
 
         const taskHistoryDetails={
-          assigned_to:updateTask.assigned_to,
-          date_initiated:updateTask.created_at,
-          task_description:updateTask.task_description,
-          document_date_captured:folder.created_at,
-          document_type:folder.folder_properties?.document_type,
-          folder_type:folder.parent?.folder_properties?.folder_type,
-          department:step.department.department_name,
-          status:updateTask.status,
-          priority:updateTask.priority,
-          file_number:updateTask.claim_number,
+          assigned_to:updatedTask.assigned_to,
+          date_initiated:updatedTask.created_at,
+          task_description:updatedTask.task_description,
+          document_date_captured:updatedTask.folder.created_at,
+          document_type:updatedTask.folder.folder_properties?.document_type,
+          folder_type:updatedTask.folder.parent?.folder_properties?.folder_type,
+          department:updatedTask.step.department.department_name,
+          status:updatedTask.status,
+          priority:updatedTask.priority,
+          file_number:updatedTask.claim_number,
           sub_claim_number:updateTask.sub_claim_number,
-          modified_date:updateTask.updated_at,
-          document_name:folder.folder_name,
-          folder_name:folder.parent.folder_name,
-          task:updateTask.id,
-          due_date:updateTask.due_date,
+          modified_date:updatedTask.updated_at,
+          document_name:updatedTask.folder.folder_name,
+          folder_name:updatedTask.folder.parent.folder_name,
+          task:updatedTask.id,
+          due_date:updatedTask.due_date,
           is_latest:true,
-          step: updateTask.step
+          step: updatedTask.step,
+          operation:body.is_locked === true ? Operation.LOCK : body.is_locked === false ? Operation.UNLOCK : Operation.UPDATE
         }
-
         const taskHistory=await this.taskHistoryService.create(taskHistoryDetails)
 
 
@@ -694,7 +694,8 @@ export class TaskService {
             created_by: user?.id,
             due_date:due_date ? due_date : task.due_date,
             is_latest: true,
-            step: task.step
+            step: task.step,
+            operation:body.is_lock === true ? Operation.LOCK : body.is_lock === false ? Operation.UNLOCK : Operation.UPDATE
           }))
         }
         

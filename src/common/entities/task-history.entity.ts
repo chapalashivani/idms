@@ -19,6 +19,13 @@ export enum StatusType {
     LEAST = "least",
   }
 
+  export enum Operation {
+    CREATE = "create",
+    UPDATE = "update",
+    LOCK = "lock",
+    UNLOCK = "un_lock",
+  }
+
 
 @Entity('tbl_task_history')
 export class TaskHistory{
@@ -108,6 +115,8 @@ export class TaskHistory{
     @Column({ type: "timestamp", nullable: true })
     deleted_at?: Date;
 
+    @Column({ type: "enum",enum: Operation})
+    operation: Operation;
 
     public bind(obj){
         if (obj.id !== undefined) this.id = obj.id;
@@ -137,6 +146,7 @@ export class TaskHistory{
         if (obj.deleted_by !== undefined) this.deleted_by = obj.deleted_by;
         if (obj.due_date !== undefined) this.due_date = obj.due_date;
         if (obj.is_latest !== undefined) this.is_latest = obj.is_latest;
+        if (obj.operation !== undefined) this.operation = obj.operation;
     
         return this; 
     }
