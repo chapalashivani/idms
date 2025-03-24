@@ -16,7 +16,7 @@ export class SocketDbService {
         try {
             return await this.socketRepository.save(payload);
         } catch (err) {
-            throw new CustomError({code: 1104, error: err?.message})
+            throw new CustomError({code:11004,error:err?.message})
         }
     }
 

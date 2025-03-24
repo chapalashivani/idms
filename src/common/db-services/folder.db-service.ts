@@ -128,7 +128,9 @@ export class FolderDbService {
                         return ancestors.find((ancestor) => ancestor.is_root);
                     })
                 );
-                return [data1, count];
+                const uniqueData = Array.from(new Map(data1.map(item => [item.id, item])).values());
+                const removedCount = data.length - uniqueData.length;
+                return [uniqueData, count-removedCount];
             } else {
                 return await this.FolderRepository.findAndCount(query);
             }
