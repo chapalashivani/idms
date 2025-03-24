@@ -44,6 +44,9 @@ export class TaskService {
         const folder = await this.folderDbService.findOne({
           where: { id: body?.folder, is_active: true, is_deleted: false },relations:["department","folder_type","parent","parent.folder_type"]
         });
+        const rootFolder=await this.folderDbService.findOne({
+          where: { claim_number: folder.claim_number, is_active: true, is_deleted: false,is_root:true }
+        });
         if (!folder) {
           throw new CustomError({ code: 11002, source: "Document" });
         }
@@ -102,6 +105,7 @@ export class TaskService {
           due_date:createTask.due_date,
           is_latest: true,
           step: createTask.step,
+          file_name:rootFolder.insured_name,
           operation:Operation.CREATE
         }
         const taskHistory=await this.taskHistoryService.create(taskHistoryDetails)
