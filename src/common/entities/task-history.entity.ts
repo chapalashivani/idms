@@ -75,6 +75,9 @@ export class TaskHistory{
     @Column({ nullable:true})
     file_name: string;
 
+    @Column({nullable:true})
+    file_type:string
+
     @Column({ nullable:true})
     sub_claim_number: string;
 
@@ -151,6 +154,7 @@ export class TaskHistory{
         if (obj.due_date !== undefined) this.due_date = obj.due_date;
         if (obj.is_latest !== undefined) this.is_latest = obj.is_latest;
         if (obj.operation !== undefined) this.operation = obj.operation;
+        if(obj.file_type!==undefined) this.operation=obj.Operation;
     
         return this; 
     }

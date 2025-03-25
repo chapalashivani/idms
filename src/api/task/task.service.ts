@@ -45,7 +45,7 @@ export class TaskService {
           where: { id: body?.folder, is_active: true, is_deleted: false },relations:["department","folder_type","parent","parent.folder_type"]
         });
         const rootFolder=await this.folderDbService.findOne({
-          where: { claim_number: folder.claim_number, is_active: true, is_deleted: false,is_root:true }
+          where: { claim_number: folder.claim_number, is_active: true, is_deleted: false,is_root:true },relations:["folder_type"]
         });
         if (!folder) {
           throw new CustomError({ code: 11002, source: "Document" });
@@ -106,6 +106,7 @@ export class TaskService {
           is_latest: true,
           step: createTask.step,
           file_name:rootFolder.insured_name,
+          file_type:rootFolder.folder_type.name,
           operation:Operation.CREATE
         }
         const taskHistory=await this.taskHistoryService.create(taskHistoryDetails)
@@ -530,6 +531,9 @@ export class TaskService {
           where: { id: id, is_active: true, is_deleted: false },
           relations: ["folder","folder.parent", "step","step.department", "user", "assigned_to","task_notes","task_history", "department"],
         });
+        const rootFolder=await this.folderDbService.findOne({
+          where: { claim_number: updatedTask.folder.claim_number, is_active: true, is_deleted: false,is_root:true },relations:["folder_type"]
+        });
 
         const action = `Task ${updateTask?.task_id} is updated`;
         this.eventEmitter.emit("event.data.audit", {
@@ -569,6 +573,8 @@ export class TaskService {
           due_date:updatedTask.due_date,
           is_latest:true,
           step: updatedTask.step,
+          file_type:rootFolder.folder_type.name,
+          file_name:rootFolder.insured_name,
           operation:body.is_locked === true ? Operation.LOCK : body.is_locked === false ? Operation.UNLOCK : Operation.UPDATE
         }
         const taskHistory=await this.taskHistoryService.create(taskHistoryDetails)

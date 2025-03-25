@@ -9,7 +9,7 @@ export class Department {
   @Column()
   department_name: string;
 
-  @Column()
+  @Column({nullable:true})
   code: string;
 
   @Column()
