@@ -176,7 +176,7 @@ export class FolderStructureService {
           created_at:'asc'
         },
         relations: ["created_by", "department","entity_settings","entity_settings.permissions"],
-        depth: 2,
+        // depth: 2,
         
       });
       if (!findFolderStructure) {
