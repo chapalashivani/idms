@@ -686,26 +686,26 @@ export class TaskService {
           }))
           taskHistory.push(new TaskHistory().bind({
             assigned_to: assigned_to ? new Account().bind({ id: assigned_to }) : task?.assigned_to,
-            folder: task.folder.id,
-            date_initiated: task.created_at,
-            task_description: task.task_description,
-            document_date_captured: task.folder.created_at,
-            document_type: task.folder.folder_properties?.document_type,
-            folder_type: task.folder.parent?.folder_properties?.folder_type,
-            department: task.department.department_name,
-            status: status ? status : task.status,
-            priority: priority ? priority : task.priority,
-            file_number: task.claim_number,
-            sub_claim_number: task.sub_claim_number,
+            folder: task?.folder?.id,
+            date_initiated: task?.created_at,
+            task_description: task?.task_description,
+            document_date_captured: task?.folder?.created_at,
+            document_type: task?.folder?.folder_properties?.document_type,
+            folder_type: task?.folder?.parent?.folder_properties?.folder_type,
+            department: task?.department?.department_name,
+            status: status ? status : task?.status,
+            priority: priority ? priority : task?.priority,
+            file_number: task?.claim_number,
+            sub_claim_number: task?.sub_claim_number,
             modified_date: new Date(),
-            document_name: task.folder.folder_name,
-            folder_name: task.folder.parent.folder_name,
-            task: task.id,
+            document_name: task?.folder?.folder_name,
+            folder_name: task?.folder?.parent?.folder_name,
+            task: task?.id,
             created_by: user?.id,
-            due_date:due_date ? due_date : task.due_date,
+            due_date:due_date ? due_date : task?.due_date,
             is_latest: true,
-            step: task.step,
-            operation:body.is_lock === true ? Operation.LOCK : body.is_lock === false ? Operation.UNLOCK : Operation.UPDATE
+            step: task?.step,
+            operation: body.is_lock === true ? Operation.LOCK : body.is_lock === false ? Operation.UNLOCK : Operation.UPDATE
           }))
         }
         
