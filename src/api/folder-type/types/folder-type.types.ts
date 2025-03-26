@@ -1,4 +1,5 @@
-import { Exclude, Expose } from "class-transformer";
+import { Exclude, Expose, Type } from "class-transformer";
+import { AccountResponseDto } from "src/api/account/types/accountResponse.type";
 
 @Exclude()
 export class FolderTypeListResponseDTO {
@@ -7,4 +8,8 @@ export class FolderTypeListResponseDTO {
 
   @Expose()
   name: string;
+
+  @Expose()
+  @Type(() => AccountResponseDto)
+  created_by: AccountResponseDto;
 }

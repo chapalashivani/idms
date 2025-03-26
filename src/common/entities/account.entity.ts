@@ -10,11 +10,13 @@ import {
   ManyToMany,
   ManyToOne,
   OneToMany,
+  OneToOne,
   PrimaryGeneratedColumn,
   Unique,
   UpdateDateColumn,
 } from "typeorm";
 import { SocketSession } from "./socket-session.entity";
+import { TeamMemberTable } from "./team-members.entity";
 
 @Entity("tbl_account")
 @Unique(["email"])
@@ -92,6 +94,9 @@ export class Account {
   @OneToMany(() => SocketSession, (session) => session.user)
   socket_session: SocketSession[];
 
+  @OneToMany(() => TeamMemberTable, (team) => team.account, { onDelete: 'CASCADE' })
+  team_member: TeamMemberTable;
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.account_name !== undefined) this.account_name = obj.account_name;
@@ -111,6 +116,7 @@ export class Account {
     if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
     if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
     if (obj.time_zone !== undefined) this.time_zone = obj.time_zone;
+    if (obj.team_member !== undefined) this.team_member = obj.team_member;
 
     return this;
   }

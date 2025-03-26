@@ -25,4 +25,7 @@ export class DivisionListResponseDto {
 
   @Expose()
   created_at: Date;
+
+  @Expose()
+  updated_at: Date;
 }

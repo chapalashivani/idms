@@ -40,7 +40,8 @@
     "110037":"{source} with same name already exists",
     "110038":"{source} can be deleted only by the user who created it",
     "110039":"{source} is already locked",
-    "110040":"{source} is already un locked"
+    "110040":"{source} is already un locked",
+    "110041":"{source} is already in the other team"
 
   },
   "success": {

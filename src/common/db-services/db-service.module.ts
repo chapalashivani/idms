@@ -57,8 +57,12 @@ import { TaskHistoryDbService } from "./task-history.db-service";
 import { TaskHistory } from "../entities/task-history.entity";
 import { TaskNotes } from "../entities/task-notes.entity";
 import { TaskNotesDbService } from "./task-notes.db-service";
-import { Division } from "../entities/division.entity";
+import { TeamDbService } from "./team.db-service";
+import { TeamTable } from "../entities/team.entity";
 import { DivisionDbService } from "./division.db-service";
+import { Division } from "../entities/division.entity";
+import { TeamMemberDbService } from "./team-mamber.db-service";
+import { TeamMemberTable } from "../entities/team-members.entity";
 
 @Module({
     imports: [
@@ -91,7 +95,9 @@ import { DivisionDbService } from "./division.db-service";
           TaskTable,
           TaskMasterTable,
           TaskHistory,
-          Division
+          TeamTable,
+          Division,
+          TeamMemberTable
         ])],
     providers: [
         I18nIdmsService,
@@ -123,7 +129,9 @@ import { DivisionDbService } from "./division.db-service";
         TaskTableDbService,
         TaskMasterTableDbService,
         TaskHistoryDbService,
-        DivisionDbService
+        TeamDbService,
+        DivisionDbService,
+        TeamMemberDbService
     ],
     exports: [
         I18nIdmsService,
@@ -155,7 +163,10 @@ import { DivisionDbService } from "./division.db-service";
         TaskTableDbService,
         TaskMasterTableDbService,
         TaskHistoryDbService,
-        DivisionDbService
+        TeamDbService,
+        DivisionDbService,
+        TeamMemberDbService
+
     ],
 })
 export class DbServicesModule { }
