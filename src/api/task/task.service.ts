@@ -107,7 +107,8 @@ export class TaskService {
           step: createTask.step,
           file_name:rootFolder.insured_name,
           file_type:rootFolder.folder_type.name,
-          operation:Operation.CREATE
+          operation:Operation.CREATE,
+          folder:folder.id
         }
         const taskHistory=await this.taskHistoryService.create(taskHistoryDetails)
         return res.status(200).send(
@@ -575,7 +576,9 @@ export class TaskService {
           step: updatedTask.step,
           file_type:rootFolder.folder_type.name,
           file_name:rootFolder.insured_name,
+          folder:updateTask.folder.id,
           operation:body.is_locked === true ? Operation.LOCK : body.is_locked === false ? Operation.UNLOCK : Operation.UPDATE
+          
         }
         const taskHistory=await this.taskHistoryService.create(taskHistoryDetails)
 
