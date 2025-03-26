@@ -2034,8 +2034,28 @@ export class FolderService {
                 await this.sambaService.writeFileToFolder(copyPath, file.localPath);
               }
             }
-        } else {
-            let count = findFolder?.sub_folder_count+1;
+          } else {
+            let maxCopyNumber = 0;
+            let fileExists = false;
+
+            const { name: newBaseName, ext: newExt } = path.parse(folderData.folder_name);
+
+            findFolder.sub_folder.forEach(folder => {
+              const { name: existingBaseName, ext: existingExt } = path.parse(folder.folder_name);
+
+              if (existingBaseName === newBaseName && existingExt === newExt) {
+                fileExists = true;
+              }
+              if (existingBaseName.startsWith(`${newBaseName}-copy_`) && existingExt === newExt) {
+                const match = existingBaseName.match(/-copy_(\d+)$/);
+                if (match) {
+                  const copyNumber = parseInt(match[1], 10);
+                  maxCopyNumber = Math.max(maxCopyNumber, copyNumber);
+                }
+              }
+            });
+            if (fileExists) { 
+              const count = maxCopyNumber + 1;
               if(folderData.folder_name.includes('copy_')) {
                 folderData.folder_name = folderData.folder_name.replace(/(\d+)(?=\.\w+$|$)/, count);
                 if(folderData?.entity_type ==EntityType?.DOCUMENT) {
@@ -2043,7 +2063,7 @@ export class FolderService {
                 }
               } else {
                 if(folderData?.entity_type == EntityType?.FOLDER) {
-                    folderData.folder_name = `${folderData?.folder_name}-copy_${count}`
+                  folderData.folder_name = `${folderData?.folder_name}-copy_${count}`
                 } else {
                   const { dir, name, ext } = path.parse(folderData.folder_name);
                   folderData.folder_name = `${name}-copy_${count}${ext}`;
@@ -2053,7 +2073,8 @@ export class FolderService {
                   }
                 }
               }
-          copyPath = parent_id
+            }
+              copyPath = parent_id
             ? `${findFolder?.folder_path}/${folderData?.folder_name}`
             : `${findFolder?.folder_name}`;
 
