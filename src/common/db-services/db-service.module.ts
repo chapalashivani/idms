@@ -57,6 +57,8 @@ import { TaskHistoryDbService } from "./task-history.db-service";
 import { TaskHistory } from "../entities/task-history.entity";
 import { TaskNotes } from "../entities/task-notes.entity";
 import { TaskNotesDbService } from "./task-notes.db-service";
+import { Division } from "../entities/division.entity";
+import { DivisionDbService } from "./division.db-service";
 
 @Module({
     imports: [
@@ -88,8 +90,8 @@ import { TaskNotesDbService } from "./task-notes.db-service";
           TaskNotes,
           TaskTable,
           TaskMasterTable,
-          TaskHistory
-          
+          TaskHistory,
+          Division
         ])],
     providers: [
         I18nIdmsService,
@@ -120,7 +122,8 @@ import { TaskNotesDbService } from "./task-notes.db-service";
         TaskNotesDbService,
         TaskTableDbService,
         TaskMasterTableDbService,
-        TaskHistoryDbService
+        TaskHistoryDbService,
+        DivisionDbService
     ],
     exports: [
         I18nIdmsService,
@@ -151,8 +154,8 @@ import { TaskNotesDbService } from "./task-notes.db-service";
         TaskNotesDbService,
         TaskTableDbService,
         TaskMasterTableDbService,
-        TaskHistoryDbService
-
+        TaskHistoryDbService,
+        DivisionDbService
     ],
 })
 export class DbServicesModule { }
