@@ -25,4 +25,8 @@ export class DepartmentListResponseDto {
 
   @Expose()
   created_at: Date;
+
+  @Expose()
+  updated_at:Date;
+  
 }

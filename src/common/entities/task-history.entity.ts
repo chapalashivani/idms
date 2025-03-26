@@ -73,6 +73,12 @@ export class TaskHistory{
     file_number: string;
 
     @Column({ nullable:true})
+    file_name: string;
+
+    @Column({nullable:true})
+    file_type:string
+
+    @Column({ nullable:true})
     sub_claim_number: string;
 
     @ManyToOne(() => StepsTable, { onDelete: "SET NULL" })
@@ -129,6 +135,7 @@ export class TaskHistory{
         if (obj.folder_name !== undefined) this.folder_name = obj.folder_name;
         if (obj.folder !== undefined) this.folder = obj.folder;
         if (obj.file_number !== undefined) this.file_number = obj.file_number;
+        if (obj.file_name !== undefined) this.file_name = obj.file_name;
         if (obj.sub_claim_number !== undefined) this.sub_claim_number = obj.sub_claim_number;
         if (obj.document_date_captured!== undefined) this.document_date_captured = obj.document_date_captured;
         if (obj.department !== undefined) this.department = obj.department;
@@ -147,6 +154,7 @@ export class TaskHistory{
         if (obj.due_date !== undefined) this.due_date = obj.due_date;
         if (obj.is_latest !== undefined) this.is_latest = obj.is_latest;
         if (obj.operation !== undefined) this.operation = obj.operation;
+        if(obj.file_type!==undefined) this.operation=obj.Operation;
     
         return this; 
     }
