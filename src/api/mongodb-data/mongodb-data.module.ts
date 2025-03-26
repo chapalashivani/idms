@@ -15,12 +15,11 @@ import { JwtService } from "@nestjs/jwt";
     ConfiggModule,
     MongooseModule.forRootAsync({
         useFactory: async (configService: ConfigService) => ({
-          // uri: 
+          uri: 
           // `mongodb://test:pass@127.0.0.1:27017/db_idms?authSource=admin`,
-          // `mongodb://${configService.get<string>('MONGODB_USER')}:${configService.get<string>('MONGODB_PASSWORD')}@${configService.get<string>('MONGODB_HOST')}:${configService.get<string>('MONGODB_PORT')}/${configService.get<string>('MONGODB_DB_NAME')}?authSource=${configService.get<string>('MONGODB_DB_NAME')}`
+          `mongodb://${configService.get<string>('MONGODB_USER')}:${configService.get<string>('MONGODB_PASSWORD')}@${configService.get<string>('MONGODB_HOST')}:${configService.get<string>('MONGODB_PORT')}/${configService.get<string>('MONGODB_DB_NAME')}?authSource=${configService.get<string>('MONGODB_DB_NAME')}`
 
           // `mongodb://${configService.get<string>('MONGODB_HOST')}:${configService.get<string>('MONGODB_PORT')}/${configService.get<string>('MONGODB_DB_NAME')}`,
-          uri: `mongodb://${configService.get<string>('MongoDB_host')}:${configService.get<string>('Port')}/${configService.get<string>('Db')}`,
           
         }),
         inject: [ConfigService],
