@@ -941,7 +941,11 @@ export class FolderService {
           'file_marks',
           "sub_folder.entity_setting",
           "sub_folder.sub_folder.entity_setting",
-          "structure","sub_folder.structure","sub_folder.sub_folder.structure"],
+          "structure","sub_folder.structure","sub_folder.sub_folder.structure",
+          "sub_folder.task_details",
+          "sub_folder.sub_folder.task_details",
+          "task_details"
+        ],
       };
       const [data, total] =await this.folderDbService.findAndCount(searchFilter);
         data.map(async element => {
