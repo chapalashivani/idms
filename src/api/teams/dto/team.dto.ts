@@ -1,23 +1,31 @@
-import { IsString, IsUUID, IsBoolean, ArrayMinSize, ValidateNested, IsNotEmpty, IsOptional } from "class-validator";
+import {
+  IsString,
+  IsUUID,
+  IsBoolean,
+  ArrayMinSize,
+  ValidateNested,
+  IsNotEmpty,
+  IsOptional,
+} from "class-validator";
 import { Type } from "class-transformer";
 
 class UserDto {
-	@IsNotEmpty()
+  @IsNotEmpty()
   @IsUUID()
   id: string;
 
-	@IsNotEmpty()
+  @IsNotEmpty()
   @IsBoolean()
   is_admin: boolean;
 }
 
 export class TeamCreateDto {
-	@IsNotEmpty()
+  @IsNotEmpty()
   @IsString()
   team_name: string;
 
-	@IsNotEmpty()
-  // @IsUUID()
+  @IsNotEmpty()
+  @IsUUID()
   division: string;
 
   @ArrayMinSize(1, { message: "At least one user must be provided" })
@@ -27,22 +35,22 @@ export class TeamCreateDto {
 }
 
 class UserUpdateDto {
-	@IsOptional()
+  @IsOptional()
   @IsUUID()
   id: string;
 
-	@IsOptional()
+  @IsOptional()
   @IsBoolean()
   is_admin: boolean;
 }
 
 export class TeamUpdateDto {
-	@IsOptional()
+  @IsOptional()
   @IsString()
   team_name: string;
 
-	@IsOptional()
-  // @IsUUID()
+  @IsOptional()
+  @IsUUID()
   division: string;
 
   @IsOptional()
