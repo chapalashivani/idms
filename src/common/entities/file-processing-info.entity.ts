@@ -44,6 +44,8 @@ export class FileProcessingInfo {
   @Column({ nullable: true })
   temp_id: string;
 
+  @Column({ type: "boolean", default: false })
+  is_completed: boolean
 
   @ManyToOne(() => Account, { onDelete: "SET NULL" })
   created_by: Account;
@@ -82,6 +84,7 @@ export class FileProcessingInfo {
     if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
     if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
     if(obj.temp_id !== undefined) this.temp_id = obj.temp_id;
+    if(obj.is_completed !== undefined) this.is_completed = obj.is_completed;
     return this;
   }
 }
