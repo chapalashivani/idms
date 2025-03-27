@@ -742,15 +742,15 @@ export class FolderService {
       }
       if (tempFolder) {
         let date = getFormattedDate(); 
-        const newUUID = randomUUID();
-        const parsed1 = path.parse(`${date}-${file?.originalname}`);
-        await this.sambaService.writeFile(`${addBasePath}`,`${date}-${newUUID}${parsed1?.ext}`,Buffer.from(file?.buffer))
+        // const newUUID = randomUUID();
+        // const parsed1 = path.parse(`${date}-${file?.originalname}`);
+        await this.sambaService.writeFile(`${addBasePath}`,`${date}-${file?.originalname}`,Buffer.from(file?.buffer))
         let date1 = getFormattedDate(); 
-        const newUUID1 = randomUUID();
-        let parsed2
+        // const newUUID1 = randomUUID();
+        // let parsed2
         if (redact) {
-          parsed2 = path.parse(`${date1}-${redact?.originalname}`);
-          await this.sambaService.writeFile(`${addBasePath}`,`${date1}-${newUUID1}${parsed2?.ext}`,Buffer.from(redact?.buffer))
+          // parsed2 = path.parse(`${date1}-${redact?.originalname}`);
+          await this.sambaService.writeFile(`${addBasePath}`,`${date1}-${redact?.originalname}`,Buffer.from(redact?.buffer))
         }
 
         // await fs.writeFileSync(`${addBasePath}/${date}-${req?.file?.originalname}`, Buffer.from(req?.file?.buffer));
@@ -760,12 +760,12 @@ export class FolderService {
           findDocumentByTempId = await this.folderDbService.find({where:{temp_id:In(body?.dup_files)}});
         }
         const createDocumentBind = new Folder().bind({
-          display_folder_name:`${newUUID}${parsed1?.ext}`,
-          folder_name: `${date}-${newUUID}${parsed1?.ext}`,
-          redact_document_path: redact ? `temp/${date1}-${newUUID1}${parsed2?.ext}`: null,
+          display_folder_name:`${file?.originalname}`,
+          folder_name:`${date}-${file?.originalname}`,
+          redact_document_path: redact ? `temp/${date1}-${redact?.originalname}`: null,
           entity_type: EntityType?.DOCUMENT,
           temp_id: req?.body.temp_id,
-          folder_path: `temp/${date}-${newUUID}${parsed1?.ext}`,
+          folder_path: `temp/${date}-${file?.originalname}`,
           claim_number: body?.claim_number,
           sub_claim_number: body?.sub_claim_number,
           parent: new Folder().bind({ id: tempFolder?.id }),
@@ -780,8 +780,8 @@ export class FolderService {
             claim_number:body?.claim_number || null,
             claimant_name:body?.claimant_name || null,
             sub_claim_number:body?.sub_claim_number || null,
-            sub_claimant_name:body?.value[ENTITY_FIELD_LIST?.CLAIMANT]|| null,
-            service_provider:body?.value[ENTITY_FIELD_LIST?.SERVICE_PROVIDER]|| null,
+            sub_claimant_name:body?.value ? body?.value[ENTITY_FIELD_LIST?.CLAIMANT] : null,
+            service_provider:body?.value ? body?.value[ENTITY_FIELD_LIST?.SERVICE_PROVIDER] : null,
             file_type:body?.file_type || null
           }
         });
