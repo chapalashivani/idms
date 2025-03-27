@@ -59,6 +59,8 @@ import { TaskNotes } from "../entities/task-notes.entity";
 import { TaskNotesDbService } from "./task-notes.db-service";
 import { Division } from "../entities/division.entity";
 import { DivisionDbService } from "./division.db-service";
+import { FileProcessingInfo } from "../entities/file-processing-info.entity";
+import { FileProcessingInfoDbService } from "./file-processing-info.db-service";
 
 @Module({
     imports: [
@@ -91,7 +93,8 @@ import { DivisionDbService } from "./division.db-service";
           TaskTable,
           TaskMasterTable,
           TaskHistory,
-          Division
+          Division,
+          FileProcessingInfo
         ])],
     providers: [
         I18nIdmsService,
@@ -123,7 +126,8 @@ import { DivisionDbService } from "./division.db-service";
         TaskTableDbService,
         TaskMasterTableDbService,
         TaskHistoryDbService,
-        DivisionDbService
+        DivisionDbService,
+        FileProcessingInfoDbService
     ],
     exports: [
         I18nIdmsService,
@@ -155,7 +159,8 @@ import { DivisionDbService } from "./division.db-service";
         TaskTableDbService,
         TaskMasterTableDbService,
         TaskHistoryDbService,
-        DivisionDbService
+        DivisionDbService,
+        FileProcessingInfoDbService
     ],
 })
 export class DbServicesModule { }

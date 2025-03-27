@@ -10,15 +10,18 @@ import { PaginationMapper } from "src/utility/search/pagination.mapper";
 import { OrderMapper } from "src/utility/search/order.mapper";
 import { FilterMapper } from "src/utility/filter.mapper";
 import { plainToInstance } from "class-transformer";
-import { I18nIdmsService } from "../i18n/i18nIdms.service";
+import { CustomError, I18nIdmsService } from "../i18n/i18nIdms.service";
 import { PaginationResponse } from "src/utility/search/pagination.response";
 import { format } from "fast-csv";
 import { xlsxExport } from "src/utility/xlsx.report";
+import { FileProcessingInfoDbService } from "src/common/db-services/file-processing-info.db-service";
+import { FileProcessingInfo } from "src/common/entities/file-processing-info.entity";
 
 @Injectable()
 export class AuditService implements OnModuleInit {
   constructor(
     private readonly auditDbService: AuditDbService,
+    private readonly fileProcessingInfoDbService: FileProcessingInfoDbService,
     private eventEmitter: EventEmitter2,
     private readonly i18n: I18nIdmsService
   ) {}
@@ -179,6 +182,25 @@ export class AuditService implements OnModuleInit {
         ...body,
       });
       const savedAudit = await this.auditDbService.save(audit);
+
+      if(body?.temp_id) {
+        let findFile = await this.fileProcessingInfoDbService.findOne({where:{temp_id:body?.temp_id}});
+        if(findFile) {
+          const updateFileInfo = await new FileProcessingInfo().bind({
+            id:findFile?.id,
+            action:body?.action,
+          });
+          await this.fileProcessingInfoDbService.save(updateFileInfo);
+        } else {
+          const audit = await new FileProcessingInfo().bind({
+            action:body?.action,
+            file_type:body?.audit_type,
+            temp_id: body?.temp_id,
+            file_name:body?.file_name
+          });
+          await this.fileProcessingInfoDbService.save(audit);
+        }
+      }
       return res.status(200).send(
         this.i18n.handleSuccess({ actions: "create", source: "Audit" }, "en", {
           id: savedAudit?.id,
@@ -186,6 +208,62 @@ export class AuditService implements OnModuleInit {
       );
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async listFileProcessing(req, res, param: SearchInputDto, body) {
+    try {
+      const pagination = PaginationMapper(param);
+      const order = OrderMapper(param);
+      const filter_input = body?.filter ? { ...body.filter } : {};
+      filter_input.search_by = "file_name,file_processing_code";
+      const filters = FilterMapper(filter_input, param);
+      const { skip, take } = pagination;
+      const searchFilter: any = {
+        where:filters,
+        skip,
+        take,
+        order
+      };
+      const [data, total] =
+        await this.fileProcessingInfoDbService.findAndCount(searchFilter);
+      // const transformedData = plainToInstance(, data, {
+      //   excludeExtraneousValues: true,
+      // });
+      const send_data = { data: data, total, pagination };
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "File Processing" },
+            "en",
+            PaginationResponse(send_data)
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async getFileProcessingInfo(req, res): Promise<any> {
+    try {
+      const findFileProcessingInfo = await this.fileProcessingInfoDbService.findOne({
+        where: { id: req?.params.id, is_active: true, is_deleted: false },
+      });
+      if (!findFileProcessingInfo) {
+        throw new CustomError({ code: 11002, source: "File Processing Info" });
+      }
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "File Processing Info" },
+            "en",
+            findFileProcessingInfo
+          )
+        );
+    } catch (error) {
+      return res.status(400).send(this.i18n.handleError(error?.message, "en"));
     }
   }
 }
