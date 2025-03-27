@@ -13,4 +13,8 @@ export class AuditCreationDTO {
   @IsString()
   @IsNotEmpty()
   temp_id: string;
+
+  @IsString()
+  @IsNotEmpty()
+  file_name: string;
 }

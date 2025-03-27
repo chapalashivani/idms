@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Query, Req, Res, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Post, Query, Req, Res, UseGuards } from "@nestjs/common";
 import { AuthGuard } from "src/guard/auth.guard";
 import { SearchInputDto } from "src/utility/search/search.input.dto";
 import { AuditService } from "./audit.service";
@@ -42,5 +42,23 @@ export class AuditController {
     @Body() body: AuditCreationDTO
   ): Promise<any> {
     return await this.auditService.createAudit(req, res, body)
+  }
+
+  @UseGuards(AuthGuard)
+  @Post("file-processing/list")
+  async listFileProcessing(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Query() param: SearchInputDto,
+    @Body() body: any
+  ) {
+    return this.auditService.listFileProcessing(req, res, param, body);
+  }
+
+
+  @Get("file-processing/:id")
+  @UseGuards(AuthGuard)
+  async getFileProcessingInfo(@Req() req: Request, @Res() res: Response) {
+    return this.auditService.getFileProcessingInfo(req, res);
   }
 }
