@@ -38,6 +38,8 @@ import { SambaService } from '../samba/samba.service';
 import { FileOptionsTableDbService } from "src/common/db-services/file-options.db-service";
 import { IsNotEmpty } from 'class-validator';
 import { groupBy } from 'rxjs';
+import { FileProcessingInfoDbService } from 'src/common/db-services/file-processing-info.db-service';
+import { FileProcessingInfo } from 'src/common/entities/file-processing-info.entity';
 const archiver = require('archiver');
 
 
@@ -60,6 +62,7 @@ export class FolderService {
     private readonly sambaService:SambaService,
     private readonly defaultEntitySettingsDbService:DefaultEntitySettingsDbService,
     private fileOptionsTableDbService: FileOptionsTableDbService,
+    private readonly fileProcessingInfoDbService: FileProcessingInfoDbService,
   ) {
     this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");
   }
@@ -533,6 +536,15 @@ export class FolderService {
                   claim_number: createDocument?.claim_number,
                   folder_name: createDocument?.folder_name
                 });
+                if (body.temp_id) {
+                  let findFile = await this.fileProcessingInfoDbService.findOne({where:{temp_id:body?.temp_id}});
+                  if (findFile) {
+                    await this.fileProcessingInfoDbService.save(new FileProcessingInfo().bind({
+                      id: findFile?.id,
+                      action: `${createDocument?.folder_name} file is uploaded in the ${savedFolder ? savedFolder?.folder_name : existingClaimFolder?.folder_name}`
+                    }));
+                  }
+                }
                 // let {dir,}
                 const { dir, name, ext } = path.parse(`${date}-${file?.originalname}`);
                 if(ext == '.pdf') {
@@ -805,6 +817,15 @@ export class FolderService {
           folder: tempFolder.id,
           folder_name: tempFolder?.folder_name
         });
+        if (body.temp_id) {
+          let findFile = await this.fileProcessingInfoDbService.findOne({where:{temp_id:body?.temp_id}});
+          if (findFile) {
+            await this.fileProcessingInfoDbService.save(new FileProcessingInfo().bind({
+              id: findFile?.id,
+              action: 'File uploaded in the temp folder'
+            }));
+          }
+        }
 
       return {
         id: tempFolder?.id
