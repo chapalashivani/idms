@@ -737,7 +737,7 @@ export class FolderService {
       const file = req?.files?.file?.[0];
       const redact = req?.files?.redact?.[0];
       const created_by = req?.user?.id;
-      let addBasePath = "temp";
+      let addBasePath = "Temp";
       const tempFolder = await this.folderDbService.findOne({
         where: { folder_path: addBasePath },
       });
@@ -754,15 +754,15 @@ export class FolderService {
       }
       if (tempFolder) {
         let date = getFormattedDate(); 
-        const newUUID = randomUUID();
-        const parsed1 = path.parse(`${date}-${file?.originalname}`);
-        await this.sambaService.writeFile(`${addBasePath}`,`${date}-${newUUID}${parsed1?.ext}`,Buffer.from(file?.buffer))
+        // const newUUID = randomUUID();
+        // const parsed1 = path.parse(`${date}-${file?.originalname}`);
+        await this.sambaService.writeFile(`${addBasePath}`,`${date}-${file?.originalname}`,Buffer.from(file?.buffer))
         let date1 = getFormattedDate(); 
-        const newUUID1 = randomUUID();
-        let parsed2
+        // const newUUID1 = randomUUID();
+        // let parsed2
         if (redact) {
-          parsed2 = path.parse(`${date1}-${redact?.originalname}`);
-          await this.sambaService.writeFile(`${addBasePath}`,`${date1}-${newUUID1}${parsed2?.ext}`,Buffer.from(redact?.buffer))
+          // parsed2 = path.parse(`${date1}-${redact?.originalname}`);
+          await this.sambaService.writeFile(`${addBasePath}`,`${date1}-${redact?.originalname}`,Buffer.from(redact?.buffer))
         }
 
         // await fs.writeFileSync(`${addBasePath}/${date}-${req?.file?.originalname}`, Buffer.from(req?.file?.buffer));
@@ -772,12 +772,12 @@ export class FolderService {
           findDocumentByTempId = await this.folderDbService.find({where:{temp_id:In(body?.dup_files)}});
         }
         const createDocumentBind = new Folder().bind({
-          display_folder_name:`${newUUID}${parsed1?.ext}`,
-          folder_name: `${date}-${newUUID}${parsed1?.ext}`,
-          redact_document_path: redact ? `temp/${date1}-${newUUID1}${parsed2?.ext}`: null,
+          display_folder_name:`${file?.originalname}`,
+          folder_name:`${date}-${file?.originalname}`,
+          redact_document_path: redact ? `temp/${date1}-${redact?.originalname}`: null,
           entity_type: EntityType?.DOCUMENT,
           temp_id: req?.body.temp_id,
-          folder_path: `temp/${date}-${newUUID}${parsed1?.ext}`,
+          folder_path: `temp/${date}-${file?.originalname}`,
           claim_number: body?.claim_number,
           sub_claim_number: body?.sub_claim_number,
           parent: new Folder().bind({ id: tempFolder?.id }),
@@ -792,8 +792,8 @@ export class FolderService {
             claim_number:body?.claim_number || null,
             claimant_name:body?.claimant_name || null,
             sub_claim_number:body?.sub_claim_number || null,
-            sub_claimant_name:body?.value[ENTITY_FIELD_LIST?.CLAIMANT]|| null,
-            service_provider:body?.value[ENTITY_FIELD_LIST?.SERVICE_PROVIDER]|| null,
+            sub_claimant_name:body?.value ? body?.value[ENTITY_FIELD_LIST?.CLAIMANT] : null,
+            service_provider:body?.value ? body?.value[ENTITY_FIELD_LIST?.SERVICE_PROVIDER] : null,
             file_type:body?.file_type || null
           }
         });
@@ -918,15 +918,15 @@ export class FolderService {
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.search_by = "claim_number,insured_name";
 
-      // if (query?.search && query?.search != "temp") {
+      // if (query?.search && query?.search != "Temp") {
       //   filter_input.folder_name = Not('temp');
       //   delete filter_input?.is_temp;
       // } else if (!query?.search) {
       //   filter_input.folder_name = Not('temp');
       //   delete filter_input?.is_temp;
       // }
-      if (query?.search != "temp") {
-        filter_input.folder_name = Not('temp');
+      if (query?.search != "Temp" && query?.search != "temp") {
+        filter_input.folder_name = Not('Temp');
         delete filter_input?.is_temp;
       }
 
@@ -993,9 +993,9 @@ export class FolderService {
         let tempFolder;
         let send_data;
    
-      if (!query?.search && query?.search != "temp" && !filter_input.id) {
+      if (!query?.search && query?.search != "Temp" && !filter_input.id) {
           tempFolder = await this.folderDbService.findOneSortDesc({
-            where: { folder_name: "temp",is_root:1,is_manual:false },
+            where: { folder_name: "Temp",is_root:1,is_manual:false },
             relations:["folder_type", "department","sub_folder","entity_setting","structure","sub_folder.duplicate_files","duplicate_files"],
             depth:2
           });
@@ -1058,7 +1058,7 @@ export class FolderService {
       if (filter_input.folder_name) {
         filter_input.folder_name = Like(`%${filter_input.folder_name}%`)
       }
-      let tempFolder = await this.folderDbService.findOne({where: { folder_name: "temp",is_root:1,is_manual:false }})
+      let tempFolder = await this.folderDbService.findOne({where: { folder_name: "Temp",is_root:1,is_manual:false }})
       
       if(filter_input.parent_id) {
         const findFolder = await this.folderDbService.findOne({
