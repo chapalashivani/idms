@@ -2145,7 +2145,6 @@ export class FolderService {
         const folder = await this.folderDbService.save(folderBinded);
 
         const action = `${folder?.folder_name} ${folder.entity_type === 'document' ? 'file' : 'folder'} is copied to ${findFolder?.folder_name}`
-        console.log()
         this.eventEmitter.emit('event.data.audit', {
           action: action,
           created_by: created_by,
