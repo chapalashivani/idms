@@ -774,10 +774,10 @@ export class FolderService {
         const createDocumentBind = new Folder().bind({
           display_folder_name:`${file?.originalname}`,
           folder_name:`${date}-${file?.originalname}`,
-          redact_document_path: redact ? `temp/${date1}-${redact?.originalname}`: null,
+          redact_document_path: redact ? `Temp/${date1}-${redact?.originalname}`: null,
           entity_type: EntityType?.DOCUMENT,
           temp_id: req?.body.temp_id,
-          folder_path: `temp/${date}-${file?.originalname}`,
+          folder_path: `Temp/${date}-${file?.originalname}`,
           claim_number: body?.claim_number,
           sub_claim_number: body?.sub_claim_number,
           parent: new Folder().bind({ id: tempFolder?.id }),
@@ -2438,7 +2438,7 @@ export class FolderService {
       filter_input.sub_folder=[]
       if(filter_input?.file) {
         filter_input.is_root = true;
-        filter_input.folder_name = Not('temp');
+        filter_input.folder_name = Not('Temp');
           //File Type
         if (filter_input?.file.folder_type) {
           filter_input.folder_type = {
@@ -2709,7 +2709,7 @@ export class FolderService {
         ],
       });
 
-      const tempFolder = await this.folderDbService.findOne({where: { folder_name: 'temp' }})
+      const tempFolder = await this.folderDbService.findOne({where: { folder_name: 'Temp' }})
 
       if (!rootFolder) {
         throw new CustomError({ code: 11002, source: "Root Folder" });
