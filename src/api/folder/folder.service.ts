@@ -725,7 +725,7 @@ export class FolderService {
       const file = req?.files?.file?.[0];
       const redact = req?.files?.redact?.[0];
       const created_by = req?.user?.id;
-      let addBasePath = "temp";
+      let addBasePath = "Temp";
       const tempFolder = await this.folderDbService.findOne({
         where: { folder_path: addBasePath },
       });
@@ -897,15 +897,15 @@ export class FolderService {
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.search_by = "claim_number,insured_name";
 
-      // if (query?.search && query?.search != "temp") {
+      // if (query?.search && query?.search != "Temp") {
       //   filter_input.folder_name = Not('temp');
       //   delete filter_input?.is_temp;
       // } else if (!query?.search) {
       //   filter_input.folder_name = Not('temp');
       //   delete filter_input?.is_temp;
       // }
-      if (query?.search != "temp") {
-        filter_input.folder_name = Not('temp');
+      if (query?.search != "Temp" && query?.search != "temp") {
+        filter_input.folder_name = Not('Temp');
         delete filter_input?.is_temp;
       }
 
@@ -972,9 +972,9 @@ export class FolderService {
         let tempFolder;
         let send_data;
    
-      if (!query?.search && query?.search != "temp" && !filter_input.id) {
+      if (!query?.search && query?.search != "Temp" && !filter_input.id) {
           tempFolder = await this.folderDbService.findOneSortDesc({
-            where: { folder_name: "temp",is_root:1,is_manual:false },
+            where: { folder_name: "Temp",is_root:1,is_manual:false },
             relations:["folder_type", "department","sub_folder","entity_setting","structure","sub_folder.duplicate_files","duplicate_files"],
             depth:2
           });
@@ -1037,7 +1037,7 @@ export class FolderService {
       if (filter_input.folder_name) {
         filter_input.folder_name = Like(`%${filter_input.folder_name}%`)
       }
-      let tempFolder = await this.folderDbService.findOne({where: { folder_name: "temp",is_root:1,is_manual:false }})
+      let tempFolder = await this.folderDbService.findOne({where: { folder_name: "Temp",is_root:1,is_manual:false }})
       
       if(filter_input.parent_id) {
         const findFolder = await this.folderDbService.findOne({
