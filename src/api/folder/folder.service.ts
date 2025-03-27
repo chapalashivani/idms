@@ -2150,7 +2150,7 @@ export class FolderService {
           created_by: created_by,
           audit_type: folder.entity_type,
           folder: folder.id,
-          claim_numer: folder?.claim_number,
+          claim_number: folder?.claim_number,
           folder_name: folder?.folder_name
         });
 
