@@ -541,7 +541,9 @@ export class FolderService {
                   if (findFile) {
                     await this.fileProcessingInfoDbService.save(new FileProcessingInfo().bind({
                       id: findFile?.id,
-                      action: `${createDocument?.folder_name} file is uploaded in the ${savedFolder ? savedFolder?.folder_name : existingClaimFolder?.folder_name}`
+                      action: `${createDocument?.display_folder_name} file is uploaded in the ${savedFolder ? savedFolder?.folder_name : existingClaimFolder?.folder_name}`,
+                      is_completed: true,
+                      claim_number: body?.claim_number
                     }));
                   }
                 }
@@ -822,7 +824,9 @@ export class FolderService {
           if (findFile) {
             await this.fileProcessingInfoDbService.save(new FileProcessingInfo().bind({
               id: findFile?.id,
-              action: 'File uploaded in the temp folder'
+              action: 'File uploaded in the temp folder',
+              is_completed: true,
+              claim_number: body?.claim_number ? body?.claim_number : '-'
             }));
           }
         }
