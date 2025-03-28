@@ -2460,26 +2460,27 @@ export class FolderService {
 
         //File Marks
         if (filter_input?.file.file_marks) {
-        console.log("file.file_marks",filter_input.file.file_marks)
+        // console.log("file.file_marks",filter_input.file.file_marks)
         // const fileMarkIds = filter_input.file.file_marks.map(mark => mark.id);
 
         // Fetch folders that have any of the specified fileMarks
-        const folderData = await this.folderDbService.find({
-            where: { file_marks: { id: In(filter_input.file.file_marks) } },
-            relations: ['file_marks']
-        });
+        // const folderData = await this.folderDbService.find({
+        //     where: { file_marks: { id: In(filter_input.file.file_marks) } },
+        //     relations: ['file_marks']
+        // });
 
         // Filter folders that contain *all* the fileMarkIds
-        const filteredFolders = folderData.filter(folder => {
-            const folderMarkIds = folder?.file_marks?.map(mark => mark.id) || [];
-            return filter_input.file.file_marks.every(id => folderMarkIds.includes(id)); // Ensure all required IDs exist
-        });
+        // const filteredFolders = folderData.filter(folder => {
+        //     const folderMarkIds = folder?.file_marks?.map(mark => mark.id) || [];
+        //     return filter_input.file.file_marks.every(id => folderMarkIds.includes(id)); // Ensure all required IDs exist
+        // });
 
         // Extract folder IDs
         // const folderIds = filteredFolders.map(folder => folder.id);
         
         // Update filter_input with the filtered IDs
-        filter_input = { ...filter_input, id: In(filteredFolders.map(folder => folder.id)) };
+        // filter_input = { ...filter_input, id: In(filteredFolders.map(folder => folder.id)) };
+          filter_input.file_marks= { id: In(filter_input.file.file_marks) }
         }
 
         if (filter_input?.file.start_date && filter_input?.file.end_date) {
