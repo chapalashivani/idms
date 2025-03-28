@@ -543,7 +543,7 @@ export class FolderService {
                       id: findFile?.id,
                       action: `${createDocument?.display_folder_name} file is uploaded in the ${savedFolder ? savedFolder?.folder_name : existingClaimFolder?.folder_name}`,
                       is_completed: true,
-                      claim_number: body?.claim_number
+                      claim_number: body?.claim_number || null
                     }));
                   }
                 }
@@ -826,7 +826,7 @@ export class FolderService {
               id: findFile?.id,
               action: 'File uploaded in the temp folder',
               is_completed: true,
-              claim_number: body?.claim_number ? body?.claim_number : '-'
+              claim_number: body?.claim_number || null
             }));
           }
         }
