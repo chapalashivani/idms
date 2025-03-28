@@ -2393,3 +2393,20 @@ INSERT INTO idms_backend.tbl_permission (id,permission_name,permission_descripti
 	VALUES ('f6c5df4d-c916-443f-8db9-89e253077ed4','Notice of Rights Offer Letter (#9):create','Create Notice of Rights Offer Letter (#9)','2baa58ec-a4f9-4371-ad7a-3c92ec841c2a');
 INSERT INTO idms_backend.tbl_permission (id,permission_name,permission_description,entitySettingId)
 	VALUES ('f6e878fb-6f83-408c-a10a-58ba97fc256b','General Release and Stipulation of Discontinuance:create','Create General Release and Stipulation of Discontinuance','6ec4768c-86b4-4272-978a-f69736d76aab');
+SET FOREIGN_KEY_CHECKS = 0;
+DELETE FROM `tbl_permission` WHERE permission_description IN ("View documents","Export documents","Create new folder","Rename file","Share file","Edit documents");
+SET FOREIGN_KEY_CHECKS = 1;
+INSERT INTO idms_backend.tbl_permission (id,permission_name,permission_description,permission_group)
+	VALUES ('a6056007-0ba9-11f0-86be-7412b39519e3','create_user_group','Create User Group','Administration');
+INSERT INTO idms_backend.tbl_permission (id,permission_name,permission_description,permission_group)
+	VALUES ('e5a44ce8-0ba9-11f0-86be-7412b39519e3','edit_user_group','Edit User Group','Administration');
+INSERT INTO idms_backend.tbl_permission (id,permission_name,permission_description,permission_group)
+	VALUES ('03ab5658-0bab-11f0-86be-7412b39519e3','view_user_group','View User Group','Administration');
+INSERT INTO idms_backend.tbl_permission (id,permission_name,permission_description,permission_group)
+	VALUES ('34ca325d-0bab-11f0-86be-7412b39519e3','view_audit','View Audit','Administration');
+INSERT INTO idms_backend.tbl_permission (id,permission_name,permission_description,permission_group)
+	VALUES ('565d42cd-0bab-11f0-86be-7412b39519e3','download_audit','Download Audit','Administration');
+INSERT INTO Idms_permission.tbl_permission (id,permission_name,permission_description,permission_group)
+	VALUES ('01bf5f8c-0bba-11f0-86be-7412b39519e3','delete_general_settings','Delete General Settings','Settings');
+INSERT INTO Idms_permission.tbl_permission (id,permission_name,permission_description,permission_group)
+	VALUES ('48d892dd-0bba-11f0-86be-7412b39519e3','delete_advanced_settings','Delete Advanced Settings','Settings');

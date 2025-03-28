@@ -3439,3 +3439,22 @@ INSERT INTO idms_backend.tbl_role_permissions (role_id,permission_id)
 	VALUES ('8c1797fe-f373-11ef-ad74-70cd0d7eaa27','ffd2d571-f13d-45d7-b678-e52edd5f8234');
 INSERT INTO idms_backend.tbl_role_permissions (role_id,permission_id)
 	VALUES ('8c1797fe-f373-11ef-ad74-70cd0d7eaa27','fff759f7-ce8a-496b-a4f1-f2fb92b46ccb');
+
+INSERT INTO idms_backend.tbl_role_permissions (role_id,permission_id)
+	VALUES ('8c1797fe-f373-11ef-ad74-70cd0d7eaa27','725abeb1-0bbc-11f0-86be-7412b39519e3');
+INSERT INTO idms_backend.tbl_role_permissions (role_id,permission_id)
+	VALUES ('8c1797fe-f373-11ef-ad74-70cd0d7eaa27','485cdfda-0bbc-11f0-86be-7412b39519e3');
+INSERT INTO idms_backend.tbl_role_permissions (role_id,permission_id)
+	VALUES ('8c1797fe-f373-11ef-ad74-70cd0d7eaa27','48d892dd-0bba-11f0-86be-7412b39519e3');
+INSERT INTO idms_backend.tbl_role_permissions (role_id,permission_id)
+	VALUES ('8c1797fe-f373-11ef-ad74-70cd0d7eaa27','01bf5f8c-0bba-11f0-86be-7412b39519e3');
+INSERT INTO idms_backend.tbl_role_permissions (role_id,permission_id)
+	VALUES ('8c1797fe-f373-11ef-ad74-70cd0d7eaa27','565d42cd-0bab-11f0-86be-7412b39519e3');
+INSERT INTO idms_backend.tbl_role_permissions (role_id,permission_id)
+	VALUES ('8c1797fe-f373-11ef-ad74-70cd0d7eaa27','34ca325d-0bab-11f0-86be-7412b39519e3');
+INSERT INTO idms_backend.tbl_role_permissions (role_id,permission_id)
+	VALUES ('8c1797fe-f373-11ef-ad74-70cd0d7eaa27','03ab5658-0bab-11f0-86be-7412b39519e3');
+INSERT INTO idms_backend.tbl_role_permissions (role_id,permission_id)
+	VALUES ('8c1797fe-f373-11ef-ad74-70cd0d7eaa27','e5a44ce8-0ba9-11f0-86be-7412b39519e3');
+INSERT INTO idms_backend.tbl_role_permissions (role_id,permission_id)
+	VALUES ('8c1797fe-f373-11ef-ad74-70cd0d7eaa27','a6056007-0ba9-11f0-86be-7412b39519e3');
