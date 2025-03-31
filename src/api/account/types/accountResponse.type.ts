@@ -54,6 +54,9 @@ export class AccountResponseDto {
   account_name: string;
 
   @Expose()
+  user_name: string;
+
+  @Expose()
   email: string;
 
   @Expose()

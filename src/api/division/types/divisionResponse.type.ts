@@ -28,4 +28,7 @@ export class DivisionListResponseDto {
 
   @Expose()
   updated_at: Date;
+
+  @Expose()
+  teams:string;
 }
