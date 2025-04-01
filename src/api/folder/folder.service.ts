@@ -3079,7 +3079,7 @@ export class FolderService {
     }
   }
 
-  async folderpath (req,res):Promise<any>{
+  async documentpath (req,res):Promise<any>{
         try{
           let id=req.params.id
           const folder=await this.folderDbService.findOne({
