@@ -133,3 +133,12 @@ class SubFolderDto {
     @Expose()
     department: string | null;
   }
+
+  export class FolderPathResponseDto {
+    @Expose()
+    id: string;
+  
+    @Expose()
+    folder_path: string;
+    
+  }
