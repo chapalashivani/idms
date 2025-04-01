@@ -344,13 +344,13 @@ export class FolderController {
     return this.folderService.serviceProviderList(req, res);
   }
 
-  @Get("folder-path/:id")
+  @Get("document-path/:id")
   @UseGuards(AuthGuard)
   async folderPath(
     @Req() req:Request,
     @Res() res:Response,
   ){
-    return this.folderService.folderpath(req,res);
+    return this.folderService.documentpath(req,res);
   }
 
 
