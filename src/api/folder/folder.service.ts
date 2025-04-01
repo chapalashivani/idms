@@ -21,7 +21,7 @@ import { Between, Equal, In, IsNull, LessThan, Like, MoreThan, Not, Raw } from '
 import { startOfDay, endOfDay } from 'date-fns';
 import { Department } from 'src/common/entities/department.entity';
 import { FolderTypeDbService } from 'src/common/db-services/folder-type.db-service';
-import { FolderResponseDto } from './types/folderResponse.type';
+import { FolderPathResponseDto, FolderResponseDto } from './types/folderResponse.type';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { AuditType } from 'src/common/entities/audit.entity';
 import { MarkedPageService } from '../marked-page/marked-page.service';
@@ -849,6 +849,7 @@ export class FolderService {
           "folder_type",
           "entity_setting",
           "entity_setting.folder_properties",
+          "entity_setting.permissions",
           "linked_files",
           "linked_files.folder_type",
           "linked_files.department",
@@ -3076,6 +3077,31 @@ export class FolderService {
     }catch(e){
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
+  }
+
+  async folderpath (req,res):Promise<any>{
+        try{
+          let id=req.params.id
+          const folder=await this.folderDbService.findOne({
+            where :{temp_id:id,is_active:true,entity_type:EntityType?.DOCUMENT}
+          })
+
+         const transformedData = plainToInstance(FolderPathResponseDto, folder, {
+            excludeExtraneousValues: true})
+
+          return res
+          .status(200)
+          .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Folder path" },
+            "en",
+            transformedData
+          )
+        );
+        }
+        catch(e){
+          return res.status(400).send(this.i18n.handleError(e?.message, "en"))
+        }
   }
 }
 
