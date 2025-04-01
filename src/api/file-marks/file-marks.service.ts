@@ -18,6 +18,8 @@ import { FileMarkerListResponseDto } from "./types/file-marks.type";
 import { OrderMapper } from "src/utility/search/order.mapper";
 import { FilterMapper } from "src/utility/filter.mapper";
 import { FolderDbService } from "src/common/db-services/folder.db-service";
+import { EventEmitter2 } from "@nestjs/event-emitter";
+import { AuditType } from "src/common/entities/audit.entity";
 
   @Injectable()
   export class FileMarksService {
@@ -25,7 +27,8 @@ import { FolderDbService } from "src/common/db-services/folder.db-service";
     constructor(
       private readonly FileMarksDbService: FileMarksDbService,
       private readonly folderDbService: FolderDbService,
-      private readonly i18n: I18nIdmsService
+      private readonly i18n: I18nIdmsService,
+      private eventEmitter: EventEmitter2,
     ) {}
 
     async createFileMark(req,res) {
@@ -41,6 +44,12 @@ import { FolderDbService } from "src/common/db-services/folder.db-service";
           created_by:req?.user.id
         });
         const fileMarks = await this.FileMarksDbService.save(fileMarksBind);
+        const action = `<b>New file marker created: ${fileMarks.marker_label}</b>`
+        this.eventEmitter.emit('event.data.audit', {
+          action: action,
+          created_by: req?.user.id,
+          audit_type: AuditType.FILE_MARKER
+        });
         return res
           .status(200)
           .send(
@@ -108,6 +117,12 @@ import { FolderDbService } from "src/common/db-services/folder.db-service";
           updated_by: req?.user?.id
         });
         const updateFileMarks = await this.FileMarksDbService.save(fileMarksBind);
+        const action = `<b>File marker updated</b>: ${updateFileMarks.marker_label}`
+        this.eventEmitter.emit('event.data.audit', {
+          action: action,
+          created_by: req?.user.id,
+          audit_type: AuditType.FILE_MARKER
+        });
 
         return res
         .status(200)
@@ -139,6 +154,12 @@ import { FolderDbService } from "src/common/db-services/folder.db-service";
         });
         
       await this.FileMarksDbService.save(fileMarksBind)
+      const action = `<b>File marker deleted</b>: ${existingFileMark.marker_label}`
+        this.eventEmitter.emit('event.data.audit', {
+          action: action,
+          created_by: req?.user.id,
+          audit_type: AuditType.FILE_MARKER
+        });
 
       const relatedFolders = await this.folderDbService.find({
         where: {

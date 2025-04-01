@@ -12,6 +12,8 @@ import { plainToInstance } from 'class-transformer';
 import { MarkedPageListResponseDto } from './types/marked-page.type';
 import { PageMarkerDbService } from 'src/common/db-services/page-marker.db-service';
 import { In } from 'typeorm';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { AuditType } from 'src/common/entities/audit.entity';
 @Injectable()
 export class MarkedPageService {
     private readonly basePath: string;
@@ -21,6 +23,7 @@ export class MarkedPageService {
         private readonly i18n: I18nIdmsService,
         private readonly configService: ConfigService,
         private readonly pageMarkerDbService: PageMarkerDbService,
+        private eventEmitter: EventEmitter2,
     ) {
         this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");
     }
@@ -189,7 +192,7 @@ export class MarkedPageService {
         const user = req?.user;
         try {
             const {body} = req;
-            const findMarkedPage = await this.markedPageDbService.findOne({ where: { id: req?.params.id, is_active: true, is_deleted: false } })
+            const findMarkedPage = await this.markedPageDbService.findOne({ where: { id: req?.params.id, is_active: true, is_deleted: false }, relations: ['folder'] })
 
             if (!findMarkedPage) {
                 throw new CustomError({ code: 11002, source: "Marked Page" });
@@ -209,6 +212,12 @@ export class MarkedPageService {
             })
 
             const saveMarkedPage = await this.markedPageDbService.save(markedPageBind);
+            const action = `Page ${findMarkedPage.page_number} in the ${findMarkedPage.folder.folder_name} document is marked as ${findPageMark.marker_label}`
+            this.eventEmitter.emit('event.data.audit', {
+                action: action,
+                created_by: req?.user.id,
+                audit_type: AuditType.MARKED_PAGE
+            });
             return res
                 .status(200)
                 .send(

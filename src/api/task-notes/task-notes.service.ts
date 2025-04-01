@@ -37,7 +37,7 @@ export class TaskNotesService {
         created_by: req?.user?.id,
       });
       const createTaskNotes = await this.taskNotesDbService.save(taskNotesBind);
-      const action = `Task note created for ${task?.folder?.folder_name}`;
+      const action = `<b>Task note created</b> for <b>${task?.folder?.folder_name}</b>`;
       this.eventEmitter.emit("event.data.audit", {
         action: action,
         created_by: req?.user?.id,
@@ -116,7 +116,7 @@ export class TaskNotesService {
     });
     const updateTaskNote =
       await this.taskNotesDbService.save(TaskNotesBind);
-    const action = `Task note is edited in ${task?.folder?.folder_name}`;
+    const action = `<b>Task note is edited</b> in ${task?.folder?.folder_name}`;
     this.eventEmitter.emit("event.data.audit", {
       action: action,
       created_by: req?.user?.id,
@@ -186,7 +186,7 @@ async deleteTaskNotes(req, res): Promise<any> {
         deleted_by: req?.user?.id,
       })
     );
-    const action = `Task note deleted in ${findTaskNotes?.task?.folder?.folder_name}`;
+    const action = `<b>Task note deleted</b> in <b>${findTaskNotes?.task?.folder?.folder_name}</b>`;
     this.eventEmitter.emit("event.data.audit", {
       action: action,
       created_by: req?.user?.id,

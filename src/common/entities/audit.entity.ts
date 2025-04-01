@@ -20,6 +20,11 @@ export enum AuditType {
   LOGOUT = "logout",
   TASK="task",
   STEP="step",
+  FILE_MARKER="file marker",
+  ENTITY_SETTING="entity setting",
+  FOLDER_STRUCTURE="folder structure",
+  PAGE_MARKER="page marker",
+  MARKED_PAGE="marked page"
 }
 
 @Entity("tbl_audit")

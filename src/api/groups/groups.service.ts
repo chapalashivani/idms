@@ -70,7 +70,7 @@ export class GroupsService {
       const roleNames = checkingRoles.map(role => role.role_name);
       const userNames = checkingUsers.map(user => user.user_name);
       this.eventEmitter.emit("event.data.audit", {
-        action: `Created new user group ${body.group_name} and and the following roles were added ${roleNames.join(", ")} and following users were added ${userNames.join(", ")}`,
+        action: `<b>New user group created: ${body.group_name}</b>. <b>Roles added</b>: ${roleNames.join(", ")}. <b>Users added</b>: ${userNames.join(", ")}`,
         created_by: req?.user.id,
         audit_type: AuditType.GROUP,
       });
@@ -155,22 +155,22 @@ export class GroupsService {
 
       const updatedGroup = await this.groupDbService.save(groupBind);
 
-      let actionMessage = `Updated user group ${body.group_name}.`;
+      let actionMessage = `<b>User group updated: ${body.group_name}.</b>`;
 
       if (rolesAdded.length > 0) {
-        actionMessage += ` Added roles: ${rolesAdded.join(', ')}.`;
+        actionMessage += ` <b>Added roles</b>: ${rolesAdded.join(', ')}.`;
       }
 
       if (rolesRemoved.length > 0) {
-        actionMessage += ` Removed roles: ${rolesRemoved.join(', ')}.`;
+        actionMessage += ` <b>Removed roles</b>: ${rolesRemoved.join(', ')}.`;
       }
 
       if (usersAdded.length > 0) {
-        actionMessage += ` Added users: ${usersAdded.join(', ')}.`;
+        actionMessage += ` <b>Added users</b>: ${usersAdded.join(', ')}.`;
       }
 
       if (usersRemoved.length > 0) {
-        actionMessage += ` Removed users: ${usersRemoved.join(', ')}.`;
+        actionMessage += ` <b>Removed users</b>: ${usersRemoved.join(', ')}.`;
       }
 
       this.eventEmitter.emit("event.data.audit", {
