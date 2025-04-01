@@ -57,7 +57,7 @@ export class AuthService {
       }
       const userDns = {
         agiratech: `CN=${userName},OU=${client},DC=docmatic,DC=atic`,
-        atic: `CN=${userName},OU=${client},DC=ATIC-HQ,DC=LOCAL`,
+        atic: `CN=${userName},OU=${client},DC=admin,DC=atic,DC=docmatic`,
         atrms: `CN=${userName},OU=${client},DC=ATIC-HQ,DC=LOCAL`,
         bm2: `CN=${userName},OU=${client},DC=ATIC-HQ,DC=LOCAL`,
         agira: `CN=${userName},OU=${client},DC=admin,DC=atic,DC=docmatic`,
