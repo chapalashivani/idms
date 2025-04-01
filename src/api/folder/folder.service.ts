@@ -2074,10 +2074,10 @@ export class FolderService {
             let maxCopyNumber = 0;
             let fileExists = false;
 
-            const { name: newBaseName, ext: newExt } = path.parse(folderData.folder_name);
+            const { name: newBaseName, ext: newExt } = path.parse(folderData.entity_type == EntityType.FOLDER ? folderData.folder_name : folderData.display_folder_name);
 
             findFolder.sub_folder.forEach(folder => {
-              const { name: existingBaseName, ext: existingExt } = path.parse(folder.folder_name);
+              const { name: existingBaseName, ext: existingExt } = path.parse(folder.entity_type == EntityType.FOLDER ? folder.folder_name : folderData.display_folder_name);
 
               if (existingBaseName === newBaseName && existingExt === newExt) {
                 fileExists = true;
@@ -2092,9 +2092,9 @@ export class FolderService {
             });
             if (fileExists) { 
               const count = maxCopyNumber + 1;
-              if(folderData.folder_name.includes('copy_')) {
+              if(folderData.folder_name.includes('copy_') || folderData.display_folder_name.includes('copy_')) {
                 folderData.folder_name = folderData.folder_name.replace(/(\d+)(?=\.\w+$|$)/, count);
-                if(folderData?.entity_type ==EntityType?.DOCUMENT) {
+                if(folderData?.entity_type == EntityType?.DOCUMENT) {
                   folderData.display_folder_name = folderData.display_folder_name.replace(/(\d+)(?=\.\w+$|$)/, count);
                 }
               } else {
