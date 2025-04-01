@@ -105,7 +105,7 @@ export class FolderStructureService {
 
         const savedFolder = await this.folderStructureDbService.save(folder);
 
-        const action = `<b>New folder structure version ${savedFolder.version}</b> is created for ${departmentEntity.department_name}`
+        const action = `<b>Folder Structure</b> ${savedFolder.version} for <b>Drawer ${departmentEntity.department_name} created</b>`
         this.eventEmitter.emit('event.data.audit', {
           action: action,
           created_by: req?.user.id,
@@ -293,7 +293,7 @@ export class FolderStructureService {
                 }
             }
         };
-        const action = `<b>Folder version ${findFolder.version}</b> is deleted`
+        const action = `<b>Folder Structure</b> ${findFolder.version} for <b>Drawer ${findFolder.department.department_name} deleted</b>`
         this.eventEmitter.emit('event.data.audit', {
           action: action,
           created_by: req?.user.id,

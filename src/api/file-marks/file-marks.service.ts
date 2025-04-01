@@ -44,7 +44,7 @@ import { AuditType } from "src/common/entities/audit.entity";
           created_by:req?.user.id
         });
         const fileMarks = await this.FileMarksDbService.save(fileMarksBind);
-        const action = `<b>New file marker created: ${fileMarks.marker_label}</b>`
+        const action = `<b>File Marker ${fileMarks.marker_label} created</b>`
         this.eventEmitter.emit('event.data.audit', {
           action: action,
           created_by: req?.user.id,

@@ -84,7 +84,7 @@ export class EntitySettingService {
         created_by: req?.user?.id
       });
       const createEntitySetting = await this.entitySettingsTableDbService.save(entityBind);
-      const action = `<b>New entity setting created: ${createEntitySetting?.name}</b>`
+      const action = `<b>Entity ${createEntitySetting.name} created</b>`
       this.eventEmitter.emit('event.data.audit', {
         action: action,
         created_by: req?.user.id,
@@ -133,7 +133,7 @@ export class EntitySettingService {
         }),
       });
       const updateEntitySetting = await this.entitySettingsTableDbService.save(entitySettingBind);
-      const action = `<b>Entity setting updated: ${updateEntitySetting?.name}</b>`
+      const action = `<b>Entity ${updateEntitySetting?.name} updated</b>`
       this.eventEmitter.emit('event.data.audit', {
         action: action,
         created_by: req?.user.id,
@@ -180,7 +180,7 @@ export class EntitySettingService {
         })
       );
 
-      const action = `<b>Entity setting deleted: ${findEntitySetting?.name}</b>`
+      const action = `<b>Entity ${findEntitySetting?.name} deleted</b>`
       this.eventEmitter.emit('event.data.audit', {
         action: action,
         created_by: req?.user.id,

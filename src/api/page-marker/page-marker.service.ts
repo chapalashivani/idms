@@ -38,7 +38,7 @@ export class PageMarkerService {
                 created_by: req?.user.id
             });
             const pageMarked = await this.PageMarkerDbService.save(pageMarksBind);
-            const action = `<b>New page marker created</b>: ${pageMarked?.marker_label}`
+            const action = `<b>Page Marker ${pageMarked?.marker_label} created</b>`
             this.eventEmitter.emit('event.data.audit', {
               action: action,
               created_by: req?.user.id,
@@ -125,7 +125,7 @@ export class PageMarkerService {
             updated_by: req?.user?.id
           });
           const updatePageMark = await this.PageMarkerDbService.save(pageMarksBind);
-          const action = `<b>Page marker updated</b>: ${updatePageMark?.marker_label}`
+          const action = `<b>Page marker ${updatePageMark?.marker_label} updated</b>`
           this.eventEmitter.emit('event.data.audit', {
             action: action,
             created_by: req?.user.id,
@@ -162,7 +162,7 @@ export class PageMarkerService {
           });
           
         const deletedPageMarker = await this.PageMarkerDbService.save(pageMarksBind)
-        const action = `<b>Page marker deleted</b>: ${deletedPageMarker?.marker_label}`
+        const action = `<b>Page Marker ${deletedPageMarker?.marker_label} deleted</b>`
         this.eventEmitter.emit('event.data.audit', {
           action: action,
           created_by: req?.user.id,
