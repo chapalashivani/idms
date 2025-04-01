@@ -859,7 +859,7 @@ export class FolderService {
           "duplicate_files",
           "task_details"
         ],
-        depth: 2,
+        depth: 1,
       });
       if (!findFolder) {
         throw new CustomError({ code: 11002, source: "Folder" });
@@ -956,7 +956,7 @@ export class FolderService {
         take,
         order,
         relations: [
-          "sub_folder.sub_folder.sub_folder", 
+          "sub_folder.sub_folder", 
           "sub_folder.duplicate_files",
           "sub_folder.entity_setting",
           "sub_folder.structure",
@@ -965,10 +965,6 @@ export class FolderService {
           "sub_folder.sub_folder.structure",
           "sub_folder.sub_folder.task_details",
           "sub_folder.sub_folder.entity_setting",
-          "sub_folder.sub_folder.sub_folder.duplicate_files",
-          "sub_folder.sub_folder.sub_folder.structure",
-          "sub_folder.sub_folder.sub_folder.task_details",
-          "sub_folder.sub_folder.sub_folder.entity_setting",
           "duplicate_files",
           "linked_files",
           "created_by", 
