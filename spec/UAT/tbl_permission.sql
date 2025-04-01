@@ -2406,7 +2406,24 @@ INSERT INTO idms_backend.tbl_permission (id,permission_name,permission_descripti
 	VALUES ('34ca325d-0bab-11f0-86be-7412b39519e3','view_audit','View Audit','Administration');
 INSERT INTO idms_backend.tbl_permission (id,permission_name,permission_description,permission_group)
 	VALUES ('565d42cd-0bab-11f0-86be-7412b39519e3','download_audit','Download Audit','Administration');
-INSERT INTO Idms_permission.tbl_permission (id,permission_name,permission_description,permission_group)
+INSERT INTO idms_backend.tbl_permission (id,permission_name,permission_description,permission_group)
 	VALUES ('01bf5f8c-0bba-11f0-86be-7412b39519e3','delete_general_settings','Delete General Settings','Settings');
-INSERT INTO Idms_permission.tbl_permission (id,permission_name,permission_description,permission_group)
+INSERT INTO idms_backend.tbl_permission (id,permission_name,permission_description,permission_group)
 	VALUES ('48d892dd-0bba-11f0-86be-7412b39519e3','delete_advanced_settings','Delete Advanced Settings','Settings');
+UPDATE idms_backend.tbl_permission
+	SET permission_group='Task Management & Dashboard'
+	WHERE id='e012af1d-cf0f-11ef-b49d-f077c31df141';
+INSERT INTO idms_backend.tbl_permission (id,permission_name,permission_description,permission_group)
+	VALUES ('679e054a-0edb-11f0-9bbc-70cd0d7eaa27','create_advanced_settings','Create Advanced Settings','Settings');
+INSERT INTO idms_backend.tbl_permission (id,permission_name,permission_description,permission_group)
+	VALUES ('6cdad8c4-0edb-11f0-9bbc-70cd0d7eaa27','create_general_settings','Create General Settings','Settings');
+DELETE FROM idms_backend_65.tbl_permission
+	WHERE id='a8da63d3-bb89-426b-8588-9e4a0a804018';
+INSERT INTO idms_backend.tbl_role_permissions (role_id,permission_id)
+	VALUES ('8c1797fe-f373-11ef-ad74-70cd0d7eaa27','679e054a-0edb-11f0-9bbc-70cd0d7eaa27');
+INSERT INTO idms_backend.tbl_role_permissions (role_id,permission_id)
+	VALUES ('8c1797fe-f373-11ef-ad74-70cd0d7eaa27','6cdad8c4-0edb-11f0-9bbc-70cd0d7eaa27');
+INSERT INTO idms_backend.tbl_permission (id,permission_name,permission_description,permission_group)
+	VALUES ('ee5a7b67-0ee0-11f0-9bbc-70cd0d7eaa27','view_manual_documents','View Manual Documents','Documents');
+INSERT INTO idms_backend.tbl_permission (id,permission_name,permission_description,permission_group)
+	VALUES ('fad26663-0ee0-11f0-9bbc-70cd0d7eaa27','view_temp','View Temp','Documents');
