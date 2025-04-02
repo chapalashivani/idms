@@ -169,4 +169,29 @@ export class ElasticService {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
+
+  async clearIndex(req, res) {
+    try {
+      let index = req?.params.indexName;
+      const response = await this.elasticsearchService.deleteByQuery({
+        index,
+        body: {
+          query: {
+            match_all: {}, // Clears all documents
+          },
+        },
+      });
+      return res.status(200).send(
+        this.i18n.handleSuccess(
+          { actions: "Delete", source: "Elastic search data" },
+          "en",
+          {
+            id: response,
+          }
+        )
+      );
+    } catch (error) {
+      return res.status(400).send(this.i18n.handleError(error?.message, "en"));
+    }
+  }
 }
