@@ -40,6 +40,7 @@ import { IsNotEmpty } from 'class-validator';
 import { groupBy } from 'rxjs';
 import { FileProcessingInfoDbService } from 'src/common/db-services/file-processing-info.db-service';
 import { FileProcessingInfo } from 'src/common/entities/file-processing-info.entity';
+import { MarkedPage } from 'src/common/entities/marked-page.entity';
 const archiver = require('archiver');
 
 
@@ -2000,6 +2001,7 @@ export class FolderService {
 
       let findFolder;
       let folderStructure;
+      let rootFolder;
       if (parent_id) {
         findFolder = await this.folderDbService.findOne({ where: { id: parent_id, is_active: true, is_deleted: false },
           relations: [
@@ -2009,6 +2011,7 @@ export class FolderService {
           ],
         })
         folderStructure = findFolder?.structure
+        rootFolder = await this.folderDbService.findOne({ where: { claim_number: findFolder.claim_number, is_root: true } })
         if (!findFolder) {
           throw new CustomError({
             code: 11002,
@@ -2043,10 +2046,11 @@ export class FolderService {
       let actual_count = findFolder?.sub_folder_count;
       const copyFolders = async (folderData: any, parent_id?: string, folder_path?: string, is_child?: boolean) => {
         let copyPath;
+        let date = getFormattedDate();
         if (is_child) {
           copyPath = parent_id
-            ? `${folder_path}/${folderData?.folder_name}`
-            : `${folderData?.folder_name}`;
+            ? folderData.entity_type == EntityType.DOCUMENT ? `${folder_path}/${date}-${folderData?.display_folder_name}` : `${folder_path}/${folderData?.folder_name}`
+            : folderData.entity_type == EntityType.DOCUMENT ? `${date}-${folderData?.display_folder_name}` : `${folderData?.folder_name}`;
             let dirPath = path.join(__dirname, '../../../', `uploads`);
             if (folderData.entity_type === EntityType.FOLDER) {
               await this.sambaService.createDirectory(copyPath);
@@ -2054,7 +2058,6 @@ export class FolderService {
             if (folderData.entity_type === EntityType.DOCUMENT) {
               if (folderData.folder_path) {
                 const file = await this.sambaService.downloadFile(folderData.folder_path, dirPath);
-                console.log(file.localPath)
                 await this.sambaService.writeFileToFolder(copyPath, file.localPath);
               }
               if (folderData.redact_document_path) {
@@ -2077,7 +2080,7 @@ export class FolderService {
             const { name: newBaseName, ext: newExt } = path.parse(folderData.entity_type == EntityType.FOLDER ? folderData.folder_name : folderData.display_folder_name);
 
             findFolder.sub_folder.forEach(folder => {
-              const { name: existingBaseName, ext: existingExt } = path.parse(folder.entity_type == EntityType.FOLDER ? folder.folder_name : folderData.display_folder_name);
+              const { name: existingBaseName, ext: existingExt } = path.parse(folder.entity_type == EntityType.FOLDER ? folder.folder_name : folder.display_folder_name);
 
               if (existingBaseName === newBaseName && existingExt === newExt) {
                 fileExists = true;
@@ -2111,8 +2114,8 @@ export class FolderService {
               }
             }
               copyPath = parent_id
-            ? `${findFolder?.folder_path}/${folderData?.folder_name}`
-            : `${findFolder?.folder_name}`;
+            ? folderData.entity_type == EntityType.DOCUMENT ? `${findFolder?.folder_path}/${date}-${folderData?.display_folder_name}` : `${findFolder?.folder_path}/${folderData?.folder_name}`
+            : folderData.entity_type == EntityType.DOCUMENT ? `${date}-${findFolder?.display_folder_name}` : `${findFolder?.folder_name}`;
 
             let dirPath = path.join(__dirname, '../../../', `uploads`);
             if (folderData.entity_type === EntityType.FOLDER) {
@@ -2139,7 +2142,7 @@ export class FolderService {
         }
         // Create a Folder instance and bind data
         const folderBinded = new Folder().bind({
-          folder_name: folderData?.folder_name,
+          folder_name: `${date}-${folderData?.display_folder_name}`,
           display_folder_name:folderData?.display_folder_name || null,
           entity_type: folderData?.entity_type,
           folder_path: copyPath,
@@ -2154,6 +2157,23 @@ export class FolderService {
           created_by: created_by
         })
         const folder = await this.folderDbService.save(folderBinded);
+
+        if (folderData.entity_type == EntityType.DOCUMENT) {
+          const marked_pages = await this.markedPageDbService.find({where: { folder: { id: folderData.id } }})
+          let markedPageBind = []
+          for (const markedPage of marked_pages) {
+            markedPageBind.push(
+              new MarkedPage().bind({
+                folder: new Folder().bind({ id: folderData.id }),
+                page_number: markedPage.page_number,
+                page_buffer: markedPage.page_buffer,
+                page_name: markedPage.page_name,
+                root_folder: rootFolder.id
+              })
+            )
+          }
+          await this.markedPageDbService.saveMultiple(markedPageBind);
+        }
 
         const action = `${folder?.folder_name} ${folder.entity_type === 'document' ? 'file' : 'folder'} is copied to ${findFolder?.folder_name}`
         this.eventEmitter.emit('event.data.audit', {

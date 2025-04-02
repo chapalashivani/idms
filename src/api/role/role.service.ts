@@ -114,12 +114,9 @@ export class RoleService {
       }
 
       const currentPermissions = findRole.permissions.map((permission) => permission.id);
-      console.log(currentPermissions)
 
       const permissionsAdded = body.permissions.filter((permId) => !currentPermissions.includes(permId));
       const permissionsRemoved = currentPermissions.filter((permId) => !body.permissions.includes(permId));
-      console.log('added', permissionsAdded)
-      console.log('removed', permissionsRemoved)
 
       let roleBind = await new Role().bind({
         ...body,
