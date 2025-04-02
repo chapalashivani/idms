@@ -573,7 +573,15 @@ export class FolderService {
                   folder: data.id,
                 });
               }
-              
+              const updateParentCount = new Folder().bind({
+                id: savedFolder ? savedFolder?.id : existingClaimFolder?.id,
+                sub_folder_count: obj?.folder_name == findEntity?.structure?.folder_name ? (savedFolder ? savedFolder?.sub_folder_count + 1 : existingClaimFolder?.sub_folder_count + 1) : (savedFolder ? savedFolder?.sub_folder_count : existingClaimFolder?.sub_folder_count),
+                updated_by: created_by,
+              });
+              await this.folderDbService.save(updateParentCount);
+            } else {
+              obj["is_not_created"] = true;
+              let data = await this.uploadFileTemp(req, body)
             }
             return res
               .status(200)
