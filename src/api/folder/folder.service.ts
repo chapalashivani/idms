@@ -1579,7 +1579,7 @@ export class FolderService {
         }
       });
 
-      if (existingFolder && existingFolder.folder_name && existingFolder.entity_type !== EntityType.DOCUMENT) {
+      if (existingFolder && existingFolder.folder_name && existingFolder.entity_type === entity_type) {
         throw new CustomError({
             code: 110031,
             source: "Folder"
