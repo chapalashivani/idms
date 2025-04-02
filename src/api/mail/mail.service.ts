@@ -32,7 +32,7 @@ export class MailService {
         html: html,
       });
 
-      const action = `Password have send in a mail to ${user.name}`
+      const action = `Password has been sent via email to ${user.name}`
       this.eventEmitter.emit('event.data.audit', {
         action: action,
         created_by: user.id,

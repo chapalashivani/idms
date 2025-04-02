@@ -41,7 +41,7 @@ export class AutomaskService {
 
       const create = await this.automaskTableDbService.save(automaskBind);
 
-      const action = `New Auto mask ${create?.data} is created`;
+      const action = `A new Auto mask <b>${create?.data}</b> is created`;
       this.eventEmitter.emit("event.data.audit", {
         action: action,
         created_by: req?.user?.id,
@@ -145,7 +145,7 @@ export class AutomaskService {
 
       await this.automaskTableDbService.save(updatedData);
       validate.forEach((record: AutomaskTable) => {
-        const action = `Auto mask ${record?.data} is deleted`;
+        const action = `Auto mask <b>${record?.data}</b> is deleted`;
         this.eventEmitter.emit("event.data.audit", {
           action: action,
           created_by: req?.user?.id,
@@ -191,7 +191,7 @@ export class AutomaskService {
 
       await this.automaskTableDbService.save(updatedData);
       validate.forEach((record: AutomaskTable) => {
-        const action = `Auto mask ${record?.data} is updated`;
+        const action = `Auto mask <b>${record?.data}</b> is updated`;
         this.eventEmitter.emit("event.data.audit", {
           action: action,
           created_by: req?.user?.id,

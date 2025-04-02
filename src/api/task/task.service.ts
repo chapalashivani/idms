@@ -76,7 +76,7 @@ export class TaskService {
 
         const createTask = await this.taskTableDbService.save(taskBind);
 
-        const action = `Task created for ${createTask?.task_id} ${folder?.folder_name}`;
+        const action = `<b>Task created: ${createTask?.task_id}</b> for <b>${folder?.folder_name}</b>`;
         this.eventEmitter.emit("event.data.audit", {
           action: action,
           created_by: req?.user?.id,
@@ -536,7 +536,7 @@ export class TaskService {
           where: { claim_number: updatedTask.folder.claim_number, is_active: true, is_deleted: false,is_root:true },relations:["folder_type"]
         });
 
-        const action = `Task ${updateTask?.task_id} is updated`;
+        const action = `<b>Task updated: ${updateTask?.task_id}</b>`;
         this.eventEmitter.emit("event.data.audit", {
           action: action,
           created_by: req?.user?.id,
