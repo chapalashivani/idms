@@ -2149,7 +2149,8 @@ export class FolderService {
           entity_setting: folderData?.entity_setting ? new EntitySettingsTable().bind({ id: folderData?.entity_setting?.id }) : null,
           is_manual: folderData?.is_manual,
           sub_folder_count: folderData?.sub_folder_count,
-          created_by: created_by
+          created_by: created_by,
+          temp_id: folderData?.temp_id
         })
         const folder = await this.folderDbService.save(folderBinded);
 
