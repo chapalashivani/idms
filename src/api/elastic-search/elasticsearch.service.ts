@@ -88,6 +88,7 @@ export class ElasticService {
           fields: {
             claim_no: { pre_tags: ["<b>"], post_tags: ["</b>"] },
             doc_data: { pre_tags: ["<b>"], post_tags: ["</b>"] },
+            doc_type: { pre_tags: ["<b>"], post_tags: ["</b>"] },
             temp_id: { pre_tags: ["<b>"], post_tags: ["</b>"] },
             file_name: { pre_tags: ["<b>"], post_tags: ["</b>"] },
           },
