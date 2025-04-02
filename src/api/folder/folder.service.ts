@@ -563,13 +563,6 @@ export class FolderService {
             } else {
               obj["is_not_created"] = true;
               let data = await this.uploadFileTemp(req, body)
-              const action = 'File uploaded in the temp folder'
-              this.eventEmitter.emit('event.data.audit', {
-                action: action,
-                created_by: created_by,
-                audit_type: AuditType.DOCUMENT,
-                folder: data.id,
-              });
             }
             
           }
