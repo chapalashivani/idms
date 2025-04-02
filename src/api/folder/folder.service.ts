@@ -1585,6 +1585,15 @@ export class FolderService {
         });
       }
 
+      const entity = await this.entitySettingsTableDbService.findOne({
+        where: {
+          structure: {
+            id: structure,
+          },
+          is_active: true,
+          entity_type:EntityType.FOLDER
+        }
+      });
       // Generate folder ID and create entity
       let savedFolder;
       if (entity_type === EntityType?.FOLDER) {
@@ -1599,7 +1608,12 @@ export class FolderService {
           sub_folder_count: 0,
           created_by: created_by,
           is_manual: true,
-          default_entity_setting: new DefaultEntitySettingsTable().bind({id:defaultEntity?.id})
+          entity_setting:new EntitySettingsTable().bind({id:entity?.id}),
+          folder_properties: {
+            document_type: entity?.name,
+            document_description: entity?.description
+          },
+          // default_entity_setting: new DefaultEntitySettingsTable().bind({id:defaultEntity?.id})
         });
         // savedFolder = await this.folderDbService.saveMultiple([folderBind]);
         const saveFolder = await this.folderDbService.saveMultiple([folderBind]);
