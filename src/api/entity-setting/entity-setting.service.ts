@@ -29,6 +29,7 @@ import { AccountDbService } from "src/common/db-services/account.db-service";
 import { Account } from "src/common/entities/account.entity";
 import { FolderStructureDbService } from "src/common/db-services/folder-structure.db-service";
 import { permissionList } from "src/utility/constants.utils";
+import { AuditType } from "src/common/entities/audit.entity";
 
 @Injectable()
 export class EntitySettingService {
@@ -41,7 +42,8 @@ export class EntitySettingService {
     private readonly accountDbService: AccountDbService,
     private readonly roleDbService: RoleDbService,
     private eventEmitter: EventEmitter2,
-    private readonly i18n: I18nIdmsService
+    private readonly i18n: I18nIdmsService,
+    
   ) { }
   async createEntitySetting(req, res, body: EntityCreationDTO): Promise<any> {
     try {
@@ -82,6 +84,12 @@ export class EntitySettingService {
         created_by: req?.user?.id
       });
       const createEntitySetting = await this.entitySettingsTableDbService.save(entityBind);
+      const action = `<b>Entity ${createEntitySetting.name} created</b>`
+      this.eventEmitter.emit('event.data.audit', {
+        action: action,
+        created_by: req?.user.id,
+        audit_type: AuditType.ENTITY_SETTING
+      });
 
       let folderPropertiesBind = await Promise.all(body?.folder_properties.map(async (d,) => {
         return new FolderPropertiesTable().bind({ ...d, field_name: d.label.toLowerCase().replace(/\s+/g, '_'), created_by: req?.user?.id, entity_setting: createEntitySetting?.id });
@@ -125,6 +133,12 @@ export class EntitySettingService {
         }),
       });
       const updateEntitySetting = await this.entitySettingsTableDbService.save(entitySettingBind);
+      const action = `<b>Entity ${updateEntitySetting?.name} updated</b>`
+      this.eventEmitter.emit('event.data.audit', {
+        action: action,
+        created_by: req?.user.id,
+        audit_type: AuditType.ENTITY_SETTING
+      });
 
       let folderPropertiesBind = await Promise.all(body?.folder_properties.map(async (d,) => {
         return new FolderPropertiesTable().bind({ ...d, field_name: d.label.toLowerCase().replace(/\s+/g, '_'), created_by: req?.user?.id, entity_setting: req?.params.id });
@@ -165,6 +179,13 @@ export class EntitySettingService {
           deleted_by: req?.user?.id,
         })
       );
+
+      const action = `<b>Entity ${findEntitySetting?.name} deleted</b>`
+      this.eventEmitter.emit('event.data.audit', {
+        action: action,
+        created_by: req?.user.id,
+        audit_type: AuditType.ENTITY_SETTING
+      });
 
       const folderPropertiesBind = findEntitySetting.folder_properties.map((folderProperty) =>
         new FolderPropertiesTable().bind({

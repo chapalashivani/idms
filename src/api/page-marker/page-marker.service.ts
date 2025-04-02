@@ -11,6 +11,8 @@ import { PaginationMapper } from 'src/utility/search/pagination.mapper';
 import { SearchInputDto } from 'src/utility/search/search.input.dto';
 import { MarkedPageDbService } from 'src/common/db-services/marked-page.db-service';
 import { MarkedPage } from 'src/common/entities/marked-page.entity';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { AuditType } from 'src/common/entities/audit.entity';
 
 @Injectable()
 export class PageMarkerService {
@@ -18,7 +20,8 @@ export class PageMarkerService {
     constructor(
         private readonly PageMarkerDbService: PageMarkerDbService,
         private readonly i18n: I18nIdmsService,
-        private readonly markedPageDbService: MarkedPageDbService
+        private readonly markedPageDbService: MarkedPageDbService,
+        private eventEmitter: EventEmitter2,
     ) { }
 
     async createPageMark(req, res) {
@@ -35,6 +38,12 @@ export class PageMarkerService {
                 created_by: req?.user.id
             });
             const pageMarked = await this.PageMarkerDbService.save(pageMarksBind);
+            const action = `<b>Page Marker ${pageMarked?.marker_label} created</b>`
+            this.eventEmitter.emit('event.data.audit', {
+              action: action,
+              created_by: req?.user.id,
+              audit_type: AuditType.PAGE_MARKER
+            });
             return res
                 .status(200)
                 .send(
@@ -116,6 +125,12 @@ export class PageMarkerService {
             updated_by: req?.user?.id
           });
           const updatePageMark = await this.PageMarkerDbService.save(pageMarksBind);
+          const action = `<b>Page marker ${updatePageMark?.marker_label} updated</b>`
+          this.eventEmitter.emit('event.data.audit', {
+            action: action,
+            created_by: req?.user.id,
+            audit_type: AuditType.PAGE_MARKER
+          });
   
           return res
           .status(200)
@@ -147,6 +162,12 @@ export class PageMarkerService {
           });
           
         const deletedPageMarker = await this.PageMarkerDbService.save(pageMarksBind)
+        const action = `<b>Page Marker ${deletedPageMarker?.marker_label} deleted</b>`
+        this.eventEmitter.emit('event.data.audit', {
+          action: action,
+          created_by: req?.user.id,
+          audit_type: AuditType.PAGE_MARKER
+        });
 
         const markedPages = await this.markedPageDbService.find({
           where: { page_mark: { id: deletedPageMarker.id } },

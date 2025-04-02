@@ -174,7 +174,7 @@ export class FolderService {
               folder_type: folder_type?.id
             })
           );
-          const action = `Claim folder ${rootFolder?.folder_name} created for ${rootFolder?.claim_number} claim`
+          const action = `<b>Claim folder ${rootFolder?.folder_name}</b> created for <b>Claim ${rootFolder?.claim_number}</b>`
           this.eventEmitter.emit('event.data.audit', {
             action: action,
             created_by: created_by,
@@ -283,7 +283,7 @@ export class FolderService {
               }
               
               const savedFolder = await this.folderDbService.save(folder);
-              const action = `Claim folder ${savedFolder.folder_name} created for ${savedFolder.claim_number} claim`
+              const action = `<b>Claim folder ${savedFolder.folder_name}</b> created for <b>Claim ${savedFolder.claim_number}</b>`
               this.eventEmitter.emit('event.data.audit', {
                 action: action,
                 created_by: created_by,
@@ -480,7 +480,7 @@ export class FolderService {
                 });
                 await this.folderDbService.save(updateParentCount);
                 savedFolder = await this.folderDbService.save(folder);
-                const action = `${savedFolder?.folder_name} file is uploaded in the ${findParentFolder?.folder_name}`
+                const action = `<b>Claim folder ${savedFolder?.folder_name}</b> created for <b>Claim ${savedFolder?.claim_number}</b>`
                 this.eventEmitter.emit('event.data.audit', {
                   action: action,
                   created_by: created_by,
@@ -528,7 +528,7 @@ export class FolderService {
                   }) : null,
                 }); 
                 let createDocument = await this.folderDbService.save(createDocumentBind);
-                const action = `${createDocument?.folder_name} file is uploaded in the ${savedFolder ? savedFolder?.folder_name : existingClaimFolder?.folder_name}`
+                const action = `<b>${createDocument?.folder_name}<b> document is uploaded in <>b${savedFolder ? savedFolder?.folder_name : existingClaimFolder?.folder_name}</b>`
                 this.eventEmitter.emit('event.data.audit', {
                   action: action,
                   created_by: created_by,
@@ -573,14 +573,6 @@ export class FolderService {
             }
             
           }
-          const action = 'File uploaded in the claim folder'
-          this.eventEmitter.emit('event.data.audit', {
-            action: action,
-            created_by: created_by,
-            audit_type: existingClaimFolder.entity_type,
-            folder: existingClaimFolder.id,
-            claim_number: existingClaimFolder?.claim_number,
-          });
           return res
             .status(200)
             .send(
@@ -592,13 +584,6 @@ export class FolderService {
             );
         } else {
           let data = await this.uploadFileTemp(req, body)
-          const action = 'File uploaded in the temp folder'
-          this.eventEmitter.emit('event.data.audit', {
-            action: action,
-            created_by: created_by,
-            audit_type: AuditType.DOCUMENT,
-            folder: data.id,
-          });
           return res
             .status(200)
             .send(
@@ -692,7 +677,7 @@ export class FolderService {
           updated_by: created_by,
         });
         await this.folderDbService.save(updateParentCount);
-        const action = `${createDocument?.folder_name} file is uploaded in the ${findDocument?.parent?.folder_name}`
+        const action = `<b>${createDocument?.folder_name}</b> file is uploaded in the <b>${findDocument?.parent?.folder_name}</b>`
         this.eventEmitter.emit('event.data.audit', {
           action: action,
           created_by: created_by,
@@ -810,16 +795,16 @@ export class FolderService {
           updated_by: req?.user?.id
         });
         await this.folderDbService.save(updateParentCount);
+        const action = `<b>${createDocument.display_folder_name}</b> document is uploaded in the temp folder`
+          this.eventEmitter.emit('event.data.audit', {
+            action: action,
+            created_by: created_by,
+            audit_type: AuditType.DOCUMENT,
+            folder: tempFolder.id,
+            folder_name: tempFolder?.folder_name
+          });
       }
 
-      const action = 'File uploaded in the temp folder'
-        this.eventEmitter.emit('event.data.audit', {
-          action: action,
-          created_by: created_by,
-          audit_type: AuditType.DOCUMENT,
-          folder: tempFolder.id,
-          folder_name: tempFolder?.folder_name
-        });
         if (body.temp_id) {
           let findFile = await this.fileProcessingInfoDbService.findOne({where:{temp_id:body?.temp_id}});
           if (findFile) {
@@ -860,7 +845,7 @@ export class FolderService {
           "duplicate_files",
           "task_details"
         ],
-        depth: 2,
+        depth: 1,
       });
       if (!findFolder) {
         throw new CustomError({ code: 11002, source: "Folder" });
@@ -957,7 +942,7 @@ export class FolderService {
         take,
         order,
         relations: [
-          "sub_folder.sub_folder.sub_folder", 
+          "sub_folder.sub_folder", 
           "sub_folder.duplicate_files",
           "sub_folder.entity_setting",
           "sub_folder.structure",
@@ -966,10 +951,6 @@ export class FolderService {
           "sub_folder.sub_folder.structure",
           "sub_folder.sub_folder.task_details",
           "sub_folder.sub_folder.entity_setting",
-          "sub_folder.sub_folder.sub_folder.duplicate_files",
-          "sub_folder.sub_folder.sub_folder.structure",
-          "sub_folder.sub_folder.sub_folder.task_details",
-          "sub_folder.sub_folder.sub_folder.entity_setting",
           "duplicate_files",
           "linked_files",
           "created_by", 
@@ -1201,7 +1182,7 @@ export class FolderService {
       }))
       // await this.folderDbService.save(reverseFolderBind)
       const saveFolder = await this.folderDbService.saveMultiple([folderBind,...reverseFolderBind])
-      const action = `Linked files added for ${findFolder?.folder_name}`
+      const action = `<b>Linked files</b> added for <b>${findFolder?.folder_name}</b>`
       this.eventEmitter.emit('event.data.audit', {
         action: action,
         created_by: user,
@@ -1269,7 +1250,7 @@ export class FolderService {
       // }
 
       const saveFolder = await this.folderDbService.saveMultiple(folders)
-      const action = `Linked files removed for ${findFolder?.folder_name}`
+      const action = `<b>Linked files</b> removed for <b>${findFolder?.folder_name}</b>`
       this.eventEmitter.emit('event.data.audit', {
         action: action,
         created_by: user,
@@ -1343,7 +1324,7 @@ export class FolderService {
         folderRecord.sub_folder.forEach(updateFolderPaths);
       }
 
-      const action = `File renamed from ${folderRecord?.folder_name} to ${body?.folder_name}`;
+      const action = `<b>File renamed</b> from <b>${folderRecord?.folder_name}</b> to <b>${body?.folder_name}</b>`;
       this.eventEmitter.emit("event.data.audit", {
         action,
         created_by: user.id,
@@ -1414,7 +1395,7 @@ export class FolderService {
 
       const folderRecordUpdated = await this.folderDbService.save(folderUpdate);
 
-      const action = `Document renamed from ${folderRecord?.folder_name} to ${body?.folder_name}`;
+      const action = `<b>Document renamed</b> from <b>${folderRecord?.folder_name}</b> to <b>${body?.folder_name}</b>`;
       this.eventEmitter.emit("event.data.audit", {
         action,
         created_by: user.id,
@@ -1451,7 +1432,7 @@ export class FolderService {
       })
 
       await this.folderDbService.save(folderBind);
-      const action = `${folder.entity_type === 'document' ? 'File' : 'Folder'} properties updated for ${folder?.folder_name}`
+      const action = `<b>${folder.entity_type === 'document' ? 'File' : 'Folder'} properties updated</b> for <b>${folder?.folder_name}</b>`
       this.eventEmitter.emit('event.data.audit', {
         action: action,
         created_by: user,
@@ -1605,6 +1586,15 @@ export class FolderService {
         });
       }
 
+      const entity = await this.entitySettingsTableDbService.findOne({
+        where: {
+          structure: {
+            id: structure,
+          },
+          is_active: true,
+          entity_type:EntityType.FOLDER
+        }
+      });
       // Generate folder ID and create entity
       let savedFolder;
       if (entity_type === EntityType?.FOLDER) {
@@ -1619,12 +1609,17 @@ export class FolderService {
           sub_folder_count: 0,
           created_by: created_by,
           is_manual: true,
-          default_entity_setting: new DefaultEntitySettingsTable().bind({id:defaultEntity?.id})
+          entity_setting:new EntitySettingsTable().bind({id:entity?.id}),
+          folder_properties: {
+            folder_type: entity?.name,
+            folder_description: entity?.description
+          },
+          // default_entity_setting: new DefaultEntitySettingsTable().bind({id:defaultEntity?.id})
         });
         // savedFolder = await this.folderDbService.saveMultiple([folderBind]);
         const saveFolder = await this.folderDbService.saveMultiple([folderBind]);
         for (const folder of saveFolder) {
-          const action = `${folder.folder_name} folder created`
+          const action = `<b>Folder created: ${folder.folder_name}</b>`
           this.eventEmitter.emit('event.data.audit', {
             action: action,
             created_by: req?.user?.id,
@@ -1685,7 +1680,7 @@ export class FolderService {
         savedFolder = await this.folderDbService.find({ where: { id: In(folderIds) }, relations: ["structure","default_entity_setting","parent"] })
 
         for (const folder of savedFolder) {
-          const action = `${folder.folder_name} document created`
+          const action = `<b>Document created: ${folder.folder_name}</b>`
           this.eventEmitter.emit('event.data.audit', {
             action: action,
             created_by: req?.user?.id,
@@ -1967,7 +1962,7 @@ export class FolderService {
       }
 
       for(const folder of findFolders) {
-        const action = `${folder.entity_type === 'document' ? 'File' : 'Folder'} moved`
+        const action = `<b>${folder.entity_type === 'document' ? 'Document' : 'Folder'} moved</b>`
         this.eventEmitter.emit('event.data.audit', {
           action: action,
           created_by: created_by,
@@ -2175,7 +2170,7 @@ export class FolderService {
           await this.markedPageDbService.saveMultiple(markedPageBind);
         }
 
-        const action = `${folder?.folder_name} ${folder.entity_type === 'document' ? 'file' : 'folder'} is copied to ${findFolder?.folder_name}`
+        const action = `<b>${folder?.folder_name} ${folder.entity_type === 'document' ? 'document' : 'folder'}</b> is copied to <b>${findFolder?.folder_name}</b>`
         this.eventEmitter.emit('event.data.audit', {
           action: action,
           created_by: created_by,
@@ -2241,7 +2236,7 @@ export class FolderService {
 
       const folderOrDocument = folderRecord.entity_type === "folder" ? "Folder" : "Document";
       const sharedfolder = await this.mailService.shareFolder(req?.user.account_name, email, message, link, folderOrDocument)
-      const action = `${folderRecord?.folder_name} ${folderRecord.entity_type === 'document' ? 'file' : 'folder'} shared`
+      const action = `<b>${folderRecord?.folder_name} ${folderRecord.entity_type === 'document' ? 'document' : 'folder'}</b> shared`
       this.eventEmitter.emit('event.data.audit', {
         action: action,
         created_by: req?.user?.id,
@@ -2363,7 +2358,7 @@ export class FolderService {
     fs.mkdirSync(dirPath, { recursive: true })
 
       for(const folder of folders) {
-        const action = `${folder?.folder_name} ${folder.entity_type === 'document' ? 'file' : 'folder'} is downloaded`
+        const action = `<b>${folder?.folder_name} ${folder.entity_type === 'document' ? 'document' : 'folder'}</b> is downloaded`
         this.eventEmitter.emit('event.data.audit', {
           action: action,
           created_by: user,
@@ -2415,7 +2410,7 @@ export class FolderService {
         const file = allFolders[0];
 
         let filePath = null;
-        let auditAction = `${file.folder_name} file downloaded`;
+        let auditAction = `<b>${file.folder_name}</b> document downloaded`;
         if (isAnnotations) {
           if (file.redact_document_path) {
               // If isAnnotations is true and redact_document_path exists, download redact_with_annotations
@@ -2657,7 +2652,7 @@ export class FolderService {
       });
       const file_markers = savedFolder.file_marks
       for(const fileMarker of fileMarkers) {
-        const action = `${fileMarker?.marker_label} file marker is added to ${savedFileMarker?.folder_name} ${savedFileMarker?.entity_type === 'document' ? 'file' : 'folder'}`
+        const action = `<b>${fileMarker?.marker_label} file marker</b> is added to <b>${savedFileMarker?.folder_name} ${savedFileMarker?.entity_type === 'document' ? 'document' : 'folder'}</b>`
         this.eventEmitter.emit('event.data.audit', {
           action: action,
           created_by: user,
@@ -3050,7 +3045,7 @@ export class FolderService {
                   await this.markedPageService.uploadFileToSplit(filePath,createDocument?.id,existingClaimFolder ? existingClaimFolder?.id : rootFolder?.id);
                   fs.rmSync(filePath.localPath, { recursive: true, force: true });
                 }
-                const action = `${file?.folder_name} file is moved to this ${savedFolder ? savedFolder?.folder_name : existingClaimFolder?.folder_name}`
+                const action = `<b>${file?.folder_name}</b> document is moved to <b>${savedFolder ? savedFolder?.folder_name : existingClaimFolder?.folder_name}</b>`
                 this.eventEmitter.emit('event.data.audit', {
                   action: action,
                   created_by: created_by,
