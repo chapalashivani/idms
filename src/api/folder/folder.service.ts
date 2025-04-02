@@ -564,24 +564,8 @@ export class FolderService {
                 await this.folderDbService.save(updateParentCount);
               } else {
                 obj["is_not_created"] = true;
-                let data = await this.uploadFileTemp(req, body)
-                const action = 'File uploaded in the temp folder'
-                this.eventEmitter.emit('event.data.audit', {
-                  action: action,
-                  created_by: created_by,
-                  audit_type: AuditType.DOCUMENT,
-                  folder: data.id,
-                });
+                await this.uploadFileTemp(req, body)
               }
-              const updateParentCount = new Folder().bind({
-                id: savedFolder ? savedFolder?.id : existingClaimFolder?.id,
-                sub_folder_count: obj?.folder_name == findEntity?.structure?.folder_name ? (savedFolder ? savedFolder?.sub_folder_count + 1 : existingClaimFolder?.sub_folder_count + 1) : (savedFolder ? savedFolder?.sub_folder_count : existingClaimFolder?.sub_folder_count),
-                updated_by: created_by,
-              });
-              await this.folderDbService.save(updateParentCount);
-            } else {
-              obj["is_not_created"] = true;
-              let data = await this.uploadFileTemp(req, body)
             }
             return res
               .status(200)
