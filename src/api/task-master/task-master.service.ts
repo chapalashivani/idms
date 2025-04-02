@@ -45,7 +45,7 @@ export class TaskMasterService {
       });
 
       const create = await this.taskMasterTableDbService.save(taskMasterbind);
-      const action = `Task Description created for- ${body?.task_name}`;
+      const action = `<b>Task Description created: ${body?.task_name}</b>`;
       this.eventEmitter.emit("event.data.audit", {
         action: action,
         created_by: req?.user?.id,
@@ -85,7 +85,7 @@ export class TaskMasterService {
         deleted_at: new Date(),
       });
       const update = await this.taskMasterTableDbService.save(taskMasterbind);
-      const action = `Task Description deleted - ${validate?.task_name}`;
+      const action = `<b>Task Description deleted: ${validate?.task_name}</b>`;
       this.eventEmitter.emit("event.data.audit", {
         action: action,
         created_by: req?.user?.id,
@@ -178,7 +178,7 @@ export class TaskMasterService {
       });
       const updateTaskMaster =
         await this.taskMasterTableDbService.save(taskMasterBind);
-        const action = `Task Description updated - ${existingData?.task_name}`;
+        const action = `<b>Task Description updated: ${existingData?.task_name}</b>`;
         this.eventEmitter.emit("event.data.audit", {
           action: action,
           created_by: req?.user?.id,

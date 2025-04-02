@@ -42,7 +42,7 @@ export class FolderNotesService {
       });
       const createFolderNotes =
         await this.folderNotesTableDbService.save(folderNotesBind);
-      const action = `Folder note created for ${folder?.folder_name}`;
+      const action = `<b>Folder note created</b> for <b>${folder?.folder_name}</b>`;
       this.eventEmitter.emit("event.data.audit", {
         action: action,
         created_by: req?.user?.id,
@@ -82,7 +82,7 @@ export class FolderNotesService {
       });
       const updateFolderNote =
         await this.folderNotesTableDbService.save(folderNotesBind);
-      const action = `Folder note is edited in ${folder?.folder_name}`;
+      const action = `<b>Folder note edited</b> in <b>${folder?.folder_name}</b>`;
       this.eventEmitter.emit("event.data.audit", {
         action: action,
         created_by: req?.user?.id,
@@ -191,7 +191,7 @@ export class FolderNotesService {
           deleted_by: req?.user?.id,
         })
       );
-      const action = `Folder note deleted in ${findFolderNotes?.folder.folder_name}`;
+      const action = `<b>Folder note deleted</b> in <b>${findFolderNotes?.folder.folder_name}</b>`;
       this.eventEmitter.emit("event.data.audit", {
         action: action,
         created_by: req?.user?.id,

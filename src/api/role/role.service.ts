@@ -56,7 +56,7 @@ export class RoleService {
       const permissionNames = checkingPermissions.map(permission => permission.permission_name);
       const createRole = await this.roleDbService.save(roleBind);
       this.eventEmitter.emit("event.data.audit", {
-        action: `Created new role ${body.role_name}`,
+        action: `<b>New role created: ${body.role_name}</b>`,
         created_by: req?.user,
         audit_type: AuditType.ROLE,
         add_data: permissionNames.join(", ")
@@ -138,7 +138,7 @@ export class RoleService {
       const removedDataString = removedData.map((perm) => perm.permission_name).join(', ');
 
       this.eventEmitter.emit("event.data.audit", {
-        action: `Updated role ${body.role_name}`,
+        action: `<b>Role updated: ${body.role_name}</b>`,
         created_by: req?.user,
         audit_type: AuditType.ROLE,
         add_data: addDataString,
