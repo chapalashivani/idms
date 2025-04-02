@@ -1625,8 +1625,8 @@ export class FolderService {
           is_manual: true,
           entity_setting:new EntitySettingsTable().bind({id:entity?.id}),
           folder_properties: {
-            document_type: entity?.name,
-            document_description: entity?.description
+            folder_type: entity?.name,
+            folder_description: entity?.description
           },
           // default_entity_setting: new DefaultEntitySettingsTable().bind({id:defaultEntity?.id})
         });
