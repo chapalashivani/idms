@@ -2167,7 +2167,7 @@ export class FolderService {
           for (const markedPage of marked_pages) {
             markedPageBind.push(
               new MarkedPage().bind({
-                folder: new Folder().bind({ id: folderData.id }),
+                folder: new Folder().bind({ id: folder.id }),
                 page_number: markedPage.page_number,
                 page_buffer: markedPage.page_buffer,
                 page_name: markedPage.page_name,
