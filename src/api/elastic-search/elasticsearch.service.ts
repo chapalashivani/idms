@@ -64,7 +64,13 @@ export class ElasticService {
               {
                 multi_match: {
                   query: param.search,
-                  fields: ["claim_no", "doc_data", "doc_type", "temp_id", "file_name"],
+                  fields: [
+                    "claim_no",
+                    "doc_data",
+                    "doc_type",
+                    "temp_id",
+                    "file_name",
+                  ],
                 },
               },
             ],
@@ -125,7 +131,9 @@ export class ElasticService {
             claim_no: highlight?.claim_no
               ? highlight?.claim_no
               : documentSource?.claim_no,
-            doc_type: documentSource?.doc_type,
+            doc_type: highlight?.doc_type
+              ? highlight?.doc_type
+              : documentSource?.doc_type,
             doc_data: highlight?.doc_data
               ? highlight?.doc_data
               : documentSource?.doc_data,
