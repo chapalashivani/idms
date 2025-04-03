@@ -1654,10 +1654,9 @@ export class FolderService {
           let obj = req?.files[i];
           const newUUID = randomUUID();
           const tempId=randomUUID();
+
           commonService.pythonProcess(obj, tempId);
-
-      //  const res=await  this.importFileDbService.uploadFile(obj, tempId);
-
+          
           const { dir:dir1, name:name1, ext:ext1 } = path.parse(obj.originalname); 
           const existingFile = await this.folderDbService.findOne({
             where: {
