@@ -8,6 +8,7 @@ import { I18nIdmsService } from "../i18n/i18nIdms.service";
 import { FolderDbService } from "src/common/db-services/folder.db-service";
 // import { SearchInputDto } from "./dto/elasticsearch.dto";
 import { ConfigService } from "@nestjs/config";
+import { SearchRequest } from "@elastic/elasticsearch/lib/api/types";
 
 @Injectable()
 export class ElasticService {
@@ -55,7 +56,7 @@ export class ElasticService {
       const page = Number(param.page) || 1;
       const perPage = Number(param.per_page) || 10;
       const from = (page - 1) * perPage;
-      const searchQuery = {
+      const searchQuery : SearchRequest = {
         from: from,
         size: perPage,
         query: {
@@ -64,6 +65,7 @@ export class ElasticService {
               {
                 multi_match: {
                   query: param.search,
+                  type: "phrase_prefix",
                   fields: [
                     "claim_no",
                     "doc_data",

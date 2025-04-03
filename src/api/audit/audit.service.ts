@@ -178,6 +178,7 @@ export class AuditService implements OnModuleInit {
 
   async createAudit(req, res, body) {
     try {
+      body.action = body.action.replace(/'([^']+)'/g, (match, p1) => `<b>${p1}</b>`);
       const audit = await new Audit().bind({
         ...body,
       });
@@ -196,7 +197,7 @@ export class AuditService implements OnModuleInit {
             action:body?.action,
             file_type:body?.audit_type,
             temp_id: body?.temp_id,
-            file_name:body?.file_name
+            file_name:body?.folder_name
           });
           await this.fileProcessingInfoDbService.save(audit);
         }
