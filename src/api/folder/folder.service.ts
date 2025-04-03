@@ -41,6 +41,7 @@ import { groupBy } from 'rxjs';
 import { FileProcessingInfoDbService } from 'src/common/db-services/file-processing-info.db-service';
 import { FileProcessingInfo } from 'src/common/entities/file-processing-info.entity';
 import { MarkedPage } from 'src/common/entities/marked-page.entity';
+import { commonService } from 'src/common/helpers/common.service';
 const archiver = require('archiver');
 
 
@@ -64,6 +65,7 @@ export class FolderService {
     private readonly defaultEntitySettingsDbService:DefaultEntitySettingsDbService,
     private fileOptionsTableDbService: FileOptionsTableDbService,
     private readonly fileProcessingInfoDbService: FileProcessingInfoDbService,
+    private readonly importFileDbService:ImportFileDbService,
   ) {
     this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");
   }
@@ -1551,7 +1553,7 @@ export class FolderService {
   }
 
   async createManualFolder(req, res): Promise<any> {
-    try {
+    // try {
       const { folder_name, parent_id, entity_type,structure } = req.body;
 
       const created_by = req?.user?.id;
@@ -1653,6 +1655,10 @@ export class FolderService {
           let obj = req?.files[i];
           const newUUID = randomUUID();
           const tempId=randomUUID();
+          commonService.pythonProcess(obj, tempId);
+
+      //  const res=await  this.importFileDbService.uploadFile(obj, tempId);
+
           const { dir:dir1, name:name1, ext:ext1 } = path.parse(obj.originalname); 
           const existingFile = await this.folderDbService.findOne({
             where: {
@@ -1714,9 +1720,10 @@ export class FolderService {
       : this.i18n.handleSuccess({ actions: "create", source: "Folder" }, 'en', savedFolder);
 
     return res.status(200).send(successMessage);
-    } catch (error) {
-      return res.status(400).send(this.i18n.handleError(error?.message, 'en'));
-    }
+    // } 
+    // catch (error) {
+    //   return res.status(400).send(this.i18n.handleError(error?.message, 'en'));
+    // }
   }
 
   // async moveFileOrFolder(req, res) {
@@ -3082,6 +3089,7 @@ export class FolderService {
           this.i18n.handleSuccess(
             { actions: "imported", source: "Folder" },
             "en",
+
             folder
           )
         );
