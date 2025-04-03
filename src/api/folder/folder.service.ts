@@ -1652,6 +1652,7 @@ export class FolderService {
         for (let i = 0; i < req?.files.length; i++) {
           let obj = req?.files[i];
           const newUUID = randomUUID();
+          const tempId=randomUUID();
           const { dir:dir1, name:name1, ext:ext1 } = path.parse(obj.originalname); 
           const existingFile = await this.folderDbService.findOne({
             where: {
@@ -1672,6 +1673,7 @@ export class FolderService {
             parent: parent_id ? new Folder().bind({ id: parent_id }) : null,
             created_by: req?.user?.id,
             is_manual: true,
+            temp_id:tempId,
             default_entity_setting: new DefaultEntitySettingsTable().bind({id:defaultEntity?.id})
           }))
           // const folderPath = parent_id ? path.join(this.basePath, `/${parentFolder?.folder_path}/${date}-${obj.originalname}`) : path.join(this.basePath,`${date}-${obj.originalname}`)
