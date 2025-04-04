@@ -853,7 +853,7 @@ export class FolderService {
           "duplicate_files",
           "task_details"
         ],
-        depth: 1,
+        depth: 2,
       });
       if (!findFolder) {
         throw new CustomError({ code: 11002, source: "Folder" });
@@ -1653,12 +1653,12 @@ export class FolderService {
 
         for (let i = 0; i < req?.files.length; i++) {
           let obj = req?.files[i];
-          const newUUID = randomUUID();
+          // const newUUID = randomUUID();
           const tempId=randomUUID();
 
           commonService.pythonProcess(obj, tempId);
 
-          const { dir:dir1, name:name1, ext:ext1 } = path.parse(obj.originalname); 
+          // const { dir:dir1, name:name1, ext:ext1 } = path.parse(obj.originalname); 
           const existingFile = await this.folderDbService.findOne({
             where: {
               display_folder_name: obj.originalname,
@@ -1672,19 +1672,20 @@ export class FolderService {
           }
           documentBind.push(new Folder().bind({
             display_folder_name:obj.originalname,
-            folder_name: `${date}-${newUUID}${ext1}`,
+            folder_name: `${date}-${obj.originalname}`,
             entity_type: EntityType?.DOCUMENT,
-            folder_path: parentFolder ? path.join(parentFolder?.folder_path,`${date}-${newUUID}${ext1}`) : `${date}-${newUUID}${ext1}`,
+            folder_path: parentFolder ? path.join(parentFolder?.folder_path,`${date}-${obj.originalname}`) : `${date}-${obj.originalname}`,
             parent: parent_id ? new Folder().bind({ id: parent_id }) : null,
             created_by: req?.user?.id,
             is_manual: true,
             temp_id:tempId,
-            default_entity_setting: new DefaultEntitySettingsTable().bind({id:defaultEntity?.id})
+            default_entity_setting: new DefaultEntitySettingsTable().bind({id:defaultEntity?.id}),
+            claim_number: parentFolder?.claim_number || null
           }))
           // const folderPath = parent_id ? path.join(this.basePath, `/${parentFolder?.folder_path}/${date}-${obj.originalname}`) : path.join(this.basePath,`${date}-${obj.originalname}`)
           // await fs.writeFileSync(folderPath, Buffer.from(obj.buffer));
           // await this.sambaService.writeFile(folderPath,Buffer.from(obj?.buffer)) 
-          const folderPath = parent_id ? `/${parentFolder?.folder_path}/${date}-${newUUID}${ext1}` : `${date}-${newUUID}${ext1}`;
+          const folderPath = parent_id ? `/${parentFolder?.folder_path}/${date}-${obj.originalname}` : `${date}-${obj.originalname}`;
 
           const { dir, name, ext } = path.parse(folderPath);
           await this.sambaService.writeFile(`${dir}`,`${name}${ext}`,Buffer.from(obj?.buffer))
