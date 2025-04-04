@@ -1675,11 +1675,12 @@ export class FolderService {
           if (existingFile) {
             throw new CustomError({code: 110031,  source: "Document" });
           }
+          let formated_file_name = obj.originalname.replace(/[^a-zA-Z0-9.]+/g, '_').replace(/^_+|_+$/g, '');
           let documentBind = new Folder().bind({
             display_folder_name:obj.originalname,
-            folder_name: `${date}-${obj.originalname}`,
+            folder_name: `${date}-${formated_file_name}`,
             entity_type: EntityType?.DOCUMENT,
-            folder_path: parentFolder ? path.join(parentFolder?.folder_path,`${date}-${obj.originalname}`) : `${date}-${obj.originalname}`,
+            folder_path: parentFolder ? path.join(parentFolder?.folder_path,`${date}-${formated_file_name}`) : `${date}-${formated_file_name}`,
             parent: parent_id ? new Folder().bind({ id: parent_id }) : null,
             created_by: req?.user?.id,
             is_manual: true,
@@ -1690,7 +1691,7 @@ export class FolderService {
           // const folderPath = parent_id ? path.join(this.basePath, `/${parentFolder?.folder_path}/${date}-${obj.originalname}`) : path.join(this.basePath,`${date}-${obj.originalname}`)
           // await fs.writeFileSync(folderPath, Buffer.from(obj.buffer));
           // await this.sambaService.writeFile(folderPath,Buffer.from(obj?.buffer)) 
-          const folderPath = parent_id ? `/${parentFolder?.folder_path}/${date}-${obj.originalname}` : `${date}-${obj.originalname}`;
+          const folderPath = parent_id ? `/${parentFolder?.folder_path}/${date}-${formated_file_name}` : `${date}-${formated_file_name}`;
 
           const { dir, name, ext } = path.parse(folderPath);
           await this.sambaService.writeFile(`${dir}`,`${name}${ext}`,Buffer.from(obj?.buffer))
@@ -3186,4 +3187,5 @@ export class FolderService {
           return res.status(400).send(this.i18n.handleError(e?.message, "en"))
         }
   }
+
 }
