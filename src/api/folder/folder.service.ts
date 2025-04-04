@@ -531,7 +531,7 @@ export class FolderService {
                     }) : null,
                   }); 
                   let createDocument = await this.folderDbService.save(createDocumentBind);
-                  const action = `<b>${createDocument?.display_folder_name}<b> document is uploaded in <b>${savedFolder ? savedFolder?.display_folder_name : existingClaimFolder?.display_folder_name}</b>`
+                  const action = `<b>${createDocument?.display_folder_name}<b> document is uploaded in <b>${savedFolder ? savedFolder?.folder_name : existingClaimFolder?.folder_name}</b>`
                   this.eventEmitter.emit('event.data.audit', {
                     action: action,
                     created_by: created_by,
