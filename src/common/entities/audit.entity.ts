@@ -35,6 +35,11 @@ export class Audit {
   @Column()
   action: string;
 
+
+  @Column({nullable:true})
+  page_count: number;
+
+
   @Column({
     type: "enum",
     enum: AuditType,
@@ -87,6 +92,7 @@ export class Audit {
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.action !== undefined) this.action = obj.action;
+    if (obj.page_count !== undefined) this.page_count = obj.page_count;
     if (obj.audit_type !== undefined) this.audit_type = obj.audit_type;
     if (obj.folder !== undefined) this.folder = obj.folder;
     if (obj.created_by !== undefined) this.created_by = obj.created_by;
