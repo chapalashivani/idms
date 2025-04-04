@@ -16,5 +16,5 @@ export class AuditCreationDTO {
 
   @IsString()
   @IsNotEmpty()
-  file_name: string;
+  folder_name: string;
 }
