@@ -32,6 +32,9 @@ export class FileProcessingInfo {
   @Column()
   file_name: string;
 
+  @Column({nullable:true})
+  page_count: number;
+
   @Column()
   action: string;
 
@@ -78,6 +81,7 @@ export class FileProcessingInfo {
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.file_name !== undefined) this.file_name = obj.file_name;
+    if (obj.page_count !== undefined) this.page_count = obj.page_count;
     if (obj.action !== undefined) this.action = obj.action;
     if (obj.file_type !== undefined) this.file_type = obj.file_type;
     if (obj.created_by !== undefined) this.created_by = obj.created_by;
