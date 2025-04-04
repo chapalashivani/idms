@@ -20,5 +20,5 @@ export class AuditCreationDTO {
 
   @IsNumber()
   @IsOptional()
-  page_count: string;
+  page_count: number;
 }
