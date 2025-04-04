@@ -811,19 +811,21 @@ export class FolderService {
             folder: createDocument.id,
             folder_name: createDocument.display_folder_name
           });
+
+          if (body.temp_id) {
+            let findFile = await this.fileProcessingInfoDbService.findOne({where:{temp_id:body?.temp_id}});
+            if (findFile) {
+              await this.fileProcessingInfoDbService.save(new FileProcessingInfo().bind({
+                id: findFile?.id,
+                action: action,
+                is_completed: true,
+                claim_number: body?.claim_number || null
+              }));
+            }
+          }
       }
 
-        if (body.temp_id) {
-          let findFile = await this.fileProcessingInfoDbService.findOne({where:{temp_id:body?.temp_id}});
-          if (findFile) {
-            await this.fileProcessingInfoDbService.save(new FileProcessingInfo().bind({
-              id: findFile?.id,
-              action: 'File uploaded in the Temp folder',
-              is_completed: true,
-              claim_number: body?.claim_number || null
-            }));
-          }
-        }
+        
 
       return {
         id: tempFolder?.id
@@ -1579,22 +1581,25 @@ export class FolderService {
       }
 
       // **Check if folder with the same name already exists under the same parent**
-      const existingFolder = await this.folderDbService.findOne({
-        where: {
-            folder_name: folder_name,
-            parent: parent_id ? { id: parent_id } : null,
-            is_active: true,
-            is_deleted: false
-        }
-      });
-
-      if (existingFolder && existingFolder.folder_name && existingFolder.entity_type === entity_type) {
-        throw new CustomError({
-            code: 110031,
-            source: "Folder"
+      if(folder_name) {
+        const existingFolder = await this.folderDbService.findOne({
+          where: {
+              folder_name: folder_name,
+              parent: parent_id ? { id: parent_id } : null,
+              is_active: true,
+              is_deleted: false
+          }
         });
+  
+        if (existingFolder && existingFolder.folder_name == folder_name && existingFolder.entity_type === entity_type) {
+          throw new CustomError({
+              code: 110031,
+              source: "Folder"
+          });
+        }
+  
       }
-
+      
       const entity = await this.entitySettingsTableDbService.findOne({
         where: {
           structure: {
@@ -1648,7 +1653,7 @@ export class FolderService {
           await this.sambaService.createDirectory(folderPath);
         }
       } else {
-        let documentBind = [];
+        let saveFolder = [];
         let date = getFormattedDate();
 
         for (let i = 0; i < req?.files.length; i++) {
@@ -1670,7 +1675,7 @@ export class FolderService {
           if (existingFile) {
             throw new CustomError({code: 110031,  source: "Document" });
           }
-          documentBind.push(new Folder().bind({
+          let documentBind = new Folder().bind({
             display_folder_name:obj.originalname,
             folder_name: `${date}-${obj.originalname}`,
             entity_type: EntityType?.DOCUMENT,
@@ -1681,7 +1686,7 @@ export class FolderService {
             temp_id:tempId,
             default_entity_setting: new DefaultEntitySettingsTable().bind({id:defaultEntity?.id}),
             claim_number: parentFolder?.claim_number || null
-          }))
+          })
           // const folderPath = parent_id ? path.join(this.basePath, `/${parentFolder?.folder_path}/${date}-${obj.originalname}`) : path.join(this.basePath,`${date}-${obj.originalname}`)
           // await fs.writeFileSync(folderPath, Buffer.from(obj.buffer));
           // await this.sambaService.writeFile(folderPath,Buffer.from(obj?.buffer)) 
@@ -1689,8 +1694,11 @@ export class FolderService {
 
           const { dir, name, ext } = path.parse(folderPath);
           await this.sambaService.writeFile(`${dir}`,`${name}${ext}`,Buffer.from(obj?.buffer))
+          let save_document = await this.folderDbService.save(documentBind);
+          saveFolder.push(save_document)
+          let root_id = await this.folderDbService.findOne({ where: { claim_number: parentFolder.claim_number, is_root: true } })
+          await this.markedPageService.uploadFileToSplit(obj,save_document?.id,root_id);
         }
-        const saveFolder = await this.folderDbService.saveMultiple(documentBind);
         const folderIds = saveFolder.map(folder => folder.id);
         savedFolder = await this.folderDbService.find({ where: { id: In(folderIds) }, relations: ["structure","default_entity_setting","parent"] })
 
