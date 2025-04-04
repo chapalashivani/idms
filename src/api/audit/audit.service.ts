@@ -196,6 +196,7 @@ export class AuditService implements OnModuleInit {
           const audit = await new FileProcessingInfo().bind({
             action:body?.action,
             file_type:body?.audit_type,
+            page_count: body?.page_count,
             temp_id: body?.temp_id,
             file_name:body?.folder_name
           });
