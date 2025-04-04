@@ -505,7 +505,7 @@ export class FolderService {
                     findDocumentByTempId = await this.folderDbService.find({where:{temp_id:In(body?.dup_files)}});
                   }
                   const createDocumentBind = new Folder().bind({
-                    display_folder_name:`${file?.originalname}`,
+                    display_folder_name:`${file?.originalname.replace(/_/g, ' ')}`,
                     folder_name: `${date}-${file?.originalname}`,
                     redact_document_path: redact ? `${temp}/${date1}-${redact?.originalname}` : null,
                     entity_type: EntityType?.DOCUMENT,
@@ -767,7 +767,7 @@ export class FolderService {
           findDocumentByTempId = await this.folderDbService.find({where:{temp_id:In(body?.dup_files)}});
         }
         const createDocumentBind = new Folder().bind({
-          display_folder_name:`${file?.originalname}`,
+          display_folder_name:`${file?.originalname.replace(/_/g, ' ')}`,
           folder_name:`${date}-${file?.originalname}`,
           redact_document_path: redact ? `Temp/${date1}-${redact?.originalname}`: null,
           entity_type: EntityType?.DOCUMENT,
@@ -1666,7 +1666,7 @@ export class FolderService {
             throw new CustomError({code: 110031,  source: "Document" });
           }
           documentBind.push(new Folder().bind({
-            display_folder_name:obj.originalname,
+            display_folder_name:obj.originalname.replace(/_/g, ' '),
             folder_name: `${date}-${newUUID}${ext1}`,
             entity_type: EntityType?.DOCUMENT,
             folder_path: parentFolder ? path.join(parentFolder?.folder_path,`${date}-${newUUID}${ext1}`) : `${date}-${newUUID}${ext1}`,
