@@ -150,6 +150,7 @@ export class AuthService {
   
       return { user: name, mail: userMail };
     } catch (error) {
+      console.error("LDAP authentication error:", error);
       throw new HttpException(
         "Invalid credentials",
         HttpStatus.BAD_REQUEST
