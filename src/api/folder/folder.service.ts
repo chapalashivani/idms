@@ -1945,19 +1945,19 @@ export class FolderService {
           });
           if (fileExists) { 
             const count = maxCopyNumber + 1;
-            if(folderData.folder_name.includes('copy_') || folderData.display_folder_name.includes('copy_')) {
-              folderData.folder_name = folderData.folder_name.replace(/(\d+)(?=\.\w+$|$)/, count);
+            if(folderData?.folder_name?.includes('copy_') || folderData?.display_folder_name?.includes('copy_')) {
+              folderData.folder_name = folderData?.folder_name?.replace(/(\d+)(?=\.\w+$|$)/, count);
               if(folderData?.entity_type == EntityType?.DOCUMENT) {
-                folderData.display_folder_name = folderData.display_folder_name.replace(/(\d+)(?=\.\w+$|$)/, count);
+                folderData.display_folder_name = folderData?.display_folder_name?.replace(/(\d+)(?=\.\w+$|$)/, count);
               }
             } else {
               if(folderData?.entity_type == EntityType?.FOLDER) {
                 folderData.folder_name = `${folderData?.folder_name}-copy_${count}`
               } else {
-                const { dir, name, ext } = path.parse(folderData.folder_name);
+                const { dir, name, ext } = path.parse(folderData?.folder_name);
                 folderData.folder_name = `${name}-copy_${count}${ext}`;
                 if(folderData?.entity_type == EntityType?.DOCUMENT) {
-                  const { dir, name, ext } = path.parse(folderData.display_folder_name);
+                  const { dir, name, ext } = path.parse(folderData?.display_folder_name);
                   folderData.display_folder_name = `${name}-copy_${count}${ext}`;
                 }
               }
@@ -2157,19 +2157,19 @@ export class FolderService {
             });
             if (fileExists) { 
               const count = maxCopyNumber + 1;
-              if(folderData.folder_name.includes('copy_') || folderData.display_folder_name.includes('copy_')) {
-                folderData.folder_name = folderData.folder_name.replace(/(\d+)(?=\.\w+$|$)/, count);
+              if(folderData?.folder_name?.includes('copy_') || folderData?.display_folder_name?.includes('copy_')) {
+                folderData.folder_name = folderData?.folder_name?.replace(/(\d+)(?=\.\w+$|$)/, count);
                 if(folderData?.entity_type == EntityType?.DOCUMENT) {
-                  folderData.display_folder_name = folderData.display_folder_name.replace(/(\d+)(?=\.\w+$|$)/, count);
+                  folderData.display_folder_name = folderData?.display_folder_name?.replace(/(\d+)(?=\.\w+$|$)/, count);
                 }
               } else {
                 if(folderData?.entity_type == EntityType?.FOLDER) {
                   folderData.folder_name = `${folderData?.folder_name}-copy_${count}`
                 } else {
-                  const { dir, name, ext } = path.parse(folderData.folder_name);
+                  const { dir, name, ext } = path.parse(folderData?.folder_name);
                   folderData.folder_name = `${name}-copy_${count}${ext}`;
                   if(folderData?.entity_type == EntityType?.DOCUMENT) {
-                    const { dir, name, ext } = path.parse(folderData.display_folder_name);
+                    const { dir, name, ext } = path.parse(folderData?.display_folder_name);
                     folderData.display_folder_name = `${name}-copy_${count}${ext}`;
                   }
                 }
