@@ -122,10 +122,12 @@ export class AuthService {
       const { stdout } = await execPromise(
         `/usr/bin/ldapsearch -x -H ldap://${ldap_Server} -D "${ldapAdmin}" -w "${ldap_pwd}" -b "${ldapBase}" -s sub "(sAMAccountName=${userName})" -LLL`
       );
-  
       let match = stdout.match(/^dn:\s*(.+(?:\n\s+.+)*)/m);
       let user_name = stdout.match(/cn:\s*(.+(?:\n\s+.+)*)/m);
       let mail = stdout.match(/^mail:\s*(.+(?:\n\s+.+)*)/m);
+      if (!mail) {
+        console.log("mail not found");
+      }
       if (!match) {
         throw new CustomError({ code: 11008, source: "Account" });
       }
@@ -136,6 +138,7 @@ export class AuthService {
       if (userDN.includes("#")) {
         userDN = userDN.substring(0, userDN.indexOf("#")).trim();
       }
+      console.log("dn", userDN);
   
       await execPromise(
         `/usr/bin/ldapwhoami -x -D "${userDN}" -w "${password}" -H ldap://${ldap_Server}`
