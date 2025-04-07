@@ -56,16 +56,23 @@ export class MailService {
         __dirname,
         "../../",
         "templates",
-        "otp.template.hbs"
+        "verify-otp.hbs"
       );
       const source = fs.readFileSync(templatePath, "utf8");
       const template = handlebars.compile(source);
-      const html = template({ otp });
+      const html = template({ userName: user.account_name, otp: otp, otpExpireTime: '1', logoCid: "companyLogo" });
 
       const info = await this.mailerService.sendMail({
         to: user.email,
         subject: `Your OTP Password`,
         html: html,
+        attachments: [
+          {
+            filename: "idms.png",
+            path: path.join(__dirname, "../../../", "assets", "idms.png"),
+            cid: "companyLogo",
+          },
+        ],
       });
       const action = `OTP have send in a mail to ${user.account_name}`
       this.eventEmitter.emit('event.data.mailAudit', {
@@ -101,6 +108,13 @@ export class MailService {
         to: email,
         subject: `${folderOrDocument} Shared With You`,
         html: html,
+        attachments: [
+          {
+            filename: "idms.png",
+            path: path.join(__dirname, "../../../", "assets", "idms.png"),
+            cid: "companyLogo",
+          },
+        ],
       });
   
       const action = `Folder shared via email to ${email} by ${user}`;
