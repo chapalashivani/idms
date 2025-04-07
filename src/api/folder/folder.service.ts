@@ -2235,6 +2235,7 @@ export class FolderService {
               })
             )
           }
+          this.markedPageService.updatePageCount(folder.id,marked_pages.length,)
           await this.markedPageDbService.saveMultiple(markedPageBind);
         }
 
