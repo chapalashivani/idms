@@ -18,6 +18,8 @@ import { v4 as uuidv4 } from "uuid";
 import * as fs from "fs";
 import { EntitySettingsTable } from "src/common/entities/entity-settings.entity";
 import { EntitySettingsTableDbService } from "src/common/db-services/entity-settings.db-service";
+import { EventEmitter2 } from "@nestjs/event-emitter";
+import { AuditType } from "src/common/entities/audit.entity";
 
 @Injectable()
 export class FolderStructureService {
@@ -25,7 +27,8 @@ export class FolderStructureService {
     private readonly folderStructureDbService: FolderStructureDbService,
     private readonly entitySettingsTableDbService: EntitySettingsTableDbService,
     private readonly departmentDbService: DepartmentDbService,
-    private readonly i18n: I18nIdmsService
+    private readonly i18n: I18nIdmsService,
+    private eventEmitter: EventEmitter2
   ) {}
 
   async createFolderStructure(req, res): Promise<any> {
@@ -101,6 +104,13 @@ export class FolderStructureService {
         });
 
         const savedFolder = await this.folderStructureDbService.save(folder);
+
+        const action = `<b>Folder Structure</b> ${savedFolder.version} for <b>Drawer ${departmentEntity.department_name} created</b>`
+        this.eventEmitter.emit('event.data.audit', {
+          action: action,
+          created_by: req?.user.id,
+          audit_type: AuditType.FOLDER_STRUCTURE
+        });
 
         if (folderData.sub_folder && folderData.sub_folder.length > 0) {
           for (const child of folderData.sub_folder) {
@@ -283,6 +293,12 @@ export class FolderStructureService {
                 }
             }
         };
+        const action = `<b>Folder Structure</b> ${findFolder.version} for <b>Drawer ${findFolder.department.department_name} deleted</b>`
+        this.eventEmitter.emit('event.data.audit', {
+          action: action,
+          created_by: req?.user.id,
+          audit_type: AuditType.FOLDER_STRUCTURE
+        });
 
         await markAsDeleted(findFolder);
 

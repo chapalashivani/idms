@@ -57,7 +57,7 @@ export class AuthService {
       }
       const userDns = {
         agiratech: `CN=${userName},OU=${client},DC=docmatic,DC=atic`,
-        atic: `CN=${userName},OU=${client},DC=ATIC-HQ,DC=LOCAL`,
+        atic: `CN=${userName},OU=${client},DC=admin,DC=atic,DC=docmatic`,
         atrms: `CN=${userName},OU=${client},DC=ATIC-HQ,DC=LOCAL`,
         bm2: `CN=${userName},OU=${client},DC=ATIC-HQ,DC=LOCAL`,
         agira: `CN=${userName},OU=${client},DC=admin,DC=atic,DC=docmatic`,
@@ -170,7 +170,7 @@ export class AuthService {
       await this.accountDbService.save(accountBind);
       
       const token = await this.generateToken(payload);
-      const action = `${account.account_name} is signed in`
+      const action = `<b>${account.account_name}</b> is signed in`
       this.eventEmitter.emit('event.data.audit', {
         action: action,
         created_by: account.id,
@@ -304,7 +304,7 @@ export class AuthService {
     try {
       console.log(req?.user)
       this.eventEmitter.emit('event.data.audit', {
-        action: `${req?.user.user_name} logout`,
+        action: `<b>${req?.user.user_name}</b> logout`,
         created_by: req?.id,
         audit_type: AuditType.LOGOUT
       });

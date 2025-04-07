@@ -61,7 +61,7 @@ export class UploadsService {
                 annotations_document_path: file ? path.join(removeLastPath, file?.originalname) : null,
                 redact_with_annotations: redact ? path.join(removeLastPath, redact?.originalname) : null,
                 updated_by: user?.id,
-                is_annotation: true,
+                is_annotations: true,
             });
             await this.folderDbService.save(updateDocument);
             let parentFolder = findFolder.parent;

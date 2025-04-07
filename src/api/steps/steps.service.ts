@@ -79,7 +79,7 @@ export class StepsService {
       
       const createStep = await this.stepsTableDbService.save(stepBind);
 
-      const action = `New step ${createStep?.step_name} created in ${department?.department_name}`;
+      const action = `<b>New step ${createStep?.step_name} created</b> in <b>${department?.department_name}</b>`;
       this.eventEmitter.emit("event.data.audit", {
         action: action,
         created_by: req?.user?.id,
@@ -173,7 +173,7 @@ export class StepsService {
         deleted_at: new Date()
       });
       const result = await this.stepsTableDbService.save(updateData);
-      const action = `${result?.step_name} is deleted`;
+      const action = `<b>Step deleted: ${result?.step_name}</b>`;
       this.eventEmitter.emit("event.data.audit", {
         action: action,
         created_by: req?.user?.id,
@@ -201,7 +201,7 @@ export class StepsService {
       }));
 
       await this.stepsTableDbService.saveMultiple(updatedData);
-      const action = `All steps deleted`;
+      const action = `<b>All steps deleted</b>`;
       this.eventEmitter.emit("event.data.audit", {
         action: action,
         created_by: req?.user?.id,

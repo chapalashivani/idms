@@ -344,6 +344,16 @@ export class FolderController {
     return this.folderService.serviceProviderList(req, res);
   }
 
+  @Get("document-path/:id")
+  @UseGuards(AuthGuard)
+  async folderPath(
+    @Req() req:Request,
+    @Res() res:Response,
+  ){
+    return this.folderService.documentpath(req,res);
+  }
+
+
 }
 
 
