@@ -52,6 +52,7 @@ export class AuthService {
     client: string
   ): Promise<any> {
     try {
+      console.log("Body",userName,password,client)
     const findClient = await this.clientDbService.findOne({
       where: { client_name: client, is_active: true, is_deleted: false },
     });
@@ -64,11 +65,13 @@ export class AuthService {
       password,
       findClient?.client_name
     );
-
+    console.log("After Ldap",user)
+    console.log("After Ldap",user)
     const userData: Account =
       await this.accountDbService.findOne({
         where: { user_name: user },
       });
+      console.log("After Ldap",userData)
       const generateOtp = await this.generateOtp();
       if (!userData) {
         let payload = new Account().bind({
@@ -80,17 +83,20 @@ export class AuthService {
           otp: generateOtp?.otp,
           otp_expired_at: generateOtp?.expiresAt,
         });
+        console.log("if not exist payload",payload)
         await this.accountDbService.save(payload);
         throw new CustomError({ code: 110041, source: "Account" })
       }
       if (!userData?.is_active) {
         throw new CustomError({ code: 110041, source: "Account" })
       }
+      console.log("if exist userData",userData)
       let existingAccount = new Account().bind({
         id: userData?.id,
         otp: generateOtp?.otp,
         otp_expired_at: generateOtp?.expiresAt
       });
+      console.log("if exist existingAccount",existingAccount)
       let accountCreated = await this.accountDbService.save(existingAccount);
 
       const env = this.configService.get<any>("node_env");
@@ -119,16 +125,20 @@ export class AuthService {
       let ldap_pwd = ldap.ldap_password;
       let ldapAdmin = ldap.ldapAdmin;
       let ldapBase = ldap.ldapBase;
+      console.log("LDAP Credentials ldap_Server",ldap_Server)
+      console.log("LDAP Credentials ldap_pwd",ldap_pwd)
+      console.log("LDAP Credentials ldapAdmin",ldapAdmin)
+      console.log("LDAP Credentials ldapBase",ldapBase)
       const { stdout } = await execPromise(
         `/usr/bin/ldapsearch -x -H ldap://${ldap_Server} -D "${ldapAdmin}" -w "${ldap_pwd}" -b "${ldapBase}" -s sub "(sAMAccountName=${userName})" -LLL`
       );
-      console.log("stdout", stdout);
+      console.log("stdout==========", stdout);
       let match = stdout.match(/^dn:\s*(.+(?:\n\s+.+)*)/m);
-      console.log("match", match);
+      console.log("match++++++++++", match);
       let user_name = stdout.match(/cn:\s*(.+(?:\n\s+.+)*)/m);
-      console.log("user_name", user_name);
+      console.log("user_name____++++_____", user_name);
       let mail = stdout.match(/^mail:\s*(.+(?:\n\s+.+)*)/m);
-      console.log("mail", mail);
+      console.log("mail____+++++____------", mail);
       if (!mail) {
         console.log("mail not found");
       }
@@ -137,19 +147,24 @@ export class AuthService {
       }
   
       let userDN = match[1].replace(/\n\s+/g, "").trim();
+      console.log("userDN",userDN);
       let userMail = mail[1].replace(/\n\s+/g, "").trim();
+      console.log("userMail",userMail);
       let name = user_name[1].replace(/\n\s+/g, "").trim();
+      console.log("name",name);
       if (userDN.includes("#")) {
         userDN = userDN.substring(0, userDN.indexOf("#")).trim();
+        console.log("if include # userDN",userDN);
       }
       console.log("dn", userDN);
   
       await execPromise(
         `/usr/bin/ldapwhoami -x -D "${userDN}" -w "${password}" -H ldap://${ldap_Server}`
       );
-  
+      console.log("return to API",name,'+++++',userMail);
       return { user: name, mail: userMail };
     } catch (error) {
+      console.error("LDAP authentication error:", error);
       throw new HttpException(
         "Invalid credentials",
         HttpStatus.BAD_REQUEST
