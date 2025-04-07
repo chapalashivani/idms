@@ -122,9 +122,13 @@ export class AuthService {
       const { stdout } = await execPromise(
         `/usr/bin/ldapsearch -x -H ldap://${ldap_Server} -D "${ldapAdmin}" -w "${ldap_pwd}" -b "${ldapBase}" -s sub "(sAMAccountName=${userName})" -LLL`
       );
+      console.log("stdout", stdout);
       let match = stdout.match(/^dn:\s*(.+(?:\n\s+.+)*)/m);
+      console.log("match", match);
       let user_name = stdout.match(/cn:\s*(.+(?:\n\s+.+)*)/m);
+      console.log("user_name", user_name);
       let mail = stdout.match(/^mail:\s*(.+(?:\n\s+.+)*)/m);
+      console.log("mail", mail);
       if (!mail) {
         console.log("mail not found");
       }
