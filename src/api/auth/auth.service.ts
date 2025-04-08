@@ -101,7 +101,7 @@ export class AuthService {
 
       const env = this.configService.get<any>("node_env");
       if (env != 'dev') {
-        this.mailService.sendOtp(userData, generateOtp?.otp);
+        this.mailService.sendOtp(userData, generateOtp?.otp,generateOtp?.expireMin);
       }
 
       return res
@@ -223,9 +223,10 @@ export class AuthService {
   generateOtp(){
     const env = this.configService.get<any>("node_env");
     // const otp = Math.floor(100000 + Math.random() * 900000).toString(); // 6-character OTP
-    const otp = env == 'dev' ? "123456" : randomBytes(3).toString('hex');
-    const expiresAt = new Date(Date.now() + 5 * 60 * 1000); // OTP valid for 5 minutes
-    return { otp,expiresAt};
+    const otp = env == 'dev' ? "123456" :  Math.floor(100000 + Math.random() * 900000).toString();;
+    const expiresAt = new Date(Date.now() + 2 * 60 * 1000); // OTP valid for 5 minutes
+    const expireMin=2
+    return { otp,expiresAt,expireMin};
   }
 
   async generateToken(payload: object) {
@@ -283,7 +284,7 @@ export class AuthService {
         const generatedOTP = await this.generateOtp();
         const env = this.configService.get<any>("node_env");
         if (env != 'dev') {
-          this.mailService.sendOtp(userData ? userData : userData, generatedOTP.otp);
+          this.mailService.sendOtp(userData ? userData : userData, generatedOTP.otp,generatedOTP.expireMin);
         }
         const payload = new Account().bind({
           ...userData,

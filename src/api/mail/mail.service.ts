@@ -52,7 +52,7 @@ export class MailService {
     }
   }
 
-  async sendOtp(user: any, otp: string) {
+  async sendOtp(user: any, otp: string,exp_min:any) {
     try {
       const templatePath = path.join(
         __dirname,
@@ -62,11 +62,12 @@ export class MailService {
       );
       const source = fs.readFileSync(templatePath, "utf8");
       const template = handlebars.compile(source);
-      const html = template({ userName: user.account_name, otp: otp, otpExpireTime: '1', logoCid: "companyLogo" });
+      const html = template({ userName: user.account_name, otp: otp, otpExpireTime:exp_min, logoCid: "companyLogo" });
 
       const info = await this.mailerService.sendMail({
+        from:  `"${this.configService.get<string>("FROM_EMAIL")}" <${this.configService.get<string>("MAIL_ID")}>`,
         to: user.email,
-        subject: `Your OTP Password`,
+        subject: `IDMS - Your OTP for Secure Access`,
         html: html,
         attachments: [
           {
