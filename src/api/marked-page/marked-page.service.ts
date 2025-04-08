@@ -212,7 +212,7 @@ export class MarkedPageService {
             })
 
             const saveMarkedPage = await this.markedPageDbService.save(markedPageBind);
-            const action = `Page ${findMarkedPage.page_number} in the ${findMarkedPage.folder.folder_name} document is marked as ${findPageMark.marker_label}`
+            const action = `Page <b>${findMarkedPage.page_number}</b> in the <b>${findMarkedPage.folder.entity_type === 'document' ? findMarkedPage.folder.display_folder_name : findMarkedPage.folder.folder_name}</b> document is marked as <b>${findPageMark.marker_label}</b>`
             this.eventEmitter.emit('event.data.audit', {
                 action: action,
                 created_by: req?.user.id,
