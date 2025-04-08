@@ -1899,6 +1899,14 @@ export class FolderService {
       }
       const findFolders = await this.folderDbService.find({ where: { id: In(folders) }, relations: ["structure","entity_setting", "entity_setting.structure", "entity_setting.structure.sub_folder", "parent"] })
 
+      for (const folder of findFolders) {
+        if (parent_id === folder.parent?.id) {
+          throw new CustomError({
+            code: 110042,
+            source: folder.entity_type === EntityType.DOCUMENT ? "document" : "folder"
+          });
+        }
+      }
       const invalidFolderIds = folders.filter(id => !findFolders.map(i => i.id).includes(id));
       if (invalidFolderIds.length) {
         throw new Error(`Invalid Folder/Document are ${invalidFolderIds}`);
