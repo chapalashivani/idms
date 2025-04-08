@@ -190,6 +190,7 @@ export class AuditService implements OnModuleInit {
           const updateFileInfo = await new FileProcessingInfo().bind({
             id:findFile?.id,
             action:body?.action,
+            is_completed: body?.is_completed || false,
           });
           await this.fileProcessingInfoDbService.save(updateFileInfo);
         } else {
