@@ -2591,71 +2591,139 @@ export class FolderService {
       }
       
 
-      //Folder Type
-      if (filter_input.file_type) {
-        filter_input.sub_folder.push({
+      if (filter_input.file_type && filter_input.file_desc) {
+        // Both filters provided
+        filter_input.sub_folder = {
+          entity_type: EntityType?.FOLDER,
+          folder_properties: Raw(
+            alias =>
+              `JSON_EXTRACT(${alias}, '$.folder_type') = :folder_type AND JSON_EXTRACT(${alias}, '$.folder_description') = :folder_description`,
+            {
+              folder_type: filter_input.file_type,
+              folder_description: filter_input.file_desc,
+            }
+          ),
+        }
+        delete filter_input.file_type;
+        delete filter_input.file_desc;
+      } else if (filter_input.file_type) {
+        // Only folder_type filter
+        filter_input.sub_folder= {
           entity_type: EntityType?.FOLDER,
           folder_properties: Raw(
             alias => `JSON_EXTRACT(${alias}, '$.folder_type') = :folder_type`,
             { folder_type: filter_input.file_type }
           ),
-        })
+        }
         delete filter_input.file_type;
-      }
-
-      //Folder description
-      if (filter_input.file_desc) {
-        filter_input.sub_folder.push({
+      } else if (filter_input.file_desc) {
+        // Only folder_description filter
+        filter_input.sub_folder = {
           entity_type: EntityType?.FOLDER,
           folder_properties: Raw(
             alias => `JSON_EXTRACT(${alias}, '$.folder_description') = :folder_description`,
             { folder_description: filter_input.file_desc }
           ),
-        })
+        }
         delete filter_input.file_desc;
       }
+      
+      //Folder Type
+      // if (filter_input.file_type) {
+      //   filter_input.sub_folder.push({
+      //     entity_type: EntityType?.FOLDER,
+      //     folder_properties: Raw(
+      //       alias => `JSON_EXTRACT(${alias}, '$.folder_type') = :folder_type`,
+      //       { folder_type: filter_input.file_type }
+      //     ),
+      //   })
+      //   delete filter_input.file_type;
+      // }
+
+      // //Folder description
+      // if (filter_input.file_desc) {
+      //   filter_input.sub_folder.push({
+      //     entity_type: EntityType?.FOLDER,
+      //     folder_properties: Raw(
+      //       alias => `JSON_EXTRACT(${alias}, '$.folder_description') = :folder_description`,
+      //       { folder_description: filter_input.file_desc }
+      //     ),
+      //   })
+      //   delete filter_input.file_desc;
+      // }
 
       //document Type
-      if (filter_input.doc_desc) {
-        filter_input.sub_folder.push({
+      // if (filter_input.doc_desc) {
+      //   filter_input.sub_folder.push({
+      //     entity_type: EntityType?.DOCUMENT,
+      //     folder_properties: Raw(
+      //       alias => `JSON_EXTRACT(${alias}, '$.document_description') = :document_description`,
+      //       { document_description: filter_input.doc_desc }
+      //     ),
+      //   })
+      //   delete filter_input.doc_desc;
+      // }
+
+      // //document description
+      // if (filter_input.doc_type) {
+      //   filter_input.sub_folder.push({
+      //     entity_type: EntityType?.DOCUMENT,
+      //     folder_properties: Raw(
+      //       alias => `JSON_EXTRACT(${alias}, '$.document_type') = :document_type`,
+      //       { document_type: filter_input.doc_type }
+      //     ),
+      //   })
+      //   delete filter_input.doc_type;
+      // }
+
+      if (filter_input.doc_type && filter_input.doc_desc) {
+        filter_input.sub_folder={
           entity_type: EntityType?.DOCUMENT,
           folder_properties: Raw(
-            alias => `JSON_EXTRACT(${alias}, '$.document_description') = :document_description`,
-            { document_description: filter_input.doc_desc }
+            alias =>
+              `JSON_EXTRACT(${alias}, '$.document_type') = :document_type AND JSON_EXTRACT(${alias}, '$.document_description') = :document_description`,
+            {
+              document_type: filter_input.doc_type,
+              document_description: filter_input.doc_desc,
+            }
           ),
-        })
+        }
+        delete filter_input.doc_type;
         delete filter_input.doc_desc;
-      }
-
-      //document description
-      if (filter_input.doc_type) {
-        filter_input.sub_folder.push({
+      } else if (filter_input.doc_type) {
+        filter_input.sub_folder={
           entity_type: EntityType?.DOCUMENT,
           folder_properties: Raw(
             alias => `JSON_EXTRACT(${alias}, '$.document_type') = :document_type`,
             { document_type: filter_input.doc_type }
           ),
-        })
+        }
         delete filter_input.doc_type;
+      } else if (filter_input.doc_desc) {
+        filter_input.sub_folder={
+          entity_type: EntityType?.DOCUMENT,
+          folder_properties: Raw(
+            alias => `JSON_EXTRACT(${alias}, '$.document_description') = :document_description`,
+            { document_description: filter_input.doc_desc }
+          ),
+        }
+        delete filter_input.doc_desc;
       }
 
       if (filter_input.captured_date) {
-        filter_input.sub_folder.push({
-          entity_type: EntityType?.DOCUMENT,
-          created_at: Between(startOfDay(new Date(filter_input.captured_date)), endOfDay(new Date(filter_input.captured_date)))
-        })
+        filter_input.sub_folder["entity_type"]=EntityType?.DOCUMENT;
+        filter_input.sub_folder["created_at"] = Between(startOfDay(new Date(filter_input.captured_date)), endOfDay(new Date(filter_input.captured_date)));
         delete filter_input.captured_date;
       }
 
       if (filter_input.updated_at) {
-        filter_input.sub_folder.push({
-          entity_type: EntityType?.DOCUMENT,
-          updated_at: Between(startOfDay(new Date(filter_input.updated_at)), endOfDay(new Date(filter_input.updated_at)))
-        })
+        filter_input.sub_folder["entity_type"]=EntityType?.DOCUMENT;
+        filter_input.sub_folder["updated_at"] = Between(startOfDay(new Date(filter_input.updated_at)), endOfDay(new Date(filter_input.updated_at)));
         delete filter_input.updated_at;
       }
 
       const filters = FilterMapper(filter_input, query);
+      console.log(filters,"filters")
       const { skip, take } = pagination;
       const searchFilter: any = {
         where: filters,
