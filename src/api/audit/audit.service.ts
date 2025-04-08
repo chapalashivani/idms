@@ -16,6 +16,7 @@ import { format } from "fast-csv";
 import { xlsxExport } from "src/utility/xlsx.report";
 import { FileProcessingInfoDbService } from "src/common/db-services/file-processing-info.db-service";
 import { FileProcessingInfo } from "src/common/entities/file-processing-info.entity";
+import { generatePDF } from "src/utility/pdfGenerator";
 
 @Injectable()
 export class AuditService implements OnModuleInit {
@@ -63,12 +64,13 @@ export class AuditService implements OnModuleInit {
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
       const searchFilter: any = {
-        where:
-         filter_input.temp_id ? [
-          { folder: filter_input.folder },
-          { temp_id: filter_input.temp_id },
-          { created_by: filter_input.created_by}
-        ] : filters,
+        where: filter_input.temp_id
+          ? [
+              { folder: filter_input.folder },
+              { temp_id: filter_input.temp_id },
+              { created_by: filter_input.created_by },
+            ]
+          : filters,
         skip,
         take,
         order,
@@ -135,17 +137,20 @@ export class AuditService implements OnModuleInit {
       const convertDataFormat = (data: any) => {
         const date = new Date(data);
 
-        const localTime = date.toLocaleString('en-US', {
+        const localTime = date.toLocaleString("en-US", {
           timeZone: user?.time_zone, // EST timezone
-          year: 'numeric',
-          month: '2-digit',
-          day: '2-digit',
-          hour: '2-digit',
-          minute: '2-digit',
-          hour12: false // Use 24-hour format
-      });
-  
-      return localTime.replace(',', '').replace(/(\d{2})\/(\d{2})\/(\d{4})/, '$1-$2-$3');
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false, // Use 24-hour format
+        });
+
+        return localTime
+          .replace(",", "")
+          .replace(/(\d{2})\/(\d{2})\/(\d{4})/, "$1-$2-$3");
       };
 
       const headerRow = [
@@ -159,7 +164,7 @@ export class AuditService implements OnModuleInit {
 
       const auditData = data.map((record) => [
         record.created_by ? record.created_by.account_name : "System",
-        record.audit_type || "-",
+        record.audit_type ? record.audit_type.charAt(0).toUpperCase() + record.audit_type.slice(1) : "-",
         `${convertDataFormat(record.created_at)}` || "-",
         record.claim_number || "-",
         record.folder ? record.folder_name : "-",
@@ -167,10 +172,25 @@ export class AuditService implements OnModuleInit {
       ]);
 
       const currentDate = new Date().toISOString().split("T")[0];
-      const filename = `audit_list_${currentDate}.xlsx`;
 
-      const csvBuffer = await xlsxExport(auditData, headerRow, "Audit List");
-      return { csvBuffer, filename };
+      if (body.format === "csv") {
+        const filename = `audit_list_${currentDate}.xlsx`;
+
+        const csvBuffer = await xlsxExport(auditData, headerRow, "Audit List");
+        return { stream: Buffer.from(csvBuffer), filename, format: "xlsx" };
+      } else if (body.format === "pdf") {
+        const pdfResult = await generatePDF(
+          "task-history-report",
+          "Audit List",
+          headerRow,
+          auditData
+        );
+        return {
+          stream: Buffer.from(pdfResult),
+          filename: `audit_list_${currentDate}.pdf`,
+          format: "pdf",
+        };
+      }
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
