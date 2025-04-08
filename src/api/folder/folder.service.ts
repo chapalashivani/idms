@@ -1661,7 +1661,7 @@ export class FolderService {
           // const newUUID = randomUUID();
           const tempId=randomUUID();
 
-          commonService.pythonProcess(obj, tempId);
+          commonService.pythonProcess(obj, tempId, parentFolder?.claim_number);
 
           // const { dir:dir1, name:name1, ext:ext1 } = path.parse(obj.originalname); 
           const existingFile = await this.folderDbService.findOne({
