@@ -27,12 +27,7 @@ export class AuthController {
   @Post("send-otp")
   async sendOtp(@Body() body: sendOtpDto, @Req() req: Request, @Res() res: Response) {
     const { username, password, client } = body;
-    const data = await this.authService.sendOtp(username, password, client);
-    return res
-      .status(200)
-      .send(
-        this.i18n.handleSuccess({ actions: "otpSend"}, "en",plainToInstance(sendOtpResponse,data))
-      );
+    return await this.authService.sendOtp(req, res, username, password, client);
   }
 
   @Post("login")
