@@ -82,6 +82,7 @@ export class AuthService {
           user_name: userName,
           otp: generateOtp?.otp,
           otp_expired_at: generateOtp?.expiresAt,
+          is_first_login:true
         });
         console.log("if not exist payload",payload)
         await this.accountDbService.save(payload);
