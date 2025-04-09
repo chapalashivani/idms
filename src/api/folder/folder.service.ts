@@ -2369,7 +2369,11 @@ export class FolderService {
             } else if (sub.entity_type === EntityType.DOCUMENT) {
               if (isAnnotations) {
                 if (sub.redact_document_path) {
-                  await this.sambaService.downloadFile(sub.redact_with_annotations, folderPath)
+                  if(sub.redact_with_annotations) {
+                    await this.sambaService.downloadFile(sub.redact_with_annotations, folderPath)
+                  } else {
+                    await this.sambaService.downloadFile(sub.annotations_document_path, folderPath)
+                  }
                 } else if (sub.annotations_document_path) {
                   await this.sambaService.downloadFile(sub.annotations_document_path, folderPath)
                 }
@@ -2482,7 +2486,11 @@ export class FolderService {
         if (isAnnotations) {
           if (file.redact_document_path) {
               // If isAnnotations is true and redact_document_path exists, download redact_with_annotations
-              filePath = file.redact_with_annotations;
+              if(file.redact_with_annotations) {
+                filePath = file.redact_with_annotations;
+              } else {
+                filePath = file.annotations_document_path;
+              }
           } else {
               // If redact_document_path is null, download annotations_document_path
               filePath = file.annotations_document_path;
@@ -2490,7 +2498,12 @@ export class FolderService {
       } else {
           if (file.redact_document_path) {
               // If isAnnotations is false and redact_document_path exists, download redact_document_path
-              filePath = file.redact_document_path;
+              
+              if(file.redact_document_path) {
+                filePath = file.redact_document_path;
+              } else {
+                filePath = file.folder_path;
+              }
           } else {
               // If redact_document_path is null, download folder_path
               filePath = file.folder_path;
