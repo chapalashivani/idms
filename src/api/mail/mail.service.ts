@@ -29,6 +29,7 @@ export class MailService {
       const html = template({ name: user.account_name, password: randomPassword });
 
       const info = await this.mailerService.sendMail({
+        from: `"${this.configService.get<string>("FROM_EMAIL")}" <${this.configService.get<string>("MAIL_ID")}>`,
         to: user.email,
         subject: "IDMS: Login Password",
         html: html,
@@ -108,7 +109,7 @@ export class MailService {
         const html = template({ user,link,email,message,folderOrDocument });
     
         const info = await this.mailerService.sendMail({
-          from: await `"${this.configService.get<string>("FROM_EMAIL")}" <${this.configService.get<string>("MAIL_ID")}>`,
+          from: `"${this.configService.get<string>("FROM_EMAIL")}" <${this.configService.get<string>("MAIL_ID")}>`,
           to: email,
           subject: `${folderOrDocument} Shared With You`,
           html: html, 
