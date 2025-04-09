@@ -18,7 +18,7 @@ import { randomUUID } from 'crypto';
 import { Account } from 'src/common/entities/account.entity';
 import { MailService } from "../mail/mail.service";
 import { Between, Equal, In, IsNull, LessThan, Like, MoreThan, Not, Raw } from 'typeorm';
-import { startOfDay, endOfDay } from 'date-fns';
+import { startOfDay, endOfDay, sub } from 'date-fns';
 import { Department } from 'src/common/entities/department.entity';
 import { FolderTypeDbService } from 'src/common/db-services/folder-type.db-service';
 import { FolderPathResponseDto, FolderResponseDto } from './types/folderResponse.type';
@@ -1911,6 +1911,7 @@ export class FolderService {
       if (invalidFolderIds.length) {
         throw new Error(`Invalid Folder/Document are ${invalidFolderIds}`);
       }
+      let marked_pages: any[] = [];
       for(let folder of findFolders) {
         if (folder.entity_type === EntityType.FOLDER) {
           const structure = folder.structure
@@ -1923,7 +1924,20 @@ export class FolderService {
             throw new CustomError({ code: 110035, source: folder.entity_setting?.name })
           }
         }
+        const decentFolders = await this.folderDbService.findDescendantsTree(folder)
+        if (decentFolders.entity_type === EntityType.DOCUMENT) {
+          marked_pages.push(...await this.markedPageDbService.find({where: { folder: { id: decentFolders.id } }}))
+        }
+        let subFolder = decentFolders.sub_folder[0]
+        while (subFolder) {
+          if(subFolder.entity_type === EntityType.DOCUMENT) {
+            marked_pages.push(...await this.markedPageDbService.find({where: { folder: { id: subFolder.id } }}))
+          }
+          subFolder = subFolder.sub_folder[0]
+        }
+        await this.markedPageService.updateOldFolderPageCount(folder.parent.id,marked_pages.length)
       }
+      
       let date = getFormattedDate();
       const moveFolders = async (folderData: any, parent_id?: string, is_child?: boolean) => {
         let movePath;
@@ -1989,13 +2003,13 @@ export class FolderService {
           //   fs.rmSync(destPath, { recursive: true, force: true });
           // }
           // fs.renameSync(sourcePath, destPath);
-        }
-        if (folderData.parent) {
-          const parentFolder = new Folder().bind({
-            id: folderData?.parent?.id,
-            sub_folder_count: folderData?.parent?.sub_folder_count - 1,
-          })
-          await this.folderDbService.save(parentFolder);
+          if (folderData.parent) {
+            const parentFolder = new Folder().bind({
+              id: folderData?.parent?.id,
+              sub_folder_count: folderData?.parent?.sub_folder_count - 1,
+            })
+            await this.folderDbService.save(parentFolder);
+          }
         }
         // Create a Folder instance and bind data
         const folderBinded = new Folder().bind({
@@ -2025,6 +2039,8 @@ export class FolderService {
           return moveFolders(key, parent_id)
         })
       );
+
+      await this.markedPageService.updatePageCount(parent_id,marked_pages.length)
 
       //Parent count
       if (parent_id) {
@@ -2243,6 +2259,7 @@ export class FolderService {
               })
             )
           }
+          this.markedPageService.updatePageCount(folder.id,marked_pages.length,)
           await this.markedPageDbService.saveMultiple(markedPageBind);
         }
 
