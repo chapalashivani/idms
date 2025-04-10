@@ -17,6 +17,9 @@ export class FolderPropertiesListResponseDto {
 
   @Expose()
   field_type: string;
+  
+  @Expose()
+  label: string;
 
   @Expose()
   placeholder: string;
