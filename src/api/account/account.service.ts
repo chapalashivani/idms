@@ -29,10 +29,13 @@ import { OrderMapper } from "src/utility/search/order.mapper";
 import { PaginationResponse } from "src/utility/search/pagination.response";
 import { GroupDbService } from "src/common/db-services/group.db-service";
 import { SocketGateway } from "src/api/socket/socket.gateway";
+import { SocketService } from "../socket/socket.service";
+import { SOCKET_MESSAGE } from "src/utility/constants.utils";
 
 @Injectable()
 export class AccountService {
   constructor(
+    private readonly socketService: SocketService,
     private readonly accountDbService: AccountDbService,
     private readonly roleDbService: RoleDbService,
     private readonly departmentDbService: DepartmentDbService,
@@ -59,22 +62,31 @@ export class AccountService {
         throw new CustomError({ code: 11002, source: "Account" });
       }
 
-      const wasActive = account.is_active;
+      // const wasActive = account.is_active;
 
       let accountBind = await new Account().bind({
         ...editAccountDTO,
-        id: accountId,
-        departments: editAccountDTO?.departments.map((d) => {
-          return new Department().bind({ id: d });
-        }),
+        id: accountId
       });
 
       const updatedAccount = await this.accountDbService.save(accountBind);
-
-      // if (wasActive && !updatedAccount.is_active) {
-      //   this.socketGateway.handleAccountDeactivation({accountId: updatedAccount.id, message: "Account Deactivated"});
-      // }
-
+      console.log(updatedAccount,"updatedAccount")
+      if (!updatedAccount.is_active) {
+        let socketsesssion = await this.socketService.getSessions({
+          user:{
+            id:accountId
+          }
+        });
+        if(socketsesssion && socketsesssion.length) {
+          await this.socketGateway.handleMessage({user_id: updatedAccount.id},socketsesssion.map(i=>i.id),SOCKET_MESSAGE.ACCOUNT_DEACTIVATED);
+          await this.socketService.deleteSession({
+            user:{ 
+              id:updatedAccount.id
+            }
+          });
+        }
+      }
+id:
       return res
         .status(200)
         .send(

@@ -27,3 +27,8 @@ export const ENTITY_FIELD_LIST = {
     "CLAIMANT":"claimant",
     "SERVICE_PROVIDER":"service_provider"
 }
+
+export const SOCKET_MESSAGE = {
+   "ACCOUNT_DEACTIVATED":"Account Deactivated",
+   "CLOSE_PDF_VIEWER_LOADER" : "Close Loader"
+}

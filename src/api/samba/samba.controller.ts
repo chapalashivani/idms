@@ -3,9 +3,16 @@ import { SambaService } from './samba.service';
 import { Request,Response } from "express";
 import * as mime from 'mime-types';
 import * as fs from 'fs';
+import { SocketGateway } from '../socket/socket.gateway';
+import { SocketService } from '../socket/socket.service';
+import { SOCKET_MESSAGE } from 'src/utility/constants.utils';
 @Controller('samba')
 export class SambaController {
-  constructor(private readonly sambaService: SambaService) {}
+  constructor(
+    private readonly sambaService: SambaService,
+    private socketGateway: SocketGateway,
+    private readonly socketService: SocketService,
+  ) {}
 
  
 
@@ -43,6 +50,24 @@ export class SambaController {
       res.setHeader('Content-Disposition', 'inline'); // Open in browser
       res.send(buffer);
       // return res.status(200).send(fileStream)
+    } catch (error) {
+      return res.status(400).send({ message: `Failed to create directory: ${error}` });
+    }
+  }
+
+  @Get('open-file-loader/:id')
+  async openFileLoader(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Param("id") accountId: string,
+  ) {
+    try {
+      let socketsesssion = await this.socketService.getSessions({
+        user:{
+          id:accountId
+        }
+      });
+      await this.socketGateway.handleMessage({user_id: accountId},socketsesssion.map(i=>i.id),SOCKET_MESSAGE?.CLOSE_PDF_VIEWER_LOADER);
     } catch (error) {
       return res.status(400).send({ message: `Failed to create directory: ${error}` });
     }
