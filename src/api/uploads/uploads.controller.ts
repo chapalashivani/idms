@@ -14,6 +14,7 @@ export class UploadsController {
     FileFieldsInterceptor([
       { name: "file", maxCount: 1 },
       { name: "redact", maxCount: 1 },
+      { name:"redact_with_annotations",maxCount:1}
     ])
   )
   async uploadFile(
