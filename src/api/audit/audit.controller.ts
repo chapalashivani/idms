@@ -20,19 +20,29 @@ export class AuditController {
   }
 
   @UseGuards(AuthGuard)
-  @Post('export')
+  @Post("export")
   async exportDepartmentsToCsv(
     @Req() req: Request,
     @Res() res: Response,
     @Query() param: SearchInputDto,
     @Body() body: any
   ): Promise<void> {
-    const { csvBuffer, filename } = await this.auditService.getAuditsCsv(req, res, param, body);
+    const { stream, filename, format } = await this.auditService.getAuditsCsv(
+      req,
+      res,
+      param,
+      body
+    );
 
-    res.setHeader('Content-Type', 'text/csv');
-    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
 
-    res.send(csvBuffer);
+    if (format === "pdf") {
+      res.setHeader("Content-Type", "application/pdf");
+      res.send(stream);
+    } else {
+      res.setHeader("Content-Type", "text/csv");
+      res.send(stream);
+    }
   }
 
   @Post()
@@ -41,7 +51,7 @@ export class AuditController {
     @Res() res: Response,
     @Body() body: AuditCreationDTO
   ): Promise<any> {
-    return await this.auditService.createAudit(req, res, body)
+    return await this.auditService.createAudit(req, res, body);
   }
 
   @UseGuards(AuthGuard)
@@ -54,7 +64,6 @@ export class AuditController {
   ) {
     return this.auditService.listFileProcessing(req, res, param, body);
   }
-
 
   @Get("file-processing/:id")
   @UseGuards(AuthGuard)

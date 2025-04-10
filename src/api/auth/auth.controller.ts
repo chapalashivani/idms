@@ -43,8 +43,8 @@ export class AuthController {
 
   @Post('reSend-otp')
   async reSendOtp(@Body() body: ReSendOtpDto, @Res() res: Response, @Req() req: Request) {
-    const { username } = body;
-    return await this.authService.reSendOtp(username, req, res);
+    const { email } = body;
+    return await this.authService.reSendOtp(email, req, res);
   }
 
   @UseGuards(AuthGuard)

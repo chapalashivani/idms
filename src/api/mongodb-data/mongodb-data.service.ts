@@ -159,7 +159,7 @@ export class MongodbDataService {
       const file = await this.folderDbService.findOne({ where: { temp_id } });
 
       this.eventEmitter.emit("event.data.audit", {
-        action: updatedFields ? `<b>Meta data updated. Updated fields</b>: ${updatedFields}` : "No fields updated",
+        action: updatedFields ? `<b>Meta data updated. Updated fields</b>: ${updatedFields.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}` : "No fields updated",
         created_by: req?.user,
         audit_type: AuditType.DOCUMENT,
         folder: file.id,
