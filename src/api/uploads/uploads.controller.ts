@@ -20,11 +20,12 @@ export class UploadsController {
     @Req() req: Request,
     @Res() res: Response,
     @Body() body: UploadDto,
-    @UploadedFiles() files: { file?: Express.Multer.File[]; redact?: Express.Multer.File[] }
+    @UploadedFiles() files: { file?: Express.Multer.File[]; redact?: Express.Multer.File[]; redact_with_annotations?:Express.Multer.File[] }
   ): Promise<any> {
     const file = files.file?.[0];
     const redact = files.redact?.[0];
-    return this.uploadsService.uploadFile(req, res, file, redact);
+    const redact_with_annotations=files.redact_with_annotations?.[0]
+    return this.uploadsService.uploadFile(req, res, file, redact,redact_with_annotations);
   }
  
 }

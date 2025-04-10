@@ -23,7 +23,7 @@ export class UploadsService {
     }
 
 
-    async uploadFile(req, res, file, redact): Promise<any> {
+    async uploadFile(req, res, file, redact,redact_with_annotations): Promise<any> {
         let user = req?.user;
         try {
 
@@ -56,10 +56,15 @@ export class UploadsService {
                 // await fs.writeFileSync(`${addBasePath}/${redact?.originalname}`, Buffer.from(redact?.buffer));
             }
 
+            if(redact_with_annotations){
+                await this.sambaService.writeFile(`${removeLastPath}`,`${redact_with_annotations?.originalname}`,Buffer.from(redact_with_annotations?.buffer))
+            }
+
             const updateDocument = new Folder().bind({
                 id: findFolder?.id,
                 annotations_document_path: file ? path.join(removeLastPath, file?.originalname) : null,
-                redact_with_annotations: redact ? path.join(removeLastPath, redact?.originalname) : null,
+                redact: redact ? path.join(removeLastPath, redact?.originalname) : null,
+                redact_with_annotations: redact ? path.join(removeLastPath, redact_with_annotations?.originalname) : null,
                 updated_by: user?.id,
                 is_annotations: true,
             });
