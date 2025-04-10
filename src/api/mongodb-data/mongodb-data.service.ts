@@ -145,31 +145,20 @@ export class MongodbDataService {
         throw new CustomError({ code: 110018, source: File });
       }
 
-      const getUpdatedFields = (prev = {}, updated = {}) =>
-      Object.keys(updated)
-        .filter(key => JSON.stringify(prev[key]) !== JSON.stringify(updated[key]))
-        .join(", ");
-
-      const updatedFields = getUpdatedFields(previousData?.extracted_data, updatedData?.extracted_data);
-
       if (!updatedData.extracted_data) {
         throw new CustomError({ code: 110019, source: File });
       }
 
       const file = await this.folderDbService.findOne({ where: { temp_id } });
 
-      if (updatedFields) {
-        console.log("Updated fields:", updatedFields);
-        console.log("file",file)
-        this.eventEmitter.emit("event.data.audit", {
-          action:`<b>Meta data updated. Updated fields</b>: ${updatedFields.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}`,
-          created_by: req?.user,
-          audit_type: AuditType.DOCUMENT,
-          folder: file.id,
-          claim_number: file?.claim_number,
-          folder_name: file?.display_folder_name,
-        });
-      }
+      this.eventEmitter.emit("event.data.audit", {
+        action:`<b>Meta data updated</b>`,
+        created_by: req?.user,
+        audit_type: AuditType.DOCUMENT,
+        folder: file.id,
+        claim_number: file?.claim_number,
+        folder_name: file?.display_folder_name,
+      });
 
       return res
         .status(200)
