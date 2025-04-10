@@ -64,7 +64,7 @@ export class UploadsService {
                 id: findFolder?.id,
                 annotations_document_path: file ? path.join(removeLastPath, file?.originalname) : null,
                 redact: redact ? path.join(removeLastPath, redact?.originalname) : null,
-                redact_with_annotations: redact ? path.join(removeLastPath, redact_with_annotations?.originalname) : null,
+                redact_with_annotations: redact_with_annotations ? path.join(removeLastPath, redact_with_annotations?.originalname) : null,
                 updated_by: user?.id,
                 is_annotations: true,
             });
