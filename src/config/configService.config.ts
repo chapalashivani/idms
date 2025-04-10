@@ -11,11 +11,10 @@ export default () => ({
     name: process.env.MYSQL_DB_NAME,
   },
   ldap:{
-    url:process.env.LDAP_URL,
-    client_url:process.env.LDAP_CLIENT_URL,
-    admin_dn:process.env.LDAP_ADMIN_DN,
-    password:process.env.LDAP_ADMIN_PASSWORD,
-    gid:process.env.LDAP_ADMIN_GROUP_GID
+    ldap_Server: process.env.LDAP_SERVER,
+    ldap_password: process.env.LDAP_PASSWORD,
+    ldapAdmin: process.env.LDAP_ADMIN,
+    ldapBase: process.env.LDAP_BASE,
   },
   mail:{
     mail_id:process.env.IDMS_MAIL_ID,

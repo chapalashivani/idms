@@ -136,12 +136,79 @@ export class MarkedPageService {
                 }))
             }
             const createMarkedPage = await this.markedPageDbService.saveMultiple(markedFileBind);
+            this.updatePageCount(folder_id,totalPages)
             return;
         } catch (err) {
             throw new CustomError({ message: err })
         }
     }
 
+    async updatePageCount(document_id,totalPages) {
+        try {
+            
+            let findFolderAncestors = await this.folderDbService.findAncestors(
+                {
+                  where: { is_active: true, id: document_id },
+                  relations: ["created_by", "parent"],
+                }
+            );
+            let folder=[]
+            folder.push({
+                id:document_id,
+                pages_count:findFolderAncestors.pages_count + totalPages || 0
+            },{
+                id:findFolderAncestors?.id,
+                pages_count:findFolderAncestors.pages_count + totalPages || 0
+            });
+            let current = findFolderAncestors.parent;
+
+            while (current) {
+                current.pages_count = (current.pages_count || 0) + totalPages;
+                folder.push({
+                    id:current.id,
+                    pages_count:current.pages_count
+                })
+                current = current.parent;
+            }
+            await this.folderDbService.saveMultiple(folder);
+            return;
+        } catch (err) {
+            throw new CustomError({ message: err })
+        }
+    }
+
+    async updateOldFolderPageCount(folder_id,totalPages) {
+        try {
+            let findFolderAncestors = await this.folderDbService.findAncestors(
+                {
+                  where: { is_active: true, id: folder_id },
+                  relations: ["created_by", "parent"],
+                }
+            );
+            let folder=[]
+            folder.push({
+                id:folder_id,
+                pages_count:findFolderAncestors.pages_count - totalPages || 0
+            },{
+                id:findFolderAncestors?.id,
+                pages_count:findFolderAncestors.pages_count - totalPages || 0
+            });
+            let current = findFolderAncestors.parent;
+
+            while (current) {
+                current.pages_count = (current.pages_count || 0) - totalPages;
+                folder.push({
+                    id:current.id,
+                    pages_count:current.pages_count
+                })
+                current = current.parent;
+            }
+            await this.folderDbService.saveMultiple(folder);
+            return;
+        } catch (err) {
+            throw new CustomError({ message: err })
+        }
+    }
     async updateMarkedPage(markedPage, rootFolderId): Promise<any> {
         let markedFileBind = []
         for (const marked_page of markedPage) {
@@ -212,7 +279,7 @@ export class MarkedPageService {
             })
 
             const saveMarkedPage = await this.markedPageDbService.save(markedPageBind);
-            const action = `Page ${findMarkedPage.page_number} in the ${findMarkedPage.folder.folder_name} document is marked as ${findPageMark.marker_label}`
+            const action = `Page <b>${findMarkedPage.page_number}</b> in the <b>${findMarkedPage.folder.entity_type === 'document' ? findMarkedPage.folder.display_folder_name : findMarkedPage.folder.folder_name}</b> document is marked as <b>${findPageMark.marker_label}</b>`
             this.eventEmitter.emit('event.data.audit', {
                 action: action,
                 created_by: req?.user.id,
