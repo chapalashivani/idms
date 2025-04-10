@@ -3,6 +3,7 @@ export default () => ({
   port:process.env.BACKEND_PORT,
   api_secret:process.env.API_SECRET_KEY,
   frontend_base_url:process.env.FRONTEND_BASE_URL,
+  OTP_expire_minutes:process.env.OTP_EXPIRE_MINUTES,
   db: {
     host: process.env.MYSQL_DB_HOST,
     port: process.env.MYSQL_DB_PORT,
