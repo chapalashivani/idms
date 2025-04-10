@@ -17,10 +17,12 @@ import { I18nIdmsService } from "../i18n/i18nIdms.service";
 import { plainToInstance } from "class-transformer";
 import { sendOtpResponse } from "./types/authResponse.type";
 import { AuthGuard } from "src/guard/auth.guard";
+import { AccountService } from "../account/account.service";
 @Controller("auth")
 export class AuthController {
   constructor(
     private readonly authService: AuthService,
+    private readonly accountService: AccountService,
     private readonly i18n: I18nIdmsService,
   ) {}
 
@@ -47,10 +49,12 @@ export class AuthController {
     return await this.authService.reSendOtp(username, req, res);
   }
 
+
+
   @UseGuards(AuthGuard)
   @Post("logout")
   async logOut(@Res() res: Response, @Req() req: Request) {
-    return await this.authService.logout(res,req)
+    return await this.accountService.logout(res,req)
   }
 
 }

@@ -46,7 +46,7 @@ export class SocketGateway
   }
 
   async handleConnection(client: Socket) {
-    console.log(`Client connected: ${client.handshake.auth.authorization} ===== ${client.id}`);
+    // console.log(`Client connected: ${client.handshake.auth.authorization} ===== ${client.id}`);
     try {
       // if (client.handshake.auth.type != "Node") {
         const validUser = await this.socketService.verifyUser(
@@ -71,18 +71,20 @@ export class SocketGateway
     );
     if (authendicated) {
       this.socketService.deleteSession({
-        user: { id: authendicated.id },
+        socket: client.id,
       });
     }
     client.disconnect();
   }
 
   async handleMessage(payload: any,sessions:string[],message:string) {
-    // console.log("user:", payload?.user);
+    // console.log("user:", payload);
+    // console.log("sessions:", sessions);
     const socketSession = await this.socketService.getSessions({ socket: In(sessions) });
     if (socketSession && socketSession.length) {
       socketSession.map(async (session) => {
-        await this.server.to(session.socket).emit(message, payload);
+        let cons = await this.server.to(session.socket).emit(message, payload);
+        console.log(cons)
       });
     }
     // this.server.emit('chatMessage', payload); // Broadcast the message to all connected clients

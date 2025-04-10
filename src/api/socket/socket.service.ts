@@ -50,7 +50,7 @@ export class SocketService {
   }
 
   async getSessions(payload:any): Promise<SocketSession[]> {
-    return await this.socketDbService.find({ where:payload, relations: ["user"] });
+    return await this.socketDbService.find(payload);
   }
 
 }

@@ -30,5 +30,6 @@ export const ENTITY_FIELD_LIST = {
 
 export const SOCKET_MESSAGE = {
    "ACCOUNT_DEACTIVATED":"Account Deactivated",
-   "CLOSE_PDF_VIEWER_LOADER" : "Close Loader"
+   "CLOSE_PDF_VIEWER_LOADER" : "Close Loader",
+   "LOG_OUT":"Log Out"
 }

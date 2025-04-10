@@ -31,10 +31,13 @@ import { GroupDbService } from "src/common/db-services/group.db-service";
 import { SocketGateway } from "src/api/socket/socket.gateway";
 import { SocketService } from "../socket/socket.service";
 import { SOCKET_MESSAGE } from "src/utility/constants.utils";
+import { AuditType } from "src/common/entities/audit.entity";
+import { EventEmitter2 } from "@nestjs/event-emitter";
 
 @Injectable()
 export class AccountService {
   constructor(
+    private eventEmitter: EventEmitter2,
     private readonly socketService: SocketService,
     private readonly accountDbService: AccountDbService,
     private readonly roleDbService: RoleDbService,
@@ -86,7 +89,6 @@ export class AccountService {
           });
         }
       }
-id:
       return res
         .status(200)
         .send(
@@ -249,5 +251,37 @@ id:
 
   async findAccountByEmail(email: string): Promise<Account> {
     return await this.accountDbService.findOne({ where: { email: email } });
+  }
+
+  async logout(res,req) {
+    try {
+      console.log(req?.user)
+      this.eventEmitter.emit('event.data.audit', {
+        action: `<b>${req?.user.user_name}</b> logout`,
+        created_by: req?.user?.id,
+        audit_type: AuditType.LOGOUT
+      });
+      let socketsesssion = await this.socketService.getSessions({
+        user:{
+          id:req?.user?.id
+        }
+      });
+      console.log(socketsesssion,"socketsesssion")
+      if(socketsesssion && socketsesssion.length) {
+        await this.socketGateway.handleMessage({user_id: req?.user?.id},socketsesssion.map(i=>i.id),SOCKET_MESSAGE.LOG_OUT);
+        await this.socketService.deleteSession({
+          user:{ 
+            id:req?.user?.id
+          }
+        });
+      }
+      return res
+      .status(200)
+      .send(
+        this.i18n.handleSuccess({actions:"logout"}, "en", req?.user?.id)
+      );
+    } catch(e) {
+      throw new HttpException(e.message, HttpStatus.BAD_REQUEST);
+    }
   }
 }

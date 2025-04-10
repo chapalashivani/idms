@@ -55,7 +55,7 @@ export class SambaController {
     }
   }
 
-  @Get('open-file-loader/:id')
+  @Get('close-file-loader/:id')
   async openFileLoader(
     @Req() req: Request,
     @Res() res: Response,
@@ -67,6 +67,7 @@ export class SambaController {
           id:accountId
         }
       });
+      console.log('close-file')
       await this.socketGateway.handleMessage({user_id: accountId},socketsesssion.map(i=>i.id),SOCKET_MESSAGE?.CLOSE_PDF_VIEWER_LOADER);
     } catch (error) {
       return res.status(400).send({ message: `Failed to create directory: ${error}` });
