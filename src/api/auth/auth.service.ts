@@ -84,6 +84,7 @@ export class AuthService {
           user_name: userName,
           otp: generateOtp?.otp,
           otp_expired_at: generateOtp?.expiresAt,
+          is_first_login:true
         });
         console.log("if not exist payload",payload)
         await this.accountDbService.save(payload);
@@ -102,8 +103,8 @@ export class AuthService {
       let accountCreated = await this.accountDbService.save(existingAccount);
 
       const env = this.configService.get<any>("node_env");
-      if (env != 'dev') {
-        this.mailService.sendOtp(userData, generateOtp?.otp);
+      if (env == 'dev') {
+        this.mailService.sendOtp(userData, generateOtp?.otp,generateOtp?.expireMin);
       }
 
       return res
@@ -224,10 +225,12 @@ export class AuthService {
 
   generateOtp(){
     const env = this.configService.get<any>("node_env");
+    const min = this.configService.get<any>("OTP_expire_minutes");
     // const otp = Math.floor(100000 + Math.random() * 900000).toString(); // 6-character OTP
-    const otp = env == 'dev' ? "123456" : randomBytes(3).toString('hex');
-    const expiresAt = new Date(Date.now() + 5 * 60 * 1000); // OTP valid for 5 minutes
-    return { otp,expiresAt};
+    const otp = env != 'dev' ? "123456" :  Math.floor(100000 + Math.random() * 900000).toString();;
+    const expireMin = parseInt(min || '2', 10);
+    const expiresAt = new Date(Date.now() + expireMin * 60 * 1000);
+    return { otp,expiresAt,expireMin};
   }
 
   async generateToken(payload: object) {
@@ -278,14 +281,17 @@ export class AuthService {
     }
   }
 
-  async reSendOtp(username: string, req, res): Promise<any> {
+  async reSendOtp(email: string, req, res): Promise<any> {
     try {
-      const userData: Account = await this.accountDbService.findOne({ where: { user_name: username } });
+      const userData: Account = await this.accountDbService.findOne({ where: { email: email } });
       if (userData) {
+        if (userData?.otp_expired_at > new Date()) {
+          throw new CustomError({code:110043})
+        }
         const generatedOTP = await this.generateOtp();
         const env = this.configService.get<any>("node_env");
-        if (env != 'dev') {
-          this.mailService.sendOtp(userData ? userData : userData, generatedOTP.otp);
+        if (env == 'dev') {
+          this.mailService.sendOtp(userData ? userData : userData, generatedOTP.otp,generatedOTP.expireMin);
         }
         const payload = new Account().bind({
           ...userData,
@@ -302,7 +308,7 @@ export class AuthService {
         throw new CustomError({ code: 110014, source: "User" });
       }
     } catch (error) {
-      throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
+      return res.status(400).send(this.i18n.handleError(error?.message, "en"));
     }
   }
 
@@ -328,8 +334,25 @@ export class AuthService {
         this.i18n.handleSuccess({actions:"LoggedIn"}, "en",final_data)
       );
     } catch (error) {
-      throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
+      return res.status(400).send(this.i18n.handleError(error?.message, "en"));
     }
   }
 
+  async logout(res,req) {
+    try {
+      console.log(req?.user)
+      this.eventEmitter.emit('event.data.audit', {
+        action: `<b>${req?.user.user_name}</b> logout`,
+        created_by: req?.id,
+        audit_type: AuditType.LOGOUT
+      });
+      return res
+      .status(200)
+      .send(
+        this.i18n.handleSuccess({actions:"logout"}, "en", req?.user?.id)
+      );
+    } catch(e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
 }

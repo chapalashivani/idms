@@ -43,6 +43,11 @@ export class EditAccountDTO {
   @IsArray({ message: "departmentIds must be an array of numbers" })
   @IsString({ each: true, message: "Each department ID must be a string" })
   departments: string[];
+
+  @IsOptional()
+  @IsBoolean()
+  is_first_login: boolean;
+
 }
 
 

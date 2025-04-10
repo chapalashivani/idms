@@ -64,6 +64,9 @@ export class Folder {
   @Column({ default:0 })
   sub_folder_count: number;
 
+  @Column({ default:0 })
+  pages_count: number;
+
   @Column({ nullable: true })
   claim_number: string;
 
@@ -189,6 +192,7 @@ export class Folder {
     if (obj.is_root !== undefined) this.is_root = obj.is_root;
     if (obj.is_manual !== undefined) this.is_manual = obj.is_manual;
     if (obj.sub_folder_count !== undefined) this.sub_folder_count = obj.sub_folder_count;
+    if (obj.pages_count !== undefined) this.pages_count = obj.pages_count;
     if (obj.claim_number !== undefined) this.claim_number = obj.claim_number;
     if (obj.sub_claim_number !== undefined) this.sub_claim_number = obj.sub_claim_number;
     if (obj.parent !== undefined) this.parent = obj.parent;

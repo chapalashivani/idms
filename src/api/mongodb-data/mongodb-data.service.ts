@@ -145,13 +145,6 @@ export class MongodbDataService {
         throw new CustomError({ code: 110018, source: File });
       }
 
-      const getUpdatedFields = (prev = {}, updated = {}) =>
-      Object.keys(updated)
-        .filter(key => JSON.stringify(prev[key]) !== JSON.stringify(updated[key]))
-        .join(", ");
-
-      const updatedFields = getUpdatedFields(previousData?.extracted_data, updatedData?.extracted_data);
-
       if (!updatedData.extracted_data) {
         throw new CustomError({ code: 110019, source: File });
       }
@@ -159,10 +152,12 @@ export class MongodbDataService {
       const file = await this.folderDbService.findOne({ where: { temp_id } });
 
       this.eventEmitter.emit("event.data.audit", {
-        action: updatedFields ? `<b>Meta data updated. Updated fields</b>: ${updatedFields}` : "No fields updated",
+        action:`<b>Meta data updated</b>`,
         created_by: req?.user,
         audit_type: AuditType.DOCUMENT,
         folder: file.id,
+        claim_number: file?.claim_number,
+        folder_name: file?.display_folder_name,
       });
 
       return res
