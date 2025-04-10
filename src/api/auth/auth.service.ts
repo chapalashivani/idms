@@ -279,9 +279,9 @@ export class AuthService {
     }
   }
 
-  async reSendOtp(username: string, req, res): Promise<any> {
+  async reSendOtp(email: string, req, res): Promise<any> {
     try {
-      const userData: Account = await this.accountDbService.findOne({ where: { user_name: username } });
+      const userData: Account = await this.accountDbService.findOne({ where: { email: email } });
       if (userData) {
         if (userData?.otp_expired_at > new Date()) {
           throw new CustomError({code:110043})
