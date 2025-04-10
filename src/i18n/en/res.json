@@ -42,8 +42,8 @@
     "110039":"{source} is already locked",
     "110040":"{source} is already un locked",
     "110041":"{source} is not activated. Please check with Admin",
-    "110042":"Can't cut paste {source} in the same folder"
-
+    "110042":"Can't cut paste {source} in the same folder",
+    "110043": "Existing OTP not expired"
   },
   "success": {
     "create":"{source} created successfully",
