@@ -1,56 +1,56 @@
 import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { Account } from 'src/common/entities/account.entity';
 import { SocketSession } from 'src/common/entities/socket-session.entity';
-import { FindManyOptions, Repository } from 'typeorm';
+import { FindManyOptions, In, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { SocketDbService } from 'src/common/db-services/socket.db-service';
+import { AuthService } from '../auth/auth.service';
 
 @Injectable()
 export class SocketService {
 
   constructor(
-
+    private readonly authService: AuthService,
     private readonly socketDbService: SocketDbService
   ){}
 
-  create(createSocketDto: any) {
-    return 'This action adds a new socket';
+  async verifyUser(token: string) {
+    try {
+      if (!token) {
+        return false;
+      } else if (!token.includes("Bearer ")) {
+        return false;
+      } else {
+        const split_token = token.replace("Bearer ", "");
+        let verifyToken = await this.authService.verifyToken(split_token)
+        // console.log("verifyToken",verifyToken)
+        if(verifyToken){
+          return verifyToken
+        }
+        return false;
+      }
+    } catch (err) {
+        // console.log("err", err);
+        return false;
+    }
+  } 
+
+  async addSession(user: Account, id: string) {
+
+    const session = await this.socketDbService.save(new SocketSession().bind({
+        socket: id,
+        user: user,
+    }));
+    return session;
+
   }
 
-  findAll() {
-    return `This action returns all socket`;
+  async deleteSession(query: any) {
+    return await this.socketDbService.delete(query);
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} socket`;
+  async getSessions(payload:any): Promise<SocketSession[]> {
+    return await this.socketDbService.find(payload);
   }
 
-  update(id: number, updateSocketDto: any) {
-    return `This action updates a #${id} socket`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} socket`;
-  }
-
-  async createSocketSession(socketSession: SocketSession): Promise<SocketSession> {
-    // Save the socket session to the database
-    return await this.socketDbService.save(socketSession);
-  }
-
-  async findSocketSession(socketId: string): Promise<SocketSession | null> {
-    return this.socketDbService.findOne({ where: { socket: socketId } });
-  }
-
-  async findSocketSessionsByUserId(userId: string): Promise<SocketSession[]> {
-    return this.socketDbService.find({ where: { user: { id: userId }  } });
-  }
-
-  async deleteSocketSession(socketSession: SocketSession): Promise<void> {
-    await this.socketDbService.delete({ id: socketSession.id });
-  }
-
-  async removeSocketSession(socketId: string): Promise<void> {
-    await this.socketDbService.delete({ socket: socketId });
-  }
 }
