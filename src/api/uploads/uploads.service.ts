@@ -62,9 +62,9 @@ export class UploadsService {
 
             const updateDocument = new Folder().bind({
                 id: findFolder?.id,
-                annotations_document_path: file ? path.join(removeLastPath, file?.originalname) : null,
-                redact: redact ? path.join(removeLastPath, redact?.originalname) : null,
-                redact_with_annotations: redact_with_annotations ? path.join(removeLastPath, redact_with_annotations?.originalname) : null,
+                annotations_document_path: file ? path.join(removeLastPath, file?.originalname) : findFolder?.annotations_document_path ? findFolder?.annotations_document_path : null,
+                redact: redact ? path.join(removeLastPath, redact?.originalname) : findFolder?.redact_document_path  ? findFolder?.redact_document_path : null,
+                redact_with_annotations: redact_with_annotations ? path.join(removeLastPath, redact_with_annotations?.originalname) : findFolder?.redact_with_annotations ? findFolder?.redact_with_annotations : null,
                 updated_by: user?.id,
                 is_annotations: true,
             });
