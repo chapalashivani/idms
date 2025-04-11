@@ -103,10 +103,10 @@ export class AuthService {
       let accountCreated = await this.accountDbService.save(existingAccount);
 
       const env = this.configService.get<any>("node_env");
-      if (env == 'dev') {
-        console.log('before mail send',userData, generateOtp?.otp,generateOtp?.expireMin)
-        this.mailService.sendOtp(userData, generateOtp?.otp,generateOtp?.expireMin);
-      }
+      // if (env == 'dev') {
+      //   console.log('before mail send',userData, generateOtp?.otp,generateOtp?.expireMin)
+      //   this.mailService.sendOtp(userData, generateOtp?.otp,generateOtp?.expireMin);
+      // }
 
       return res
       .status(200)
@@ -292,9 +292,9 @@ export class AuthService {
         }
         const generatedOTP = await this.generateOtp();
         const env = this.configService.get<any>("node_env");
-        if (env == 'dev') {
-          this.mailService.sendOtp(userData ? userData : userData, generatedOTP.otp,generatedOTP.expireMin);
-        }
+        // if (env == 'dev') {
+        //   this.mailService.sendOtp(userData ? userData : userData, generatedOTP.otp,generatedOTP.expireMin);
+        // }
         const payload = new Account().bind({
           ...userData,
           otp:generatedOTP.otp,

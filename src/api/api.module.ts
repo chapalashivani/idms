@@ -57,7 +57,7 @@ import { DivisionModule } from './division/division.module';
     GroupsModule,
     FolderTypeModule,
     UploadsModule,
-    MongodbDataModule,
+    // MongodbDataModule,
     UploadsModule,
     AuditModule,
     FileMarksModule,
