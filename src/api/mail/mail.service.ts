@@ -65,11 +65,7 @@ export class MailService {
       const template = handlebars.compile(source);
       const html = template({ userName: user.account_name, otp: otp, otpExpireTime: exp_min, logoCid: "companyLogo" });
 
-      console.log('while mail send', `${this.configService.get<string>("FROM_EMAIL")}`)
-      console.log('while mail send', `${this.configService.get<string>("MAIL_ID")}`)
-      console.log('while mail send', `${this.configService.get<string>("MAIL_PASSWORD")}`)
-      console.log('while mail send', `${this.configService.get<string>("MAIL_HOST")}`)
-
+  
       const info = await this.sendMailer({
         from: `"${this.configService.get<string>("FROM_EMAIL")}" <${this.configService.get<string>("MAIL_ID")}>`,
         to: user.email,
@@ -148,6 +144,12 @@ export class MailService {
 
   async sendMailer(data:any) {
     try {
+      console.log('while mail send', `${this.configService.get<string>("FROM_EMAIL")}`)
+      console.log('while mail send', `${this.configService.get<string>("MAIL_ID")}`)
+      console.log('while mail send', `${this.configService.get<string>("MAIL_PASSWORD")}`)
+      console.log('while mail send', `${this.configService.get<string>("MAIL_HOST")}`)
+      console.log('while mail send', `${this.configService.get<string>("MAIL_PORT")}`)
+
       const transporter = nodemailer.createTransport({
         host: `${this.configService.get<string>("MAIL_HOST")}`,
         port: parseInt(this.configService.get<string>("MAIL_PORT") || '587', 10),
@@ -157,7 +159,11 @@ export class MailService {
           pass:`${this.configService.get<string>("MAIL_PASSWORD")}`
         }
       });
-
+      console.log('Email Data:',{
+        from: data?.from,
+        to: data?.to,
+        subject: data?.subject,
+      });
       const info = await transporter.sendMail({
         from: data?.from,
         to: data?.to,
@@ -165,7 +171,6 @@ export class MailService {
         html: data?.html,
         attachments:data?.attachments
       });
-
       console.log('Email sent:', info.messageId);
     } catch (err) {
       console.error('Error sending email:', err);
