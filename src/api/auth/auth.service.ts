@@ -103,7 +103,7 @@ export class AuthService {
       let accountCreated = await this.accountDbService.save(existingAccount);
 
       const env = this.configService.get<any>("node_env");
-      if (env == 'dev') {
+      if (env != 'dev') {
         console.log('before mail send',userData, generateOtp?.otp,generateOtp?.expireMin)
         this.mailService.sendOtp(userData, generateOtp?.otp,generateOtp?.expireMin);
       }
@@ -228,8 +228,8 @@ export class AuthService {
     const env = this.configService.get<any>("node_env");
     const min = this.configService.get<any>("OTP_expire_minutes");
     // const otp = Math.floor(100000 + Math.random() * 900000).toString(); // 6-character OTP
-    const otp = "123456"
-    // const otp = env != 'dev' ? "123456" :  Math.floor(100000 + Math.random() * 900000).toString();
+    // const otp = "123456"
+    const otp = env == 'dev' ? "123456" :  Math.floor(100000 + Math.random() * 900000).toString();
     const expireMin = parseInt(min || '2', 10);
     const expiresAt = new Date(Date.now() + expireMin * 60 * 1000);
     return { otp,expiresAt,expireMin};
@@ -292,7 +292,7 @@ export class AuthService {
         }
         const generatedOTP = await this.generateOtp();
         const env = this.configService.get<any>("node_env");
-        if (env == 'dev') {
+        if (env != 'dev') {
           this.mailService.sendOtp(userData ? userData : userData, generatedOTP.otp,generatedOTP.expireMin);
         }
         const payload = new Account().bind({
