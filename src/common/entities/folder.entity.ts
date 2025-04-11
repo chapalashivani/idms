@@ -46,10 +46,10 @@ export class Folder {
   @Column({ nullable: true })
   service_provider: string;
 
-  @Column()
+  @Column({type:'longtext'})
   folder_path: string;
 
-  @Column({ nullable: true })
+  @Column({ nullable: true,type:'longtext' })
   annotations_document_path: string;
 
   @Column({
@@ -166,10 +166,10 @@ export class Folder {
   @ManyToOne(() => FolderStructure, { onDelete: "SET NULL" })
   structure: FolderStructure;
 
-  @Column({ nullable: true })
+  @Column({ nullable: true,type:'longtext' })
   redact_document_path: string;
 
-  @Column({nullable: true})
+  @Column({nullable: true,type:'longtext'})
   redact_with_annotations: string;
 
   @Column({ type: 'boolean', default: false })
