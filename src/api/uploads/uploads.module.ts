@@ -11,6 +11,7 @@ import { fileFilter } from "src/utility/file-upload.util";
 import { SocketModule } from "src/api/socket/socket.module";
 import { SambaService } from "../samba/samba.service";
 import { ConfigModule, ConfigService } from "@nestjs/config";
+import { LoggerService } from "../logger/logger.service";
 
 @Module({
   imports: [
@@ -35,7 +36,8 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
     AuthService,
     MailService,
     JwtService,
-    SambaService
+    SambaService,
+    LoggerService
   ],
 })
 export class UploadsModule {}

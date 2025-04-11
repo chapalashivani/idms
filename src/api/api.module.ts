@@ -75,6 +75,6 @@ import { DivisionModule } from './division/division.module';
     TaskNotesModule,
     TaskHistoryModule,
     DivisionModule,
-  ],
+  ]
 })
 export class ApiModule {}

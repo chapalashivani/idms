@@ -61,6 +61,7 @@ import { Division } from "../entities/division.entity";
 import { DivisionDbService } from "./division.db-service";
 import { FileProcessingInfo } from "../entities/file-processing-info.entity";
 import { FileProcessingInfoDbService } from "./file-processing-info.db-service";
+import { LoggerService } from "src/api/logger/logger.service";
 
 @Module({
     imports: [
@@ -127,7 +128,8 @@ import { FileProcessingInfoDbService } from "./file-processing-info.db-service";
         TaskMasterTableDbService,
         TaskHistoryDbService,
         DivisionDbService,
-        FileProcessingInfoDbService
+        FileProcessingInfoDbService,
+        LoggerService
     ],
     exports: [
         I18nIdmsService,
