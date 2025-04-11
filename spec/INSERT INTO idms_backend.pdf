@@ -1,20 +1,38 @@
+delete from tbl_role_permissions where role_id Not IN ('8c1797fe-f373-11ef-ad74-70cd0d7eaa27');
+
+DELETE FROM idms_backend.tbl_role
+	WHERE id='0b08ed45-bc50-438a-8b6b-aeb401a18f0e';
+DELETE FROM idms_backend.tbl_role
+	WHERE id='4d7e23eb-e4c5-4550-894c-83027f1fb8a5';
+DELETE FROM idms_backend.tbl_role
+	WHERE id='4d8d710a-ae07-4df7-8aa4-e79f77ae7fff';
+DELETE FROM idms_backend.tbl_role
+	WHERE id='5bc8e662-1253-4498-897f-bd6163001252';
+DELETE FROM idms_backend.tbl_role
+	WHERE id='68cac105-8bd6-4d7b-825f-b00d4ebc1c74';
+DELETE FROM idms_backend.tbl_role
+	WHERE id='7b39bd2e-a939-4102-985b-59dc1a8a464d';
+DELETE FROM idms_backend.tbl_role
+	WHERE id='950fa9d9-7d05-4a57-a5b4-037b5b0945b9';
+DELETE FROM idms_backend.tbl_role
+	WHERE id='d9c6747e-1cd6-40ad-82d4-d2a281546e37';
+
+
+
 SET FOREIGN_KEY_CHECKS = 0;
-INSERT INTO idms_backend.tbl_role_permissions (role_id,permission_id)
-	VALUES ('8c1797fe-f373-11ef-ad74-70cd0d7eaa27','725abeb1-0bbc-11f0-86be-7412b39519e3');
-INSERT INTO idms_backend.tbl_role_permissions (role_id,permission_id)
-	VALUES ('8c1797fe-f373-11ef-ad74-70cd0d7eaa27','485cdfda-0bbc-11f0-86be-7412b39519e3');
-INSERT INTO idms_backend.tbl_role_permissions (role_id,permission_id)
-	VALUES ('8c1797fe-f373-11ef-ad74-70cd0d7eaa27','48d892dd-0bba-11f0-86be-7412b39519e3');
-INSERT INTO idms_backend.tbl_role_permissions (role_id,permission_id)
-	VALUES ('8c1797fe-f373-11ef-ad74-70cd0d7eaa27','01bf5f8c-0bba-11f0-86be-7412b39519e3');
-INSERT INTO idms_backend.tbl_role_permissions (role_id,permission_id)
-	VALUES ('8c1797fe-f373-11ef-ad74-70cd0d7eaa27','565d42cd-0bab-11f0-86be-7412b39519e3');
-INSERT INTO idms_backend.tbl_role_permissions (role_id,permission_id)
-	VALUES ('8c1797fe-f373-11ef-ad74-70cd0d7eaa27','34ca325d-0bab-11f0-86be-7412b39519e3');
-INSERT INTO idms_backend.tbl_role_permissions (role_id,permission_id)
-	VALUES ('8c1797fe-f373-11ef-ad74-70cd0d7eaa27','03ab5658-0bab-11f0-86be-7412b39519e3');
-INSERT INTO idms_backend.tbl_role_permissions (role_id,permission_id)
-	VALUES ('8c1797fe-f373-11ef-ad74-70cd0d7eaa27','e5a44ce8-0ba9-11f0-86be-7412b39519e3');
-INSERT INTO idms_backend.tbl_role_permissions (role_id,permission_id)
-	VALUES ('8c1797fe-f373-11ef-ad74-70cd0d7eaa27','a6056007-0ba9-11f0-86be-7412b39519e3');
+DELETE FROM idms_backend.tbl_group
+	WHERE id='19bfbed7-0bcd-4a36-9600-9ed4e4ff93d3';
+DELETE FROM idms_backend.tbl_group
+	WHERE id='3ac0166f-c8b6-4d05-a93c-3a2cc51f412b';
+DELETE FROM idms_backend.tbl_group
+	WHERE id='7d5707aa-4d5d-4691-800c-ef200fab60ac';
+DELETE FROM idms_backend.tbl_group
+	WHERE id='d633c095-f846-4933-a87f-d4e2373c4b43';
+DELETE FROM idms_backend.tbl_group
+	WHERE id='edfe0899-d24e-4bc6-8d78-d07cb5ba4141';
+TRUNCATE TABLE idms_backend.tbl_group_roles;
+TRUNCATE TABLE idms_backend.tbl_group_users;
+INSERT INTO idms_backend.tbl_group_roles (group_id, role_id) VALUES('15d15e7a-f374-11ef-ad74-70cd0d7eaa27', '8c1797fe-f373-11ef-ad74-70cd0d7eaa27');
+INSERT INTO idms_backend.tbl_group_users (group_id, user_id) VALUES('15d15e7a-f374-11ef-ad74-70cd0d7eaa27', 'd6c4f3a9-6bd5-442b-808c-cb559350b4fc');
 SET FOREIGN_KEY_CHECKS = 1;
+

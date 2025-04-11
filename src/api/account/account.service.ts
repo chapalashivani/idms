@@ -50,8 +50,8 @@ export class AccountService {
   ) {}
 
   async editAccount(
-    req: Request,
-    res: Response,
+    req,
+    res,
     accountId: string,
     editAccountDTO: EditAccountDTO
   ): Promise<any> {
@@ -69,7 +69,8 @@ export class AccountService {
 
       let accountBind = await new Account().bind({
         ...editAccountDTO,
-        id: accountId
+        id: accountId,
+        updated_by:req?.user?.id,
       });
 
       const updatedAccount = await this.accountDbService.save(accountBind);
