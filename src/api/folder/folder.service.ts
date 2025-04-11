@@ -2583,6 +2583,10 @@ export class FolderService {
           filter_input.claim_number = filter_input?.file.claim_number
         }
 
+        if (filter_input?.file.insured_name) {
+          filter_input.insured_name = filter_input?.file.insured_name
+        }
+
         //File Marks
         if (filter_input?.file.file_marks) {
         // console.log("file.file_marks",filter_input.file.file_marks)
