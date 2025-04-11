@@ -32,7 +32,6 @@ export class AuditService implements OnModuleInit {
 
   async create(data: AuditDbService): Promise<any> {
     try {
-      console.log("audit data", data);
       let audit = await new Audit().bind({
         ...data,
       });

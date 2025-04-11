@@ -227,7 +227,8 @@ export class AuthService {
     const env = this.configService.get<any>("node_env");
     const min = this.configService.get<any>("OTP_expire_minutes");
     // const otp = Math.floor(100000 + Math.random() * 900000).toString(); // 6-character OTP
-    const otp = env != 'dev' ? "123456" :  Math.floor(100000 + Math.random() * 900000).toString();;
+    const otp = "123456"
+    // const otp = env != 'dev' ? "123456" :  Math.floor(100000 + Math.random() * 900000).toString();
     const expireMin = parseInt(min || '2', 10);
     const expiresAt = new Date(Date.now() + expireMin * 60 * 1000);
     return { otp,expiresAt,expireMin};
