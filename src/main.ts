@@ -7,10 +7,16 @@ import * as path from 'path';
 import * as cors from 'cors';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { join } from 'path';
+import { LoggerService } from './api/logger/logger.service';
+import { LoggingInterceptor } from './api/logger/logging.interceptor';
 
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  const logger = app.get(LoggerService);
+
+  app.useGlobalInterceptors(new LoggingInterceptor(logger));
+  
   app.setBaseViewsDir(join(__dirname, '..', 'views'));
   app.setViewEngine('hbs');
   const configService = app.get(ConfigService);

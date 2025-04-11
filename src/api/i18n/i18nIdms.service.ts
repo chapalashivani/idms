@@ -1,9 +1,13 @@
 import { Injectable } from "@nestjs/common";
 import { I18nContext, I18nService } from "nestjs-i18n";
+import { LoggerService } from "../logger/logger.service";
 
 @Injectable()
 export class I18nIdmsService {
-  constructor(private readonly i18nService: I18nService) {}
+  constructor(
+    private readonly i18nService: I18nService,
+    private readonly loggerService: LoggerService
+  ) {}
 
   getMessage(value: string, lang?: string, arg?: any): string {
     return this.i18nService.t(value, {
@@ -20,6 +24,9 @@ export class I18nIdmsService {
       args: value,
     });
     responseMessage['data'] = data;
+    this.loggerService.log(responseMessage);
+    delete responseMessage['timestamp'];
+    delete responseMessage['level'];
     return responseMessage;
   }
 
@@ -39,7 +46,9 @@ export class I18nIdmsService {
     }
     
     
-    // this.loggerService.error(responseMessage["error"], responseMessage["code"]);
+    this.loggerService.error(responseMessage);
+    delete responseMessage['timestamp'];
+    delete responseMessage['level'];
     return responseMessage;
   }
 

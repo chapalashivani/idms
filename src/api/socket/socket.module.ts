@@ -9,10 +9,11 @@ import { SocketDbService } from 'src/common/db-services/socket.db-service';
 import { AuthService } from '../auth/auth.service';
 import { MailService } from '../mail/mail.service';
 import { JwtService } from '@nestjs/jwt';
+import { LoggerService } from '../logger/logger.service';
 
 @Module({
   imports: [DbServicesModule],
-  providers: [SocketGateway, SocketService, I18nIdmsService,AuthService,MailService,JwtService],
+  providers: [SocketGateway, SocketService, I18nIdmsService,AuthService,MailService,JwtService,LoggerService],
   exports: [SocketGateway, SocketService]
 })
 export class SocketModule {}

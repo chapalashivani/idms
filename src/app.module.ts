@@ -12,6 +12,7 @@ import configServiceConfig from './config/configService.config';
 import { ElasticSearchModule } from './api/elastic-search/elasticsearch.module';
 import { MongodbDataModule } from './api/mongodb-data/mongodb-data.module';
 import { SocketModule } from './api/socket/socket.module';
+import { LoggerService } from './api/logger/logger.service';
 
 @Module({
   imports: [
@@ -54,7 +55,7 @@ import { SocketModule } from './api/socket/socket.module';
     MongodbDataModule
   ],
   controllers: [AppController],
-  providers: [AppService],
-  exports: [I18nIdmsModule, SocketModule]
+  providers: [AppService,LoggerService],
+  exports: [I18nIdmsModule, SocketModule,]
 })
 export class AppModule {}
