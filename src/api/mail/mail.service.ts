@@ -174,6 +174,7 @@ export class MailService {
       console.log('Email sent:', info.messageId);
     } catch (err) {
       console.error('Error sending email:', err);
+      throw "Error in sending email"
     }
   }
 
