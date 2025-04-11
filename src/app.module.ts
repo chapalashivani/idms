@@ -27,7 +27,7 @@ import { LoggerService } from './api/logger/logger.service';
         password: configService.get<string>('MYSQL_DB_PASSWORD'),
         database: configService.get<string>('MYSQL_DB_NAME'),
         entities: [__dirname + '/**/*.entity{.ts,.js}'],
-        synchronize: true,
+        synchronize: configService.get("NODE_ENV") === "dev" ? true : false,
       }),
     }),
     ConfigModule.forRoot({
