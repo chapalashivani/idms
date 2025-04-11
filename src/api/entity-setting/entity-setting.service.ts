@@ -214,7 +214,11 @@ export class EntitySettingService {
 
   async getEntitySetting(req, res): Promise<any> {
     try {
-      const findEntitySetting = await this.entitySettingsTableDbService.findOne({ where: { id: req?.params.id }, relations: ['created_by', 'folder_properties', 'structure', 'permissions'] })
+      const findEntitySetting = await this.entitySettingsTableDbService.findOne({
+        where: { id: req?.params.id },
+        relations: ['created_by', 'folder_properties', 'structure', 'permissions'],
+        order: { folder_properties: { created_at: "ASC" } }
+      });
       if (!findEntitySetting) {
         throw new CustomError({ code: 11002, source: "Entity" });
       }
