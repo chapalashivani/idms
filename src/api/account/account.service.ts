@@ -10,7 +10,8 @@ import { In, Repository } from "typeorm";
 import {
   AccountDetailsDTO,
   CreateAccountDto,
-  EditAccountDTO
+  EditAccountDTO,
+  EditFirstLoginDTO
 } from "./dto/account.dto";
 import { CustomError, I18nIdmsService } from "../i18n/i18nIdms.service";
 import { plainToInstance } from "class-transformer";
@@ -98,6 +99,32 @@ export class AccountService {
           })
         );
     } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async editIsFirstLogin( req,res,accountId: string,editFirstLoginDTO: EditFirstLoginDTO){
+    try{
+     const account=  await this.accountDbService.findOne({where:{id: accountId}})
+      if (!account) {
+        throw new CustomError({ code: 11002, source: "Account" });
+      }
+      
+      let accountBind = await new Account().bind({
+        ...editFirstLoginDTO,
+        id: accountId,
+        updated_by:req?.user?.id,
+      });
+      const updatedAccount = await this.accountDbService.save(accountBind);
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess({actions:"update",source:"First Login"}, "en", {
+            id: updatedAccount?.id,
+          })
+        );
+    }
+    catch(e){
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
