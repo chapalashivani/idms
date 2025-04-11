@@ -18,7 +18,7 @@ import { AccountDbService } from "src/common/db-services/account.db-service";
 import { VerifyOtpDto } from "./dto/auth.dto";
 import { ConfigService } from "@nestjs/config";
 import { RoleDbService } from "src/common/db-services/role.db-service";
-import { ROLES } from "src/utility/constants.utils";
+import { ROLES, SOCKET_MESSAGE } from "src/utility/constants.utils";
 import { Role } from "src/common/entities/role.entity";
 import { randomBytes } from "crypto";
 import { toHexString } from "pdf-lib";
@@ -29,6 +29,8 @@ import { ClientDbService } from "src/common/db-services/client.db-service";
 import { exec } from "child_process";
 import { plainToInstance } from "class-transformer";
 import { sendOtpResponse } from "./types/authResponse.type";
+import { SocketGateway } from "../socket/socket.gateway";
+import { SocketService } from "../socket/socket.service";
 const execPromise = promisify(exec);
 @Injectable()
 export class AuthService {
@@ -102,6 +104,7 @@ export class AuthService {
 
       const env = this.configService.get<any>("node_env");
       if (env == 'dev') {
+        console.log('before mail send',userData, generateOtp?.otp,generateOtp?.expireMin)
         this.mailService.sendOtp(userData, generateOtp?.otp,generateOtp?.expireMin);
       }
 
