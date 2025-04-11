@@ -50,6 +50,13 @@ export class EditAccountDTO {
 
 }
 
+export class EditFirstLoginDTO {
+  @IsNotEmpty()
+  @IsBoolean()
+  is_first_login: boolean;
+
+}
+
 
 export class CreateAccountDto {
   @IsOptional()
