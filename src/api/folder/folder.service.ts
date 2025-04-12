@@ -1941,10 +1941,34 @@ export class FolderService {
       let date = getFormattedDate();
       const moveFolders = async (folderData: any, parent_id?: string, is_child?: boolean) => {
         let movePath;
+        let redact_document_path;
+        let redact_with_annotations;
+        let annotations_document_path;
         if (is_child) {
           movePath = parent_id
             ? `${folderData?.parent?.folder_path}/${folderData?.folder_name}`
             : `${folderData?.folder_name}`;
+            if (folderData?.entity_type == EntityType?.DOCUMENT) {
+              console.log("folderData",folderData)
+              if (folderData.redact_document_path) {
+                let baseName = path.basename(folderData.redact_document_path);
+                redact_document_path = parent_id
+                  ? `${folderData?.parent?.folder_path}/${baseName}`
+                  : `${baseName}`;
+              }
+              if (folderData.redact_with_annotations) {
+                let baseName = path.basename(folderData.redact_with_annotations);
+                redact_with_annotations = parent_id
+                  ? `${folderData?.parent?.folder_path}/${baseName}`
+                  : `${baseName}`;
+              }
+              if (folderData.annotations_document_path) {
+                let baseName = path.basename(folderData.annotations_document_path);
+                annotations_document_path = parent_id
+                  ? `${folderData?.parent?.folder_path}/${baseName}`
+                  : `${baseName}`;
+              }
+            }
         } else {
           let maxCopyNumber = 0;
           let fileExists = false;
@@ -1994,6 +2018,50 @@ export class FolderService {
               ? folderData.entity_type === EntityType.DOCUMENT ?  `${findFolder?.folder_path}/${date}-${folderData?.display_folder_name}` : `${findFolder?.folder_path}/${folderData?.folder_name}`
               : folderData.entity_type === EntityType.DOCUMENT ?  `${date}-${folderData?.display_folder_name}` : `${folderData?.folder_name}`;
           }
+          if (folderData.entity_type == EntityType.DOCUMENT) {
+            if (folderData.redact_document_path) {
+              if (findFolder?.parent?.folder_path){
+
+                let baseName = path.basename(folderData.redact_document_path);
+                redact_document_path = parent_id
+                ? `${findFolder?.parent?.folder_path}/${baseName}`
+                : `${baseName}`;
+              } else {
+                let baseName = path.basename(folderData.redact_document_path);
+                redact_document_path = parent_id
+                  ? `${findFolder?.folder_path}/${baseName}`
+                  : `${baseName}`;
+              }
+            }
+            if (folderData.redact_with_annotations) {
+              if (findFolder?.parent?.folder_path) {
+
+                let baseName = path.basename(folderData.redact_with_annotations);
+                redact_with_annotations = parent_id
+                ? `${findFolder?.parent?.folder_path}/${baseName}`
+                : `${baseName}`;
+              } else {
+                let baseName = path.basename(folderData.redact_with_annotations);
+                redact_with_annotations = parent_id
+                  ? `${findFolder?.folder_path}/${baseName}`
+                  : `${baseName}`;
+              }
+            }
+            if (folderData.annotations_document_path) {
+              if (findFolder?.parent?.folder_path) {
+
+                let baseName = path.basename(folderData.annotations_document_path);
+                annotations_document_path = parent_id
+                ? `${findFolder?.parent?.folder_path}/${baseName}`
+                : `${baseName}`;
+              }
+            } else {
+              let baseName = path.basename(folderData.annotations_document_path);
+              annotations_document_path = parent_id
+                ? `${findFolder?.folder_path}/${baseName}`
+                : `${baseName}`;
+            }
+          }
           // const destPath = path.join(this.basePath, movePath);
           // const sourcePath = path.join(this.basePath, folderData?.folder_path);
           await this.sambaService.renameFile(folderData?.folder_path,movePath);
@@ -2019,6 +2087,11 @@ export class FolderService {
           display_folder_name: folderData?.display_folder_name || null,
           parent: parent_id ? new Folder().bind({ id: parent_id }) : null,
           updated_by: created_by,
+          redact_document_path: redact_document_path || null,
+          redact_with_annotations: redact_with_annotations || null,
+          annotations_document_path: annotations_document_path || null,
+          claim_number: parent_id ? findFolder?.claim_number : folderData?.claim_number,
+          sub_claim_number: folderData?.sub_claim_number
         });
         const folder = await this.folderDbService.save(folderBinded);
 
@@ -2133,6 +2206,9 @@ export class FolderService {
       const copyFolders = async (folderData: any, parent_id?: string, folder_path?: string, is_child?: boolean) => {
         let copyPath;
         let date = getFormattedDate();
+        let redact_document_path;
+        let redact_with_annotations;
+        let annotations_document_path;
         if (is_child) {
           copyPath = parent_id
             ? folderData.entity_type == EntityType.DOCUMENT ? `${folder_path}/${date}-${folderData?.display_folder_name}` : `${folder_path}/${folderData?.folder_name}`
@@ -2148,14 +2224,20 @@ export class FolderService {
               }
               if (folderData.redact_document_path) {
                 const file = await this.sambaService.downloadFile(folderData.redact_document_path, dirPath);
-                await this.sambaService.writeFileToFolder(copyPath, file.localPath);
+                let removeLastPath = copyPath.replace(/\/[^\/]+$/, '')
+                redact_document_path = path.join(removeLastPath, `redact_document_${folderData?.display_folder_name}`);
+                await this.sambaService.writeFileToFolder(redact_document_path, file.localPath);
               }
               if (folderData.redact_with_annotations) {
                 const file = await this.sambaService.downloadFile(folderData.redact_with_annotations, dirPath);
+                let removeLastPath = copyPath.replace(/\/[^\/]+$/, '')
+                redact_with_annotations = path.join(removeLastPath, `redact_with_annotations_${folderData?.display_folder_name}`);
                 await this.sambaService.writeFileToFolder(copyPath, file.localPath);
               }
               if (folderData.annotations_document_path) {
                 const file = await this.sambaService.downloadFile(folderData.annotations_document_path, dirPath);
+                let removeLastPath = copyPath.replace(/\/[^\/]+$/, '')
+                annotations_document_path = path.join(removeLastPath, `annotations_document_${folderData?.display_folder_name}`);
                 await this.sambaService.writeFileToFolder(copyPath, file.localPath);
               }
             }
@@ -2214,15 +2296,21 @@ export class FolderService {
               }
               if (folderData.redact_document_path) {
                 const file = await this.sambaService.downloadFile(folderData.redact_document_path, dirPath);
-                await this.sambaService.writeFileToFolder(copyPath, file.localPath);
+                let removeLastPath = copyPath.replace(/\/[^\/]+$/, '')
+                redact_document_path = path.join(removeLastPath, `redact_document_${folderData?.display_folder_name}`);
+                await this.sambaService.writeFileToFolder(redact_document_path, file.localPath);
               }
               if (folderData.redact_with_annotations) {
                 const file = await this.sambaService.downloadFile(folderData.redact_with_annotations, dirPath);
-                await this.sambaService.writeFileToFolder(copyPath, file.localPath);
+                let removeLastPath = copyPath.replace(/\/[^\/]+$/, '')
+                redact_with_annotations = path.join(removeLastPath, `redact_with_annotations_${folderData?.display_folder_name}`);
+                await this.sambaService.writeFileToFolder(redact_with_annotations, file.localPath);
               }
               if (folderData.annotations_document_path) {
                 const file = await this.sambaService.downloadFile(folderData.annotations_document_path, dirPath);
-                await this.sambaService.writeFileToFolder(copyPath, file.localPath);
+                let removeLastPath = copyPath.replace(/\/[^\/]+$/, '')
+                annotations_document_path = path.join(removeLastPath, `annotations_document_${folderData?.display_folder_name}`);
+                await this.sambaService.writeFileToFolder(annotations_document_path, file.localPath);
               }
             }
         }
@@ -2241,7 +2329,10 @@ export class FolderService {
           is_manual: folderData?.is_manual,
           sub_folder_count: folderData?.sub_folder_count,
           created_by: created_by,
-          temp_id: folderData?.temp_id
+          temp_id: folderData?.temp_id,
+          redact_document_path: redact_document_path ? redact_document_path : null,
+          redact_with_annotations: redact_with_annotations ? redact_with_annotations : null,
+          annotations_document_path: annotations_document_path ? annotations_document_path : null,
         })
         const folder = await this.folderDbService.save(folderBinded);
 
