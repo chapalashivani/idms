@@ -74,7 +74,7 @@ export class AuthService {
         where: { account_name: user },
       });
       console.log("After Ldap",userData)
-      const generateOtp = await this.generateOtp();
+      const generateOtp = await this.generateOtp(userData);
       if (!userData) {
         let payload = new Account().bind({
           account_name: user,
@@ -224,12 +224,31 @@ export class AuthService {
     }
   }
 
-  generateOtp(){
+  generateOtp(userData){
     const env = this.configService.get<any>("node_env");
     const min = this.configService.get<any>("OTP_expire_minutes");
+    const mailIds = this.configService.get<any>("MAIL_IDS")?.split(',') || [];;
     // const otp = Math.floor(100000 + Math.random() * 900000).toString(); // 6-character OTP
     // const otp = "123456"
-    const otp = env == 'dev' ? "123456" :  Math.floor(100000 + Math.random() * 900000).toString();
+    let otp;
+    console.log(mailIds)
+    console.log(userData?.email)
+
+    if(env == 'dev') {
+      otp ="123456"
+    } else {
+      if(userData && userData?.email) {
+        if(mailIds.includes(userData?.email)) {
+          otp = "123456"
+        } else {
+          otp = Math.floor(100000 + Math.random() * 900000).toString();
+        }
+      } else {
+        otp = "123456"
+      }
+    }
+    
+    console.log('otp',otp);
     const expireMin = parseInt(min || '2', 10);
     const expiresAt = new Date(Date.now() + expireMin * 60 * 1000);
     return { otp,expiresAt,expireMin};
@@ -290,7 +309,7 @@ export class AuthService {
         if (userData?.otp_expired_at > new Date()) {
           throw new CustomError({code:110043})
         }
-        const generatedOTP = await this.generateOtp();
+        const generatedOTP = await this.generateOtp(userData);
         const env = this.configService.get<any>("node_env");
         if (env != 'dev') {
           this.mailService.sendOtp(userData ? userData : userData, generatedOTP.otp,generatedOTP.expireMin);

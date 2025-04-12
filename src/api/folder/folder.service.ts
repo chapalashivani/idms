@@ -328,6 +328,10 @@ export class FolderService {
 
   async uploadFile(req, res): Promise<any> {
     try {
+      console.log("==================================")
+      console.log("req?.files",req?.files)
+      console.log("==================================")
+      console.log("req?.body",req?.body)
       const file = req?.files?.file?.[0];
       if (!file) {
         throw new CustomError({ code: 11002, source: "File" });
@@ -732,6 +736,13 @@ export class FolderService {
       const file = req?.files?.file?.[0];
       const redact = req?.files?.redact?.[0];
       const created_by = req?.user?.id;
+
+      console.log("==================================")
+      console.log("file",req?.files?.file?.[0])
+      console.log("==================================")
+      console.log("==================================")
+      console.log("redact",req?.files?.redact?.[0])
+      console.log("==================================")
       let addBasePath = "Temp";
       const value = JSON.parse(body.value)
       const tempFolder = await this.folderDbService.findOne({
@@ -794,6 +805,10 @@ export class FolderService {
           }
         });
         let createDocument = await this.folderDbService.save(createDocumentBind);
+
+        console.log("==================================")
+        console.log("createDocumentBind",createDocumentBind)
+        console.log("==================================")
         // if(parsed1?.ext == '.pdf') {
         //   await this.markedPageService.uploadFileToSplit(file,createDocument?.id,root_id)
         // }
@@ -824,9 +839,6 @@ export class FolderService {
             }
           }
       }
-
-        
-
       return {
         id: tempFolder?.id
       }
