@@ -503,7 +503,7 @@ export class FolderService {
                   await this.sambaService.writeFile(`${addBasePath}`,`${date}-${file?.originalname}`,Buffer.from(file?.buffer))
                   let date1 = getFormattedDate();
                   if(redact) {
-                    await this.sambaService.writeFile(`${addBasePath}`,`${date1}-${redact?.originalname}`,Buffer.from(redact?.buffer))
+                    await this.sambaService.writeFile(`${addBasePath}`,`${date}-${redact?.originalname}`,Buffer.from(redact?.buffer))
                   }
                   let findDocumentByTempId;
                   if(body?.dup_files && body?.dup_files.length) {
@@ -512,7 +512,7 @@ export class FolderService {
                   const createDocumentBind = new Folder().bind({
                     display_folder_name:`${file?.originalname.replace(/_/g, ' ')}`,
                     folder_name: `${date}-${file?.originalname}`,
-                    redact_document_path: redact ? `${temp}/${date1}-${redact?.originalname}` : null,
+                    redact_document_path: redact ? `${temp}/${date}-${redact?.originalname}` : null,
                     entity_type: EntityType?.DOCUMENT,
                     temp_id: body.temp_id,
                     folder_path: `${temp}/${date}-${file?.originalname}`,
@@ -769,7 +769,7 @@ export class FolderService {
         // let parsed2
         if (redact) {
           // parsed2 = path.parse(`${date1}-${redact?.originalname}`);
-          await this.sambaService.writeFile(`${addBasePath}`,`${date1}-${redact?.originalname}`,Buffer.from(redact?.buffer))
+          await this.sambaService.writeFile(`${addBasePath}`,`${date}-${redact?.originalname}`,Buffer.from(redact?.buffer))
         }
 
         // await fs.writeFileSync(`${addBasePath}/${date}-${req?.file?.originalname}`, Buffer.from(req?.file?.buffer));
@@ -781,7 +781,7 @@ export class FolderService {
         const createDocumentBind = new Folder().bind({
           display_folder_name:`${file?.originalname.replace(/_/g, ' ')}`,
           folder_name:`${date}-${file?.originalname}`,
-          redact_document_path: redact ? `Temp/${date1}-${redact?.originalname}`: null,
+          redact_document_path: redact ? `Temp/${date}-${redact?.originalname}`: null,
           entity_type: EntityType?.DOCUMENT,
           temp_id: req?.body.temp_id,
           folder_path: `Temp/${date}-${file?.originalname}`,
