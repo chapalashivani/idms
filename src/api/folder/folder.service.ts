@@ -2746,7 +2746,8 @@ export class FolderService {
         filter_input.sub_folder= {
           entity_type: EntityType?.FOLDER,
           folder_properties: Raw(
-            alias => `JSON_EXTRACT(${alias}, '$.folder_type') = :folder_type`,
+            alias => 
+              `LOWER(JSON_UNQUOTE(JSON_EXTRACT(${alias}, '$.folder_type'))) = LOWER(:folder_type)`,
             { folder_type: filter_input.file_type }
           ),
         }
