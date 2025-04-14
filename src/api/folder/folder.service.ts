@@ -17,7 +17,7 @@ import { FilterMapper } from 'src/utility/filter.mapper';
 import { randomUUID } from 'crypto';
 import { Account } from 'src/common/entities/account.entity';
 import { MailService } from "../mail/mail.service";
-import { Between, Equal, In, IsNull, LessThan, Like, MoreThan, Not, Raw } from 'typeorm';
+import { Between, Equal, ILike, In, IsNull, LessThan, Like, MoreThan, Not, Raw } from 'typeorm';
 import { startOfDay, endOfDay, sub } from 'date-fns';
 import { Department } from 'src/common/entities/department.entity';
 import { FolderTypeDbService } from 'src/common/db-services/folder-type.db-service';
@@ -1961,7 +1961,6 @@ export class FolderService {
             ? `${folderData?.parent?.folder_path}/${folderData?.folder_name}`
             : `${folderData?.folder_name}`;
             if (folderData?.entity_type == EntityType?.DOCUMENT) {
-              console.log("folderData",folderData)
               if (folderData.redact_document_path) {
                 let baseName = path.basename(folderData.redact_document_path);
                 redact_document_path = parent_id
@@ -2687,9 +2686,8 @@ export class FolderService {
         }
 
         if (filter_input?.file.insured_name) {
-          filter_input.insured_name = filter_input?.file.insured_name
+          filter_input.insured_name = ILike(`%${filter_input.file.insured_name}%`);
         }
-
         //File Marks
         if (filter_input?.file.file_marks) {
         // console.log("file.file_marks",filter_input.file.file_marks)
@@ -2734,7 +2732,7 @@ export class FolderService {
           entity_type: EntityType?.FOLDER,
           folder_properties: Raw(
             alias =>
-              `JSON_EXTRACT(${alias}, '$.folder_type') = :folder_type AND JSON_EXTRACT(${alias}, '$.folder_description') = :folder_description`,
+            `LOWER(JSON_UNQUOTE(JSON_EXTRACT(${alias}, '$.folder_type'))) = LOWER(:folder_type) AND LOWER(TRIM(JSON_UNQUOTE(JSON_EXTRACT(${alias}, '$.folder_description')))) = LOWER(TRIM(:folder_description))`,
             {
               folder_type: filter_input.file_type,
               folder_description: filter_input.file_desc,
@@ -2758,7 +2756,7 @@ export class FolderService {
         filter_input.sub_folder = {
           entity_type: EntityType?.FOLDER,
           folder_properties: Raw(
-            alias => `JSON_EXTRACT(${alias}, '$.folder_description') = :folder_description`,
+            alias => `LOWER(JSON_UNQUOTE(JSON_EXTRACT(${alias}, '$.folder_description'))) = LOWER(:folder_description)`,
             { folder_description: filter_input.file_desc }
           ),
         }
@@ -2814,36 +2812,38 @@ export class FolderService {
       // }
 
       if (filter_input.doc_type && filter_input.doc_desc) {
-        filter_input.sub_folder={
+        filter_input.sub_folder = {
           entity_type: EntityType?.DOCUMENT,
           folder_properties: Raw(
             alias =>
-              `JSON_EXTRACT(${alias}, '$.document_type') = :document_type AND JSON_EXTRACT(${alias}, '$.document_description') = :document_description`,
+              `LOWER(JSON_UNQUOTE(JSON_EXTRACT(${alias}, '$.document_type'))) = LOWER(:document_type) AND LOWER(JSON_UNQUOTE(JSON_EXTRACT(${alias}, '$.document_description'))) = LOWER(:document_description)`,
             {
               document_type: filter_input.doc_type,
               document_description: filter_input.doc_desc,
             }
           ),
-        }
+        };
         delete filter_input.doc_type;
         delete filter_input.doc_desc;
       } else if (filter_input.doc_type) {
-        filter_input.sub_folder={
+        filter_input.sub_folder = {
           entity_type: EntityType?.DOCUMENT,
           folder_properties: Raw(
-            alias => `JSON_EXTRACT(${alias}, '$.document_type') = :document_type`,
+            alias =>
+              `LOWER(JSON_UNQUOTE(JSON_EXTRACT(${alias}, '$.document_type'))) = LOWER(:document_type)`,
             { document_type: filter_input.doc_type }
           ),
-        }
+        };
         delete filter_input.doc_type;
       } else if (filter_input.doc_desc) {
-        filter_input.sub_folder={
+        filter_input.sub_folder = {
           entity_type: EntityType?.DOCUMENT,
           folder_properties: Raw(
-            alias => `JSON_EXTRACT(${alias}, '$.document_description') = :document_description`,
+            alias =>
+              `LOWER(JSON_UNQUOTE(JSON_EXTRACT(${alias}, '$.document_description'))) = LOWER(:document_description)`,
             { document_description: filter_input.doc_desc }
           ),
-        }
+        };
         delete filter_input.doc_desc;
       }
 
@@ -2860,7 +2860,6 @@ export class FolderService {
       }
 
       const filters = FilterMapper(filter_input, query);
-      console.log(filters,"filters")
       const { skip, take } = pagination;
       const searchFilter: any = {
         where: filters,
@@ -2869,7 +2868,6 @@ export class FolderService {
         order,
         relations: ["created_by", "folder_type", "department"],
       };
-      // console.log("filters",filters)
       let send_data;
       if(filter_input?.file) {
         let [data,total]  = await this.folderDbService.findAndCountTree(searchFilter,true);
