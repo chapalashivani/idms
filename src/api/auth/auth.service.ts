@@ -71,7 +71,7 @@ export class AuthService {
     console.log("After Ldap",user)
     const userData: Account =
       await this.accountDbService.findOne({
-        where: { account_name: user },
+        where: { email: mail },
       });
       console.log("After Ldap",userData)
       const generateOtp = await this.generateOtp(userData);
