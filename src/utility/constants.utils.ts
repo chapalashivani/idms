@@ -33,3 +33,11 @@ export const SOCKET_MESSAGE = {
    "CLOSE_PDF_VIEWER_LOADER" : "Close Loader",
    "LOG_OUT":"Log Out"
 }
+
+
+export const CLAIM_TYPES = {
+    "PIP": "No-fault",
+    "BI" : "Bodily Injury",
+    "PD":"Property Damage or Physical Damage",
+    "LT": "Loss Transfer"
+ }
