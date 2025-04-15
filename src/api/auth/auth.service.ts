@@ -96,6 +96,8 @@ export class AuthService {
       console.log("if exist userData",userData)
       let existingAccount = new Account().bind({
         id: userData?.id,
+        account_name: user,
+        user_name: userName,
         otp: generateOtp?.otp,
         otp_expired_at: generateOtp?.expiresAt
       });
