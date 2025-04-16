@@ -338,7 +338,7 @@ export class EntitySettingService {
       if (!body.department_id) {
         throw new CustomError({ code: 110032, source: "Department" })
       }
-      const getAllEntityName = await this.entitySettingsTableDbService.find({where: {structure: { department : {id : body?.department_id }} , entity_type: EntityType.DOCUMENT }})
+      const getAllEntityName = await this.entitySettingsTableDbService.find({where: {structure: { department : {id : body?.department_id }} , entity_type: EntityType.DOCUMENT },relations:["structure"]})
       return res
       .status(200)
       .send(
