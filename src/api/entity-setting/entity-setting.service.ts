@@ -345,7 +345,8 @@ export class EntitySettingService {
             department : {id : body?.department },
             folder_path: Like(`%${body?.loss_type}%`)
           },
-        }
+        },
+        relations:['structure.entity_settings']
       })
       return res
       .status(200)
