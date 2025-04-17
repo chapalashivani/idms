@@ -23,6 +23,18 @@ async function bootstrap() {
 
   const port = configService.get<number>('BACKEND_PORT') || 3000;
   const frontendUrl = configService.get<string>('REACT_APP_FRONTEND_URL');
+  const ALLOWED_CLIENT_ID = process.env.ALLOWED_CLIENT_ID;
+
+  function checkClientId(req: any, res: any, next: any) {
+    const clientId = req.headers['client_id'] // || req.query.client_id;
+  
+    if (!clientId || clientId !== ALLOWED_CLIENT_ID) {
+      return res.status(403).json({ error: 'Forbidden: Invalid or missing client ID' });
+    }
+  
+    next();
+  }
+
   app.setGlobalPrefix("api");
 
   app.enableVersioning({
@@ -36,6 +48,15 @@ async function bootstrap() {
     methods: ['GET', 'HEAD', 'OPTIONS'],
     credentials: true,
   }), express.static(path.join(__dirname, '..', 'IDMS')) );
+
+  app.use('/documents', cors({
+    origin: '*',
+    methods: ['GET', 'HEAD', 'OPTIONS'],
+    credentials: true,
+    }),
+    checkClientId,
+    express.static(path.join(__dirname, '..', 'idms_storage_drive')) 
+  );
 
 
   // Enable CORS for all other routes
