@@ -3222,7 +3222,8 @@ export class FolderService {
               entity_type: EntityType?.FOLDER,
               created_by: created_by,
               department: new Department().bind({ id: findEntity?.structure?.department?.id }),
-              folder_type: folder_type?.id
+              folder_type: folder_type?.id,
+              loss_type:body?.loss_type
             })
           );
         }
@@ -3303,7 +3304,8 @@ export class FolderService {
                   sub_claim_number: findParentFolder?.sub_claim_number,
                   parent: new Folder().bind({ id: findParentFolder?.id }),
                   created_by: created_by,
-                  structure: new FolderStructure().bind({id:obj?.id})
+                  structure: new FolderStructure().bind({id:obj?.id}),
+                  loss_type:body?.loss_type
                 });
                 const updateParentCount = new Folder().bind({
                   id: findParentFolder?.id,
@@ -3350,6 +3352,7 @@ export class FolderService {
                     document_description: findEntity?.description
                   },
                   claim_number: body?.claim_number,
+                  loss_type:body?.loss_type,
                   sub_claim_number: body?.sub_claim_number,
                   parent: new Folder().bind({ id: savedFolder ? savedFolder?.id : claimFolder?.id }),
                   created_by: created_by,
