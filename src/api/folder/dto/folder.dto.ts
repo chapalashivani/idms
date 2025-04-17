@@ -232,7 +232,6 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
   export class AddFileMarkerDto {
 
     @IsArray()
-    @ArrayNotEmpty({ message: 'No File mark have added' })
     @IsString({ each: true })
     folderMarkIds:string[];
   }
