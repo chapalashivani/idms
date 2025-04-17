@@ -26,7 +26,6 @@ export class FolderStructureController {
   }
 
 
-
   @Get('/:id')
   async getStructureInfo(
     @Req() req: Request,
