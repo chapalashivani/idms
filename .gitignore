@@ -3,4 +3,4 @@ dist
 .env
 backup
 idms_storage_drive
-# /uploads
+/uploads
