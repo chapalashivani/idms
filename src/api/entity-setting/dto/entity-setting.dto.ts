@@ -74,3 +74,13 @@ export class EntityUpdateDTO {
   structure_path: string;
 
 }
+
+
+export class EntityByDepartment {
+
+  @IsNotEmpty()
+  department: string;
+
+  @IsNotEmpty()
+  loss_type: string;
+}

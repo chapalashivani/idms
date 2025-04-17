@@ -34,10 +34,17 @@ export const SOCKET_MESSAGE = {
    "LOG_OUT":"Log Out"
 }
 
-
-export const CLAIM_TYPES = {
-    "PIP": "No-fault",
-    "BI" : "Bodily Injury",
-    "PD":"Property Damage or Physical Damage",
-    "LT": "Loss Transfer"
- }
+export const LOSS_TYPES= [
+    {
+      key: "PIP",
+      value: "No-fault"
+    },
+    {
+      key: "BI",
+      value: "Bodily Injury"
+    },
+    {
+      key: "PD",
+      value: "Property Damage or Physical Damage"
+    }
+]
