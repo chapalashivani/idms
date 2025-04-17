@@ -170,12 +170,17 @@ export class FolderService {
             depth: 1,
           });
           //Root Directory
-          // const folderPath = path.join(this.basePath, root_path);
-          const isExist = await this.sambaService.folderExists(root_path);
-          if (!isExist) {
-            // fs.mkdirSync(root_path, { recursive: true });
-            await this.sambaService.createDirectory(root_path);
+          //FS
+          const folderPath = path.join(this.basePath, root_path);
+          if (!fs.existsSync(folderPath)) {
+            fs.mkdirSync(folderPath, { recursive: true });
           }
+
+          //Samba
+          // const isExist = await this.sambaService.folderExists(root_path);
+          // if (!isExist) {
+          //   await this.sambaService.createDirectory(root_path);
+          // }
           let defaultFolder = await this.defaultEntitySettingsDbService.findOne({where:{entity_type:EntityType?.FOLDER,is_active:true,is_deleted:false}})
 
           //Folder type
@@ -261,15 +266,19 @@ export class FolderService {
 
             if (newFolderPath && folder_name) {
               // Folder creation in server
-              // const folderPath = path.join(this.basePath, newFolderPath);
-              // if (!fs.existsSync(folderPath)) {
-              //   fs.mkdirSync(folderPath, { recursive: true });
-              // }
-              const isExist = await this.sambaService.folderExists(newFolderPath);
-              if (!isExist) {
-                // fs.mkdirSync(root_path, { recursive: true });
-                await this.sambaService.createDirectory(newFolderPath);
+
+              //FS
+              const folderPath = path.join(this.basePath, newFolderPath);
+              if (!fs.existsSync(folderPath)) {
+                fs.mkdirSync(folderPath, { recursive: true });
               }
+
+              //SAMBA
+              // const isExist = await this.sambaService.folderExists(newFolderPath);
+              // if (!isExist) {
+              //   // fs.mkdirSync(root_path, { recursive: true });
+              //   await this.sambaService.createDirectory(newFolderPath);
+              // }
               const folder = new Folder().bind({
                 folder_name: folder_name,
                 entity_type: EntityType?.FOLDER,
@@ -323,8 +332,6 @@ export class FolderService {
               }
               return savedFolder;
             }
-            
-            
             // }
           };
           await createRecursive(folderStructure, root_path, rootFolder);
@@ -471,8 +478,11 @@ export class FolderService {
                   where: { folder_path: temp },
                 });
                 obj["is_not_created"] = false;
-                // let addBasePath = path.join(this.basePath, temp);
-                let addBasePath = temp;
+                //FS
+                let addBasePath = path.join(this.basePath, temp);
+
+                //SAMBA
+                // let addBasePath = temp;
                 let savedFolder;
     
                 let defaultDocument = await this.defaultEntitySettingsDbService.findOne({where:{entity_type:EntityType?.DOCUMENT,is_active:true,is_deleted:false}})
@@ -494,14 +504,16 @@ export class FolderService {
                     relations: ["structure.department"],
                   });
     
-                  // if (!fs.existsSync(addBasePath)) {
-                  //   fs.mkdirSync(addBasePath, { recursive: true });
-                  // }
-                  const isExist = await this.sambaService.folderExists(addBasePath);
-                  if (!isExist) {
-                    // fs.mkdirSync(root_path, { recursive: true });
-                    await this.sambaService.createDirectory(addBasePath);
+                  if (!fs.existsSync(addBasePath)) {
+                    fs.mkdirSync(addBasePath, { recursive: true });
                   }
+
+                  //SAMBA
+                  // const isExist = await this.sambaService.folderExists(addBasePath);
+                  // if (!isExist) {
+                  //   // fs.mkdirSync(root_path, { recursive: true });
+                  //   await this.sambaService.createDirectory(addBasePath);
+                  // }
                   const folder = new Folder().bind({
                     folder_name: folder_name,
                     entity_type: EntityType?.FOLDER,
@@ -543,11 +555,17 @@ export class FolderService {
                 }
                 if (obj?.folder_name == findEntity?.structure?.folder_name) {
                   let date = getFormattedDate();
-                  // await fs.writeFileSync(`${addBasePath}/${date}-${file?.originalname}`, Buffer.from(file?.buffer));
-                  await this.sambaService.writeFile(`${addBasePath}`,`${date}-${file?.originalname}`,Buffer.from(file?.buffer))
+                  //FS
+                  await fs.writeFileSync(`${addBasePath}/${date}-${file?.originalname}`, Buffer.from(file?.buffer));
+                  //SAMBA
+                  // await this.sambaService.writeFile(`${addBasePath}`,`${date}-${file?.originalname}`,Buffer.from(file?.buffer))
                   let date1 = getFormattedDate();
                   if(redact) {
-                    await this.sambaService.writeFile(`${addBasePath}`,`${date}-${redact?.originalname}`,Buffer.from(redact?.buffer))
+                    //FS
+                    await fs.writeFileSync(`${addBasePath}/${date}-${redact?.originalname}`, Buffer.from(redact?.buffer));
+
+                    //SAMBA
+                    //await this.sambaService.writeFile(`${addBasePath}`,`${date}-${redact?.originalname}`,Buffer.from(redact?.buffer))
                   }
                   let findDocumentByTempId;
                   if(body?.dup_files && body?.dup_files.length) {
@@ -794,27 +812,38 @@ export class FolderService {
         where: { folder_path: addBasePath },
       });
       
-      // let addBasePath = path.join(this.basePath, `temp`);
-      // if (!fs.existsSync(addBasePath)) {
-      //   fs.mkdirSync(addBasePath, { recursive: true });
-      // }
-      
-      const isExist = await this.sambaService.folderExists(addBasePath);
-      if (!isExist) {
-        // fs.mkdirSync(root_path, { recursive: true });
-        await this.sambaService.createDirectory(addBasePath);
+      //FS
+      addBasePath = path.join(this.basePath,addBasePath);
+      if (!fs.existsSync(addBasePath)) {
+        fs.mkdirSync(addBasePath, { recursive: true });
       }
+      
+      //SAMBA
+      // const isExist = await this.sambaService.folderExists(addBasePath);
+      // if (!isExist) {
+      //   // fs.mkdirSync(root_path, { recursive: true });
+      //   await this.sambaService.createDirectory(addBasePath);
+      // }
       if (tempFolder) {
         let date = getFormattedDate(); 
         // const newUUID = randomUUID();
         // const parsed1 = path.parse(`${date}-${file?.originalname}`);
-        await this.sambaService.writeFile(`${addBasePath}`,`${date}-${file?.originalname}`,Buffer.from(file?.buffer))
+        //FS
+        await fs.writeFileSync(`${addBasePath}/${date}-${file?.originalname}`, Buffer.from(file?.buffer));
+        
+        //SAMBA
+        // await this.sambaService.writeFile(`${addBasePath}`,`${date}-${file?.originalname}`,Buffer.from(file?.buffer))
         let date1 = getFormattedDate(); 
         // const newUUID1 = randomUUID();
         // let parsed2
         if (redact) {
           // parsed2 = path.parse(`${date1}-${redact?.originalname}`);
-          await this.sambaService.writeFile(`${addBasePath}`,`${date}-${redact?.originalname}`,Buffer.from(redact?.buffer))
+
+          //FS
+          await fs.writeFileSync(`${addBasePath}/${date}-${redact?.originalname}`, Buffer.from(redact?.buffer));
+
+          //SAMBA
+          //await this.sambaService.writeFile(`${addBasePath}`,`${date}-${redact?.originalname}`,Buffer.from(redact?.buffer))
         }
 
         // await fs.writeFileSync(`${addBasePath}/${date}-${req?.file?.originalname}`, Buffer.from(req?.file?.buffer));

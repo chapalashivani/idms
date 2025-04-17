@@ -13,9 +13,9 @@ import { ElasticSearchModule } from './api/elastic-search/elasticsearch.module';
 import { MongodbDataModule } from './api/mongodb-data/mongodb-data.module';
 import { SocketModule } from './api/socket/socket.module';
 import { LoggerService } from './api/logger/logger.service';
-
 @Module({
   imports: [
+    
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],

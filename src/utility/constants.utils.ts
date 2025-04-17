@@ -7,6 +7,8 @@ export const PERMISSION_GROUP = {
     "SETTINGS":"Settings"
 }
 
+export const TEMP = "Temp"
+
 export function getFormattedDate() {
     const now = new Date();
     
