@@ -2933,23 +2933,26 @@ export class FolderService {
         throw new CustomError({ code: 11002, source: "Folder" });
       }
 
-      // Fetch the file marker
-      const fileMarkers = await this.fileMarkerDbService.find({
-        where: { id: In(folderMarkIds), is_active: true, is_deleted: false },
-      });
+      let fileMarkers = [];
 
-      if (!fileMarkers || fileMarkers.length === 0) {
-        throw new CustomError({ code: 11002, source: "File Marker" });
+       // Fetch the file marker
+      if (folderMarkIds?.length > 0) {
+        fileMarkers = await this.fileMarkerDbService.find({
+          where: { id: In(folderMarkIds), is_active: true, is_deleted: false },
+        });
+  
+        if (!fileMarkers || fileMarkers.length === 0) {
+          throw new CustomError({ code: 11002, source: "File Marker" });
+        }
       }
-
-      // Add unique markers to the folder
-     let folderBind = new Folder().bind({
-      id:req?.params.id,
-      file_marks: folderMarkIds.map((d) => {
-        return new FileMarks().bind({ id: d });
-      }),
-     })
-
+  
+      // Add unique markers to the folder or empty if removing all
+      let folderBind = new Folder().bind({
+        id: req?.params.id,
+        file_marks: (folderMarkIds || []).map((d) =>{
+          return new FileMarks().bind({ id: d })
+        }),
+      });
       const savedFileMarker = await this.folderDbService.save(folderBind);
       const savedFolder = await this.folderDbService.findOne({
         where: { id: savedFileMarker.id, is_active: true, is_deleted: false },
@@ -2972,7 +2975,7 @@ export class FolderService {
         .status(200)
         .send(
           this.i18n.handleSuccess(
-            { actions: "added", source: "File Marker" },
+            { actions: "update", source: "File Marker" },
             "en",
             {
               file_markers
