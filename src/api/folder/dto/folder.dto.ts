@@ -23,6 +23,10 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsString()
     @IsNotEmpty()
     file_type: string;
+
+    @IsString()
+    @IsOptional()
+    loss_type: string;
   
   }
 
@@ -69,6 +73,10 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsString()
     @IsOptional()
     reason: string;
+
+    @IsString()
+    @IsOptional()
+    loss_type: string;
 
   }
 
@@ -224,7 +232,6 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
   export class AddFileMarkerDto {
 
     @IsArray()
-    @ArrayNotEmpty({ message: 'No File mark have added' })
     @IsString({ each: true })
     folderMarkIds:string[];
   }

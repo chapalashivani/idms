@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { In, Repository } from "typeorm";
+import { In, Like, Repository } from "typeorm";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import { CustomError, I18nIdmsService } from "../i18n/i18nIdms.service";
 import { plainToInstance } from "class-transformer";
@@ -335,10 +335,19 @@ export class EntitySettingService {
 
   async getEntityNameByDrawer(req, res, body): Promise<any> {
     try {
-      if (!body.department_id) {
+      if (!body.department) {
         throw new CustomError({ code: 110032, source: "Department" })
       }
-      const getAllEntityName = await this.entitySettingsTableDbService.find({where: {structure: { department : {id : body?.department_id }} , entity_type: EntityType.DOCUMENT },relations:["structure"]})
+      const getAllEntityName = await this.entitySettingsTableDbService.find({
+        where: {
+          entity_type: EntityType.DOCUMENT,
+          structure: { 
+            department : {id : body?.department },
+            folder_path: Like(`%${body?.loss_type}%`)
+          },
+        },
+        relations:['structure.entity_settings']
+      })
       return res
       .status(200)
       .send(

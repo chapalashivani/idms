@@ -33,3 +33,18 @@ export const SOCKET_MESSAGE = {
    "CLOSE_PDF_VIEWER_LOADER" : "Close Loader",
    "LOG_OUT":"Log Out"
 }
+
+export const LOSS_TYPES= [
+    {
+      key: "PIP",
+      value: "No-fault"
+    },
+    {
+      key: "BI",
+      value: "Bodily Injury"
+    },
+    {
+      key: "PD",
+      value: "Property Damage or Physical Damage"
+    }
+]
