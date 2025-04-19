@@ -23,6 +23,10 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsString()
     @IsNotEmpty()
     file_type: string;
+
+    @IsString()
+    @IsOptional()
+    loss_type: string;
   
   }
 
@@ -70,6 +74,10 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsOptional()
     reason: string;
 
+    @IsString()
+    @IsOptional()
+    loss_type: string;
+
   }
 
   export class MoveFileDTO {
@@ -97,6 +105,10 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsString()
     @IsNotEmpty()
     id: string;
+
+    @IsString()
+    @IsOptional()
+    loss_type: string;
   }
 
   export class DupFileUploadDTO {
@@ -224,7 +236,6 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
   export class AddFileMarkerDto {
 
     @IsArray()
-    @ArrayNotEmpty({ message: 'No File mark have added' })
     @IsString({ each: true })
     folderMarkIds:string[];
   }
