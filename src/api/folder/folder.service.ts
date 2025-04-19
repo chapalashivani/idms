@@ -1475,14 +1475,24 @@ export class FolderService {
         });
       }
 
-      const oldPath = folderRecord.folder_path;
+      //SAMBA
+      // const oldPath = folderRecord.folder_path;
+      // let date = getFormattedDate();
+      // // const parentPath = oldFolderPath.substring(0, oldFolderPath.lastIndexOf("/"));
+      // const { dir, name, ext } = path.parse(folderRecord.folder_path);
+      // const newPath = `${dir}/${date}-${body.folder_name}`;
+
+      //FS
+      const oldPath = path.join(this.basePath,folderRecord.folder_path);
       let date = getFormattedDate();
-      // const parentPath = oldFolderPath.substring(0, oldFolderPath.lastIndexOf("/"));
       const { dir, name, ext } = path.parse(folderRecord.folder_path);
-      const newPath = `${dir}/${date}-${body.folder_name}`;
+      const new_path = `${dir}/${date}-${body.folder_name}`;
+      const newPath = path.join(this.basePath, new_path);
 
-
+      //FS
       await fs.renameSync(oldPath, newPath);
+
+      //SAMBA
       // await this.sambaService.renameFile(oldPath,newPath);
       const folderUpdate = new Folder().bind({
         id: folderRecord.id,
