@@ -23,48 +23,46 @@ export class UploadsService {
     }
 
 
-    async uploadFile(req, res, file, redact,redact_with_annotations): Promise<any> {
+    async uploadFile(req, res, file): Promise<any> {
         let user = req?.user;
         try {
 
             const { body } = req
-            let findFolder = await this.folderDbService.findOne({ where: { folder_path: body?.folder_path }, relations: ["parent"] })
+            let findFolder = await this.folderDbService.findOne({ where: { id: body?.id }, relations: ["parent"] })
             if (!findFolder) {
                 throw new CustomError({ code: 11002, source: "Folder" })
             }
-            let removeLastPath = body?.folder_path.replace(/\/[^\/]+$/, '')
-            // let addBasePath = path.join(this.basePath, removeLastPath);
+            let removeLastPath = findFolder?.folder_path.replace(/\/[^\/]+$/, '')
+            let addBasePath = path.join(this.basePath, removeLastPath);
 
-            // if (!fs.existsSync(addBasePath)) {
-            //     fs.mkdirSync(addBasePath, { recursive: true });
-            // }
-            const isExist = await this.sambaService.folderExists(removeLastPath);
-            if (!isExist) {
-              // fs.mkdirSync(root_path, { recursive: true });
-              await this.sambaService.createDirectory(removeLastPath);
+            if (!fs.existsSync(addBasePath)) {
+                fs.mkdirSync(addBasePath, { recursive: true });
             }
+            // const isExist = await this.sambaService.folderExists(removeLastPath);
+            // if (!isExist) {
+            //   // fs.mkdirSync(root_path, { recursive: true });
+            //   await this.sambaService.createDirectory(removeLastPath);
+            // }
             if (file) {
                 // let date = getFormattedDate();
-                await this.sambaService.writeFile(`${removeLastPath}`,`${file?.originalname}`,Buffer.from(file?.buffer))
+                // await this.sambaService.writeFile(`${removeLastPath}`,`${file?.originalname}`,Buffer.from(file?.buffer))
 
-                // await fs.writeFileSync(`${addBasePath}/${file?.originalname}`, Buffer.from(file?.buffer));
+                await fs.writeFileSync(`${addBasePath}/${file?.originalname}`, Buffer.from(file?.buffer));
             }
-            if (redact) {
-                // let date = getFormattedDate();
-                await this.sambaService.writeFile(`${removeLastPath}`,`${redact?.originalname}`,Buffer.from(redact?.buffer))
+            // if (redact) {
+            //     // let date = getFormattedDate();
+            //     await this.sambaService.writeFile(`${removeLastPath}`,`${redact?.originalname}`,Buffer.from(redact?.buffer))
 
-                // await fs.writeFileSync(`${addBasePath}/${redact?.originalname}`, Buffer.from(redact?.buffer));
-            }
+            //     // await fs.writeFileSync(`${addBasePath}/${redact?.originalname}`, Buffer.from(redact?.buffer));
+            // }
 
-            if(redact_with_annotations){
-                await this.sambaService.writeFile(`${removeLastPath}`,`${redact_with_annotations?.originalname}`,Buffer.from(redact_with_annotations?.buffer))
-            }
+            // if(redact_with_annotations){
+            //     await this.sambaService.writeFile(`${removeLastPath}`,`${redact_with_annotations?.originalname}`,Buffer.from(redact_with_annotations?.buffer))
+            // }
 
             const updateDocument = new Folder().bind({
                 id: findFolder?.id,
                 annotations_document_path: file ? path.join(removeLastPath, file?.originalname) : findFolder?.annotations_document_path ? findFolder?.annotations_document_path : null,
-                redact: redact ? path.join(removeLastPath, redact?.originalname) : findFolder?.redact_document_path  ? findFolder?.redact_document_path : null,
-                redact_with_annotations: redact_with_annotations ? path.join(removeLastPath, redact_with_annotations?.originalname) : findFolder?.redact_with_annotations ? findFolder?.redact_with_annotations : null,
                 updated_by: user?.id,
                 is_annotations: true,
             });
