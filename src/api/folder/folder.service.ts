@@ -1607,8 +1607,8 @@ export class FolderService {
           default_entity_setting: new DefaultEntitySettingsTable().bind({id:defaultEntity?.id})
         });
         savedFolder = await this.folderDbService.saveMultiple([folderBind]);
-        const folderPath = parent_id ? `/${parentFolder?.folder_path}/${folder_name}` : folder_name
-        fs.mkdirSync(folderPath, { recursive: true });
+        const folderPath = parent_id ? `/${parentFolder?.folder_path}/${folder_name}` : `/${folder_name}`
+        fs.mkdirSync(path.join(this.basePath,folderPath), { recursive: true });
         // const isExist = await this.sambaService.folderExists(folderPath);
         // if (!isExist) {
           // fs.mkdirSync(root_path, { recursive: true });
@@ -1743,8 +1743,8 @@ export class FolderService {
         }
         const folderIds = saveFolder.map(folder => folder.id);
         savedFolder = await this.folderDbService.find({ where: { id: In(folderIds) }, relations: ["structure","default_entity_setting","parent"] })
-        const folderPath = parent_id ? `/${parentFolder?.folder_path}/${folder_name}` : folder_name
-        fs.mkdirSync(folderPath, { recursive: true });
+        const folderPath = parent_id ? `${parentFolder?.folder_path}/${folder_name}` : folder_name
+        fs.mkdirSync(path.join(this.basePath,folderPath), { recursive: true });
         // const isExist = await this.sambaService.folderExists(folderPath);
         // if (!isExist) {
           // fs.mkdirSync(root_path, { recursive: true });
