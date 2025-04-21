@@ -3669,6 +3669,141 @@ export class FolderService {
               loss_type:body?.loss_type
             })
           );
+
+          const action = `<b>Claim folder ${rootFolder?.folder_name}</b> created for <b>Claim ${rootFolder?.claim_number}</b>`
+          this.eventEmitter.emit('event.data.audit', {
+            action: action,
+            created_by: created_by,
+            audit_type: AuditType.FOLDER,
+            folder: rootFolder?.id,
+            claim_number: rootFolder?.claim_number,
+            folder_name: rootFolder?.folder_name
+          });
+
+          //first Level Folder
+          const createRecursive = async (
+            folderData: any,
+            current_path: string,
+            parent: Folder | null = null
+          ) => {
+            // folderData.folder_name = folderData.folder_name.replace(/\s+/g, '-')
+            const entity = await this.entitySettingsTableDbService.findOne({
+              where: {
+                structure: {
+                  id: folderData?.id,
+                },
+                entity_type: EntityType?.FOLDER,
+                is_active: true,
+              },
+              relations: ["structure.department"],
+            });
+            let newFolderPath;
+            let subClaimNumber;
+            let folder_name;
+            let service_provider;
+            let sub_claimant_name;
+            if (!folderData?.is_multiple && body?.value) {
+              if (folderData?.is_root) {
+                newFolderPath = path.join(
+                  current_path,
+                  `${folderData.folder_name}-${root_path}`
+                );
+                folder_name = `${folderData.folder_name}-${root_path}`
+              } else {
+                newFolderPath = path.join(
+                  current_path,
+                  folderData.folder_name
+                );
+                folder_name = folderData.folder_name
+              }
+
+            } else {
+              if(body?.value[folderData?.field_name]) {
+                newFolderPath = path.join(
+                  current_path,
+                  `${folderData.folder_name}-${body?.value[folderData?.field_name]}`
+                );
+                if(folderData?.field_name == ENTITY_FIELD_LIST?.CLAIMANT) {
+                  sub_claimant_name =body?.value[folderData?.field_name]
+                } else if(folderData?.field_name == ENTITY_FIELD_LIST?.SERVICE_PROVIDER) {
+                  service_provider=body?.value[folderData?.field_name]
+                }
+                subClaimNumber = body?.sub_claim_number;
+                folder_name = `${folderData.folder_name}-${body?.value[folderData?.field_name]}`
+              }
+            }
+
+            if (newFolderPath && folder_name) {
+              // Folder creation in server
+
+              //FS
+              const folderPath = path.join(this.basePath, newFolderPath);
+              if (!fs.existsSync(folderPath)) {
+                fs.mkdirSync(folderPath, { recursive: true });
+              }
+
+              //SAMBA
+              // const isExist = await this.sambaService.folderExists(newFolderPath);
+              // if (!isExist) {
+              //   // fs.mkdirSync(root_path, { recursive: true });
+              //   await this.sambaService.createDirectory(newFolderPath);
+              // }
+              const folder = new Folder().bind({
+                folder_name: folder_name,
+                entity_type: EntityType?.FOLDER,
+                folder_path: newFolderPath,
+                sub_claim_number: subClaimNumber ? subClaimNumber : null,
+                entity_setting: entity
+                  ? new EntitySettingsTable().bind({ id: entity?.id })
+                  : null,
+                default_entity_setting: new DefaultEntitySettingsTable().bind({ id: defaultFolder?.id }),
+                claim_number: body?.claim_number,
+                folder_properties: {
+                  folder_type: entity?.name,
+                  folder_description: entity?.description
+                },
+                sub_claimant_name: sub_claimant_name ? sub_claimant_name : null,
+                service_provider: service_provider ? service_provider : null,
+                parent: parent, // Parent entity
+                is_root: parent === null, // Root folder if no parent
+                created_by: created_by,
+                structure: new FolderStructure().bind({id:folderData?.id}),
+                loss_type:body?.loss_type
+              });
+
+              if(parent) {
+                const findParent = await this.folderDbService.findOne({
+                  where: { id: parent?.id },
+                });
+                const updateParentCount = new Folder().bind({
+                  id: findParent?.id,
+                  sub_folder_count: findParent?.sub_folder_count + 1,
+                  updated_by: created_by,
+                });
+                await this.folderDbService.save(updateParentCount);
+              }
+              
+              const savedFolder = await this.folderDbService.save(folder);
+              const action = `<b>Claim folder ${savedFolder.folder_name}</b> created for <b>Claim ${savedFolder.claim_number}</b>`
+              this.eventEmitter.emit('event.data.audit', {
+                action: action,
+                created_by: created_by,
+                audit_type: AuditType.FOLDER,
+                folder: savedFolder?.id,
+                claim_number: savedFolder?.claim_number,
+                folder_name: savedFolder?.folder_name
+              });
+
+              if (folderData.sub_folder && folderData.sub_folder.length > 0) {
+                for (const child of folderData.sub_folder) {
+                  await createRecursive(child, newFolderPath, savedFolder);
+                }
+              }
+              return savedFolder;
+            }
+            // }
+          };
+          await createRecursive(folderStructure, root_path, rootFolder);
         }
           let extractedPath = await this.folderUnshiftPath(entityStructure);
           let temp = root_path;
