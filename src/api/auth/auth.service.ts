@@ -31,6 +31,7 @@ import { plainToInstance } from "class-transformer";
 import { sendOtpResponse } from "./types/authResponse.type";
 import { SocketGateway } from "../socket/socket.gateway";
 import { SocketService } from "../socket/socket.service";
+import { v4 as uuidv4 } from 'uuid';
 const execPromise = promisify(exec);
 @Injectable()
 export class AuthService {
@@ -180,7 +181,7 @@ export class AuthService {
 
   async verifyOtp(req,res,verifyOtpDto: VerifyOtpDto): Promise<any> {
     try {
-      const { email, otp,time_zone } = verifyOtpDto;
+      const { email, otp, time_zone } = verifyOtpDto;
       const account = await this.accountDbService.findOne({
         where: { email: email },
         relations: ["role"],
@@ -193,17 +194,27 @@ export class AuthService {
       if (account?.otp_expired_at < new Date()) {
         throw new CustomError({code:11006})
       }
+
+      if(!account.browser_id) {
+        account.browser_id = uuidv4();
+      }
+
+      account.time_zone = time_zone;
+      
       const payload = {
         name: account.account_name,
         email: account.email,
         id: account.id,
         // role: account.role.role_name,
       };
-      const accountBind = await new Account().bind({
-        id: account.id,
-        time_zone: time_zone
-      })
-      await this.accountDbService.save(accountBind);
+      // const accountBind = await new Account().bind({
+      //   id: account.id,
+      //   time_zone: time_zone,
+      //   browser_id: account.browser_id
+      // })
+      // await this.accountDbService.save(accountBind);
+
+      await this.accountDbService.save(account);
       
       const token = await this.generateToken(payload);
       const action = `<b>${account.account_name}</b> is signed in`
@@ -215,11 +226,14 @@ export class AuthService {
 
       // const socketId = 
       // await this.socketGateway.sessionConnect("j",account?.id)
-
+      const data = {
+        access_token: token.access_token,
+        browser_id: account.browser_id
+      }
       return res
       .status(200)
       .send(
-        this.i18n.handleSuccess({actions:"LoggedIn"}, "en",token)
+        this.i18n.handleSuccess({actions:"LoggedIn"}, "en",data)
       );
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));

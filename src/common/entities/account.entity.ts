@@ -80,7 +80,6 @@ export class Account {
   })
   departments: Department[];
 
-
   @ManyToOne(() => Account, { nullable: true })
   @JoinColumn()
   created_by: Account;
@@ -94,6 +93,9 @@ export class Account {
 
   @Column({ type: 'boolean', default: false  })
   is_first_login: boolean;
+
+  @Column({type: 'uuid'})
+  browser_id: string;
 
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
