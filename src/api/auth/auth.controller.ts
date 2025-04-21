@@ -18,6 +18,7 @@ import { plainToInstance } from "class-transformer";
 import { sendOtpResponse } from "./types/authResponse.type";
 import { AuthGuard } from "src/guard/auth.guard";
 import { AccountService } from "../account/account.service";
+import { v4 as uuidv4 } from "uuid";
 @Controller("auth")
 export class AuthController {
   constructor(
@@ -34,7 +35,14 @@ export class AuthController {
 
   @Post("login")
   async Login(@Body() verifyOtpDto: VerifyOtpDto,@Req() req: Request, @Res() res: Response): Promise<any> {
-    return await this.authService.verifyOtp(req,res,verifyOtpDto)
+    const account = await this.accountService.findByEmailWithRole(verifyOtpDto.email);
+    if (!account) {
+      return res.status(400).send(this.i18n.handleError("Invalid user", "en"));
+    }
+
+  const newBrowserId: string = await this.accountService.invalidatePreviousSessions(account);
+
+    return await this.authService.verifyOtp(req,res,verifyOtpDto, newBrowserId)
   }
 
   @Get("/my_profile")

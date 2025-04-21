@@ -29,9 +29,8 @@ import { ClientDbService } from "src/common/db-services/client.db-service";
 import { exec } from "child_process";
 import { plainToInstance } from "class-transformer";
 import { sendOtpResponse } from "./types/authResponse.type";
-import { SocketGateway } from "../socket/socket.gateway";
-import { SocketService } from "../socket/socket.service";
 import { v4 as uuidv4 } from 'uuid';
+
 const execPromise = promisify(exec);
 @Injectable()
 export class AuthService {
@@ -94,7 +93,6 @@ export class AuthService {
       if (!userData?.is_active) {
         throw new CustomError({ code: 110041, source: "Account" })
       }
-      console.log("if exist userData",userData)
       let existingAccount = new Account().bind({
         id: userData?.id,
         account_name: user,
@@ -102,9 +100,8 @@ export class AuthService {
         otp: generateOtp?.otp,
         otp_expired_at: generateOtp?.expiresAt
       });
-      console.log("if exist existingAccount",existingAccount)
       let accountCreated = await this.accountDbService.save(existingAccount);
-
+      
       const env = this.configService.get<any>("node_env");
       if (env != 'dev') {
         console.log('before mail send',userData, generateOtp?.otp,generateOtp?.expireMin)
@@ -179,7 +176,7 @@ export class AuthService {
     }
   }
 
-  async verifyOtp(req,res,verifyOtpDto: VerifyOtpDto): Promise<any> {
+  async verifyOtp(req,res,verifyOtpDto: VerifyOtpDto, browser_id: string): Promise<any> {
     try {
       const { email, otp, time_zone } = verifyOtpDto;
       const account = await this.accountDbService.findOne({
@@ -195,10 +192,7 @@ export class AuthService {
         throw new CustomError({code:11006})
       }
 
-      if(!account.browser_id) {
-        account.browser_id = uuidv4();
-      }
-
+      account.browser_id = browser_id;
       account.time_zone = time_zone;
       
       const payload = {

@@ -34,6 +34,7 @@ import { SocketService } from "../socket/socket.service";
 import { SOCKET_MESSAGE } from "src/utility/constants.utils";
 import { AuditType } from "src/common/entities/audit.entity";
 import { EventEmitter2 } from "@nestjs/event-emitter";
+import { v4 as uuidv4 } from "uuid";
 
 @Injectable()
 export class AccountService {
@@ -281,6 +282,13 @@ export class AccountService {
     return await this.accountDbService.findOne({ where: { email: email } });
   }
 
+  async findByEmailWithRole(email: string): Promise<Account | null> {
+    return this.accountDbService.findOne({
+      where: { email },
+      relations: ["role"],
+    });
+  }
+
   async logout(res,req) {
     try {
       console.log(req?.user)
@@ -312,4 +320,28 @@ export class AccountService {
       throw new HttpException(e.message, HttpStatus.BAD_REQUEST);
     }
   }
+
+  async invalidatePreviousSessions(account: Account): Promise<string> {
+    const previousBrowserId = account.browser_id;
+    if (!previousBrowserId) return;
+  
+    const oldSessions = await this.socketService.getSessions({ browser_id: previousBrowserId });
+    const socketIds = oldSessions.map((sess) => sess.socket);
+  
+    if (socketIds.length > 0) {
+      await this.socketGateway.handleMessage(
+        { user_id: account.id },
+        socketIds,
+        SOCKET_MESSAGE.LOG_OUT
+      );
+  
+      await this.socketService.deleteSession({ browser_id: previousBrowserId });
+    }
+    const newBrowserId = uuidv4();
+    account.browser_id = newBrowserId;
+
+    await this.accountDbService.save(account);
+    return newBrowserId;
+  }
+
 }
