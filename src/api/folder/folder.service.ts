@@ -3120,8 +3120,9 @@ export class FolderService {
           }
       }
         // Read file and send response
-        const { buffer } = await this.sambaService.readFile(filePath)
-
+        //SAMBA
+        // const { buffer } = await this.sambaService.readFile(filePath)
+        const buffer = await fs.readFileSync(path.join(this.basePath,filePath))
         this.eventEmitter.emit("event.data.audit", {
             action: auditAction,
             created_by: user,
