@@ -343,7 +343,8 @@ export class EntitySettingService {
           entity_type: EntityType.DOCUMENT,
           structure: { 
             department : {id : body?.department },
-            folder_path: Like(`%${body?.loss_type}%`)
+            // 
+            // folder_path: Like(`%${body?.loss_type}%`)
           },
         },
         relations:['structure.entity_settings']
