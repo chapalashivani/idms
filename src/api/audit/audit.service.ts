@@ -172,9 +172,9 @@ export class AuditService implements OnModuleInit {
       ]);
 
       const currentDate = new Date().toISOString().split("T")[0];
-
+      const unixTime = Math.floor(new Date().getTime() / 1000);
       if (body.format === "csv") {
-        const filename = `audit_list_${currentDate}.xlsx`;
+        const filename = `audit_list_${currentDate}_${unixTime}.xlsx`;
 
         const csvBuffer = await xlsxExport(auditData, headerRow, "Audit List");
         return { stream: Buffer.from(csvBuffer), filename, format: "xlsx" };
@@ -187,7 +187,7 @@ export class AuditService implements OnModuleInit {
         );
         return {
           stream: Buffer.from(pdfResult),
-          filename: `audit_list_${currentDate}.pdf`,
+          filename: `audit_list_${currentDate}_${unixTime}.pdf`,
           format: "pdf",
         };
       }
