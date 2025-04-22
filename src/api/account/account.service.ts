@@ -327,7 +327,7 @@ export class AccountService {
   
     const oldSessions = await this.socketService.getSessions({ browser_id: previousBrowserId });
     const socketIds = oldSessions.map((sess) => sess.socket);
-  
+    // console.log("socketIds to remove:--", socketIds);
     if (socketIds.length > 0) {
       await this.socketGateway.handleMessage(
         { user_id: account.id },
@@ -342,6 +342,15 @@ export class AccountService {
 
     await this.accountDbService.save(account);
     return newBrowserId;
+  }
+
+  async saveAccount(account: Account): Promise<Account> {
+    try {
+      return await this.accountDbService.save(account);
+    } catch (error) {
+      // You can customize the error handling or logging here as needed
+      throw new Error(`Failed to save account: ${error?.message || 'Unknown error'}`);
+    }
   }
 
 }

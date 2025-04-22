@@ -33,16 +33,42 @@ export class AuthController {
     return await this.authService.sendOtp(req, res, username, password, client);
   }
 
+  // @Post("login")
+  // async Login(@Body() verifyOtpDto: VerifyOtpDto,@Req() req: Request, @Res() res: Response): Promise<any> {
+  //   const account = await this.accountService.findByEmailWithRole(verifyOtpDto.email);
+  //   if (!account) {
+  //     return res.status(400).send(this.i18n.handleError("Invalid user", "en"));
+  //   }
+
+  //   const newBrowserId: string = await this.accountService.invalidatePreviousSessions(account);
+
+  //   return await this.authService.verifyOtp(req,res,verifyOtpDto, newBrowserId)
+    
+  // }
+
   @Post("login")
-  async Login(@Body() verifyOtpDto: VerifyOtpDto,@Req() req: Request, @Res() res: Response): Promise<any> {
-    const account = await this.accountService.findByEmailWithRole(verifyOtpDto.email);
-    if (!account) {
-      return res.status(400).send(this.i18n.handleError("Invalid user", "en"));
-    }
+  async Login(@Body() verifyOtpDto: VerifyOtpDto, @Req() req: Request, @Res() res: Response): Promise<any> {
+  const account = await this.accountService.findByEmailWithRole(verifyOtpDto.email);
+  if (!account) {
+    return res.status(400).send(this.i18n.handleError("Invalid user", "en"));
+  }
 
-  const newBrowserId: string = await this.accountService.invalidatePreviousSessions(account);
+  try {
+    // First verify OTP with the old browser_id
+    const result = await this.authService.verifyOtp(req, res, verifyOtpDto, account.browser_id);
 
-    return await this.authService.verifyOtp(req,res,verifyOtpDto, newBrowserId)
+    // Only now, invalidate old sessions and rotate browser_id
+    const newBrowserId: string = await this.accountService.invalidatePreviousSessions(account);
+    account.browser_id = newBrowserId;
+    await this.accountService.saveAccount(account);
+
+    // Update response with new browser_id
+    result.data.browser_id = newBrowserId;
+
+    return res.status(200).send(this.i18n.handleSuccess({ actions: "LoggedIn" }, "en", result.data));
+  } catch (e) {
+    return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+  }
   }
 
   @Get("/my_profile")

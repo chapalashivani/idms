@@ -43,7 +43,7 @@ export class AuthService {
     private readonly configService: ConfigService,
     private eventEmitter: EventEmitter2,
     private readonly groupDbService: GroupDbService,
-    private readonly clientDbService: ClientDbService
+    private readonly clientDbService: ClientDbService,
   ) {}
 
   async sendOtp(
@@ -177,7 +177,7 @@ export class AuthService {
   }
 
   async verifyOtp(req,res,verifyOtpDto: VerifyOtpDto, browser_id: string): Promise<any> {
-    try {
+    
       const { email, otp, time_zone } = verifyOtpDto;
       const account = await this.accountDbService.findOne({
         where: { email: email },
@@ -224,20 +224,25 @@ export class AuthService {
         access_token: token.access_token,
         browser_id: account.browser_id
       }
-      return res
-      .status(200)
-      .send(
-        this.i18n.handleSuccess({actions:"LoggedIn"}, "en",data)
-      );
-    } catch (e) {
-      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
-    }
+      // return res
+      // .status(200)
+      // .send(
+      //   this.i18n.handleSuccess({actions:"LoggedIn"}, "en",data)
+      // );
+      return {
+        data: {
+          access_token: token.access_token,
+          browser_id: account.browser_id,
+        },
+        account,
+      };
+    
   }
 
   generateOtp(userData){
     const env = this.configService.get<any>("node_env");
     const min = this.configService.get<any>("OTP_expire_minutes");
-    const mailIds = this.configService.get<any>("MAIL_IDS")?.split(',') || [];;
+    const mailIds = this.configService.get<any>("MAIL_IDS")?.split(',') || [];
     // const otp = Math.floor(100000 + Math.random() * 900000).toString(); // 6-character OTP
     // const otp = "123456"
     let otp;
