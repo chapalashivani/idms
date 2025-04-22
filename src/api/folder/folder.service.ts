@@ -1498,7 +1498,7 @@ export class FolderService {
         id: folderRecord.id,
         folder_name:`${date}-${body.folder_name}`,
         display_folder_name:`${body.folder_name}`,
-        folder_path: newPath,
+        folder_path: new_path,
         updated_by: user.id,
       });
 
