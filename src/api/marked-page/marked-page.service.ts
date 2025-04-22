@@ -219,7 +219,8 @@ export class MarkedPageService {
         }
         await this.markedPageDbService.saveMultiple(markedFileBind);
         const marked_page = await this.markedPageDbService.find({where: { folder: { id: file_id }, is_active: true, is_deleted: false }});
-        await this.updatePageCount(file_id, marked_page.length);
+        const folder = await this.folderDbService.findOne({ where: { id: file_id, is_active: true, is_deleted: false }, relations: ['parent'] })
+        await this.updatePageCount(folder.parent.id, marked_page.length);
     }
 
     async findOne(req, res): Promise<any> {
