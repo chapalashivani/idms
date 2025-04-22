@@ -2647,9 +2647,10 @@ export class FolderService {
               if (folderData.redact_document_path) {
                 let baseName = path.basename(folderData.redact_document_path);
                 if (fileExists) {
+                  const { dir, name, ext } = path.parse(baseName)
                   redact_document_path = parent_id
-                  ? `${findFolder?.folder_path}/${baseName}_copy_${maxCopyNumber + 1}`
-                  : `${baseName}_copy_${maxCopyNumber + 1}`;
+                  ? `${findFolder?.folder_path}/${name}_copy_${maxCopyNumber + 1}${ext}`
+                  : `${name}_copy_${maxCopyNumber + 1}${ext}`;
                 } else {
                   redact_document_path = parent_id
                   ? `${findFolder?.folder_path}/${baseName}`
@@ -2664,9 +2665,10 @@ export class FolderService {
               if (folderData.redact_with_annotations) {
                 let baseName = path.basename(folderData.redact_with_annotations);
                 if (fileExists) {
+                  const { dir, name, ext } = path.parse(baseName)
                   redact_with_annotations = parent_id
-                  ? `${findFolder?.folder_path}/${baseName}_copy_${maxCopyNumber + 1}`
-                  : `${baseName}_copy_${maxCopyNumber + 1}`;
+                  ? `${findFolder?.folder_path}/${name}_copy_${maxCopyNumber + 1}${ext}`
+                  : `${name}_copy_${maxCopyNumber + 1}${ext}`;
                 } else {
                 redact_with_annotations = parent_id
                   ? `${findFolder?.folder_path}/${baseName}`
@@ -2681,9 +2683,10 @@ export class FolderService {
               if (folderData.annotations_document_path) {
                 let baseName = path.basename(folderData.annotations_document_path);
                 if (fileExists) {
+                  const { dir, name, ext } = path.parse(baseName)
                   annotations_document_path = parent_id
-                  ? `${findFolder?.folder_path}/${baseName}_copy_${maxCopyNumber + 1}`
-                  : `${baseName}_copy_${maxCopyNumber + 1}`;
+                  ? `${findFolder?.folder_path}/${name}_copy_${maxCopyNumber + 1}${ext}`
+                  : `${name}_copy_${maxCopyNumber + 1}${ext}`;
                 } else {
                 annotations_document_path = parent_id
                   ? `${findFolder?.folder_path}/${baseName}`
