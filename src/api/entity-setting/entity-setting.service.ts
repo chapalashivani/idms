@@ -343,16 +343,16 @@ export class EntitySettingService {
           entity_type: EntityType.DOCUMENT,
           structure: { 
             department : {id : body?.department },
-            // 
-            // folder_path: Like(`%${body?.loss_type}%`)
+            folder_path: Like(`%${body?.loss_type}%`)
           },
+          is_active:true
         },
         relations:['structure.entity_settings']
       })
       return res
       .status(200)
       .send(
-        this.i18n.handleSuccess({ actions: "retrived", source: 'Entity settings' },"en", getAllEntityName)
+        this.i18n.handleSuccess({ actions: "retrived", source: 'Entity settings' },"en",getAllEntityName)
       )
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"))

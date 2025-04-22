@@ -3133,7 +3133,9 @@ export class FolderService {
         });
 
         res.setHeader("Content-Type", "application/pdf");
-        res.setHeader("Content-Disposition", `attachment; filename="${file.folder_name || "downloaded-file"}.pdf"`);
+        const { dir, name, ext } = path.parse(filePath);
+        let file_name = `${name}${ext}` || 'downloaded-file.pdf';
+        res.setHeader("Content-Disposition", `attachment; filename="${file_name}"`);
         res.setHeader("X-Success-Message", "File downloaded successfully");
 
         return res.send(buffer);
@@ -3610,14 +3612,42 @@ export class FolderService {
         })
         await this.folderDbService.save(parentFolder);
       }
-      const findEntity = await this.entitySettingsTableDbService.findOne({
-        where: {
-          name: body?.file_type,
-          entity_type: EntityType?.DOCUMENT,
-          is_active: true,
-        },
-        relations: ["structure.department"],
-      });
+      let loss_type;
+      if (body?.loss_type) {
+        loss_type = LOSS_TYPES.find((item) => item.key === body?.loss_type)?.value || null;
+      }
+      // const findEntity = await this.entitySettingsTableDbService.findOne({
+      //   where: {
+      //     name: body?.file_type,
+      //     entity_type: EntityType?.DOCUMENT,
+      //     is_active: true,
+      //   },
+      //   relations: ["structure.department"],
+      // });
+      let findEntity;
+      if (loss_type) {
+        findEntity = await this.entitySettingsTableDbService.findOne({
+          where: {
+            name: body?.file_type,
+            entity_type: EntityType?.DOCUMENT,
+            structure: {
+              folder_path: Like(`%${loss_type}%`),
+            },
+            is_active: true,
+          },
+          relations: ["structure.department"],
+        });
+      } else {
+        findEntity = await this.entitySettingsTableDbService.findOne({
+          where: {
+            name: body?.file_type,
+            entity_type: EntityType?.DOCUMENT,
+            is_active: true,
+          },
+          relations: ["structure.department"],
+        });
+      }
+
       const root_path = `${body?.claim_number}-${body?.claimant_name}`;
       const value = body?.value
       if (!findEntity) {
