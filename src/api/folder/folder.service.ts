@@ -4017,8 +4017,7 @@ export class FolderService {
                   updated_by: created_by,
                 });
                 await this.folderDbService.save(updateParentCount);
-              }
-              if (existingClaimFolder) {
+              } else if (existingClaimFolder || createDocument) {
                 const folder = await this.folderDbService.findOne({
                   where: { id: createDocument?.id },
                   relations: ["parent"],
