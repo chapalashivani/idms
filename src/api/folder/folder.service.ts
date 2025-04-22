@@ -3636,6 +3636,15 @@ export class FolderService {
         let defaultDocument = await this.defaultEntitySettingsDbService.findOne({where:{entity_type:EntityType?.DOCUMENT,is_active:true,is_deleted:false}})
         let defaultFolder = await this.defaultEntitySettingsDbService.findOne({where:{entity_type:EntityType?.FOLDER,is_active:true,is_deleted:false}})
         if (!existingClaimFolder) {
+
+          const duplicateClaimFolder = await this.folderDbService.findOne({
+            where: { claim_number: body?.claim_number, is_root: true },
+          });
+
+          if(duplicateClaimFolder){
+            throw new CustomError({code:110044,source:"File"})
+          }
+
           let folderStructure = await this.folderStructureDbService.findOne({
             where: {
               is_active: true,
