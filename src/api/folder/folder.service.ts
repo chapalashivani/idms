@@ -3977,10 +3977,22 @@ export class FolderService {
                   folder_name: file?.display_folder_name,
                 });
               }
-              if (savedFolder || existingClaimFolder) {
+              if (savedFolder) {
                 const updateParentCount = new Folder().bind({
-                  id: savedFolder ? savedFolder?.id : existingClaimFolder?.id,
-                  sub_folder_count: obj?.folder_name == findEntity?.structure?.folder_name ? (savedFolder ? savedFolder?.sub_folder_count + 1 : existingClaimFolder?.sub_folder_count + 1) : (savedFolder ? savedFolder?.sub_folder_count : existingClaimFolder?.sub_folder_count),
+                  id: savedFolder?.id,
+                  sub_folder_count: obj?.folder_name == findEntity?.structure?.folder_name ? (savedFolder?.sub_folder_count + 1) : (savedFolder?.sub_folder_count),
+                  updated_by: created_by,
+                });
+                await this.folderDbService.save(updateParentCount);
+              }
+              if (existingClaimFolder) {
+                const folder = await this.folderDbService.findOne({
+                  where: { id: createDocument?.id },
+                  relations: ["parent"],
+                });
+                const updateParentCount = new Folder().bind({
+                  id: folder?.parent.id,
+                  sub_folder_count: folder?.parent?.sub_folder_count + 1,
                   updated_by: created_by,
                 });
                 await this.folderDbService.save(updateParentCount);
