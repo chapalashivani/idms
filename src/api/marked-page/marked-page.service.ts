@@ -143,6 +143,25 @@ export class MarkedPageService {
         }
     }
 
+    async renameFile(file_id, file_name): Promise<any> {
+        try {
+            const findMarkedPage = await this.markedPageDbService.find({where: { id: file_id, is_active: true, is_deleted: false } })
+            if (!findMarkedPage) {
+                throw new CustomError({ code: 11002, source: "Marked Page" })
+            }
+            let markedPageBind = []
+            for (const marked_page of findMarkedPage) {
+                markedPageBind.push(new MarkedPage().bind({
+                    id: marked_page.id,
+                    page_name: `Page-${marked_page.page_number}-${file_name}`,
+                }))
+            }
+            await this.markedPageDbService.saveMultiple(markedPageBind);
+        } catch (err) {
+            throw new CustomError({ message: err })
+        }
+    }
+
     async updatePageCount(document_id,totalPages) {
         try {
             
