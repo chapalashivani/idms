@@ -1503,6 +1503,7 @@ export class FolderService {
       });
 
       const folderRecordUpdated = await this.folderDbService.save(folderUpdate);
+      await this.markedPageService.renameFile(folderRecord.id, body.folder_name);
 
       const action = `<b>Document renamed</b> from <b>${folderRecord?.display_folder_name}</b> to <b>${body?.folder_name}</b>`;
       this.eventEmitter.emit("event.data.audit", {
@@ -3997,7 +3998,7 @@ export class FolderService {
                   // const filePath = await this.sambaService.readFile(path.join(this.basePath,createDocument?.folder_path));
                   let filePath: any = {};
                   filePath.buffer = fs.readFileSync(path.join(this.basePath, createDocument?.folder_path));
-                  filePath.originalname = file?.folder_name;
+                  filePath.originalname = file?.display_folder_name;
                   await this.markedPageService.uploadFileToSplit(filePath,createDocument?.id,existingClaimFolder ? existingClaimFolder?.id : rootFolder?.id);
                 }
                 const action = `<b>${file?.display_folder_name}</b> document is moved to <b>${savedFolder ? savedFolder?.folder_name : existingClaimFolder?.folder_name}</b>`
