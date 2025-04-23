@@ -145,7 +145,7 @@ export class MarkedPageService {
 
     async renameFile(file_id, file_name): Promise<any> {
         try {
-            const findMarkedPage = await this.markedPageDbService.find({where: { id: file_id, is_active: true, is_deleted: false } })
+            const findMarkedPage = await this.markedPageDbService.find({ where: { folder: { id : file_id }, is_active: true, is_deleted: false } })
             if (!findMarkedPage) {
                 throw new CustomError({ code: 11002, source: "Marked Page" })
             }
