@@ -43,7 +43,8 @@
     "110040":"{source} is already un locked",
     "110041":"{source} is not activated. Please check with Admin",
     "110042":"Can't cut paste {source} in the same folder",
-    "110043": "Existing OTP not expired"
+    "110043": "Existing OTP not expired",
+    "110044":"File with this claim number already exists"
   },
   "success": {
     "create":"{source} created successfully",

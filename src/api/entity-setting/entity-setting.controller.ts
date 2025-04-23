@@ -2,7 +2,7 @@ import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, Res, Use
 import { SearchInputDto } from "src/utility/search/search.input.dto";
 import { AuthGuard } from "src/guard/auth.guard";
 import { EntitySettingService } from "./entity-setting.service";
-import { EntityCreationDTO, EntityUpdateDTO,EntityPermissionsUpdateDTO } from "./dto/entity-setting.dto";
+import { EntityCreationDTO, EntityUpdateDTO,EntityPermissionsUpdateDTO, EntityByDepartment } from "./dto/entity-setting.dto";
 
 
 @Controller("entity-setting")
@@ -85,7 +85,7 @@ export class EntitySettingController {
   async getEntityNameByDrawer(
     @Req() req: Request,
     @Res() res: Response,
-    @Body() body: any
+    @Body() body: EntityByDepartment
   ): Promise<any> {
     return this.entitySettingService.getEntityNameByDrawer(req,res,body)
   }

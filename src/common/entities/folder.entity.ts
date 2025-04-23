@@ -35,6 +35,9 @@ export class Folder {
   folder_name: string;
 
   @Column({ nullable: true })
+  loss_type: string;
+
+  @Column({ nullable: true })
   display_folder_name: string;
 
   @Column({ nullable: true })
@@ -224,6 +227,7 @@ export class Folder {
     if (obj.sub_claimant_name !== undefined) this.sub_claimant_name = obj.sub_claimant_name;
     if (obj.service_provider !== undefined) this.service_provider = obj.service_provider;
     if (obj.reason !== undefined) this.reason = obj.reason;
+    if (obj.loss_type !== undefined) this.loss_type = obj.loss_type;
     return this;
   }
 }
