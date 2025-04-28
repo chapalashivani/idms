@@ -1504,6 +1504,7 @@ export class FolderService {
       });
 
       const folderRecordUpdated = await this.folderDbService.save(folderUpdate);
+      await this.markedPageService.renameFile(folderRecord.id, body.folder_name);
 
       const action = `<b>Document renamed</b> from <b>${folderRecord?.display_folder_name}</b> to <b>${body?.folder_name}</b>`;
       this.eventEmitter.emit("event.data.audit", {
