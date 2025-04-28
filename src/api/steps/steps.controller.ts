@@ -1,7 +1,10 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
+  Param,
+  Patch,
   Post,
   Query,
   Req,
@@ -10,7 +13,7 @@ import {
 } from "@nestjs/common";
 import { StepsService } from "./steps.service";
 // import { AuthGuard } from "@nestjs/passport";
-import { CreateStepDto, DeleteStepDto } from "./dto/steps.dto";
+import { CreateStepDto, DeleteStepDto, UpdateStepDto } from "./dto/steps.dto";
 import { SearchInputDto } from "src/utility/search/search.input.dto";
 import { AuthGuard } from "src/guard/auth.guard";
 
@@ -26,7 +29,7 @@ export class StepsController {
     @Res() res: Response,
     @Body() body: CreateStepDto
   ) {
-    return this.stepsService.createStep(req, res, body);
+    return this.stepsService.createStep(req, res);
   }
 
   @Post("list-all")
@@ -36,29 +39,43 @@ export class StepsController {
     @Query() param: SearchInputDto,
     @Body() body: any
   ) {
-    return this.stepsService.getStepList(req, res, param, body);
+    return this.stepsService.getStepList(req, res);
   }
 
-  @Get()
+  @Get("/:id")
   async getStep(
     @Req() req: Request,
     @Res() res: Response,
     @Query("id") param: string
   ) {
-    return this.stepsService.getStep(req, res, param);
+    return this.stepsService.getStep(req, res)
   }
 
-  @Post("delete-step")
+  
+  @Delete("delete-all")
+  async deleteAllSteps(@Req() req: Request, @Res() res: Response,@Body() body:DeleteStepDto) {
+    return this.stepsService.bulkDeleteStep(req, res);
+  }
+
+  @Delete("/:id")
   async deleteStep(
     @Req() req: Request,
     @Res() res: Response,
-    @Body() body: DeleteStepDto
+    @Param("id") id :string
   ) {
-    return this.stepsService.deleteStep(req, res, body);
+    return this.stepsService.deleteStep(req, res);
   }
 
-  @Post("delete-all")
-  async deleteAllSteps(@Req() req: Request, @Res() res: Response) {
-    return this.stepsService.deleteAllSteps(req, res);
+  
+
+  @Patch("/:id")
+  async editStep(
+    @Req() req:Request,
+    @Res() res:Response,
+    @Body() body:UpdateStepDto,
+    @Param("id") id: string
+  ){
+    return this.stepsService.updateStep(req,res)
   }
+
 }
