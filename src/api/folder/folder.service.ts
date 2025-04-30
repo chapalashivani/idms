@@ -878,7 +878,8 @@ export class FolderService {
             sub_claimant_name:value ? value[ENTITY_FIELD_LIST?.CLAIMANT] : null,
             service_provider:value ? value[ENTITY_FIELD_LIST?.SERVICE_PROVIDER] : null,
             file_type:body?.file_type || null
-          }
+          },
+          loss_type:body?.loss_type
         });
         let createDocument = await this.folderDbService.save(createDocumentBind);
 
@@ -3671,13 +3672,13 @@ export class FolderService {
         let defaultFolder = await this.defaultEntitySettingsDbService.findOne({where:{entity_type:EntityType?.FOLDER,is_active:true,is_deleted:false}})
         if (!existingClaimFolder) {
 
-          const duplicateClaimFolder = await this.folderDbService.findOne({
-            where: { claim_number: body?.claim_number, is_root: true },
-          });
+        // const duplicateClaimFolder = await this.folderDbService.findOne({
+        //   where: { claim_number: body?.claim_number, is_root: true },
+        // });
 
-          if(duplicateClaimFolder){
-            throw new CustomError({code:110044,source:"File"})
-          }
+        // if (duplicateClaimFolder) {
+        //   throw new CustomError({ code: 110044, source: "File" })
+        // }
 
           let folderStructure = await this.folderStructureDbService.findOne({
             where: {
@@ -4047,7 +4048,7 @@ export class FolderService {
       return res.status(400).send(this.i18n.handleError(error?.message, "en"));
     }
   }
- 
+
   async deleteManualDocument(req, res): Promise<any> {
     try{
       let id = req?.params?.id;
