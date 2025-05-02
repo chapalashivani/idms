@@ -9,6 +9,10 @@ export class CreateTaskDto {
 
   @IsNotEmpty()
   @IsString()
+  file_type: string;
+
+  @IsNotEmpty()
+  @IsString()
   folder: string;
 
   @IsNotEmpty()

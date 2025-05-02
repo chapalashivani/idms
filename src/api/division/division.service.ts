@@ -10,6 +10,7 @@ import { PaginationMapper } from 'src/utility/search/pagination.mapper';
 import { OrderMapper } from 'src/utility/search/order.mapper';
 import { FilterMapper } from 'src/utility/filter.mapper';
 import { PaginationResponse } from 'src/utility/search/pagination.response';
+import { ILike, Like } from 'typeorm';
 
 @Injectable()
 export class DivisionService {
@@ -133,4 +134,61 @@ export class DivisionService {
             return res.status(400).send(this.i18n.handleError(e?.message, "en"));
         }
     }
+    async deleteDivision(req,res):Promise<any>{
+        try{
+          const division=await this.divisionDbService.findOne({where:{id:req?.params.id,is_active:true,is_deleted:false}})
+          if(!division){
+            throw new CustomError({ code: 11002, source: "Division" });
+          }
+          const divisionBind= new Division().bind({
+            id:req.params.id,
+            is_active:false,
+            is_deleted:true,
+            deleted_by: req?.user?.id,
+            deleted_at: new Date()
+          })
+        const savedDivision=  await this.divisionDbService.save(divisionBind)
+          return res
+            .status(200)
+            .send(
+              this.i18n.handleSuccess({actions:"deleted",source:'Division'}, "en", {
+                id: savedDivision?.id,
+              })
+            );
+        }
+        catch(e){
+          return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+        }
+      }
+
+    async listUsersByDivision(req,res):Promise<any>{
+        try{
+            const {query}=req
+            const divisionData: Division = await this.divisionDbService.findOne({
+                where: {
+                    teams: { teamMember: { account: { account_name: ILike(`%${query?.search}%`) } } },
+                    id: req?.params.id,
+                    is_active: true,
+                    is_deleted: false
+                },
+                relations: ['teams', 'teams.teamMember', 'teams.teamMember.account']
+            });
+          
+          if(!divisionData){
+            throw new CustomError({ code: 11002, source: "Division" });
+          }
+          return res
+          .status(200)
+          .send(
+              this.i18n.handleSuccess({ actions: "retrived", source: 'Divisison' }, "en", 
+                divisionData
+              )
+          );    
+        }
+        catch(e){
+            return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+        }
+    }
+
+ 
 }

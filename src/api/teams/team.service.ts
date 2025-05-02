@@ -70,7 +70,7 @@ export class TeamService {
       await this.teamMemberDbService.saveMultiple(teamMemberBind);
 
       return res.status(200).send(
-        this.i18n.handleSuccess({ action: "create", source: "Team" }, "en", {
+        this.i18n.handleSuccess({ actions: "create", source: "Team" }, "en", {
           savedTeam,
         })
       );

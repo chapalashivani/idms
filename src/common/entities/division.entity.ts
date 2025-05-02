@@ -10,7 +10,7 @@ export class Division {
   @Column()
   division_name: string;
 
-  @Column()
+  @Column({nullable:true})
   division_description: string
 
   @OneToMany(() => TeamTable, (team) => team.division)

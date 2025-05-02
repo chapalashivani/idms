@@ -16,6 +16,8 @@ import { Department } from "./department.entity";
 import { Folder } from "./folder.entity";
 import { TaskNotes } from "./task-notes.entity";
 import { TaskHistory } from "./task-history.entity";
+import { Status } from "./status.entity";
+import { FolderType } from "./folder-type.entity";
 
 export enum PriorityType {
   HIGH = "high",
@@ -67,8 +69,8 @@ export class TaskTable {
   @Column({ type: "enum", enum: PriorityType, nullable: false })
   priority?: PriorityType;
 
-  @Column({ type: "enum", enum: StatusType, nullable: false })
-  status?: StatusType;
+  @ManyToOne(()=>Status,{onDelete:"SET NULL"})
+  status?: Status;
 
   @ManyToOne(() => Account, { onDelete: "SET NULL" })
   user: Account;
@@ -78,6 +80,9 @@ export class TaskTable {
 
   @ManyToOne(() => Department, { onDelete: "SET NULL" })
   department: Department;
+
+  @ManyToOne(() => FolderType, { onDelete: "SET NULL" })
+  file_type: FolderType;
 
   @OneToMany(
     () => TaskNotes,
