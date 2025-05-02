@@ -4,11 +4,7 @@ import * as puppeteer from "puppeteer";
 import * as Handlebars from "handlebars";
 
 const compileTemplate = (templateName: string) => {
-  const templatePath = path.join(
-    __dirname,
-    `../../views/task-report.hbs`
-  );
-	console.log(templatePath);
+  const templatePath = path.join(__dirname, `../../views/task-report.hbs`);
   const templateHtml = fs.readFileSync(templatePath, "utf8");
   return Handlebars.compile(templateHtml);
 };
@@ -22,7 +18,10 @@ export const generatePDF = async (
   const compiledTemplate = compileTemplate(templateName);
   const htmlContent = compiledTemplate({ title, columns, rows });
 
-  const browser = await puppeteer.launch({ headless: true });
+  const browser = await puppeteer.launch({
+    headless: true,
+    args: ["--no-sandbox", "--disable-setuid-sandbox"],
+  });
   const page = await browser.newPage();
   await page.setContent(htmlContent, { waitUntil: "networkidle0" });
 

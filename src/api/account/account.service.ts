@@ -10,7 +10,8 @@ import { In, Repository } from "typeorm";
 import {
   AccountDetailsDTO,
   CreateAccountDto,
-  EditAccountDTO
+  EditAccountDTO,
+  EditFirstLoginDTO
 } from "./dto/account.dto";
 import { CustomError, I18nIdmsService } from "../i18n/i18nIdms.service";
 import { plainToInstance } from "class-transformer";
@@ -29,10 +30,16 @@ import { OrderMapper } from "src/utility/search/order.mapper";
 import { PaginationResponse } from "src/utility/search/pagination.response";
 import { GroupDbService } from "src/common/db-services/group.db-service";
 import { SocketGateway } from "src/api/socket/socket.gateway";
+import { SocketService } from "../socket/socket.service";
+import { SOCKET_MESSAGE } from "src/utility/constants.utils";
+import { AuditType } from "src/common/entities/audit.entity";
+import { EventEmitter2 } from "@nestjs/event-emitter";
 
 @Injectable()
 export class AccountService {
   constructor(
+    private eventEmitter: EventEmitter2,
+    private readonly socketService: SocketService,
     private readonly accountDbService: AccountDbService,
     private readonly roleDbService: RoleDbService,
     private readonly departmentDbService: DepartmentDbService,
@@ -44,8 +51,8 @@ export class AccountService {
   ) {}
 
   async editAccount(
-    req: Request,
-    res: Response,
+    req,
+    res,
     accountId: string,
     editAccountDTO: EditAccountDTO
   ): Promise<any> {
@@ -59,22 +66,31 @@ export class AccountService {
         throw new CustomError({ code: 11002, source: "Account" });
       }
 
-      const wasActive = account.is_active;
+      // const wasActive = account.is_active;
 
       let accountBind = await new Account().bind({
         ...editAccountDTO,
         id: accountId,
-        departments: editAccountDTO?.departments.map((d) => {
-          return new Department().bind({ id: d });
-        }),
+        updated_by:req?.user?.id,
       });
 
       const updatedAccount = await this.accountDbService.save(accountBind);
-
-      // if (wasActive && !updatedAccount.is_active) {
-      //   this.socketGateway.handleAccountDeactivation({accountId: updatedAccount.id, message: "Account Deactivated"});
-      // }
-
+      console.log(updatedAccount,"updatedAccount")
+      if (!updatedAccount.is_active) {
+        let socketsesssion = await this.socketService.getSessions({
+          user:{
+            id:accountId
+          }
+        });
+        if(socketsesssion && socketsesssion.length) {
+          await this.socketGateway.handleMessage({user_id: updatedAccount.id},socketsesssion.map(i=>i.id),SOCKET_MESSAGE.ACCOUNT_DEACTIVATED);
+          await this.socketService.deleteSession({
+            user:{ 
+              id:updatedAccount.id
+            }
+          });
+        }
+      }
       return res
         .status(200)
         .send(
@@ -83,6 +99,32 @@ export class AccountService {
           })
         );
     } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async editIsFirstLogin( req,res,accountId: string,editFirstLoginDTO: EditFirstLoginDTO){
+    try{
+     const account=  await this.accountDbService.findOne({where:{id: accountId}})
+      if (!account) {
+        throw new CustomError({ code: 11002, source: "Account" });
+      }
+      
+      let accountBind = await new Account().bind({
+        ...editFirstLoginDTO,
+        id: accountId,
+        updated_by:req?.user?.id,
+      });
+      const updatedAccount = await this.accountDbService.save(accountBind);
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess({actions:"update",source:"First Login"}, "en", {
+            id: updatedAccount?.id,
+          })
+        );
+    }
+    catch(e){
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
@@ -237,5 +279,37 @@ export class AccountService {
 
   async findAccountByEmail(email: string): Promise<Account> {
     return await this.accountDbService.findOne({ where: { email: email } });
+  }
+
+  async logout(res,req) {
+    try {
+      console.log(req?.user)
+      this.eventEmitter.emit('event.data.audit', {
+        action: `<b>${req?.user.user_name}</b> logout`,
+        created_by: req?.user?.id,
+        audit_type: AuditType.LOGOUT
+      });
+      let socketsesssion = await this.socketService.getSessions({
+        user:{
+          id:req?.user?.id
+        }
+      });
+      console.log(socketsesssion,"socketsesssion")
+      if(socketsesssion && socketsesssion.length) {
+        await this.socketGateway.handleMessage({user_id: req?.user?.id},socketsesssion.map(i=>i.id),SOCKET_MESSAGE.LOG_OUT);
+        await this.socketService.deleteSession({
+          user:{ 
+            id:req?.user?.id
+          }
+        });
+      }
+      return res
+      .status(200)
+      .send(
+        this.i18n.handleSuccess({actions:"logout"}, "en", req?.user?.id)
+      );
+    } catch(e) {
+      throw new HttpException(e.message, HttpStatus.BAD_REQUEST);
+    }
   }
 }

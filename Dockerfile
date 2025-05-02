@@ -1,8 +1,32 @@
-# Use the official Node.js 14 image as the base image
+# Use the official Node.js 18 image as the base image
 FROM node:18
+# Install Samba client and LDAP utilities 
 
-# Install Samba client
-RUN apt update && apt install -y smbclient && rm -rf /var/lib/apt/lists/*
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Install dependencies
+RUN apt-get update && apt-get install -y \
+  smbclient \
+  chromium \
+  ldap-utils \
+  libatk1.0-0 \
+  libatk-bridge2.0-0 \
+  libcups2 \
+  libxkbcommon0 \
+  libnss3 \
+  libxcomposite1 \
+  libxcursor1 \
+  libxdamage1 \
+  libxrandr2 \
+  libgbm1 \
+  libpango-1.0-0 \
+  libasound2 \
+  libxshmfence1 \
+  libnspr4 \
+  libatspi2.0-0 \
+  libgtk-3-0 \
+  && apt-get clean \
+  && rm -rf /var/lib/apt/lists/*
 
 # Create a directory for the application
 WORKDIR /usr/src/app

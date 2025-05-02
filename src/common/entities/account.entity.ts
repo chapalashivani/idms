@@ -96,6 +96,9 @@ export class Account {
 
   @OneToMany(() => TeamMemberTable, (team) => team.account, { onDelete: 'CASCADE' })
   team_member: TeamMemberTable;
+  
+  @Column({ type: 'boolean', default: false  })
+  is_first_login: boolean;
 
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
@@ -117,6 +120,7 @@ export class Account {
     if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
     if (obj.time_zone !== undefined) this.time_zone = obj.time_zone;
     if (obj.team_member !== undefined) this.team_member = obj.team_member;
+    if (obj.is_first_login !== undefined) this.is_first_login = obj.is_first_login;
 
     return this;
   }

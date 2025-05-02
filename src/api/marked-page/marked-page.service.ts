@@ -12,6 +12,8 @@ import { plainToInstance } from 'class-transformer';
 import { MarkedPageListResponseDto } from './types/marked-page.type';
 import { PageMarkerDbService } from 'src/common/db-services/page-marker.db-service';
 import { In } from 'typeorm';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { AuditType } from 'src/common/entities/audit.entity';
 @Injectable()
 export class MarkedPageService {
     private readonly basePath: string;
@@ -21,6 +23,7 @@ export class MarkedPageService {
         private readonly i18n: I18nIdmsService,
         private readonly configService: ConfigService,
         private readonly pageMarkerDbService: PageMarkerDbService,
+        private eventEmitter: EventEmitter2,
     ) {
         this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");
     }
@@ -133,13 +136,99 @@ export class MarkedPageService {
                 }))
             }
             const createMarkedPage = await this.markedPageDbService.saveMultiple(markedFileBind);
+            this.updatePageCount(folder_id,totalPages)
             return;
         } catch (err) {
             throw new CustomError({ message: err })
         }
     }
 
-    async updateMarkedPage(markedPage, rootFolderId): Promise<any> {
+    async renameFile(file_id, file_name): Promise<any> {
+        try {
+            const findMarkedPage = await this.markedPageDbService.find({ where: { folder: { id : file_id }, is_active: true, is_deleted: false } })
+            if (!findMarkedPage) {
+                throw new CustomError({ code: 11002, source: "Marked Page" })
+            }
+            let markedPageBind = []
+            for (const marked_page of findMarkedPage) {
+                markedPageBind.push(new MarkedPage().bind({
+                    id: marked_page.id,
+                    page_name: `Page-${marked_page.page_number}-${file_name}`,
+                }))
+            }
+            await this.markedPageDbService.saveMultiple(markedPageBind);
+        } catch (err) {
+            throw new CustomError({ message: err })
+        }
+    }
+
+    async updatePageCount(document_id,totalPages) {
+        try {
+            
+            let findFolderAncestors = await this.folderDbService.findAncestors(
+                {
+                  where: { is_active: true, id: document_id },
+                  relations: ["created_by", "parent"],
+                }
+            );
+            let folder=[]
+            folder.push({
+                id:document_id,
+                pages_count:findFolderAncestors.pages_count + totalPages || 0
+            },{
+                id:findFolderAncestors?.id,
+                pages_count:findFolderAncestors.pages_count + totalPages || 0
+            });
+            let current = findFolderAncestors.parent;
+
+            while (current) {
+                current.pages_count = (current.pages_count || 0) + totalPages;
+                folder.push({
+                    id:current.id,
+                    pages_count:current.pages_count
+                })
+                current = current.parent;
+            }
+            await this.folderDbService.saveMultiple(folder);
+            return;
+        } catch (err) {
+            throw new CustomError({ message: err })
+        }
+    }
+
+    async updateOldFolderPageCount(folder_id,totalPages) {
+        try {
+            let findFolderAncestors = await this.folderDbService.findAncestors(
+                {
+                  where: { is_active: true, id: folder_id },
+                  relations: ["created_by", "parent"],
+                }
+            );
+            let folder=[]
+            folder.push({
+                id:folder_id,
+                pages_count:findFolderAncestors.pages_count - totalPages || 0
+            },{
+                id:findFolderAncestors?.id,
+                pages_count:findFolderAncestors.pages_count - totalPages || 0
+            });
+            let current = findFolderAncestors.parent;
+
+            while (current) {
+                current.pages_count = (current.pages_count || 0) - totalPages;
+                folder.push({
+                    id:current.id,
+                    pages_count:current.pages_count
+                })
+                current = current.parent;
+            }
+            await this.folderDbService.saveMultiple(folder);
+            return;
+        } catch (err) {
+            throw new CustomError({ message: err })
+        }
+    }
+    async updateMarkedPage(file_id, markedPage, rootFolderId): Promise<any> {
         let markedFileBind = []
         for (const marked_page of markedPage) {
             markedFileBind.push(new MarkedPage().bind({
@@ -148,6 +237,9 @@ export class MarkedPageService {
             }));
         }
         await this.markedPageDbService.saveMultiple(markedFileBind);
+        const marked_page = await this.markedPageDbService.find({where: { folder: { id: file_id }, is_active: true, is_deleted: false }});
+        const folder = await this.folderDbService.findOne({ where: { id: file_id, is_active: true, is_deleted: false }, relations: ['parent'] })
+        await this.updatePageCount(folder.parent.id, marked_page.length);
     }
 
     async findOne(req, res): Promise<any> {
@@ -189,7 +281,7 @@ export class MarkedPageService {
         const user = req?.user;
         try {
             const {body} = req;
-            const findMarkedPage = await this.markedPageDbService.findOne({ where: { id: req?.params.id, is_active: true, is_deleted: false } })
+            const findMarkedPage = await this.markedPageDbService.findOne({ where: { id: req?.params.id, is_active: true, is_deleted: false }, relations: ['folder'] })
 
             if (!findMarkedPage) {
                 throw new CustomError({ code: 11002, source: "Marked Page" });
@@ -209,6 +301,12 @@ export class MarkedPageService {
             })
 
             const saveMarkedPage = await this.markedPageDbService.save(markedPageBind);
+            const action = `Page <b>${findMarkedPage.page_number}</b> in the <b>${findMarkedPage.folder.entity_type === 'document' ? findMarkedPage.folder.display_folder_name : findMarkedPage.folder.folder_name}</b> document is marked as <b>${findPageMark.marker_label}</b>`
+            this.eventEmitter.emit('event.data.audit', {
+                action: action,
+                created_by: req?.user.id,
+                audit_type: AuditType.MARKED_PAGE
+            });
             return res
                 .status(200)
                 .send(

@@ -41,8 +41,10 @@
     "110038":"{source} can be deleted only by the user who created it",
     "110039":"{source} is already locked",
     "110040":"{source} is already un locked",
-    "110041":"{source} is already in the other team"
-
+    "110041":"{source} is already in the other team",
+    "110042":"Can't cut paste {source} in the same folder",
+    "110043": "Existing OTP not expired",
+    "110044":"File with this claim number already exists"
   },
   "success": {
     "create":"{source} created successfully",

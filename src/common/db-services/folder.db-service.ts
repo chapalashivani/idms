@@ -180,4 +180,13 @@ export class FolderDbService {
             throw new CustomError({ code: 11004, error: err?.message })
         }
     }
+
+    async findAncestors(query: any): Promise<Folder> {
+        try {
+            let folder = await this.FolderRepository.findOne(query);
+            return await this.FolderRepository.findAncestorsTree(folder,{relations:query?.relations});
+        } catch (err) {
+            throw new CustomError({code:11004,error:err?.message})
+        }
+    }
 }

@@ -1,4 +1,4 @@
-import { IsEnum, IsNotEmpty, IsString } from "class-validator";
+import { IsBoolean, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString } from "class-validator";
 import { AuditType } from "src/common/entities/audit.entity";
 
 export class AuditCreationDTO {
@@ -13,4 +13,16 @@ export class AuditCreationDTO {
   @IsString()
   @IsNotEmpty()
   temp_id: string;
+
+  @IsString()
+  @IsNotEmpty()
+  folder_name: string;
+
+  @IsNumber()
+  @IsOptional()
+  page_count: number;
+
+  @IsBoolean()
+  @IsOptional()
+  is_completed: boolean;
 }

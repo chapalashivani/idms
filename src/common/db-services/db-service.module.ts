@@ -63,6 +63,9 @@ import { DivisionDbService } from "./division.db-service";
 import { Division } from "../entities/division.entity";
 import { TeamMemberDbService } from "./team-mamber.db-service";
 import { TeamMemberTable } from "../entities/team-members.entity";
+import { FileProcessingInfo } from "../entities/file-processing-info.entity";
+import { FileProcessingInfoDbService } from "./file-processing-info.db-service";
+import { LoggerService } from "src/api/logger/logger.service";
 
 @Module({
     imports: [
@@ -96,8 +99,9 @@ import { TeamMemberTable } from "../entities/team-members.entity";
           TaskMasterTable,
           TaskHistory,
           TeamTable,
+          TeamMemberTable,
           Division,
-          TeamMemberTable
+          FileProcessingInfo
         ])],
     providers: [
         I18nIdmsService,
@@ -130,8 +134,10 @@ import { TeamMemberTable } from "../entities/team-members.entity";
         TaskMasterTableDbService,
         TaskHistoryDbService,
         TeamDbService,
+        TeamMemberDbService,
         DivisionDbService,
-        TeamMemberDbService
+        FileProcessingInfoDbService,
+        LoggerService
     ],
     exports: [
         I18nIdmsService,
@@ -164,9 +170,9 @@ import { TeamMemberTable } from "../entities/team-members.entity";
         TaskMasterTableDbService,
         TaskHistoryDbService,
         TeamDbService,
+        TeamMemberDbService,
         DivisionDbService,
-        TeamMemberDbService
-
+        FileProcessingInfoDbService
     ],
 })
 export class DbServicesModule { }

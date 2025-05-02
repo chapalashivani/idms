@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { In, Repository } from "typeorm";
+import { In, Like, Repository } from "typeorm";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import { CustomError, I18nIdmsService } from "../i18n/i18nIdms.service";
 import { plainToInstance } from "class-transformer";
@@ -29,6 +29,7 @@ import { AccountDbService } from "src/common/db-services/account.db-service";
 import { Account } from "src/common/entities/account.entity";
 import { FolderStructureDbService } from "src/common/db-services/folder-structure.db-service";
 import { permissionList } from "src/utility/constants.utils";
+import { AuditType } from "src/common/entities/audit.entity";
 
 @Injectable()
 export class EntitySettingService {
@@ -41,7 +42,8 @@ export class EntitySettingService {
     private readonly accountDbService: AccountDbService,
     private readonly roleDbService: RoleDbService,
     private eventEmitter: EventEmitter2,
-    private readonly i18n: I18nIdmsService
+    private readonly i18n: I18nIdmsService,
+    
   ) { }
   async createEntitySetting(req, res, body: EntityCreationDTO): Promise<any> {
     try {
@@ -82,6 +84,12 @@ export class EntitySettingService {
         created_by: req?.user?.id
       });
       const createEntitySetting = await this.entitySettingsTableDbService.save(entityBind);
+      const action = `<b>Entity ${createEntitySetting.name} created</b>`
+      this.eventEmitter.emit('event.data.audit', {
+        action: action,
+        created_by: req?.user.id,
+        audit_type: AuditType.ENTITY_SETTING
+      });
 
       let folderPropertiesBind = await Promise.all(body?.folder_properties.map(async (d,) => {
         return new FolderPropertiesTable().bind({ ...d, field_name: d.label.toLowerCase().replace(/\s+/g, '_'), created_by: req?.user?.id, entity_setting: createEntitySetting?.id });
@@ -125,6 +133,12 @@ export class EntitySettingService {
         }),
       });
       const updateEntitySetting = await this.entitySettingsTableDbService.save(entitySettingBind);
+      const action = `<b>Entity ${updateEntitySetting?.name} updated</b>`
+      this.eventEmitter.emit('event.data.audit', {
+        action: action,
+        created_by: req?.user.id,
+        audit_type: AuditType.ENTITY_SETTING
+      });
 
       let folderPropertiesBind = await Promise.all(body?.folder_properties.map(async (d,) => {
         return new FolderPropertiesTable().bind({ ...d, field_name: d.label.toLowerCase().replace(/\s+/g, '_'), created_by: req?.user?.id, entity_setting: req?.params.id });
@@ -166,6 +180,13 @@ export class EntitySettingService {
         })
       );
 
+      const action = `<b>Entity ${findEntitySetting?.name} deleted</b>`
+      this.eventEmitter.emit('event.data.audit', {
+        action: action,
+        created_by: req?.user.id,
+        audit_type: AuditType.ENTITY_SETTING
+      });
+
       const folderPropertiesBind = findEntitySetting.folder_properties.map((folderProperty) =>
         new FolderPropertiesTable().bind({
           ...folderProperty,
@@ -193,7 +214,11 @@ export class EntitySettingService {
 
   async getEntitySetting(req, res): Promise<any> {
     try {
-      const findEntitySetting = await this.entitySettingsTableDbService.findOne({ where: { id: req?.params.id }, relations: ['created_by', 'folder_properties', 'structure', 'permissions'] })
+      const findEntitySetting = await this.entitySettingsTableDbService.findOne({
+        where: { id: req?.params.id },
+        relations: ['created_by', 'folder_properties', 'structure', 'permissions'],
+        order: { folder_properties: { created_at: "ASC" } }
+      });
       if (!findEntitySetting) {
         throw new CustomError({ code: 11002, source: "Entity" });
       }
@@ -310,14 +335,24 @@ export class EntitySettingService {
 
   async getEntityNameByDrawer(req, res, body): Promise<any> {
     try {
-      if (!body.department_id) {
+      if (!body.department) {
         throw new CustomError({ code: 110032, source: "Department" })
       }
-      const getAllEntityName = await this.entitySettingsTableDbService.find({where: {structure: { department : {id : body?.department_id }} , entity_type: EntityType.DOCUMENT }})
+      const getAllEntityName = await this.entitySettingsTableDbService.find({
+        where: {
+          entity_type: EntityType.DOCUMENT,
+          structure: { 
+            department : {id : body?.department },
+            folder_path: Like(`%${body?.loss_type}%`)
+          },
+          is_active:true
+        },
+        relations:['structure.entity_settings']
+      })
       return res
       .status(200)
       .send(
-        this.i18n.handleSuccess({ actions: "retrived", source: 'Entity settings' },"en", getAllEntityName)
+        this.i18n.handleSuccess({ actions: "retrived", source: 'Entity settings' },"en",getAllEntityName)
       )
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"))

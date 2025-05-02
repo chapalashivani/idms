@@ -17,22 +17,19 @@ import { I18nIdmsService } from "../i18n/i18nIdms.service";
 import { plainToInstance } from "class-transformer";
 import { sendOtpResponse } from "./types/authResponse.type";
 import { AuthGuard } from "src/guard/auth.guard";
+import { AccountService } from "../account/account.service";
 @Controller("auth")
 export class AuthController {
   constructor(
     private readonly authService: AuthService,
+    private readonly accountService: AccountService,
     private readonly i18n: I18nIdmsService,
   ) {}
 
   @Post("send-otp")
   async sendOtp(@Body() body: sendOtpDto, @Req() req: Request, @Res() res: Response) {
     const { username, password, client } = body;
-    const data = await this.authService.sendOtp(username, password, client);
-    return res
-      .status(200)
-      .send(
-        this.i18n.handleSuccess({ actions: "otpSend"}, "en",plainToInstance(sendOtpResponse,data))
-      );
+    return await this.authService.sendOtp(req, res, username, password, client);
   }
 
   @Post("login")
@@ -48,14 +45,16 @@ export class AuthController {
 
   @Post('reSend-otp')
   async reSendOtp(@Body() body: ReSendOtpDto, @Res() res: Response, @Req() req: Request) {
-    const { username } = body;
-    return await this.authService.reSendOtp(username, req, res);
+    const { email } = body;
+    return await this.authService.reSendOtp(email, req, res);
   }
+
+
 
   @UseGuards(AuthGuard)
   @Post("logout")
   async logOut(@Res() res: Response, @Req() req: Request) {
-    return await this.authService.logout(res,req)
+    return await this.accountService.logout(res,req)
   }
 
 }

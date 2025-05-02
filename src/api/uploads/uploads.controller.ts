@@ -14,17 +14,19 @@ export class UploadsController {
     FileFieldsInterceptor([
       { name: "file", maxCount: 1 },
       { name: "redact", maxCount: 1 },
+      { name:"redact_with_annotations",maxCount:1}
     ])
   )
   async uploadFile(
     @Req() req: Request,
     @Res() res: Response,
     @Body() body: UploadDto,
-    @UploadedFiles() files: { file?: Express.Multer.File[]; redact?: Express.Multer.File[] }
+    @UploadedFiles() files: { file?: Express.Multer.File[]; redact?: Express.Multer.File[]; redact_with_annotations?:Express.Multer.File[] }
   ): Promise<any> {
     const file = files.file?.[0];
-    const redact = files.redact?.[0];
-    return this.uploadsService.uploadFile(req, res, file, redact);
+    // const redact = files.redact?.[0];
+    // const redact_with_annotations=files.redact_with_annotations?.[0]
+    return this.uploadsService.uploadFile(req, res, file);
   }
  
 }

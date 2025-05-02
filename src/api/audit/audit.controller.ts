@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Query, Req, Res, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Post, Query, Req, Res, UseGuards } from "@nestjs/common";
 import { AuthGuard } from "src/guard/auth.guard";
 import { SearchInputDto } from "src/utility/search/search.input.dto";
 import { AuditService } from "./audit.service";
@@ -20,19 +20,29 @@ export class AuditController {
   }
 
   @UseGuards(AuthGuard)
-  @Post('export')
+  @Post("export")
   async exportDepartmentsToCsv(
     @Req() req: Request,
     @Res() res: Response,
     @Query() param: SearchInputDto,
     @Body() body: any
   ): Promise<void> {
-    const { csvBuffer, filename } = await this.auditService.getAuditsCsv(req, res, param, body);
+    const { stream, filename, format } = await this.auditService.getAuditsCsv(
+      req,
+      res,
+      param,
+      body
+    );
 
-    res.setHeader('Content-Type', 'text/csv');
-    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
 
-    res.send(csvBuffer);
+    if (format === "pdf") {
+      res.setHeader("Content-Type", "application/pdf");
+      res.send(stream);
+    } else {
+      res.setHeader("Content-Type", "text/csv");
+      res.send(stream);
+    }
   }
 
   @Post()
@@ -41,6 +51,23 @@ export class AuditController {
     @Res() res: Response,
     @Body() body: AuditCreationDTO
   ): Promise<any> {
-    return await this.auditService.createAudit(req, res, body)
+    return await this.auditService.createAudit(req, res, body);
+  }
+
+  @UseGuards(AuthGuard)
+  @Post("file-processing/list")
+  async listFileProcessing(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Query() param: SearchInputDto,
+    @Body() body: any
+  ) {
+    return this.auditService.listFileProcessing(req, res, param, body);
+  }
+
+  @Get("file-processing/:id")
+  @UseGuards(AuthGuard)
+  async getFileProcessingInfo(@Req() req: Request, @Res() res: Response) {
+    return this.auditService.getFileProcessingInfo(req, res);
   }
 }

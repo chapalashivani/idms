@@ -8,6 +8,7 @@ import { I18nIdmsService } from "../i18n/i18nIdms.service";
 import { FolderDbService } from "src/common/db-services/folder.db-service";
 // import { SearchInputDto } from "./dto/elasticsearch.dto";
 import { ConfigService } from "@nestjs/config";
+import { SearchRequest } from "@elastic/elasticsearch/lib/api/types";
 
 @Injectable()
 export class ElasticService {
@@ -55,7 +56,7 @@ export class ElasticService {
       const page = Number(param.page) || 1;
       const perPage = Number(param.per_page) || 10;
       const from = (page - 1) * perPage;
-      const searchQuery = {
+      const searchQuery : SearchRequest = {
         from: from,
         size: perPage,
         query: {
@@ -64,7 +65,14 @@ export class ElasticService {
               {
                 multi_match: {
                   query: param.search,
-                  fields: ["claim_no", "doc_data", "doc_type", "temp_id", "file_name"],
+                  type: "phrase_prefix",
+                  fields: [
+                    "claim_no",
+                    "doc_data",
+                    "doc_type",
+                    "temp_id",
+                    "file_name",
+                  ],
                 },
               },
             ],
@@ -88,6 +96,7 @@ export class ElasticService {
           fields: {
             claim_no: { pre_tags: ["<b>"], post_tags: ["</b>"] },
             doc_data: { pre_tags: ["<b>"], post_tags: ["</b>"] },
+            doc_type: { pre_tags: ["<b>"], post_tags: ["</b>"] },
             temp_id: { pre_tags: ["<b>"], post_tags: ["</b>"] },
             file_name: { pre_tags: ["<b>"], post_tags: ["</b>"] },
           },
@@ -124,7 +133,9 @@ export class ElasticService {
             claim_no: highlight?.claim_no
               ? highlight?.claim_no
               : documentSource?.claim_no,
-            doc_type: documentSource?.doc_type,
+            doc_type: highlight?.doc_type
+              ? highlight?.doc_type
+              : documentSource?.doc_type,
             doc_data: highlight?.doc_data
               ? highlight?.doc_data
               : documentSource?.doc_data,
@@ -166,6 +177,31 @@ export class ElasticService {
         );
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async clearIndex(req, res) {
+    try {
+      let index = req?.params.indexName;
+      const response = await this.elasticsearchService.deleteByQuery({
+        index,
+        body: {
+          query: {
+            match_all: {}, // Clears all documents
+          },
+        },
+      });
+      return res.status(200).send(
+        this.i18n.handleSuccess(
+          { actions: "Delete", source: "Elastic search data" },
+          "en",
+          {
+            id: response,
+          }
+        )
+      );
+    } catch (error) {
+      return res.status(400).send(this.i18n.handleError(error?.message, "en"));
     }
   }
 }

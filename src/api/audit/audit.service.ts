@@ -10,15 +10,19 @@ import { PaginationMapper } from "src/utility/search/pagination.mapper";
 import { OrderMapper } from "src/utility/search/order.mapper";
 import { FilterMapper } from "src/utility/filter.mapper";
 import { plainToInstance } from "class-transformer";
-import { I18nIdmsService } from "../i18n/i18nIdms.service";
+import { CustomError, I18nIdmsService } from "../i18n/i18nIdms.service";
 import { PaginationResponse } from "src/utility/search/pagination.response";
 import { format } from "fast-csv";
 import { xlsxExport } from "src/utility/xlsx.report";
+import { FileProcessingInfoDbService } from "src/common/db-services/file-processing-info.db-service";
+import { FileProcessingInfo } from "src/common/entities/file-processing-info.entity";
+import { generatePDF } from "src/utility/pdfGenerator";
 
 @Injectable()
 export class AuditService implements OnModuleInit {
   constructor(
     private readonly auditDbService: AuditDbService,
+    private readonly fileProcessingInfoDbService: FileProcessingInfoDbService,
     private eventEmitter: EventEmitter2,
     private readonly i18n: I18nIdmsService
   ) {}
@@ -60,12 +64,13 @@ export class AuditService implements OnModuleInit {
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
       const searchFilter: any = {
-        where:
-         filter_input.temp_id ? [
-          { folder: filter_input.folder },
-          { temp_id: filter_input.temp_id },
-          { created_by: filter_input.created_by}
-        ] : filters,
+        where: filter_input.temp_id
+          ? [
+              { folder: filter_input.folder },
+              { temp_id: filter_input.temp_id },
+              { created_by: filter_input.created_by },
+            ]
+          : filters,
         skip,
         take,
         order,
@@ -132,17 +137,20 @@ export class AuditService implements OnModuleInit {
       const convertDataFormat = (data: any) => {
         const date = new Date(data);
 
-        const localTime = date.toLocaleString('en-US', {
+        const localTime = date.toLocaleString("en-US", {
           timeZone: user?.time_zone, // EST timezone
-          year: 'numeric',
-          month: '2-digit',
-          day: '2-digit',
-          hour: '2-digit',
-          minute: '2-digit',
-          hour12: false // Use 24-hour format
-      });
-  
-      return localTime.replace(',', '').replace(/(\d{2})\/(\d{2})\/(\d{4})/, '$1-$2-$3');
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false, // Use 24-hour format
+        });
+
+        return localTime
+          .replace(",", "")
+          .replace(/(\d{2})\/(\d{2})\/(\d{4})/, "$1-$2-$3");
       };
 
       const headerRow = [
@@ -156,7 +164,7 @@ export class AuditService implements OnModuleInit {
 
       const auditData = data.map((record) => [
         record.created_by ? record.created_by.account_name : "System",
-        record.audit_type || "-",
+        record.audit_type ? record.audit_type.charAt(0).toUpperCase() + record.audit_type.slice(1) : "-",
         `${convertDataFormat(record.created_at)}` || "-",
         record.claim_number || "-",
         record.folder ? record.folder_name : "-",
@@ -164,10 +172,25 @@ export class AuditService implements OnModuleInit {
       ]);
 
       const currentDate = new Date().toISOString().split("T")[0];
-      const filename = `audit_list_${currentDate}.xlsx`;
+      const unixTime = Math.floor(new Date().getTime() / 1000);
+      if (body.format === "csv") {
+        const filename = `audit_list_${currentDate}_${unixTime}.xlsx`;
 
-      const csvBuffer = await xlsxExport(auditData, headerRow, "Audit List");
-      return { csvBuffer, filename };
+        const csvBuffer = await xlsxExport(auditData, headerRow, "Audit List");
+        return { stream: Buffer.from(csvBuffer), filename, format: "xlsx" };
+      } else if (body.format === "pdf") {
+        const pdfResult = await generatePDF(
+          "task-history-report",
+          "Audit List",
+          headerRow,
+          auditData
+        );
+        return {
+          stream: Buffer.from(pdfResult),
+          filename: `audit_list_${currentDate}_${unixTime}.pdf`,
+          format: "pdf",
+        };
+      }
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
@@ -175,10 +198,32 @@ export class AuditService implements OnModuleInit {
 
   async createAudit(req, res, body) {
     try {
+      body.action = body.action.replace(/'([^']+)'/g, (match, p1) => `<b>${p1}</b>`);
       const audit = await new Audit().bind({
         ...body,
       });
       const savedAudit = await this.auditDbService.save(audit);
+
+      if(body?.temp_id) {
+        let findFile = await this.fileProcessingInfoDbService.findOne({where:{temp_id:body?.temp_id}});
+        if(findFile) {
+          const updateFileInfo = await new FileProcessingInfo().bind({
+            id:findFile?.id,
+            action:body?.action,
+            is_completed: body?.is_completed || false,
+          });
+          await this.fileProcessingInfoDbService.save(updateFileInfo);
+        } else {
+          const audit = await new FileProcessingInfo().bind({
+            action:body?.action,
+            file_type:body?.audit_type,
+            page_count: body?.page_count,
+            temp_id: body?.temp_id,
+            file_name:body?.folder_name
+          });
+          await this.fileProcessingInfoDbService.save(audit);
+        }
+      }
       return res.status(200).send(
         this.i18n.handleSuccess({ actions: "create", source: "Audit" }, "en", {
           id: savedAudit?.id,
@@ -186,6 +231,62 @@ export class AuditService implements OnModuleInit {
       );
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async listFileProcessing(req, res, param: SearchInputDto, body) {
+    try {
+      const pagination = PaginationMapper(param);
+      const order = OrderMapper(param);
+      const filter_input = body?.filter ? { ...body.filter } : {};
+      filter_input.search_by = "file_name,file_processing_code";
+      const filters = FilterMapper(filter_input, param);
+      const { skip, take } = pagination;
+      const searchFilter: any = {
+        where:filters,
+        skip,
+        take,
+        order
+      };
+      const [data, total] =
+        await this.fileProcessingInfoDbService.findAndCount(searchFilter);
+      // const transformedData = plainToInstance(, data, {
+      //   excludeExtraneousValues: true,
+      // });
+      const send_data = { data: data, total, pagination };
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "File Processing" },
+            "en",
+            PaginationResponse(send_data)
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async getFileProcessingInfo(req, res): Promise<any> {
+    try {
+      const findFileProcessingInfo = await this.fileProcessingInfoDbService.findOne({
+        where: { id: req?.params.id, is_active: true, is_deleted: false },
+      });
+      if (!findFileProcessingInfo) {
+        throw new CustomError({ code: 11002, source: "File Processing Info" });
+      }
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "File Processing Info" },
+            "en",
+            findFileProcessingInfo
+          )
+        );
+    } catch (error) {
+      return res.status(400).send(this.i18n.handleError(error?.message, "en"));
     }
   }
 }

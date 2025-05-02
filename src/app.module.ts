@@ -12,9 +12,10 @@ import configServiceConfig from './config/configService.config';
 import { ElasticSearchModule } from './api/elastic-search/elasticsearch.module';
 import { MongodbDataModule } from './api/mongodb-data/mongodb-data.module';
 import { SocketModule } from './api/socket/socket.module';
-
+import { LoggerService } from './api/logger/logger.service';
 @Module({
   imports: [
+    
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -26,7 +27,7 @@ import { SocketModule } from './api/socket/socket.module';
         password: configService.get<string>('MYSQL_DB_PASSWORD'),
         database: configService.get<string>('MYSQL_DB_NAME'),
         entities: [__dirname + '/**/*.entity{.ts,.js}'],
-        synchronize: true,
+        synchronize: configService.get("NODE_ENV") === "dev" ? true : false,
       }),
     }),
     ConfigModule.forRoot({
@@ -54,7 +55,7 @@ import { SocketModule } from './api/socket/socket.module';
     MongodbDataModule
   ],
   controllers: [AppController],
-  providers: [AppService],
-  exports: [I18nIdmsModule, SocketModule]
+  providers: [AppService,LoggerService],
+  exports: [I18nIdmsModule, SocketModule,]
 })
 export class AppModule {}

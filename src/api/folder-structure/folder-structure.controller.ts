@@ -18,7 +18,12 @@ export class FolderStructureController {
     return this.folderStructureService.createFolderStructure(req, res);
   }
 
-
+  @Get('/loss-type')
+  async getLossType(
+    @Req() req: Request, @Res() res: Response
+  ){
+    return this.folderStructureService.getLossType(req, res);
+  }
 
 
   @Get('/:id')
@@ -64,7 +69,7 @@ export class FolderStructureController {
 
   @Get('/department/:id')
   async getActiveFolderStructureByDepartment(@Req() req: Request, @Res() res: Response ){
-    return this.folderStructureService.getFolderStructureByDepartment(req, res);
+    return this.folderStructureService.getFolderByDepartment(req, res);
   }
 
 }

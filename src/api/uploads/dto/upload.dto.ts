@@ -6,5 +6,5 @@ export class UploadDto {
 
   @IsNotEmpty()
   @IsString()
-  folder_path: string;
+  id: string;
 }

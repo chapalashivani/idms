@@ -18,7 +18,7 @@ import { AccountDbService } from "src/common/db-services/account.db-service";
 import { VerifyOtpDto } from "./dto/auth.dto";
 import { ConfigService } from "@nestjs/config";
 import { RoleDbService } from "src/common/db-services/role.db-service";
-import { ROLES } from "src/utility/constants.utils";
+import { ROLES, SOCKET_MESSAGE } from "src/utility/constants.utils";
 import { Role } from "src/common/entities/role.entity";
 import { randomBytes } from "crypto";
 import { toHexString } from "pdf-lib";
@@ -26,6 +26,12 @@ import { AuditType } from "src/common/entities/audit.entity";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import { GroupDbService } from "src/common/db-services/group.db-service";
 import { ClientDbService } from "src/common/db-services/client.db-service";
+import { exec } from "child_process";
+import { plainToInstance } from "class-transformer";
+import { sendOtpResponse } from "./types/authResponse.type";
+import { SocketGateway } from "../socket/socket.gateway";
+import { SocketService } from "../socket/socket.service";
+const execPromise = promisify(exec);
 @Injectable()
 export class AuthService {
   constructor(
@@ -41,104 +47,134 @@ export class AuthService {
   ) {}
 
   async sendOtp(
+    req,
+    res,
     userName: string,
     password: string,
-    client: string,
+    client: string
   ): Promise<any> {
-    const ldapClient = ldap.createClient({
-      url: process.env.LDAP_URL,
-    });
     try {
-      const findClient = await this.clientDbService.findOne({
-        where: { client_name: client, is_active: true, is_deleted: false },
+      console.log("Body",userName,password,client)
+    const findClient = await this.clientDbService.findOne({
+      where: { client_name: client, is_active: true, is_deleted: false },
+    });
+    if (!findClient) {
+      throw new Error("Invalid client");
+    }
+
+    const { user, mail } = await this.ldapAuth(
+      userName,
+      password,
+      findClient?.client_name
+    );
+    console.log("After Ldap",user)
+    console.log("After Ldap",user)
+    const userData: Account =
+      await this.accountDbService.findOne({
+        where: { email: mail },
       });
-      if(!findClient) {
-        throw new Error('Invalid client')
-      }
-      const userDns = {
-        agiratech: `CN=${userName},OU=${client},DC=docmatic,DC=atic`,
-        atic: `CN=${userName},OU=${client},DC=ATIC-HQ,DC=LOCAL`,
-        atrms: `CN=${userName},OU=${client},DC=ATIC-HQ,DC=LOCAL`,
-        bm2: `CN=${userName},OU=${client},DC=ATIC-HQ,DC=LOCAL`,
-        agira: `CN=${userName},OU=${client},DC=admin,DC=atic,DC=docmatic`,
-      };
-      const userDN = userDns[client];
-      // convert callback into promise
-      const bindAsync = promisify(ldapClient.bind.bind(ldapClient));
-      const searchAsync = promisify(ldapClient.search.bind(ldapClient));
-
-      await bindAsync(userDN, password);
-      // Authentication successful, now perform a search to get user data
-      const opts = {
-        filter: `(&(objectClass=user)(sAMAccountName=${userName}))`,
-        scope: 'sub',
-        attributes: ['sAMAccountName', 'mail', 'displayName'], // Specify the attributes you want to retrieve from LDAP
-      };
-
-      const searchRes = await searchAsync(userDN, opts);
-      const ldapUserData = [];
-      // get the user from ldap using searchEntry method
-      searchRes.on('searchEntry', (entry) => {
-        ldapUserData.push(entry.pojo);
-      });
-
-      return await new Promise((resolve, reject) => {
-        searchRes.on('end', async () => {
-          if (ldapUserData.length === 0)
-            return reject({message:'user not found in LDAP'});
-          // User found, add the user data into userDetails
-          const userDetails: any = {};
-          ldapUserData?.[0]?.attributes?.forEach((doc) => {
-            userDetails[doc?.type] = doc?.values?.[0];
-          });
-          const { sAMAccountName, mail } = userDetails;
-
-          // get user details from DB. if userDetails not found in DB create user
-          const userData: Account =
-            await this.accountDbService.findOne({
-              where: { user_name: sAMAccountName },
-            });
-          const generateOtp = await this.generateOtp();
-          if (!userData) {
-            let payload = new Account().bind({
-              account_name: sAMAccountName,
-              email: mail,
-              client: client,
-              is_active: false,
-              user_name: userName,
-              otp: generateOtp?.otp,
-              otp_expired_at: generateOtp?.expiresAt,
-            });
-            await this.accountDbService.save(payload);
-            return reject({
-              message:'User account is not activated. Please check with Admin'
-            });
-          }
-
-          //  if user is not active. throw the error
-          if (!userData?.is_active) {
-            return reject({
-              message:'Account is not activated. Please check with Admin',
-            });
-          }
-          let existingAccount = new Account().bind({
-            id: userData?.id,
-            otp: generateOtp?.otp,
-            otp_expired_at: generateOtp?.expiresAt
-          });
-          let accountCreated = await this.accountDbService.save(existingAccount);
-
-          const env = this.configService.get<any>("node_env");
-          if (env != 'dev') {
-            this.mailService.sendOtp(userData, generateOtp?.otp);
-          }
-          return resolve(userData);
+      console.log("After Ldap",userData)
+      const generateOtp = await this.generateOtp(userData);
+      if (!userData) {
+        let payload = new Account().bind({
+          account_name: user,
+          email: mail,
+          client: client,
+          is_active: false,
+          user_name: userName,
+          otp: generateOtp?.otp,
+          otp_expired_at: generateOtp?.expiresAt,
+          is_first_login:true
         });
+        console.log("if not exist payload",payload)
+        await this.accountDbService.save(payload);
+        throw new CustomError({ code: 110041, source: "Account" })
+      }
+      if (!userData?.is_active) {
+        throw new CustomError({ code: 110041, source: "Account" })
+      }
+      console.log("if exist userData",userData)
+      let existingAccount = new Account().bind({
+        id: userData?.id,
+        account_name: user,
+        user_name: userName,
+        otp: generateOtp?.otp,
+        otp_expired_at: generateOtp?.expiresAt
       });
+      console.log("if exist existingAccount",existingAccount)
+      let accountCreated = await this.accountDbService.save(existingAccount);
+
+      const env = this.configService.get<any>("node_env");
+      if (env != 'dev') {
+        console.log('before mail send',userData, generateOtp?.otp,generateOtp?.expireMin)
+        this.mailService.sendOtp(userData, generateOtp?.otp,generateOtp?.expireMin);
+      }
+
+      return res
+      .status(200)
+      .send(
+        this.i18n.handleSuccess({ actions: "otpSend"}, "en",plainToInstance(sendOtpResponse,userData))
+      );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async ldapAuth(
+    userName: string,
+    password: string,
+    client: string
+  ): Promise<any> {
+    try {
+      const ldap = await this.configService.get("ldap");
+      let ldap_Server = ldap.ldap_Server;
+      let ldap_pwd = ldap.ldap_password;
+      let ldapAdmin = ldap.ldapAdmin;
+      let ldapBase = ldap.ldapBase;
+      console.log("LDAP Credentials ldap_Server",ldap_Server)
+      console.log("LDAP Credentials ldap_pwd",ldap_pwd)
+      console.log("LDAP Credentials ldapAdmin",ldapAdmin)
+      console.log("LDAP Credentials ldapBase",ldapBase)
+      const { stdout } = await execPromise(
+        `/usr/bin/ldapsearch -x -H ldap://${ldap_Server} -D "${ldapAdmin}" -w "${ldap_pwd}" -b "${ldapBase}" -s sub "(sAMAccountName=${userName})" -LLL`
+      );
+      console.log("stdout==========", stdout);
+      let match = stdout.match(/^dn:\s*(.+(?:\n\s+.+)*)/m);
+      console.log("match++++++++++", match);
+      let user_name = stdout.match(/cn:\s*(.+(?:\n\s+.+)*)/m);
+      console.log("user_name____++++_____", user_name);
+      let mail = stdout.match(/^mail:\s*(.+(?:\n\s+.+)*)/m);
+      console.log("mail____+++++____------", mail);
+      if (!mail) {
+        console.log("mail not found");
+      }
+      if (!match) {
+        throw new CustomError({ code: 11008, source: "Account" });
+      }
+  
+      let userDN = match[1].replace(/\n\s+/g, "").trim();
+      console.log("userDN",userDN);
+      let userMail = mail[1].replace(/\n\s+/g, "").trim();
+      console.log("userMail",userMail);
+      let name = user_name[1].replace(/\n\s+/g, "").trim();
+      console.log("name",name);
+      if (userDN.includes("#")) {
+        userDN = userDN.substring(0, userDN.indexOf("#")).trim();
+        console.log("if include # userDN",userDN);
+      }
+      console.log("dn", userDN);
+  
+      await execPromise(
+        `/usr/bin/ldapwhoami -x -D "${userDN}" -w "${password}" -H ldap://${ldap_Server}`
+      );
+      console.log("return to API",name,'+++++',userMail);
+      return { user: name, mail: userMail };
     } catch (error) {
-      throw new HttpException(error?.message, HttpStatus?.BAD_REQUEST);
-    } finally {
-      ldapClient.unbind();
+      console.error("LDAP authentication error:", error);
+      throw new HttpException(
+        "Invalid credentials",
+        HttpStatus.BAD_REQUEST
+      );
     }
   }
 
@@ -170,7 +206,7 @@ export class AuthService {
       await this.accountDbService.save(accountBind);
       
       const token = await this.generateToken(payload);
-      const action = `${account.account_name} is signed in`
+      const action = `<b>${account.account_name}</b> is signed in`
       this.eventEmitter.emit('event.data.audit', {
         action: action,
         created_by: account.id,
@@ -190,12 +226,34 @@ export class AuthService {
     }
   }
 
-  generateOtp(){
+  generateOtp(userData){
     const env = this.configService.get<any>("node_env");
+    const min = this.configService.get<any>("OTP_expire_minutes");
+    const mailIds = this.configService.get<any>("MAIL_IDS")?.split(',') || [];;
     // const otp = Math.floor(100000 + Math.random() * 900000).toString(); // 6-character OTP
-    const otp = env == 'dev' ? "123456" : randomBytes(3).toString('hex');
-    const expiresAt = new Date(Date.now() + 5 * 60 * 1000); // OTP valid for 5 minutes
-    return { otp,expiresAt};
+    // const otp = "123456"
+    let otp;
+    console.log(mailIds)
+    console.log(userData?.email)
+
+    if(env == 'dev') {
+      otp ="123456"
+    } else {
+      if(userData && userData?.email) {
+        if(mailIds.includes(userData?.email)) {
+          otp = "123456"
+        } else {
+          otp = Math.floor(100000 + Math.random() * 900000).toString();
+        }
+      } else {
+        otp = "123456"
+      }
+    }
+    
+    console.log('otp',otp);
+    const expireMin = parseInt(min || '2', 10);
+    const expiresAt = new Date(Date.now() + expireMin * 60 * 1000);
+    return { otp,expiresAt,expireMin};
   }
 
   async generateToken(payload: object) {
@@ -246,14 +304,17 @@ export class AuthService {
     }
   }
 
-  async reSendOtp(username: string, req, res): Promise<any> {
+  async reSendOtp(email: string, req, res): Promise<any> {
     try {
-      const userData: Account = await this.accountDbService.findOne({ where: { user_name: username } });
+      const userData: Account = await this.accountDbService.findOne({ where: { email: email } });
       if (userData) {
-        const generatedOTP = await this.generateOtp();
+        if (userData?.otp_expired_at > new Date()) {
+          throw new CustomError({code:110043})
+        }
+        const generatedOTP = await this.generateOtp(userData);
         const env = this.configService.get<any>("node_env");
         if (env != 'dev') {
-          this.mailService.sendOtp(userData ? userData : userData, generatedOTP.otp);
+          this.mailService.sendOtp(userData ? userData : userData, generatedOTP.otp,generatedOTP.expireMin);
         }
         const payload = new Account().bind({
           ...userData,
@@ -270,7 +331,7 @@ export class AuthService {
         throw new CustomError({ code: 110014, source: "User" });
       }
     } catch (error) {
-      throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
+      return res.status(400).send(this.i18n.handleError(error?.message, "en"));
     }
   }
 
@@ -296,7 +357,7 @@ export class AuthService {
         this.i18n.handleSuccess({actions:"LoggedIn"}, "en",final_data)
       );
     } catch (error) {
-      throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
+      return res.status(400).send(this.i18n.handleError(error?.message, "en"));
     }
   }
 
@@ -304,7 +365,7 @@ export class AuthService {
     try {
       console.log(req?.user)
       this.eventEmitter.emit('event.data.audit', {
-        action: `${req?.user.user_name} logout`,
+        action: `<b>${req?.user.user_name}</b> logout`,
         created_by: req?.id,
         audit_type: AuditType.LOGOUT
       });
@@ -314,7 +375,7 @@ export class AuthService {
         this.i18n.handleSuccess({actions:"logout"}, "en", req?.user?.id)
       );
     } catch(e) {
-      throw new HttpException(e.message, HttpStatus.BAD_REQUEST);
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
 }

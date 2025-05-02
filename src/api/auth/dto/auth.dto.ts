@@ -51,6 +51,6 @@ export class ForgotPasswordDto {
 
   export class ReSendOtpDto {
     @IsNotEmpty()
-    @IsString()
-    public username: string;
+    @IsEmail()
+    readonly email: string;
   }

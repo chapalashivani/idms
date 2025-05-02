@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Param, Patch, Post, Put, Query, Req, Res, UseGuards } from "@nestjs/common";
-import { EditAccountDTO, UpdateActiveOrInactiveDto  } from "./dto/account.dto";
+import { EditAccountDTO, EditFirstLoginDTO, UpdateActiveOrInactiveDto  } from "./dto/account.dto";
 import { AccountService } from "./account.service";
 import { Request,Response } from "express";
 import { SearchInputDto } from "src/utility/search/search.input.dto";
@@ -19,6 +19,17 @@ export class AccountController {
     @Body() editAccountDTO: EditAccountDTO
   ): Promise<any> {
     return this.accountService.editAccount(req,res,accountId, editAccountDTO);
+	}
+
+  @Patch("/first-login/:id")
+  @UseGuards(AuthGuard)
+  async update(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Param("id") accountId: string,
+    @Body() editFirstLoginDTO: EditFirstLoginDTO
+  ): Promise<any> {
+    return this.accountService.editIsFirstLogin(req,res,accountId, editFirstLoginDTO);
 	}
   
 

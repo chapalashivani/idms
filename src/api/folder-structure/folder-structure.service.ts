@@ -12,12 +12,15 @@ import { plainToClass, plainToInstance } from "class-transformer";
 import { PaginationResponse } from "src/utility/search/pagination.response";
 import { Department } from "src/common/entities/department.entity";
 import { FolderStructureListResponseDTO } from "./types/folder-structure.types";
-import { In } from "typeorm";
+import { In, Like } from "typeorm";
 import { filter } from "rxjs";
 import { v4 as uuidv4 } from "uuid";
 import * as fs from "fs";
 import { EntitySettingsTable } from "src/common/entities/entity-settings.entity";
 import { EntitySettingsTableDbService } from "src/common/db-services/entity-settings.db-service";
+import { EventEmitter2 } from "@nestjs/event-emitter";
+import { AuditType } from "src/common/entities/audit.entity";
+import { LOSS_TYPES } from "src/utility/constants.utils";
 
 @Injectable()
 export class FolderStructureService {
@@ -25,7 +28,8 @@ export class FolderStructureService {
     private readonly folderStructureDbService: FolderStructureDbService,
     private readonly entitySettingsTableDbService: EntitySettingsTableDbService,
     private readonly departmentDbService: DepartmentDbService,
-    private readonly i18n: I18nIdmsService
+    private readonly i18n: I18nIdmsService,
+    private eventEmitter: EventEmitter2
   ) {}
 
   async createFolderStructure(req, res): Promise<any> {
@@ -102,6 +106,13 @@ export class FolderStructureService {
 
         const savedFolder = await this.folderStructureDbService.save(folder);
 
+        const action = `<b>Folder Structure</b> ${savedFolder.version} for <b>Drawer ${departmentEntity.department_name} created</b>`
+        this.eventEmitter.emit('event.data.audit', {
+          action: action,
+          created_by: req?.user.id,
+          audit_type: AuditType.FOLDER_STRUCTURE
+        });
+
         if (folderData.sub_folder && folderData.sub_folder.length > 0) {
           for (const child of folderData.sub_folder) {
             await createRecursive(child, savedFolder);
@@ -166,6 +177,40 @@ export class FolderStructureService {
 
   async getFolderStructureByDepartment(req, res): Promise<FolderStructure> {
     try {
+      let body=req?.body;
+      const findFolderStructure = await this.folderStructureDbService.findOne({
+        where: {
+          department: { id: body?.department },
+          folder_path: Like(`%${ body?.loss_type}%`),
+          is_active: true,
+          is_root: true,
+        },
+        order:{
+          created_at:'asc'
+        },
+        relations: ["created_by", "department","entity_settings","entity_settings.permissions"],
+        // depth: 2,
+        
+      });
+      if (!findFolderStructure) {
+        throw new CustomError({ code: 11002, source: "Folder Structure" });
+      }
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Folder Structure" },
+            "en",
+            findFolderStructure
+          )
+        );
+    } catch (error) {
+      return res.status(400).send(this.i18n.handleError(error?.message, "en"));
+    }
+  }
+
+  async getFolderByDepartment(req, res): Promise<FolderStructure> {
+    try {
       const findFolderStructure = await this.folderStructureDbService.findOne({
         where: {
           department: { id: req?.params.id },
@@ -189,6 +234,23 @@ export class FolderStructureService {
             { actions: "retrived", source: "Folder Structure" },
             "en",
             findFolderStructure
+          )
+        );
+    } catch (error) {
+      return res.status(400).send(this.i18n.handleError(error?.message, "en"));
+    }
+  }
+
+  async getLossType(req, res): Promise<FolderStructure> {
+    try {
+      let loss_type=LOSS_TYPES
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Loss type" },
+            "en",
+            loss_type
           )
         );
     } catch (error) {
@@ -283,6 +345,12 @@ export class FolderStructureService {
                 }
             }
         };
+        const action = `<b>Folder Structure</b> ${findFolder.version} for <b>Drawer ${findFolder.department.department_name} deleted</b>`
+        this.eventEmitter.emit('event.data.audit', {
+          action: action,
+          created_by: req?.user.id,
+          audit_type: AuditType.FOLDER_STRUCTURE
+        });
 
         await markAsDeleted(findFolder);
 
