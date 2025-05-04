@@ -3633,7 +3633,7 @@ export class FolderService {
       if (loss_type) {
         findEntity = await this.entitySettingsTableDbService.findOne({
           where: {
-            name: body?.file_type,
+            id: body?.file_type,
             entity_type: EntityType?.DOCUMENT,
             structure: {
               folder_path: Like(`%${loss_type}%`),
@@ -3645,7 +3645,7 @@ export class FolderService {
       } else {
         findEntity = await this.entitySettingsTableDbService.findOne({
           where: {
-            name: body?.file_type,
+            id: body?.file_type,
             entity_type: EntityType?.DOCUMENT,
             is_active: true,
           },
