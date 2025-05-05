@@ -41,6 +41,7 @@ export class FolderType {
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.name !== undefined) this.name = obj.name;
+    if (obj.department !== undefined) this.department = obj.department;
     if (obj.created_by !== undefined) this.created_by = obj.created_by;
     if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;
     if (obj.deleted_by !== undefined) this.deleted_by = obj.deleted_by;
