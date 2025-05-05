@@ -18,7 +18,7 @@ export class StatusService{
             const pagination = PaginationMapper(query);
             const order = OrderMapper(query);
             const filter_input = body?.filter ? { ...body.filter } : {};
-            filter_input.search_by = "status";
+            filter_input.search_by = "name";
             const filters = FilterMapper(filter_input, query);
             const { skip, take } = pagination;
             const searchFilter: any = {

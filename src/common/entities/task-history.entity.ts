@@ -6,11 +6,11 @@ import { StepsTable } from "./steps.entity";
 import { Status } from "./status.entity";
 
   export enum PriorityType {
-    HIGHEST = 1,
-    HIGH = 2,
-    MEDIUM = 3,
-    LOW = 4,
-    LEAST = 5,
+    ONE = 1,
+    TWO = 2,
+    THREE= 3,
+    FOUR = 4,
+    FIVE = 5,
   }
 
   export enum Operation {

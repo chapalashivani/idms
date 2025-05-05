@@ -32,8 +32,6 @@ export class TaskHistoryService {
         const history= new TaskHistory().bind({
           ...data,
         })
-        console.log("history",history);
-        
       return await this.taskHistoryDbService.save(history);
       }
        catch (error) {

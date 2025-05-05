@@ -9,21 +9,14 @@ import {
 } from "typeorm";
 import { Account } from "./account.entity";
 
-export enum StatusType {
-    UNASSIGNED = "unassigned",
-    TODO = "todo",
-    IN_PROGRESS = "in_progress",
-    IN_REVIEW = "in_review",
-    COMPLETED = "completed",
-  }
  
 @Entity("tbl_status")
 export class Status {
    @PrimaryGeneratedColumn("uuid")
    id: string;
  
-   @Column({ type: "enum", enum: StatusType, nullable: false })
-    name: StatusType;
+    @Column()
+    name: string;
 
    @CreateDateColumn()
     created_at: Date;
