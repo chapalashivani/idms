@@ -18,11 +18,12 @@ import { SearchInputDto } from "src/utility/search/search.input.dto";
 import { AuthGuard } from "src/guard/auth.guard";
 
 @Controller("steps")
+@UseGuards(AuthGuard)
 export class StepsController {
   constructor(private readonly stepsService: StepsService) {}
 
   // Need to create steps
-  @UseGuards(AuthGuard)
+  
   @Post("create")
   async createStep(
     @Req() req: Request,
@@ -43,7 +44,7 @@ export class StepsController {
   }
 
   @Delete("delete-multiple")
-  async deleteAllSteps(@Req() req: Request, @Res() res: Response,@Body() body:DeleteStepDto) {
+  async deleteMultipleSteps(@Req() req: Request, @Res() res: Response,@Body() body:DeleteStepDto) {
     return this.stepsService.bulkDeleteStep(req, res);
   }
 
@@ -68,7 +69,7 @@ export class StepsController {
   
 
   @Patch("/:id")
-  async editStep(
+  async updateStep(
     @Req() req:Request,
     @Res() res:Response,
     @Body() body:UpdateStepDto,

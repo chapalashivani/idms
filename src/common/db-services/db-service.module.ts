@@ -66,6 +66,8 @@ import { TeamMemberTable } from "../entities/team-members.entity";
 import { FileProcessingInfo } from "../entities/file-processing-info.entity";
 import { FileProcessingInfoDbService } from "./file-processing-info.db-service";
 import { LoggerService } from "src/api/logger/logger.service";
+import { StatusDbService } from "./status.db-service";
+import { Status } from "../entities/status.entity";
 
 @Module({
     imports: [
@@ -101,7 +103,8 @@ import { LoggerService } from "src/api/logger/logger.service";
           TeamTable,
           TeamMemberTable,
           Division,
-          FileProcessingInfo
+          FileProcessingInfo,
+          Status
         ])],
     providers: [
         I18nIdmsService,
@@ -137,7 +140,8 @@ import { LoggerService } from "src/api/logger/logger.service";
         TeamMemberDbService,
         DivisionDbService,
         FileProcessingInfoDbService,
-        LoggerService
+        LoggerService,
+        StatusDbService
     ],
     exports: [
         I18nIdmsService,
@@ -172,7 +176,8 @@ import { LoggerService } from "src/api/logger/logger.service";
         TeamDbService,
         TeamMemberDbService,
         DivisionDbService,
-        FileProcessingInfoDbService
+        FileProcessingInfoDbService,
+        StatusDbService
     ],
 })
 export class DbServicesModule { }
