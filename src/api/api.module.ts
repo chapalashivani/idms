@@ -34,6 +34,7 @@ import { TaskMasterModule } from './task-master/task-master.module';
 import { TaskNotesModule } from "./task-notes/task-notes.module";
 import { TaskHistoryModule } from "./task-history/task-hostory.module";
 import { DivisionModule } from './division/division.module';
+import { TeamModule } from "./teams/team.module";
 
 
 @Module({
@@ -75,6 +76,7 @@ import { DivisionModule } from './division/division.module';
     TaskNotesModule,
     TaskHistoryModule,
     DivisionModule,
-  ]
+    TeamModule
+  ],
 })
 export class ApiModule {}

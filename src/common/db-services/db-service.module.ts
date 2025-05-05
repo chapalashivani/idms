@@ -57,8 +57,12 @@ import { TaskHistoryDbService } from "./task-history.db-service";
 import { TaskHistory } from "../entities/task-history.entity";
 import { TaskNotes } from "../entities/task-notes.entity";
 import { TaskNotesDbService } from "./task-notes.db-service";
-import { Division } from "../entities/division.entity";
+import { TeamDbService } from "./team.db-service";
+import { TeamTable } from "../entities/team.entity";
 import { DivisionDbService } from "./division.db-service";
+import { Division } from "../entities/division.entity";
+import { TeamMemberDbService } from "./team-mamber.db-service";
+import { TeamMemberTable } from "../entities/team-members.entity";
 import { FileProcessingInfo } from "../entities/file-processing-info.entity";
 import { FileProcessingInfoDbService } from "./file-processing-info.db-service";
 import { LoggerService } from "src/api/logger/logger.service";
@@ -94,6 +98,8 @@ import { LoggerService } from "src/api/logger/logger.service";
           TaskTable,
           TaskMasterTable,
           TaskHistory,
+          TeamTable,
+          TeamMemberTable,
           Division,
           FileProcessingInfo
         ])],
@@ -127,6 +133,8 @@ import { LoggerService } from "src/api/logger/logger.service";
         TaskTableDbService,
         TaskMasterTableDbService,
         TaskHistoryDbService,
+        TeamDbService,
+        TeamMemberDbService,
         DivisionDbService,
         FileProcessingInfoDbService,
         LoggerService
@@ -161,6 +169,8 @@ import { LoggerService } from "src/api/logger/logger.service";
         TaskTableDbService,
         TaskMasterTableDbService,
         TaskHistoryDbService,
+        TeamDbService,
+        TeamMemberDbService,
         DivisionDbService,
         FileProcessingInfoDbService
     ],

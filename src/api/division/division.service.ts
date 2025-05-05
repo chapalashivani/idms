@@ -92,13 +92,16 @@ export class DivisionService {
                 skip,
                 take,
                 order,
-                relations: ["created_by"],
+                relations: ["created_by","teams"],
             };
             const [data, total] =
                 await this.divisionDbService.findAndCount(searchFilter);
-            const transformedData = plainToInstance(DivisionListResponseDto, data, {
-                excludeExtraneousValues: true,
-            });
+
+                const transformedData = data.map(division => ({
+                    ...plainToInstance(DivisionListResponseDto, division, { excludeExtraneousValues: true }),
+                    team_count: division.teams ? division.teams.length : 0  // Count teams for each division
+                }));
+
             const send_data = { data: transformedData, total, pagination };
             return res
                 .status(200)

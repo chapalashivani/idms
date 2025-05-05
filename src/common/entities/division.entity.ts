@@ -1,5 +1,6 @@
 import { Account } from 'src/common/entities/account.entity';
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, CreateDateColumn, UpdateDateColumn, JoinColumn, OneToMany, ManyToMany, JoinTable } from 'typeorm';
+import { TeamTable } from './team.entity';
 
 @Entity('tbl_division')
 export class Division {
@@ -11,6 +12,9 @@ export class Division {
 
   @Column()
   division_description: string
+
+  @OneToMany(() => TeamTable, (team) => team.division)
+  teams: TeamTable[];
 
   @ManyToOne(() => Account, { onDelete: 'SET NULL' })
   created_by: Account;
@@ -41,6 +45,7 @@ export class Division {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.division_name !== undefined) this.division_name = obj.division_name;
     if (obj.division_description !== undefined) this.division_description = obj.division_description;
+    if (obj.teams !== undefined) this.teams = obj.teams;
     if (obj.created_by !== undefined) this.created_by = obj.created_by;
     if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;
     if (obj.deleted_by !== undefined) this.deleted_by = obj.deleted_by;
