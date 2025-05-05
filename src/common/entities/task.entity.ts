@@ -152,6 +152,7 @@ export class TaskTable {
     if (obj.is_active !== undefined) this.is_active = obj.is_active;
     if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
     if (obj.is_locked !== undefined) this.is_locked = obj.is_locked;
+    if (obj.file_type !== undefined) this.file_type = obj.file_type;
     return this;
   }
 }
