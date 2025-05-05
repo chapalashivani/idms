@@ -29,8 +29,3 @@ export class DivisionUpdateDTO {
 
 }
 
-export class divisionUsersDto {
-  @IsNotEmpty()
-  division_id: string;
-
-}

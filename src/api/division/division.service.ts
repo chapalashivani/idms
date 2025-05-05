@@ -161,44 +161,5 @@ export class DivisionService {
         }
       }
 
-    async listUsersByDivision(req,res):Promise<any>{
-        try{
-            const {query}=req
-            const whereCondition: any = {
-                id: req?.body.division_id,
-                is_active: true,
-                is_deleted: false,
-              };
-          
-              if (query?.search) {
-                whereCondition.teams = {
-                  teamMember: {
-                    account: {
-                      account_name: ILike(`%${query.search}%`)
-                    }
-                  }
-                };
-              }
-            const divisionData: Division = await this.divisionDbService.findOne({
-                where: whereCondition,
-                relations: ['teams', 'teams.teamMember', 'teams.teamMember.account']
-            });
-          
-          if(!divisionData){
-            throw new CustomError({ code: 11002, source: "Division" });
-          }
-          return res
-          .status(200)
-          .send(
-              this.i18n.handleSuccess({ actions: "retrived", source: 'Divisison' }, "en", 
-                divisionData
-              )
-          );    
-        }
-        catch(e){
-            return res.status(400).send(this.i18n.handleError(e?.message, "en"));
-        }
-    }
-
  
 }
