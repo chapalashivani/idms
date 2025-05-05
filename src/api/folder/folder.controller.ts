@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Patch,
   Post,
@@ -242,6 +243,15 @@ export class FolderController {
     @UploadedFiles() files?: Array<Express.Multer.File>
   ): Promise<any> {
     return this.folderService.createManualFolder(req, res);
+  }
+
+  @Delete("/manual-folder/:id")
+  @UseGuards(AuthGuard)
+  async deleteManualFolder(
+    @Req() req: Request,
+    @Res() res: Response,
+  ): Promise<any> {
+    return this.folderService.deleteManualFolder(req, res);
   }
 
   // update folder properties for folder and document

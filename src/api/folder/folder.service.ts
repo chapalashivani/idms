@@ -4087,4 +4087,56 @@ export class FolderService {
         }
   }
 
+  async deleteManualFolder(req, res): Promise<any> {
+    try {
+      const folder = await this.folderDbService.findOne({
+        where: { id: req?.params.id, is_active: true, is_deleted: false },
+        relations: ["parent","sub_folder"],
+      });
+      if (!folder) {
+        throw new CustomError({ code: 11002, source: "Folder" });
+      }
+      const deleteRecursive = async (
+        folder: any,
+      ) => {
+        const deleteFolder = new Folder().bind({
+          id: folder.id,
+          is_deleted: true,
+          is_active: false,
+          deleted_at: new Date(),
+          deleted_by: req?.user?.id,
+        });
+        await this.folderDbService.save(deleteFolder);
+        if (folder.sub_folder && folder.sub_folder.length > 0) {
+          for (const child of folder.sub_folder) {
+            const childFolder = await this.folderDbService.findOne({
+              where: { id: child.id, is_active: true, is_deleted: false },
+              relations: ["sub_folder"],
+            });
+            await deleteRecursive(childFolder);
+          }
+        }
+      }
+      await deleteRecursive(folder);
+      if (folder.parent) {
+        const parentFolder = new Folder().bind({
+          id: folder?.parent?.id,
+          sub_folder_count: folder?.parent?.sub_folder_count - 1,
+        })
+        await this.folderDbService.save(parentFolder);
+      }
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "deleted", source: "Folder" },
+            "en",
+            { id: req?.params.id, folder_name: folder?.folder_name }
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
 }
