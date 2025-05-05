@@ -292,10 +292,18 @@ export class TeamService {
         };
         delete filter_input.createdById;
       }
+      if (filter_input?.division) {
+        filter_input.team = {
+          division: {
+            id: filter_input.division
+          }
+        };
+        delete filter_input.division;
+      }
       const filters = FilterMapper(filter_input, query);
       const { skip, take } = pagination;
       const searchFilter: any = {
-        where:{team:{division:{id:req?.params.id}}, ...filters[0]} ,
+        where:filters ,
         skip,
         take,
         order,

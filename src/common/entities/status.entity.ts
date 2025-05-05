@@ -23,7 +23,7 @@ export class Status {
    id: string;
  
    @Column({ type: "enum", enum: StatusType, nullable: false })
-   status?: StatusType;
+    name: StatusType;
 
    @CreateDateColumn()
     created_at: Date;
@@ -50,7 +50,7 @@ export class Status {
   public bind(data: any) {
     if (data) {
       if (data?.id) this.id = data.id;
-      if (data?.status) this.status = data.status;
+      if (data?.name) this.name = data.name;
       if (data?.is_deleted) this.is_deleted = data.is_deleted;
       if (data?.is_active) this.is_active = data.is_active;
       if (data?.created_at) this.created_at = data.created_at;
