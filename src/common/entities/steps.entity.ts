@@ -24,8 +24,6 @@ export class StepsTable {
   @ManyToOne(() => Department, { onDelete: "SET NULL" })
   department: Department;
 
-  @Column({ nullable: false })
-  due_time: number;
 
   @Column({ type: "boolean", default: true })
   is_active: boolean;
@@ -57,7 +55,6 @@ export class StepsTable {
     if (obj.step_name !== undefined) this.step_name = obj.step_name;
     // if (obj.serial_number !== undefined) this.serial_number = obj.serial_number;
     if (obj.department !== undefined) this.department = obj.department;
-    if (obj.due_time !== undefined) this.due_time = obj.due_time;
     if (obj.is_active !== undefined) this.is_active = obj.is_active;
     if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
     if (obj.created_at !== undefined) this.created_at = obj.created_at;

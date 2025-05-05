@@ -16,9 +16,6 @@ export class CreateStepDto {
   @IsString()
   department: string;
 
-  @IsOptional()
-  @IsString()
-  due_time: string;
 }
 
 export class DeleteStepDto {

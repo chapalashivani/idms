@@ -23,7 +23,7 @@ export class StepsController {
 
   // Need to create steps
   @UseGuards(AuthGuard)
-  @Post("create-step")
+  @Post("create")
   async createStep(
     @Req() req: Request,
     @Res() res: Response,
@@ -32,14 +32,19 @@ export class StepsController {
     return this.stepsService.createStep(req, res);
   }
 
-  @Post("list-all")
-  async getStepList(
+  @Post("search")
+  async stepList(
     @Req() req: Request,
     @Res() res: Response,
     @Query() param: SearchInputDto,
     @Body() body: any
   ) {
-    return this.stepsService.getStepList(req, res);
+    return this.stepsService.stepList(req, res);
+  }
+
+  @Delete("delete-multiple")
+  async deleteAllSteps(@Req() req: Request, @Res() res: Response,@Body() body:DeleteStepDto) {
+    return this.stepsService.bulkDeleteStep(req, res);
   }
 
   @Get("/:id")
@@ -49,12 +54,6 @@ export class StepsController {
     @Query("id") param: string
   ) {
     return this.stepsService.getStep(req, res)
-  }
-
-  
-  @Delete("delete-all")
-  async deleteAllSteps(@Req() req: Request, @Res() res: Response,@Body() body:DeleteStepDto) {
-    return this.stepsService.bulkDeleteStep(req, res);
   }
 
   @Delete("/:id")
