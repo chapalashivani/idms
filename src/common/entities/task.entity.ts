@@ -18,12 +18,14 @@ import { TaskNotes } from "./task-notes.entity";
 import { TaskHistory } from "./task-history.entity";
 import { Status } from "./status.entity";
 import { FolderType } from "./folder-type.entity";
+import { Division } from "./division.entity";
 
 export enum PriorityType {
-  HIGH = "high",
-  MEDIUM = "medium",
-  LOW = "low",
-  LEAST = "least",
+  HIGHEST = 1,
+  HIGH = 2,
+  MEDIUM = 3,
+  LOW = 4,
+  LEAST = 5,
 }
 
 export enum StatusType {
@@ -83,6 +85,9 @@ export class TaskTable {
 
   @ManyToOne(() => FolderType, { onDelete: "SET NULL" })
   file_type: FolderType;
+
+  @ManyToOne(() => Division, { onDelete: "SET NULL" })
+  division: Division;
 
   @OneToMany(
     () => TaskNotes,
@@ -153,6 +158,7 @@ export class TaskTable {
     if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
     if (obj.is_locked !== undefined) this.is_locked = obj.is_locked;
     if (obj.file_type !== undefined) this.file_type = obj.file_type;
+    if (obj.division !== undefined) this.division = obj.division;
     return this;
   }
 }

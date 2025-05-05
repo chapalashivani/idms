@@ -277,4 +277,45 @@ export class TeamService {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
+
+  async teamMembersByDivision(req,res):Promise<any>{
+    try{
+      const {body,query}=req
+      const pagination = PaginationMapper(query);
+      const order = OrderMapper(query);
+      const filter_input = body?.filter ? { ...body.filter } : {};
+      filter_input.is_deleted = false;
+      filter_input.is_active = true;
+      if (filter_input?.createdById) {
+        filter_input.created_by = {
+          id: filter_input?.createdById,
+        };
+        delete filter_input.createdById;
+      }
+      const filters = FilterMapper(filter_input, query);
+      const { skip, take } = pagination;
+      const searchFilter: any = {
+        where:{team:{division:{id:req?.params.id}}, ...filters[0]} ,
+        skip,
+        take,
+        order,
+        relations: ["account", "created_by"],
+      };
+      const [data, total] = await this.teamMemberDbService.findAndCount(searchFilter);
+      const send_data = { data: data, total, pagination };
+      return res
+      .status(200)
+      .send(
+        this.i18n.handleSuccess(
+          { actions: "retrived", source: "Team Members" },
+          "en",
+         PaginationResponse(send_data)
+        )
+      );
+      
+    }
+    catch(e){
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
 }

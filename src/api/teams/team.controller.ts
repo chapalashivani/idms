@@ -67,4 +67,14 @@ export class TeamController {
   ): Promise<any> {
     return await this.teamService.deleteTeam(req, res, id)
   }
+
+  @Post("/division/:id")
+  async teamMembersByDivision(
+   @Req() req: Request,
+   @Res() res:Response,
+   @Param("id") id: string,
+   @Query() param: SearchInputDto,
+):Promise<any>{
+  return await this.teamService.teamMembersByDivision(req,res)
+}
 }
