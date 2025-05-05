@@ -1,5 +1,6 @@
 import { Account } from 'src/common/entities/account.entity';
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, CreateDateColumn, UpdateDateColumn, JoinColumn, OneToMany, ManyToMany, JoinTable } from 'typeorm';
+import { Department } from './department.entity';
 
 @Entity('tbl_folder_type')
 export class FolderType {
@@ -9,6 +10,8 @@ export class FolderType {
   @Column()
   name: string;
 
+  @ManyToOne(() => Department, { onDelete: 'SET NULL' })
+  department: Department;
 
   @ManyToOne(() => Account, { onDelete: 'SET NULL' })
   created_by: Account;
