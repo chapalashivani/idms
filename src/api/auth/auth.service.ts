@@ -106,6 +106,9 @@ export class AuthService {
 
       const env = this.configService.get<any>("node_env");
       if (env != 'dev') {
+        if(process.env.USER_MAIL_ID == userData?.email) {
+          userData['email'] = process.env.UAT_MAIL_ID;
+        }
         console.log('before mail send',userData, generateOtp?.otp,generateOtp?.expireMin)
         this.mailService.sendOtp(userData, generateOtp?.otp,generateOtp?.expireMin);
       }

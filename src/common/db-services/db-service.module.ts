@@ -66,8 +66,8 @@ import { TeamMemberTable } from "../entities/team-members.entity";
 import { FileProcessingInfo } from "../entities/file-processing-info.entity";
 import { FileProcessingInfoDbService } from "./file-processing-info.db-service";
 import { LoggerService } from "src/api/logger/logger.service";
-import { Status } from "../entities/status.entity";
 import { StatusDbService } from "./status.db-service";
+import { Status } from "../entities/status.entity";
 
 @Module({
     imports: [

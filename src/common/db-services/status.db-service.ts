@@ -12,14 +12,11 @@ export class StatusDbService {
     @InjectRepository(Status)
     private readonly statusRepository: Repository<Status>;
 
-  async findAndCount(query: FindManyOptions<Status>): Promise<any> {
-      try {
-        return await this.statusRepository.findAndCount(query);
-      } catch (err) {
-        throw new CustomError({ code: 11004, error: err?.message });
-      }
+    async findAndCount(query: FindManyOptions<Status>): Promise<any> {
+        try {
+            return await this.statusRepository.findAndCount(query);
+        } catch (err) {
+            throw new CustomError({ code: 11004, error: err?.message });
+        }
     }
-
-   
-  
 }

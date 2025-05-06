@@ -69,7 +69,7 @@ export class MailService {
       const info = await this.sendMailer({
         from: `"${this.configService.get<string>("FROM_EMAIL")}" <${this.configService.get<string>("MAIL_ID")}>`,
         to: user.email,
-        subject: `IDMS - Your OTP for Secure Access`,
+        subject: `IDMS - Your One-Time Password (OTP) for Login Verification`,
         html: html,
         attachments: [
           {

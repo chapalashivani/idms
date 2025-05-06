@@ -134,32 +134,31 @@ export class DivisionService {
             return res.status(400).send(this.i18n.handleError(e?.message, "en"));
         }
     }
-    async deleteDivision(req,res):Promise<any>{
-        try{
-          const division=await this.divisionDbService.findOne({where:{id:req?.params.id,is_active:true,is_deleted:false}})
-          if(!division){
-            throw new CustomError({ code: 11002, source: "Division" });
-          }
-          const divisionBind= new Division().bind({
-            id:req.params.id,
-            is_active:false,
-            is_deleted:true,
-            deleted_by: req?.user?.id,
-            deleted_at: new Date()
-          })
-        const savedDivision=  await this.divisionDbService.save(divisionBind)
-          return res
-            .status(200)
-            .send(
-              this.i18n.handleSuccess({actions:"deleted",source:'Division'}, "en", {
-                id: savedDivision?.id,
-              })
-            );
-        }
-        catch(e){
-          return res.status(400).send(this.i18n.handleError(e?.message, "en"));
-        }
-      }
 
- 
+    async deleteDivision(req, res): Promise<any> {
+        try {
+            const division = await this.divisionDbService.findOne({ where: { id: req?.params.id, is_active: true, is_deleted: false } })
+            if (!division) {
+                throw new CustomError({ code: 11002, source: "Division" });
+            }
+            const divisionBind = new Division().bind({
+                id: req.params.id,
+                is_active: false,
+                is_deleted: true,
+                deleted_by: req?.user?.id,
+                deleted_at: new Date()
+            })
+            const savedDivision = await this.divisionDbService.save(divisionBind)
+            return res
+                .status(200)
+                .send(
+                    this.i18n.handleSuccess({ actions: "deleted", source: 'Division' }, "en", {
+                        id: savedDivision?.id,
+                    })
+                );
+        }
+        catch (e) {
+            return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+        }
+    }
 }

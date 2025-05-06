@@ -5,12 +5,20 @@ import { TaskTable } from "./task.entity";
 import { StepsTable } from "./steps.entity";
 import { Status } from "./status.entity";
 
+export enum StatusType {
+    UNASSIGNED = "unassigned",
+    TODO = "todo",
+    IN_PROGRESS = "in_progress",
+    IN_REVIEW = "in_review",
+    COMPLETED = "completed",
+  }
+
   export enum PriorityType {
-    ONE = 1,
-    TWO = 2,
-    THREE= 3,
-    FOUR = 4,
-    FIVE = 5,
+    HIGHEST = 1,
+    HIGH = 2,
+    MEDIUM = 3,
+    LOW = 4,
+    LEAST = 5,
   }
 
   export enum Operation {
