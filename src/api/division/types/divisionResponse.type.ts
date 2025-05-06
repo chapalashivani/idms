@@ -35,5 +35,5 @@ export class DivisionListResponseDto {
 
   @Expose()
   @Type(() => DepartmentListResponseDto)
-  department: DepartmentListResponseDto[];
+  department: DepartmentListResponseDto;
 }
