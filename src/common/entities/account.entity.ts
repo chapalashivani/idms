@@ -93,9 +93,6 @@ export class Account {
 
   @OneToMany(() => SocketSession, (session) => session.user)
   socket_session: SocketSession[];
-
-  @OneToMany(() => TeamMemberTable, (team) => team.account, { onDelete: 'CASCADE' })
-  team_member: TeamMemberTable;
   
   @Column({ type: 'boolean', default: false  })
   is_first_login: boolean;
@@ -119,7 +116,6 @@ export class Account {
     if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
     if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
     if (obj.time_zone !== undefined) this.time_zone = obj.time_zone;
-    if (obj.team_member !== undefined) this.team_member = obj.team_member;
     if (obj.is_first_login !== undefined) this.is_first_login = obj.is_first_login;
 
     return this;

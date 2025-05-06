@@ -25,7 +25,7 @@ export class TeamTable {
   user_count: number;
 
 	@OneToMany(() => TeamMemberTable, (teamMember) => teamMember.team, { cascade: true })
-  teamMember: TeamMemberTable[];
+  team_member: TeamMemberTable[];
 
 	@ManyToOne(() => Division, (division) => division.teams, { onDelete: "SET NULL" })
 	@JoinColumn({ name: "division_id" })
@@ -60,7 +60,7 @@ export class TeamTable {
 		if (obj.id !== undefined) this.id = obj.id;
 		if (obj.team_name !== undefined) this.team_name = obj.team_name;
 		if (obj.user_count !== undefined) this.user_count = obj.user_count;
-		if (obj.teamMember !== undefined) this.teamMember = obj.teamMember;
+		if (obj.team_member !== undefined) this.team_member = obj.team_member;
 		if (obj.is_active !== undefined) this.is_active = obj.is_active;
 		if (obj.created_by !== undefined) this.created_by = obj.created_by;
 		if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;

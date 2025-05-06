@@ -1,18 +1,19 @@
 import { Injectable } from "@nestjs/common";
 import { TeamDbService } from "src/common/db-services/team.db-service";
 import { CustomError, I18nIdmsService } from "../i18n/i18nIdms.service";
-import { TeamMemberDbService } from "src/common/db-services/team-mamber.db-service";
+import { TeamMemberDbService } from "src/common/db-services/team-member.db-service";
 import { DivisionDbService } from "src/common/db-services/division.db-service";
 import { TeamTable } from "src/common/entities/team.entity";
 import { TeamMemberTable } from "src/common/entities/team-members.entity";
 import { access } from "fs";
-import { Not } from "typeorm";
+import { In, Not } from "typeorm";
 import { PaginationMapper } from "src/utility/search/pagination.mapper";
 import { OrderMapper } from "src/utility/search/order.mapper";
 import { FilterMapper } from "src/utility/filter.mapper";
 import { plainToInstance } from "class-transformer";
 import { TeamResponseDto } from "./types/teamResponse.type";
 import { PaginationResponse } from "src/utility/search/pagination.response";
+import { AccountDbService } from "src/common/db-services/account.db-service";
 
 @Injectable()
 export class TeamService {
@@ -20,29 +21,49 @@ export class TeamService {
     private readonly teamDbService: TeamDbService,
     private readonly i18n: I18nIdmsService,
     private readonly teamMemberDbService: TeamMemberDbService,
-    private readonly divisionDbService: DivisionDbService
+    private readonly divisionDbService: DivisionDbService,
+    private readonly accountDbService: AccountDbService,
   ) {}
 
   async createTeam(req, res, body) {
     const user = req?.user;
     try {
-      let existingUser;
-      for (const user of body.users) {
-        existingUser = await this.teamMemberDbService.findOne({
-          where: {
-            account: { id: user.id },
-            is_active: true,
-            is_deleted: false,
-          },
-          relations: ["account"],
-        });
+      const validate = await this.teamDbService.findOne({
+        where: {
+          team_name: body.team_name,
+          division: { id: body.division },
+          is_active: true,
+          is_deleted: false
+        }
+      });
+
+      if (validate) {
+        throw new CustomError({ code: 11015, source: body.team_name });
       }
-      if (existingUser) {
-        throw new CustomError({
-          code: 110041,
-          source: `${existingUser.account.account_name} user`,
-        });
-      }
+      // let existingUser;
+      // for (const user of body.users) {
+      //   existingUser = await this.teamMemberDbService.findOne({
+      //     where: {
+      //       account: { id: user.id },
+      //       is_active: true,
+      //       is_deleted: false,
+      //     },
+      //     relations: ["account"],
+      //   });
+      // }
+      // if (existingUser) {
+      //   throw new CustomError({
+      //     code: 110041,
+      //     source: `${existingUser.account.account_name} user`,
+      //   });
+      // }
+
+      // const findUsers = await this.accountDbService.find({ where: { id: In(body.users), is_active: true, is_deleted: false } })
+
+      // const invalidUserIds = body?.users.filter(id => !findUsers.map(i => i.id).includes(id));
+      // if (invalidUserIds.length) {
+      //   throw new Error(`Invalid User are ${invalidUserIds}`);
+      // }
       const division = await this.divisionDbService.findOne({
         where: { id: body.division, is_active: true },
       });
@@ -54,25 +75,18 @@ export class TeamService {
         division: division.id,
         user_count: body.users.length,
         created_by: user?.id,
+        team_member: body?.users.map((d) => {
+          return new TeamMemberTable().bind({
+            account: d.id,
+            is_admin: d.is_admin,
+            created_by: req?.user?.id,
+          });
+        }),
       });
       const savedTeam = await this.teamDbService.save(teamBind);
 
-      let teamMemberBind = [];
-      for (const user of body.users) {
-        teamMemberBind.push(
-          new TeamMemberTable().bind({
-            team: savedTeam,
-            account: user.id,
-            is_admin: user.is_admin,
-          })
-        );
-      }
-      await this.teamMemberDbService.saveMultiple(teamMemberBind);
-
       return res.status(200).send(
-        this.i18n.handleSuccess({ actions: "create", source: "Team" }, "en", {
-          savedTeam,
-        })
+        this.i18n.handleSuccess({ actions: "create", source: "Team" }, "en",{ id:savedTeam?.id})
       );
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
@@ -83,7 +97,7 @@ export class TeamService {
     try {
       const team = await this.teamDbService.findOne({
         where: { id: id },
-        relations: ["teamMember", "teamMember.account", "division"],
+        relations: ["team_member", "team_member.account", "division"],
       });
       if (!team) {
         throw new CustomError({ code: 11002, source: "Team" });
@@ -106,86 +120,104 @@ export class TeamService {
     try {
       const team = await this.teamDbService.findOne({
         where: { id },
-        relations: ["teamMember"],
+        relations: ["team_member"],
       });
       if (!team) {
         throw new CustomError({ code: 11002, source: "Team" });
       }
-      let existingUser;
-      for (const user of body.users) {
-        existingUser = await this.teamMemberDbService.findOne({
-          where: {
-            account: { id: user.id },
-            team: { id: Not(id) },
-            is_active: true,
-            is_deleted: false,
-          },
-          relations: ["account"],
-        });
-      }
-      if (existingUser) {
-        throw new CustomError({
-          code: 110041,
-          source: `${existingUser.account.account_name} user`,
-        });
-      }
 
+      if (body?.team_name) {
+        const checkTeamName = await this.teamDbService.findOne({ where: { team_name: body?.team_name, id: Not(req?.params?.id), division: { id: body?.division }, is_active: true, is_deleted: false } })
+        if (checkTeamName) {
+          throw new CustomError({ code: 11015, source: body?.step_name })
+        }
+      }
+      // let existingUser;
+      // for (const user of body.users) {
+      //   existingUser = await this.teamMemberDbService.findOne({
+      //     where: {
+      //       account: { id: user.id },
+      //       team: { id: Not(id) },
+      //       is_active: true,
+      //       is_deleted: false,
+      //     },
+      //     relations: ["account"],
+      //   });
+      // }
+      // if (existingUser) {
+      //   throw new CustomError({
+      //     code: 110041,
+      //     source: `${existingUser.account.account_name} user`,
+      //   });
+      // }
+      if(team) {
+        await this.teamMemberDbService.delete({ team: { id: id } });
+      }
       const teamBind = new TeamTable().bind({
         id: id,
         ...body,
         user_count: body.users.length,
         created_by: req?.user?.id,
+        updated_by: req?.user?.id,
+        team_member: body?.users.map((d) => {
+          return new TeamMemberTable().bind({
+            account: d.id,
+            is_admin: d.is_admin,
+            created_by: req?.user?.id,
+            updated_by: req?.user?.id,
+          });
+        }),
       });
       const updatedTeam = await this.teamDbService.save(teamBind);
-      if (body.users) {
-        const existingMembers = await this.teamMemberDbService.find({
-          where: { team: { id } },
-          relations: ["account"],
-        });
-        const existingMemberIds = existingMembers.map(
-          (member) => member.account.id
-        );
-        const newMemberIds = body.users.map((user) => user.id);
+      // if (body.users) {
+      //   const existingMembers = await this.teamMemberDbService.find({
+      //     where: { team: { id } },
+      //     relations: ["account"],
+      //   });
+      //   const existingMemberIds = existingMembers.map(
+      //     (member) => member.account.id
+      //   );
+      //   const newMemberIds = body.users.map((user) => user.id);
 
-        const membersToAdd = body.users.filter(
-          (user) => !existingMemberIds.includes(user.id)
-        );
+      //   const membersToAdd = body.users.filter(
+      //     (user) => !existingMemberIds.includes(user.id)
+      //   );
 
-        const membersToRemove = existingMembers.filter(
-          (member) => !newMemberIds.includes(member.account.id)
-        );
+      //   const membersToRemove = existingMembers.filter(
+      //     (member) => !newMemberIds.includes(member.account.id)
+      //   );
 
-        let membersBind = [];
-        if (membersToAdd.length > 0) {
-          for (const user of membersToAdd) {
-            membersBind.push(
-              new TeamMemberTable().bind({
-                team: team,
-                account: user.id,
-                is_admin: user.is_admin,
-              })
-            );
-          }
-        }
+      //   let membersBind = [];
+      //   if (membersToAdd.length > 0) {
+      //     for (const user of membersToAdd) {
+      //       membersBind.push(
+      //         new TeamMemberTable().bind({
+      //           team: team,
+      //           account: user.id,
+      //           is_admin: user.is_admin,
+      //         })
+      //       );
+      //     }
+      //   }
 
-        if (membersToRemove.length > 0) {
-          for (const user of membersToRemove) {
-            membersBind.push(
-              new TeamMemberTable().bind({
-                ...user,
-                team: null,
-                is_active: false,
-                is_deleted: true,
-                deleted_at: new Date(),
-              })
-            );
-          }
-        }
-        await this.teamMemberDbService.saveMultiple(membersBind);
-      }
+      //   if (membersToRemove.length > 0) {
+      //     for (const user of membersToRemove) {
+      //       membersBind.push(
+      //         new TeamMemberTable().bind({
+      //           ...user,
+      //           team: null,
+      //           is_active: false,
+      //           is_deleted: true,
+      //           deleted_at: new Date(),
+      //         })
+      //       );
+      //     }
+      //   }
+      //   await this.teamMemberDbService.saveMultiple(membersBind);
+      // }
       return res.status(200).send(
         this.i18n.handleSuccess({ actions: "update", source: "Team" }, "en", {
-          updatedTeam,
+          id:updatedTeam?.id,
         })
       );
     } catch (e) {
@@ -239,7 +271,7 @@ export class TeamService {
     try {
       const team = await this.teamDbService.findOne({
         where: { id },
-        relations: ["teamMember"],
+        relations: ["team_member"],
       });
       if (!team) {
         throw new CustomError({ code: 11002, source: "Team" });
@@ -248,6 +280,8 @@ export class TeamService {
         id: id,
         is_active: false,
         is_deleted: true,
+        deleted_at: new Date(),
+        deleted_by:req?.user?.id,
       });
       await this.teamDbService.save(teamBind);
 
@@ -263,7 +297,7 @@ export class TeamService {
             is_active: false,
             is_deleted: true,
             deleted_at: new Date(),
-            updated_by: req?.user?.id,
+            deleted_by:req?.user?.id
           })
         );
       }

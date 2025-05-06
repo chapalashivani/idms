@@ -61,7 +61,7 @@ import { TeamDbService } from "./team.db-service";
 import { TeamTable } from "../entities/team.entity";
 import { DivisionDbService } from "./division.db-service";
 import { Division } from "../entities/division.entity";
-import { TeamMemberDbService } from "./team-mamber.db-service";
+import { TeamMemberDbService } from "./team-member.db-service";
 import { TeamMemberTable } from "../entities/team-members.entity";
 import { FileProcessingInfo } from "../entities/file-processing-info.entity";
 import { FileProcessingInfoDbService } from "./file-processing-info.db-service";

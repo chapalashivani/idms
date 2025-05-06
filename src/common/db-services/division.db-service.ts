@@ -37,9 +37,9 @@ export class DivisionDbService {
         }
     }
 
-    async findAll(): Promise<any> {
+    async findAll(query): Promise<any> {
         try {
-            return await this.divisionRepository.find();
+            return await this.divisionRepository.find(query);
         } catch (err) {
             throw new CustomError({code:11004,error:err?.message})
         }

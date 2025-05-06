@@ -33,7 +33,7 @@ export class TeamResponseDto {
 
   @Expose()
   @Type(() => TeamMemberResponseDto)
-  teamMember: TeamMemberResponseDto[];
+  team_member: TeamMemberResponseDto[];
 
   @Expose()
   created_at: Date;
