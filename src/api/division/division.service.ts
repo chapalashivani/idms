@@ -10,20 +10,28 @@ import { PaginationMapper } from 'src/utility/search/pagination.mapper';
 import { OrderMapper } from 'src/utility/search/order.mapper';
 import { FilterMapper } from 'src/utility/filter.mapper';
 import { PaginationResponse } from 'src/utility/search/pagination.response';
+import { DepartmentDbService } from 'src/common/db-services/department.db-service';
+import { In } from 'typeorm';
 
 @Injectable()
 export class DivisionService {
     constructor(
         private readonly divisionDbService: DivisionDbService,
+        private readonly departmentDbService: DepartmentDbService,
         private readonly i18n: I18nIdmsService
     ) { }
 
     async createDivision(req, res, body: DivisionCreationDTO): Promise<any> {
         try {
 
+            const departments = await this.departmentDbService.find({ where: {
+                id: In(body.departments),
+                }
+            });
             let divisionBind = await new Division().bind({
                 ...body,
-                created_by: req?.user?.id
+                created_by: req?.user?.id,
+                departments
             });
             const createDivision = await this.divisionDbService.save(divisionBind);
 
@@ -68,7 +76,7 @@ export class DivisionService {
 
     async getDivision(req, res): Promise<any> {
         try {
-            const findDivision = await this.divisionDbService.findOne({ where: { id: req?.params.id, is_active: true, is_deleted: false }, relations: ['created_by'] })
+            const findDivision = await this.divisionDbService.findOne({ where: { id: req?.params.id, is_active: true, is_deleted: false }, relations: ['created_by','departments'] })
             return res
                 .status(200)
                 .send(
@@ -85,6 +93,13 @@ export class DivisionService {
             const order = OrderMapper(param);
             const filter_input = body?.filter ? { ...body.filter } : {};
             filter_input.search_by = "division_name";
+            if (filter_input?.department) {
+                filter_input.departments = {
+                    id: filter_input?.departments
+                }
+
+                delete filter_input?.department
+            }
             const filters = FilterMapper(filter_input, param);
             const { skip, take } = pagination;
             const searchFilter: any = {

@@ -216,7 +216,7 @@ export class EntitySettingService {
     try {
       const findEntitySetting = await this.entitySettingsTableDbService.findOne({
         where: { id: req?.params.id },
-        relations: ['created_by', 'folder_properties', 'structure', 'permissions'],
+        relations: ['created_by', 'folder_properties', 'structure', 'permissions','division'],
         order: { folder_properties: { created_at: "ASC" } }
       });
       if (!findEntitySetting) {

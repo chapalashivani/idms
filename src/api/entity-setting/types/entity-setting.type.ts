@@ -6,6 +6,7 @@ import {
   Type,
 } from "class-transformer";
 import { AccountResponseDto } from "src/api/account/types/accountResponse.type";
+import { DivisionListResponseDto } from "src/api/division/types/divisionResponse.type";
 import { FolderPropertiesListResponseDto } from "src/api/folder-properties/types/folder-properties.type";
 import { FolderStructureListResponseDTO } from "src/api/folder-structure/types/folder-structure.types";
 import { PermissionResponseDto } from "src/api/permission/types/permissionResposne.type";
@@ -43,4 +44,8 @@ export class EntitySettingListResponseDto {
 
   @Expose()
   description: string;
+
+  @Expose()
+  @Type(() => DivisionListResponseDto)
+  division: DivisionListResponseDto;
 }
