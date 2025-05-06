@@ -10,7 +10,6 @@ import { PaginationMapper } from 'src/utility/search/pagination.mapper';
 import { OrderMapper } from 'src/utility/search/order.mapper';
 import { FilterMapper } from 'src/utility/filter.mapper';
 import { PaginationResponse } from 'src/utility/search/pagination.response';
-import { ILike, Like } from 'typeorm';
 
 @Injectable()
 export class DivisionService {

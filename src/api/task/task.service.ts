@@ -116,7 +116,7 @@ export class TaskService {
             id: createTask?.id,
           })
         );
-      }catch (e) {
+      } catch (e) {
         return res.status(400).send(this.i18n.handleError(e?.message, "en"));
       }
     }
