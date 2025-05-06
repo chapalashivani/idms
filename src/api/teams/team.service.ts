@@ -70,7 +70,7 @@ export class TeamService {
       await this.teamMemberDbService.saveMultiple(teamMemberBind);
 
       return res.status(200).send(
-        this.i18n.handleSuccess({ action: "create", source: "Team" }, "en", {
+        this.i18n.handleSuccess({ actions: "create", source: "Team" }, "en", {
           savedTeam,
         })
       );
@@ -274,6 +274,55 @@ export class TeamService {
           this.i18n.handleSuccess({ actions: "deleted", source: "Team" }, "en")
         );
     } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async teamMembersByDivision(req,res):Promise<any>{
+    try{
+      const {body,query}=req
+      const pagination = PaginationMapper(query);
+      const order = OrderMapper(query);
+      const filter_input = body?.filter ? { ...body.filter } : {};
+      filter_input.is_deleted = false;
+      filter_input.is_active = true;
+      if (filter_input?.createdById) {
+        filter_input.created_by = {
+          id: filter_input?.createdById,
+        };
+        delete filter_input.createdById;
+      }
+      if (filter_input?.division) {
+        filter_input.team = {
+          division: {
+            id: filter_input.division
+          }
+        };
+        delete filter_input.division;
+      }
+      const filters = FilterMapper(filter_input, query);
+      const { skip, take } = pagination;
+      const searchFilter: any = {
+        where:filters ,
+        skip,
+        take,
+        order,
+        relations: ["account", "created_by"],
+      };
+      const [data, total] = await this.teamMemberDbService.findAndCount(searchFilter);
+      const send_data = { data: data, total, pagination };
+      return res
+      .status(200)
+      .send(
+        this.i18n.handleSuccess(
+          { actions: "retrived", source: "Team Members" },
+          "en",
+         PaginationResponse(send_data)
+        )
+      );
+      
+    }
+    catch(e){
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
