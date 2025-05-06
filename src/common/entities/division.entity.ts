@@ -1,6 +1,7 @@
 import { Account } from 'src/common/entities/account.entity';
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, CreateDateColumn, UpdateDateColumn, JoinColumn, OneToMany, ManyToMany, JoinTable } from 'typeorm';
 import { TeamTable } from './team.entity';
+import { Department } from './department.entity';
 
 @Entity('tbl_division')
 export class Division {
@@ -40,6 +41,12 @@ export class Division {
 
   @Column({ type: 'boolean', default: false  })
   is_deleted: boolean;
+
+  @ManyToMany(() => Department)
+  @JoinTable({ 
+    name: 'tbl_division_department',
+  })
+  departments: Department[];
   
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
@@ -52,6 +59,7 @@ export class Division {
     if (obj.is_active !== undefined) this.is_active = obj.is_active;
     if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
     if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
+    if (obj.departments !== undefined) this.departments = obj.departments;
     return this;
   }
 }
