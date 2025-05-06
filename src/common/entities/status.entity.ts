@@ -36,7 +36,7 @@ export class Status {
     @Column({ type: 'boolean', default: false })
     is_deleted: boolean;
 
-    @Column({ type: 'boolean', default: false })
+    @Column({ type: 'boolean', default: true })
     is_active: boolean;
 
 

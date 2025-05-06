@@ -19,6 +19,8 @@ export class StatusService {
       const order = OrderMapper(query);
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.search_by = "name";
+      filter_input.is_active = true;
+      filter_input.is_deleted = false;
       const filters = FilterMapper(filter_input, query);
       const { skip, take } = pagination;
       const searchFilter: any = {
@@ -43,6 +45,31 @@ export class StatusService {
         );
     }
     catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async allStatus(req, res): Promise<any> {
+    try {
+      const result = await this.statusDbService.find({
+        where:{
+          is_active:true,
+          is_deleted:false
+        },
+        order:{
+          created_at:'asc'
+        }
+      });
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Status" },
+            "en",
+            result
+          )
+        );
+    } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }

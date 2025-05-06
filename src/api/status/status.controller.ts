@@ -16,4 +16,12 @@ export class StatusController {
     return this.statusService.listStatus(req, res);
   }
 
+  @Post('/list-all')
+  async AllStatus(
+    @Req() req: Request,
+    @Res() res: Response
+  ): Promise<any> {
+    return this.statusService.allStatus(req, res);
+  }
+
 }

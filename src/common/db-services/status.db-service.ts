@@ -19,4 +19,12 @@ export class StatusDbService {
             throw new CustomError({ code: 11004, error: err?.message });
         }
     }
+
+    async find(query: FindManyOptions<Status>): Promise<any> {
+        try {
+            return await this.statusRepository.find(query);
+        } catch (err) {
+            throw new CustomError({code:11004,error:err?.message})
+        }
+    }
 }
