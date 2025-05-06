@@ -214,6 +214,12 @@ export class TaskService {
         };
       }
 
+      if (filter_input.status) {
+        filter_input["status"] = {
+          id: filter_input.status,
+        };
+      }
+
       if (filter_input.step) {
         filter_input["step"] = {
           id: filter_input.step,
@@ -233,7 +239,7 @@ export class TaskService {
         skip,
         take,
         order,
-        relations: ["folder", "step", "user", "assigned_to","task_notes","task_history","department",'division'],
+        relations: ["folder", "step", "user", "assigned_to","task_notes","task_history","department","status",'division'],
       };
       const [data, total] =
         await this.taskTableDbService.findAndCount(searchFilter);
