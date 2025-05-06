@@ -12,6 +12,7 @@ import { FilterMapper } from 'src/utility/filter.mapper';
 import { PaginationResponse } from 'src/utility/search/pagination.response';
 import { DepartmentDbService } from 'src/common/db-services/department.db-service';
 import { In } from 'typeorm';
+import { Department } from 'src/common/entities/department.entity';
 
 @Injectable()
 export class DivisionService {
@@ -24,14 +25,22 @@ export class DivisionService {
     async createDivision(req, res, body: DivisionCreationDTO): Promise<any> {
         try {
 
-            const departments = await this.departmentDbService.find({ where: {
-                id: In(body.departments),
+            const departments = await this.departmentDbService.find({
+                where: {
+                    id: In(body.departments),
                 }
             });
+
+            const invalidDepartmentIds = body?.departments.filter(id => !departments.map(i => i.id).includes(id));
+            if (invalidDepartmentIds.length) {
+                throw new Error(`Invalid Department are ${invalidDepartmentIds}`);
+            }
             let divisionBind = await new Division().bind({
                 ...body,
                 created_by: req?.user?.id,
-                departments
+                departments: body?.departments.map((d) => {
+                    return new Department().bind({ id: d });
+                }),
             });
             const createDivision = await this.divisionDbService.save(divisionBind);
 
@@ -76,7 +85,7 @@ export class DivisionService {
 
     async getDivision(req, res): Promise<any> {
         try {
-            const findDivision = await this.divisionDbService.findOne({ where: { id: req?.params.id, is_active: true, is_deleted: false }, relations: ['created_by','departments'] })
+            const findDivision = await this.divisionDbService.findOne({ where: { id: req?.params.id, is_active: true, is_deleted: false }, relations: ['created_by', 'departments'] })
             return res
                 .status(200)
                 .send(
@@ -97,7 +106,6 @@ export class DivisionService {
                 filter_input.departments = {
                     id: filter_input?.departments
                 }
-
                 delete filter_input?.department
             }
             const filters = FilterMapper(filter_input, param);
@@ -107,15 +115,15 @@ export class DivisionService {
                 skip,
                 take,
                 order,
-                relations: ["created_by","teams"],
+                relations: ["created_by", "teams"],
             };
             const [data, total] =
                 await this.divisionDbService.findAndCount(searchFilter);
 
-                const transformedData = data.map(division => ({
-                    ...plainToInstance(DivisionListResponseDto, division, { excludeExtraneousValues: true }),
-                    team_count: division.teams ? division.teams.length : 0  // Count teams for each division
-                }));
+            const transformedData = data.map(division => ({
+                ...plainToInstance(DivisionListResponseDto, division, { excludeExtraneousValues: true }),
+                team_count: division.teams ? division.teams.length : 0  // Count teams for each division
+            }));
 
             const send_data = { data: transformedData, total, pagination };
             return res

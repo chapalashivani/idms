@@ -8,6 +8,9 @@ export class Division {
   @PrimaryGeneratedColumn("uuid")
   id: string;
 
+  @Column({nullable:true})
+  division_code: string;
+
   @Column()
   division_name: string;
 
@@ -52,6 +55,7 @@ export class Division {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.division_name !== undefined) this.division_name = obj.division_name;
     if (obj.division_description !== undefined) this.division_description = obj.division_description;
+    if (obj.division_code !== undefined) this.division_code = obj.division_code;
     if (obj.teams !== undefined) this.teams = obj.teams;
     if (obj.created_by !== undefined) this.created_by = obj.created_by;
     if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;
