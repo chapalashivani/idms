@@ -25,22 +25,20 @@ export class DivisionService {
     async createDivision(req, res, body: DivisionCreationDTO): Promise<any> {
         try {
 
-            const departments = await this.departmentDbService.find({
+            const departments = await this.departmentDbService.findOne({
                 where: {
-                    id: In(body.departments),
+                    id:body.department,
                 }
             });
 
-            const invalidDepartmentIds = body?.departments.filter(id => !departments.map(i => i.id).includes(id));
-            if (invalidDepartmentIds.length) {
-                throw new Error(`Invalid Department are ${invalidDepartmentIds}`);
+            if (!departments) {
+               throw new CustomError({code:11002,source:"Drawer"})
             }
             let divisionBind = await new Division().bind({
                 ...body,
                 created_by: req?.user?.id,
-                departments: body?.departments.map((d) => {
-                    return new Department().bind({ id: d });
-                }),
+                departments: new Department().bind({ id: body?.department })
+                
             });
             const createDivision = await this.divisionDbService.save(divisionBind);
 
@@ -85,7 +83,7 @@ export class DivisionService {
 
     async getDivision(req, res): Promise<any> {
         try {
-            const findDivision = await this.divisionDbService.findOne({ where: { id: req?.params.id, is_active: true, is_deleted: false }, relations: ['created_by', 'departments'] })
+            const findDivision = await this.divisionDbService.findOne({ where: { id: req?.params.id, is_active: true, is_deleted: false }, relations: ['created_by', 'department'] })
             return res
                 .status(200)
                 .send(
@@ -103,10 +101,10 @@ export class DivisionService {
             const filter_input = body?.filter ? { ...body.filter } : {};
             filter_input.search_by = "division_name";
             if (filter_input?.department) {
-                filter_input.departments = {
-                    id: filter_input?.departments
+                filter_input.department = {
+                    id: filter_input?.department
                 }
-                delete filter_input?.department
+                // delete filter_input?.department
             }
             const filters = FilterMapper(filter_input, param);
             const { skip, take } = pagination;
@@ -115,7 +113,7 @@ export class DivisionService {
                 skip,
                 take,
                 order,
-                relations: ["created_by", "teams"],
+                relations: ["created_by", "teams",'department'],
             };
             const [data, total] =
                 await this.divisionDbService.findAndCount(searchFilter);

@@ -189,13 +189,14 @@ export class TaskService {
 
   async getUserTaskList(req, res, param: SearchInputDto, body: any) {
     try {
+      const user = req?.user;
       const pagination = PaginationMapper(param);
       const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.is_deleted = false;
       filter_input.search_by = "claim_number,task_name,task_description";
       
-
+      filter_input.assigned_to = { id: user?.id }
       //Date Filter
       if (filter_input?.created_at) {
         filter_input.created_at = Between(startOfDay(new Date(filter_input?.created_at)), endOfDay(new Date(filter_input?.created_at)))
@@ -219,11 +220,6 @@ export class TaskService {
         };
       }
       
-      if (filter_input.assigned_to) {
-        filter_input["assigned_to"] = {
-          id: filter_input.assigned_to,
-        };
-      }
       if (filter_input.folder) {
         filter_input["folder"] = {
           id: filter_input.folder,
@@ -237,7 +233,7 @@ export class TaskService {
         skip,
         take,
         order,
-        relations: ["folder", "step", "user", "assigned_to","task_notes","task_history","department"],
+        relations: ["folder", "step", "user", "assigned_to","task_notes","task_history","department",'division'],
       };
       const [data, total] =
         await this.taskTableDbService.findAndCount(searchFilter);

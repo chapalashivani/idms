@@ -17,9 +17,13 @@ export class DivisionCreationDTO {
   division_description: string;
 
   @IsNotEmpty({ message: "Department cannot be empty" })
-  @IsArray({ message: "Department must be an array" })
-  @ArrayNotEmpty({ message: "Department cannot be empty" })
-  departments: string[];
+  @IsString()
+  department: string;
+
+  @IsNotEmpty({ message: "Department Code cannot be empty" })
+  @IsString()
+  division_code: string;
+  
 
 }
 

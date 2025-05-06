@@ -45,11 +45,8 @@ export class Division {
   @Column({ type: 'boolean', default: false  })
   is_deleted: boolean;
 
-  @ManyToMany(() => Department)
-  @JoinTable({ 
-    name: 'tbl_division_department',
-  })
-  departments: Department[];
+  @ManyToOne(() => Department, { onDelete: "SET NULL" })
+  department: Department;
   
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
@@ -63,7 +60,7 @@ export class Division {
     if (obj.is_active !== undefined) this.is_active = obj.is_active;
     if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
     if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
-    if (obj.departments !== undefined) this.departments = obj.departments;
+    if (obj.department !== undefined) this.department = obj.department;
     return this;
   }
 }
