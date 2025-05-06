@@ -36,5 +36,13 @@ export class DivisionUpdateDTO {
   @IsString({ message: 'Division description must be a valid string' })
   division_description: string;
 
+
+  @IsOptional()
+  @IsString()
+  department: string;
+
+  @IsOptional({ message: "Department Code cannot be empty" })
+  @IsString()
+  division_code: string;
 }
 

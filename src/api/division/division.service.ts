@@ -11,15 +11,17 @@ import { OrderMapper } from 'src/utility/search/order.mapper';
 import { FilterMapper } from 'src/utility/filter.mapper';
 import { PaginationResponse } from 'src/utility/search/pagination.response';
 import { DepartmentDbService } from 'src/common/db-services/department.db-service';
-import { In } from 'typeorm';
+import { In, Not } from 'typeorm';
 import { Department } from 'src/common/entities/department.entity';
+import { TeamDbService } from 'src/common/db-services/team.db-service';
 
 @Injectable()
 export class DivisionService {
     constructor(
         private readonly divisionDbService: DivisionDbService,
         private readonly departmentDbService: DepartmentDbService,
-        private readonly i18n: I18nIdmsService
+        private readonly i18n: I18nIdmsService,
+        private readonly teamDbService: TeamDbService,
     ) { }
 
     async createDivision(req, res, body: DivisionCreationDTO): Promise<any> {
@@ -27,18 +29,37 @@ export class DivisionService {
 
             const departments = await this.departmentDbService.findOne({
                 where: {
-                    id:body.department,
+                    id: body.department,
+                    is_active: true,
+                    is_deleted: false
                 }
             });
 
             if (!departments) {
-               throw new CustomError({code:11002,source:"Drawer"})
+                throw new CustomError({ code: 11002, source: "Drawer" })
             }
+
+            const existingDivision = await this.divisionDbService.findOne({
+                where: {
+                    division_name: body.division_name,
+                    department: {
+                        id: body.department,
+                    },
+                    is_active: true,
+                    is_deleted: false
+                },
+                relations: ['department'],
+            });
+
+            if (existingDivision) {
+                throw new CustomError({ code: 11015, source: body.division_name })
+            }
+
             let divisionBind = await new Division().bind({
                 ...body,
                 created_by: req?.user?.id,
                 departments: new Department().bind({ id: body?.department })
-                
+
             });
             const createDivision = await this.divisionDbService.save(divisionBind);
 
@@ -63,6 +84,21 @@ export class DivisionService {
                 throw new CustomError({ code: 11002, source: "Department" });
             }
 
+            const existingDivision = await this.divisionDbService.findOne({
+                where: {
+                    division_name: body.division_name,
+                    department: {
+                        id: body.department,
+                    },
+                    id: Not(req.params.id), // ensure we exclude current record
+                },
+                relations: ['department'],
+            });
+
+            if (existingDivision) {
+                throw new CustomError({ code: 11015, source: body.division_name })
+            }
+
             let divisionBind = await new Division().bind({
                 ...body,
                 id: req?.params.id,
@@ -84,6 +120,9 @@ export class DivisionService {
     async getDivision(req, res): Promise<any> {
         try {
             const findDivision = await this.divisionDbService.findOne({ where: { id: req?.params.id, is_active: true, is_deleted: false }, relations: ['created_by', 'department'] })
+            if (!findDivision) {
+                throw new CustomError({ code: 11002, source: "Division" });
+            }
             return res
                 .status(200)
                 .send(
@@ -113,7 +152,7 @@ export class DivisionService {
                 skip,
                 take,
                 order,
-                relations: ["created_by", "teams",'department'],
+                relations: ["created_by", "teams", 'department'],
             };
             const [data, total] =
                 await this.divisionDbService.findAndCount(searchFilter);
@@ -140,7 +179,12 @@ export class DivisionService {
 
     async listAllDivisions(req, res): Promise<any> {
         try {
-            const result = await this.divisionDbService.findAll();
+            const result = await this.divisionDbService.findAll({
+                where: {
+                    is_active: true,
+                    is_deleted: false
+                }
+            });
             return res.status(200).send(
                 this.i18n.handleSuccess(
                     { actions: "retrived", source: "Department" },
@@ -160,6 +204,14 @@ export class DivisionService {
             const division = await this.divisionDbService.findOne({ where: { id: req?.params.id, is_active: true, is_deleted: false } })
             if (!division) {
                 throw new CustomError({ code: 11002, source: "Division" });
+            }
+
+            const team = await this.teamDbService.findOne({
+                where: { division: { id: req?.params.id } },
+                relations: ["team_member", "team_member.account", "division"],
+            });
+            if (team) {
+                throw new CustomError({ code: 110045});
             }
             const divisionBind = new Division().bind({
                 id: req.params.id,

@@ -20,11 +20,11 @@ export class TeamMemberTable {
   @Column({ type: "boolean", default: false })
   is_admin: boolean;
 
-  @ManyToOne(() => Account, (account) => account.team_member, { onDelete: 'CASCADE' })
+  @ManyToOne(() => Account,{ onDelete: 'CASCADE' })
 	@JoinColumn({ name: 'account_id' })
 	account: Account;
 
-	@ManyToOne(() => TeamTable, (team) => team.teamMember, { onDelete: 'CASCADE' })
+	@ManyToOne(() => TeamTable, (team) => team.team_member, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'team_id' })
   team: TeamTable;
 

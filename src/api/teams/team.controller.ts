@@ -19,7 +19,7 @@ import { SearchInputDto } from "src/utility/search/search.input.dto";
 @Controller("team")
 @UseGuards(AuthGuard)
 export class TeamController {
-  constructor(private readonly teamService: TeamService) {}
+  constructor(private readonly teamService: TeamService) { }
 
   @Post()
   async createTeam(
@@ -49,7 +49,7 @@ export class TeamController {
     return await this.teamService.updateTeam(req, res, id, body)
   }
 
-  @Post("list-team")
+  @Post("list")
   async listTeam(
     @Req() req: Request,
     @Res() res: Response,
@@ -70,12 +70,12 @@ export class TeamController {
 
   @Post("/division")
   async teamMembersByDivision(
-   @Req() req: Request,
-   @Res() res:Response,
-   @Query() param: SearchInputDto,
-   @Body() body: any
-):Promise<any>{
-  return await this.teamService.teamMembersByDivision(req,res)
-}
+    @Req() req: Request,
+    @Res() res: Response,
+    @Query() param: SearchInputDto,
+    @Body() body: any
+  ): Promise<any> {
+    return await this.teamService.teamMembersByDivision(req, res)
+  }
 }
 
