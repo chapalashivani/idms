@@ -22,7 +22,7 @@ export class TeamController {
   constructor(private readonly teamService: TeamService) {}
 
   @Post()
-  async createManualTask(
+  async createTeam(
     @Req() req: Request,
     @Res() res: Response,
     @Body() body: TeamCreateDto

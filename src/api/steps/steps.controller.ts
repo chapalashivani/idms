@@ -43,7 +43,7 @@ export class StepsController {
     return this.stepsService.stepList(req, res);
   }
 
-  @Delete("delete-multiple")
+  @Post("delete-multiple")
   async deleteMultipleSteps(@Req() req: Request, @Res() res: Response,@Body() body:DeleteStepDto) {
     return this.stepsService.bulkDeleteStep(req, res);
   }
