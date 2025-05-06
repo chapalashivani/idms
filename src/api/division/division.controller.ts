@@ -43,6 +43,14 @@ export class DivisionController {
     return this.divisionService.updateDivision(req,res,body);
   }
 
+  @Delete('/:id')
+    async deleteDepartment(
+      @Req() req: Request,
+      @Res() res: Response,
+    ): Promise<any> {
+      await this.divisionService.deleteDivision(req, res)
+    }
+
   @Post('list')
   async listDivisions(
     @Req() req: Request,
