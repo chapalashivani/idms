@@ -87,6 +87,7 @@ export class FolderController {
   }
 
   @Post("move-file")
+  @UseGuards(AuthGuard)
   async moveFileToFolder(
     @Req() req: Request,
     @Res() res: Response,

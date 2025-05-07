@@ -216,7 +216,7 @@ export class EntitySettingService {
     try {
       const findEntitySetting = await this.entitySettingsTableDbService.findOne({
         where: { id: req?.params.id },
-        relations: ['created_by', 'folder_properties', 'structure', 'permissions'],
+        relations: ['created_by', 'folder_properties', 'structure', 'permissions','division'],
         order: { folder_properties: { created_at: "ASC" } }
       });
       if (!findEntitySetting) {
@@ -345,13 +345,14 @@ export class EntitySettingService {
             department : {id : body?.department },
             folder_path: Like(`%${body?.loss_type}%`)
           },
+          is_active:true
         },
         relations:['structure.entity_settings']
       })
       return res
       .status(200)
       .send(
-        this.i18n.handleSuccess({ actions: "retrived", source: 'Entity settings' },"en", getAllEntityName)
+        this.i18n.handleSuccess({ actions: "retrived", source: 'Entity settings' },"en",getAllEntityName)
       )
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"))

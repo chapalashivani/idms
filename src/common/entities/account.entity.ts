@@ -10,11 +10,13 @@ import {
   ManyToMany,
   ManyToOne,
   OneToMany,
+  OneToOne,
   PrimaryGeneratedColumn,
   Unique,
   UpdateDateColumn,
 } from "typeorm";
 import { SocketSession } from "./socket-session.entity";
+import { TeamMemberTable } from "./team-members.entity";
 
 @Entity("tbl_account")
 @Unique(["email"])
@@ -90,7 +92,7 @@ export class Account {
 
   @OneToMany(() => SocketSession, (session) => session.user)
   socket_session: SocketSession[];
-
+  
   @Column({ type: 'boolean', default: false  })
   is_first_login: boolean;
 

@@ -6,6 +6,7 @@ import {
   Type,
 } from "class-transformer";
 import { AccountResponseDto } from "src/api/account/types/accountResponse.type";
+import { DepartmentListResponseDto } from "src/api/department/types/departmentResponse.type";
 
 
 @Exclude()
@@ -25,4 +26,14 @@ export class DivisionListResponseDto {
 
   @Expose()
   created_at: Date;
+
+  @Expose()
+  updated_at: Date;
+
+  @Expose()
+  teams:string;
+
+  @Expose()
+  @Type(() => DepartmentListResponseDto)
+  department: DepartmentListResponseDto;
 }

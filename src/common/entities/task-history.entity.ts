@@ -3,6 +3,7 @@ import { Account } from "./account.entity";
 import { Folder } from "./folder.entity";
 import { TaskTable } from "./task.entity";
 import { StepsTable } from "./steps.entity";
+import { Status } from "./status.entity";
 
 export enum StatusType {
     UNASSIGNED = "unassigned",
@@ -13,10 +14,11 @@ export enum StatusType {
   }
 
   export enum PriorityType {
-    HIGH = "high",
-    MEDIUM = "medium",
-    LOW = "low",
-    LEAST = "least",
+    HIGHEST = 1,
+    HIGH = 2,
+    MEDIUM = 3,
+    LOW = 4,
+    LEAST = 5,
   }
 
   export enum Operation {
@@ -84,8 +86,8 @@ export class TaskHistory{
     @ManyToOne(() => StepsTable, { onDelete: "SET NULL" })
     step: StepsTable;
 
-    @Column({type: "enum", enum: StatusType })
-    status: StatusType;
+    @ManyToOne(()=>Status,{onDelete:"SET NULL"})
+    status?: Status;
 
     @Column({ type: "enum",enum: PriorityType})
     priority: PriorityType;

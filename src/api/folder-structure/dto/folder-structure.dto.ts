@@ -16,6 +16,10 @@ export class FolderStructureDTO {
     @IsNotEmpty({ message: 'Version must not be empty' })
     @IsString({ message: 'Version must a valid string' })
     version: string;
+
+    @IsNotEmpty({ message: 'Folder type must not be empty' })
+    @IsString({ message: 'Folder type must a valid string' })
+    folder_type: string;
 }
 
 export class UpdateActiveOrInactiveDto {

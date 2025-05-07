@@ -38,6 +38,14 @@ export const SOCKET_MESSAGE = {
 
 export const LOSS_TYPES= [
     {
+      key: "New mail",
+      value: "New mail"
+    },
+    {
+      key: "Incident detail",
+      value: "Incident detail"
+    },
+    {
       key: "PIP",
       value: "No-fault"
     },
@@ -48,5 +56,9 @@ export const LOSS_TYPES= [
     {
       key: "PD",
       value: "Property Damage or Physical Damage"
+    },
+    {
+      key: "File Archive",
+      value: "File Archive"
     }
 ]

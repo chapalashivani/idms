@@ -30,7 +30,9 @@ import { exec } from "child_process";
 import { plainToInstance } from "class-transformer";
 import { sendOtpResponse } from "./types/authResponse.type";
 import { v4 as uuidv4 } from 'uuid';
-
+import { SocketGateway } from "../socket/socket.gateway";
+import { SocketService } from "../socket/socket.service";
+import { Groups } from "src/common/entities/group.entity";
 const execPromise = promisify(exec);
 @Injectable()
 export class AuthService {
@@ -80,15 +82,31 @@ export class AuthService {
           account_name: user,
           email: mail,
           client: client,
-          is_active: false,
+          // is_active: false,
           user_name: userName,
           otp: generateOtp?.otp,
           otp_expired_at: generateOtp?.expiresAt,
           is_first_login:true
         });
         console.log("if not exist payload",payload)
-        await this.accountDbService.save(payload);
-        throw new CustomError({ code: 110041, source: "Account" })
+        const createdUserData = await this.accountDbService.save(payload);
+
+        let findUniversalGroup = await this.groupDbService.findOne({where:{is_universal:true},relations:['users']})
+        if(findUniversalGroup) {
+          const usersList = [...(findUniversalGroup?.users.length ? findUniversalGroup?.users.map(i=>i.id): []),createdUserData?.id]
+          let groupBind = await new Groups().bind({
+            id: findUniversalGroup?.id,
+            users: usersList.map((d) => new Account().bind({ id: d }))
+          });
+          await this.groupDbService.save(groupBind);
+        }
+        
+        return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess({ actions: "otpSend"}, "en",plainToInstance(sendOtpResponse,createdUserData))
+        );
+        // throw new CustomError({ code: 110041, source: "Account" })
       }
       if (!userData?.is_active) {
         throw new CustomError({ code: 110041, source: "Account" })
@@ -104,6 +122,9 @@ export class AuthService {
       
       const env = this.configService.get<any>("node_env");
       if (env != 'dev') {
+        if(process.env.USER_MAIL_ID == userData?.email) {
+          userData['email'] = process.env.UAT_MAIL_ID;
+        }
         console.log('before mail send',userData, generateOtp?.otp,generateOtp?.expireMin)
         this.mailService.sendOtp(userData, generateOtp?.otp,generateOtp?.expireMin);
       }

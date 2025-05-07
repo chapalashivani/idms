@@ -38,6 +38,10 @@ export class EntityCreationDTO {
   @IsString()
   description: string;
 
+  @IsString()
+  @IsNotEmpty()
+  division: string;
+
 }
 
 export class EntityPermissionsUpdateDTO {

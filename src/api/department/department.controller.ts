@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Query, Req, Res, UseGuards } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, Res, UseGuards } from "@nestjs/common";
 import { DepartmentService } from "./department.service";
 import { DepartmentCreationDTO, DepartmentUpdateDTO } from "./dto/department.dto";
 import { SearchInputDto } from "src/utility/search/search.input.dto";
@@ -44,6 +44,14 @@ export class DepartmentController {
   ): Promise<any> {
     return this.departmentService.updateDepartment(req,res,body);
   }
+
+  @Delete('/:id')
+    async deleteDepartment(
+      @Req() req: Request,
+      @Res() res: Response,
+    ): Promise<any> {
+      await this.departmentService.deleteDepartment(req, res)
+    }
 
   @Post('list')
   async listDepartments(

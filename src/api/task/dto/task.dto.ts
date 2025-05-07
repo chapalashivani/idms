@@ -9,6 +9,14 @@ export class CreateTaskDto {
 
   @IsNotEmpty()
   @IsString()
+  file_type: string;
+
+  @IsNotEmpty()
+  @IsString()
+  division: string;
+
+  @IsNotEmpty()
+  @IsString()
   folder: string;
 
   @IsNotEmpty()
@@ -36,8 +44,8 @@ export class CreateTaskDto {
   task_description: string
 
   @IsNotEmpty()
-  @IsEnum(StatusType)
-  status: StatusType;
+  @IsString()
+  status: string;
 
   @IsNotEmpty()
   @IsString()
