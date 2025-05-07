@@ -19,7 +19,7 @@ export class CreateTaskDto {
   @IsString()
   folder: string;
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsString()
   root_id: string;
 

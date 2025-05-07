@@ -41,6 +41,12 @@ export class TaskService {
     async createManualTask(req, res, body: CreateTaskDto) {
       const user = req?.user;
       try {
+        if(body?.root_id){
+          const rootFolder=this.folderDbService.find({ where: { id: body?.root_id, is_active: true, is_deleted: false,is_root:true }})
+          if(rootFolder){
+            throw new CustomError({ code: 11002, source: "Root Folder" });
+          }
+        }
         const folder = await this.folderDbService.findOne({
           where: { id: body?.folder, is_active: true, is_deleted: false },relations:["department","folder_type","parent","parent.folder_type"]
         });
@@ -230,7 +236,7 @@ export class TaskService {
         filter_input["folder"] = {
           id: filter_input.folder,
         };
-      }
+      }     
 
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
@@ -603,7 +609,7 @@ export class TaskService {
       try {
         const findTask = await this.taskTableDbService.findOne({
           where: { id, is_active: true, is_deleted: false },
-          relations: ["folder", "step", "user", "assigned_to","task_notes","task_history", "task_notes.created_by", "department"],
+          relations: ["folder", "step", "user", "assigned_to","task_notes","task_history", "task_notes.created_by", "department","division","file_type","status"],
         });
         return res
           .status(200)
@@ -727,6 +733,80 @@ export class TaskService {
       } catch (e) {
         return res.status(400).send(this.i18n.handleError(e?.message, "en"));
       }
+    }
+
+    async getAllTaskList(req,res,param):Promise<any>{
+      try {
+      const {body}=req
+      const pagination = PaginationMapper(param)
+      const order = OrderMapper(param)
+      const filter_input = body?.filter ? { ...body.filter } : {};
+      filter_input.is_deleted = false;
+      filter_input.search_by = "claim_number,task_name,task_description";
+      
+      if (filter_input?.created_at) {
+        filter_input.created_at = Between(startOfDay(new Date(filter_input?.created_at)), endOfDay(new Date(filter_input?.created_at)))
+      }
+
+      if (filter_input?.due_date) {
+        filter_input.due_date = Between(startOfDay(new Date(filter_input?.due_date)), endOfDay(new Date(filter_input?.due_date)))
+      }
+
+      if (filter_input.department) {
+        filter_input["department"] = {
+          id: filter_input.department,
+        };
+      }
+
+      if (filter_input.status) {
+        filter_input["status"] = {
+          id: filter_input.status,
+        };
+      }
+
+      if (filter_input.step) {
+        filter_input["step"] = {
+          id: filter_input.step,
+        };
+      }
+      
+      if (filter_input.folder) {
+        filter_input["folder"] = {
+          id: filter_input.folder,
+        };
+      }
+
+      if (filter_input.assigned_to) {
+        filter_input["assigned_to"] = {
+          id: filter_input.assigned_to,
+        };
+      }
+
+      const filters = FilterMapper(filter_input, param)
+      const { skip, take } = pagination;
+      const searchFilter: any = {
+        where: filters,
+        skip,
+        take,
+        order,
+        relations: ["folder", "step", "user", "assigned_to","task_notes","task_history","department","status",'division'],
+      };
+      const [data, total] =
+        await this.taskTableDbService.findAndCount(searchFilter);
+        const send_data = { data: data, total, pagination };
+      
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Task" },
+            "en",
+            PaginationResponse(send_data)
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
     }
 
   }
