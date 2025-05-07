@@ -18,6 +18,9 @@ export class DivisionListResponseDto {
   division_name: string;
 
   @Expose()
+  division_code: string;
+
+  @Expose()
   division_description: string;
 
   @Expose()
