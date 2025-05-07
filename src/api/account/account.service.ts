@@ -323,20 +323,21 @@ export class AccountService {
 
   async invalidatePreviousSessions(account: Account): Promise<string> {
     const previousBrowserId = account.browser_id;
-    if (!previousBrowserId) return;
-  
-    const oldSessions = await this.socketService.getSessions({ browser_id: previousBrowserId });
-    const socketIds = oldSessions.map((sess) => sess.socket);
-    // console.log("socketIds to remove:--", socketIds);
-    if (socketIds.length > 0) {
-      await this.socketGateway.handleMessage(
-        { user_id: account.id },
-        socketIds,
-        SOCKET_MESSAGE.LOG_OUT
-      );
-  
-      await this.socketService.deleteSession({ browser_id: previousBrowserId });
+    if (previousBrowserId){
+      const oldSessions = await this.socketService.getSessions({ browser_id: previousBrowserId });
+      const socketIds = oldSessions.map((sess) => sess.socket);
+      // console.log("socketIds to remove:--", socketIds);
+      if (socketIds.length > 0) {
+        await this.socketGateway.handleMessage(
+          { user_id: account.id },
+          socketIds,
+          SOCKET_MESSAGE.LOG_OUT
+        );
+    
+        await this.socketService.deleteSession({ browser_id: previousBrowserId });
+      }
     }
+    
     const newBrowserId = uuidv4();
     account.browser_id = newBrowserId;
 
