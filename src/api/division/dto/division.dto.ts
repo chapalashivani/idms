@@ -20,7 +20,7 @@ export class DivisionCreationDTO {
   @IsString()
   department: string;
 
-  @IsNotEmpty({ message: "Department Code cannot be empty" })
+  @IsOptional()
   @IsString()
   division_code: string;
   
