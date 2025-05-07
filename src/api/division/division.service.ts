@@ -138,6 +138,8 @@ export class DivisionService {
             const pagination = PaginationMapper(param);
             const order = OrderMapper(param);
             const filter_input = body?.filter ? { ...body.filter } : {};
+            filter_input.is_active=true;
+            filter_input.is_deleted=false;
             filter_input.search_by = "division_name";
             if (filter_input?.department) {
                 filter_input.department = {
@@ -203,7 +205,7 @@ export class DivisionService {
         try {
             const division = await this.divisionDbService.findOne({ where: { id: req?.params.id, is_active: true, is_deleted: false } })
             if (!division) {
-                throw new CustomError({ code: 11002, source: "Division" });
+                throw new CustomError({ code: 11002, source: "Department" });
             }
 
             const team = await this.teamDbService.findOne({
@@ -224,7 +226,7 @@ export class DivisionService {
             return res
                 .status(200)
                 .send(
-                    this.i18n.handleSuccess({ actions: "deleted", source: 'Division' }, "en", {
+                    this.i18n.handleSuccess({ actions: "deleted", source: 'Department' }, "en", {
                         id: savedDivision?.id,
                     })
                 );
