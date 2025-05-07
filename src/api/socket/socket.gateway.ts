@@ -48,6 +48,8 @@ export class SocketGateway
   async handleConnection(client: Socket) {
     // console.log(`Client connected: ${client.handshake.auth.authorization} ===== ${client.id}`);
     try {
+      const browser_id = client.handshake.auth.browser_id;
+      console.log('browser_d:', browser_id);
       // if (client.handshake.auth.type != "Node") {
         const validUser = await this.socketService.verifyUser(
           client.handshake.auth.authorization
@@ -55,7 +57,8 @@ export class SocketGateway
         if (validUser) {
           await this.socketService.addSession(
             validUser,
-            client.id
+            client.id,
+            browser_id
           );
         }
       // }

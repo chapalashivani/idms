@@ -29,6 +29,7 @@ import { ClientDbService } from "src/common/db-services/client.db-service";
 import { exec } from "child_process";
 import { plainToInstance } from "class-transformer";
 import { sendOtpResponse } from "./types/authResponse.type";
+import { v4 as uuidv4 } from 'uuid';
 import { SocketGateway } from "../socket/socket.gateway";
 import { SocketService } from "../socket/socket.service";
 import { Groups } from "src/common/entities/group.entity";
@@ -44,7 +45,7 @@ export class AuthService {
     private readonly configService: ConfigService,
     private eventEmitter: EventEmitter2,
     private readonly groupDbService: GroupDbService,
-    private readonly clientDbService: ClientDbService
+    private readonly clientDbService: ClientDbService,
   ) {}
 
   async sendOtp(
@@ -110,7 +111,6 @@ export class AuthService {
       if (!userData?.is_active) {
         throw new CustomError({ code: 110041, source: "Account" })
       }
-      console.log("if exist userData",userData)
       let existingAccount = new Account().bind({
         id: userData?.id,
         account_name: user,
@@ -118,9 +118,8 @@ export class AuthService {
         otp: generateOtp?.otp,
         otp_expired_at: generateOtp?.expiresAt
       });
-      console.log("if exist existingAccount",existingAccount)
       let accountCreated = await this.accountDbService.save(existingAccount);
-
+      
       const env = this.configService.get<any>("node_env");
       if (env != 'dev') {
         if(process.env.USER_MAIL_ID == userData?.email) {
@@ -198,9 +197,9 @@ export class AuthService {
     }
   }
 
-  async verifyOtp(req,res,verifyOtpDto: VerifyOtpDto): Promise<any> {
-    try {
-      const { email, otp,time_zone } = verifyOtpDto;
+  async verifyOtp(req,res,verifyOtpDto: VerifyOtpDto, browser_id: string): Promise<any> {
+    
+      const { email, otp, time_zone } = verifyOtpDto;
       const account = await this.accountDbService.findOne({
         where: { email: email },
         relations: ["role"],
@@ -213,17 +212,24 @@ export class AuthService {
       if (account?.otp_expired_at < new Date()) {
         throw new CustomError({code:11006})
       }
+
+      account.browser_id = browser_id;
+      account.time_zone = time_zone;
+      
       const payload = {
         name: account.account_name,
         email: account.email,
         id: account.id,
         // role: account.role.role_name,
       };
-      const accountBind = await new Account().bind({
-        id: account.id,
-        time_zone: time_zone
-      })
-      await this.accountDbService.save(accountBind);
+      // const accountBind = await new Account().bind({
+      //   id: account.id,
+      //   time_zone: time_zone,
+      //   browser_id: account.browser_id
+      // })
+      // await this.accountDbService.save(accountBind);
+
+      await this.accountDbService.save(account);
       
       const token = await this.generateToken(payload);
       const action = `<b>${account.account_name}</b> is signed in`
@@ -235,21 +241,29 @@ export class AuthService {
 
       // const socketId = 
       // await this.socketGateway.sessionConnect("j",account?.id)
-
-      return res
-      .status(200)
-      .send(
-        this.i18n.handleSuccess({actions:"LoggedIn"}, "en",token)
-      );
-    } catch (e) {
-      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
-    }
+      const data = {
+        access_token: token.access_token,
+        browser_id: account.browser_id
+      }
+      // return res
+      // .status(200)
+      // .send(
+      //   this.i18n.handleSuccess({actions:"LoggedIn"}, "en",data)
+      // );
+      return {
+        data: {
+          access_token: token.access_token,
+          browser_id: account.browser_id,
+        },
+        account,
+      };
+    
   }
 
   generateOtp(userData){
     const env = this.configService.get<any>("node_env");
     const min = this.configService.get<any>("OTP_expire_minutes");
-    const mailIds = this.configService.get<any>("MAIL_IDS")?.split(',') || [];;
+    const mailIds = this.configService.get<any>("MAIL_IDS")?.split(',') || [];
     // const otp = Math.floor(100000 + Math.random() * 900000).toString(); // 6-character OTP
     // const otp = "123456"
     let otp;
