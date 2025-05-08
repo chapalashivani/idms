@@ -217,14 +217,15 @@ export class FolderStructureService {
     try {
       const findFolderStructure = await this.folderStructureDbService.findOne({
         where: {
-          department: { id: req?.params.id },
+          department: { id: req?.body?.department },
+          folder_type: { id: req?.body?.folder_type },
           is_active: true,
           is_root: true,
         },
         order:{
           created_at:'asc'
         },
-        relations: ["created_by", "department","entity_settings","entity_settings.permissions"],
+        relations: ["created_by", "department","entity_settings","entity_settings.permissions","folder_type"],
         // depth: 2,
         
       });

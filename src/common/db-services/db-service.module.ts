@@ -68,6 +68,8 @@ import { FileProcessingInfoDbService } from "./file-processing-info.db-service";
 import { LoggerService } from "src/api/logger/logger.service";
 import { StatusDbService } from "./status.db-service";
 import { Status } from "../entities/status.entity";
+import { LossDbService } from "./loss-type.db-service";
+import { LossType } from "../entities/loss-type.entity";
 
 @Module({
     imports: [
@@ -104,7 +106,8 @@ import { Status } from "../entities/status.entity";
           TeamMemberTable,
           Division,
           FileProcessingInfo,
-          Status
+          Status,
+          LossType
         ])],
     providers: [
         I18nIdmsService,
@@ -141,7 +144,8 @@ import { Status } from "../entities/status.entity";
         DivisionDbService,
         FileProcessingInfoDbService,
         LoggerService,
-        StatusDbService
+        StatusDbService,
+        LossDbService
     ],
     exports: [
         I18nIdmsService,
@@ -177,7 +181,8 @@ import { Status } from "../entities/status.entity";
         TeamMemberDbService,
         DivisionDbService,
         FileProcessingInfoDbService,
-        StatusDbService
+        StatusDbService,
+        LossDbService
     ],
 })
 export class DbServicesModule { }
