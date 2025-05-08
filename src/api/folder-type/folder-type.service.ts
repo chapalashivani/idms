@@ -44,10 +44,10 @@ export class FolderTypeService {
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.search_by = "name";
 
-      if(filter_input.department) {
+      if (filter_input.department) {
         filter_input.department = {
-          id:filter_input.department
-        }
+          id: filter_input.department,
+        };
       }
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
@@ -81,6 +81,26 @@ export class FolderTypeService {
   async listAllFolderType(req, res): Promise<any> {
     try {
       const result = await this.folderTypeDbService.findAll();
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Folder Type" },
+            "en",
+            plainToInstance(FolderTypeListResponseDTO, result)
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async listDepartmentFolderType(req, res, body): Promise<any> {
+    try {
+      const result = await this.folderTypeDbService.find({
+        where: { department: { id: body.department }, is_active: true },
+        relations: ["created_by"],
+      });
       return res
         .status(200)
         .send(

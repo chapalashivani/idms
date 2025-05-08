@@ -60,4 +60,13 @@ export class LossTypeController {
   ) {
     return this.lossTypeService.deleteLossType(req, res);
   }
+
+  @Post("list-department-loss-type")
+  async listDepartmentLossType(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: any
+  ) {
+    return this.lossTypeService.listDepartmentLossType(req, res, body);
+  }
 }

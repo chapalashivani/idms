@@ -195,4 +195,24 @@ export class LossTypeService {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
+
+  async listDepartmentLossType(req, res, body): Promise<any> {
+    try {
+      const result = await this.lossDbService.find({
+        where: { department: { id: body.department }, is_active: true },
+        relations: ["created_by", "department", "folder_type"],
+      });
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Loss type" },
+            "en",
+            plainToInstance(LossTypeResponseDTO, result)
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
 }
