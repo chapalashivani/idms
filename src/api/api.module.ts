@@ -36,6 +36,7 @@ import { TaskHistoryModule } from "./task-history/task-hostory.module";
 import { DivisionModule } from './division/division.module';
 import { TeamModule } from "./teams/team.module";
 import { StatusModule } from "./status/status.module";
+import { LossTypeModule } from "./loss-type/loss-type.module";
 
 
 @Module({
@@ -78,7 +79,8 @@ import { StatusModule } from "./status/status.module";
     TaskHistoryModule,
     DivisionModule,
     TeamModule,
-    StatusModule
+    StatusModule,
+    LossTypeModule
   ],
 })
 export class ApiModule {}

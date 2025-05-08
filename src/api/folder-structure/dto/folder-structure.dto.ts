@@ -31,6 +31,16 @@ export class UpdateActiveOrInactiveDto {
     is_active: string;
 }
 
+export class FolderStructureByDepartment {
+    @IsNotEmpty({ message: "department is required" })
+    @IsString({ message: "department must be a valid uuid string" })
+    department: string;
+
+    @IsNotEmpty({ message: "folder type is required" })
+    @IsString({ message: "folder type id must be a valid uuid string" })
+    folder_type: string;
+}
+
 
 
 
