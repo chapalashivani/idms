@@ -312,11 +312,17 @@ export class TaskService {
         };
       }
 
+      if (filter_input.status) {
+        filter_input["status"] = {
+          id: filter_input.status,
+        };
+      }
+
       const filters = FilterMapper(filter_input, param);
       const searchFilter: any = {
         where: filters,
         order,
-        relations: ["folder", "step", "user", "assigned_to", "task_notes","created_by","department",],
+        relations: ["folder", "step", "user", "assigned_to", "task_notes","created_by","department","status"],
       };
 
       const data = await this.taskTableDbService.find(searchFilter);
@@ -385,7 +391,6 @@ export class TaskService {
   ): Promise<{ stream: any; filename: string;  }> {
     try {
       const user = req?.user;
-      const pagination = PaginationMapper(param);
       const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.is_deleted = false;
@@ -425,14 +430,22 @@ export class TaskService {
           id: filter_input.step,
         };
       }
- 
+
+      if (filter_input.status) {
+        filter_input["status"] = {
+          id: filter_input.status,
+        };
+      }
+
+      if(Array.isArray(body?.task_id) && body?.task_id.length > 0){
+        filter_input["id"] = In(body.task_id);
+      }
+      
+
       const filters = FilterMapper(filter_input, param);
-      const { skip, take } = pagination;
       const searchFilter: any = {
         where: filters,
         order,
-        skip,
-        take,
         relations: ["folder", "step", "user", "assigned_to", "task_notes","status","department","created_by"],
       };
  
@@ -536,11 +549,19 @@ export class TaskService {
         };
       }
 
+      if (filter_input.status) {
+        filter_input["status"] = {
+          id: filter_input.status,
+        };
+      }
+
+
+
       const filters = FilterMapper(filter_input, param);
       const searchFilter: any = {
         where: filters,
         order,
-        relations: ["folder", "step", "user", "assigned_to", "task_notes","department","created_by"],
+        relations: ["folder", "step", "user", "assigned_to", "task_notes","department","created_by","status"],
       };
 
       const data = await this.taskTableDbService.find(searchFilter);
@@ -610,7 +631,6 @@ export class TaskService {
   ): Promise<{ stream: any; filename: string; }> {
     try {
       const user = req?.user;
-      const pagination = PaginationMapper(param);
       const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.is_deleted = false;
@@ -645,14 +665,22 @@ export class TaskService {
           id: filter_input.step,
         };
       }
+
+      if (filter_input.status) {
+        filter_input["status"] = {
+          id: filter_input.status,
+        };
+      }
+
+      if(Array.isArray(body?.task_id) && body?.task_id.length > 0){
+        filter_input["id"] = In(body.task_id);
+      }
+      
  
       const filters = FilterMapper(filter_input, param);
-      const { skip, take } = pagination;
       const searchFilter: any = {
         where: filters,
         order,
-        skip,
-        take,
         relations: ["folder", "step", "user", "assigned_to", "task_notes","status","department","created_by"],
       };
  
