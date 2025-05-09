@@ -585,7 +585,7 @@ export class TaskService {
     param,
     body
   ): Promise<{ stream: any; filename: string; format: string }> {
-    // try {
+    try {
       const user = req?.user;
       const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
@@ -727,9 +727,9 @@ export class TaskService {
         const csvBuffer = await xlsxExport(taskData, headerRow, "My Task List");
         return { stream: Buffer.from(csvBuffer), filename, format: "xlsx" };
       }
-    // } catch (e) {
-    //   return res.status(400).send(this.i18n.handleError(e?.message, "en"));
-    // }
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
   }
 
   async exportMyTaskPageWise(
