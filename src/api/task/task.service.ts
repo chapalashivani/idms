@@ -264,12 +264,12 @@ export class TaskService {
     }
   }
 
-  async exportTask(
+  async exportAllTask(
     res,
     req,
     param,
     body
-  ): Promise<{ stream: any; filename: string; format: string }> {
+  ): Promise<{ stream: any; filename: string }> {
     try {
       const user = req?.user;
       const order = OrderMapper(param);
@@ -316,7 +316,231 @@ export class TaskService {
       const searchFilter: any = {
         where: filters,
         order,
-        relations: ["folder", "step", "user", "assigned_to", "task_notes"],
+        relations: ["folder", "step", "user", "assigned_to", "task_notes","created_by","department",],
+      };
+
+      const data = await this.taskTableDbService.find(searchFilter);
+      if (!data || data.length === 0) {
+        throw new Error("No tasks found");
+      }
+
+      const formatDate = (date: any) => {
+        if (!date) return "-";
+        return new Date(date)
+          .toLocaleString("en-US", {
+            timeZone: user?.time_zone,
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+          })
+          .replace(",", "")
+          .replace(/(\d{2})\/(\d{2})\/(\d{4})/, "$1-$2-$3");
+      };
+
+      const formatType = body.format?.toLowerCase() || "csv";
+      const currentDate = new Date().toISOString().split("T")[0];
+        const headerRow = [
+          "File Number",
+          "Date Initiated",
+          "From User",
+          "Assigned To",
+          "Task Name",
+          "File Name",
+          "Task Description",
+          "Flow",
+          "Step",
+          "Due Date"
+        ];
+
+        const taskData = data.map((record) => [
+          record?.claim_number || "-",
+          formatDate(record?.created_at),
+          record?.created_by.user_name,
+          record?.assigned_to?.user_name || "-",
+          record?.task_name || "-",
+          record?.folder.display_folder_name,
+          record?.task_description || "-",
+          record?.department?.department_name || "-",
+          record?.step?.step_name || "-",
+          formatDate(record?.due_date),
+        ]);
+
+        const filename = `task_list_${currentDate}.xlsx`;
+        const csvBuffer = await xlsxExport(taskData, headerRow, "All Task List");
+        return { stream: Buffer.from(csvBuffer), filename};
+     
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async exportAllTaskPageWise(
+    res,
+    req,
+    param,
+    body
+  ): Promise<{ stream: any; filename: string;  }> {
+    try {
+      const user = req?.user;
+      const pagination = PaginationMapper(param);
+      const order = OrderMapper(param);
+      const filter_input = body?.filter ? { ...body.filter } : {};
+      filter_input.is_deleted = false;
+ 
+      if (filter_input.folder) {
+        filter_input["folder"] = { id: filter_input.folder };
+      }
+ 
+      if (filter_input.assigned_to) {
+        filter_input["assigned_to"] = {
+          id: filter_input.assigned_to,
+        };
+      }
+ 
+      if (filter_input?.created_at) {
+        filter_input.created_at = Between(
+          startOfDay(new Date(filter_input?.created_at)),
+          endOfDay(new Date(filter_input?.created_at))
+        );
+      }
+ 
+      if (filter_input?.due_date) {
+        filter_input.due_date = Between(
+          startOfDay(new Date(filter_input?.due_date)),
+          endOfDay(new Date(filter_input?.due_date))
+        );
+      }
+ 
+      if (filter_input.department) {
+        filter_input["department"] = {
+          id: filter_input.department,
+        };
+      }
+ 
+      if (filter_input.step) {
+        filter_input["step"] = {
+          id: filter_input.step,
+        };
+      }
+ 
+      const filters = FilterMapper(filter_input, param);
+      const { skip, take } = pagination;
+      const searchFilter: any = {
+        where: filters,
+        order,
+        skip,
+        take,
+        relations: ["folder", "step", "user", "assigned_to", "task_notes","status","department","created_by"],
+      };
+ 
+      const data = await this.taskTableDbService.find(searchFilter);
+      if (!data || data.length === 0) {
+        throw new Error("No tasks found");
+      }
+ 
+      const formatDate = (date: any) => {
+        if (!date) return "-";
+        return new Date(date)
+          .toLocaleString("en-US", {
+            timeZone: user?.time_zone,
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+          })
+          .replace(",", "")
+          .replace(/(\d{2})\/(\d{2})\/(\d{4})/, "$1-$2-$3");
+      };
+ 
+      const formatType = body.format?.toLowerCase() || "csv";
+      const currentDate = new Date().toISOString().split("T")[0];
+ 
+     
+        const headerRow = [
+          "File Number",
+          "Date Initiated",
+          "From User",
+          "Assigned To",
+          "Task Name",
+          "Task Description",
+          "Flow",
+          "Step",
+          "Due Date",
+        ];
+ 
+        const taskData = data.map((record) => [
+          record?.claim_number || "-",
+          formatDate(record?.created_at),
+          record?.created_by.user_name,
+          record?.assigned_to?.user_name || "-",
+          record?.task_name || "-",
+          record?.task_description || "-",
+          record?.step.step_name || "-",
+          record?.department.department_name || "-",
+          formatDate(record?.due_date),
+        ]);
+ 
+        const filename = `task_list_${currentDate}.xlsx`;
+        const csvBuffer = await xlsxExport(taskData, headerRow, "All Task List");
+        return { stream: Buffer.from(csvBuffer), filename };
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async exportMyTask(
+    res,
+    req,
+    param,
+    body
+  ): Promise<{ stream: any; filename: string;  }> {
+    try {
+      const user = req?.user;
+      const order = OrderMapper(param);
+      const filter_input = body?.filter ? { ...body.filter } : {};
+      filter_input.is_deleted = false;
+      filter_input.assigned_to = { id: user?.id }
+
+      if (filter_input.folder) {
+        filter_input["folder"] = { id: filter_input.folder };
+      }
+
+      if (filter_input?.created_at) {
+        filter_input.created_at = Between(
+          startOfDay(new Date(filter_input?.created_at)),
+          endOfDay(new Date(filter_input?.created_at))
+        );
+      }
+
+      if (filter_input?.due_date) {
+        filter_input.due_date = Between(
+          startOfDay(new Date(filter_input?.due_date)),
+          endOfDay(new Date(filter_input?.due_date))
+        );
+      }
+
+      if (filter_input.department) {
+        filter_input["department"] = {
+          id: filter_input.department,
+        };
+      }
+
+      if (filter_input.step) {
+        filter_input["step"] = {
+          id: filter_input.step,
+        };
+      }
+
+      const filters = FilterMapper(filter_input, param);
+      const searchFilter: any = {
+        where: filters,
+        order,
+        relations: ["folder", "step", "user", "assigned_to", "task_notes","department","created_by"],
       };
 
       const data = await this.taskTableDbService.find(searchFilter);
@@ -343,77 +567,154 @@ export class TaskService {
       const formatType = body.format?.toLowerCase() || "csv";
       const currentDate = new Date().toISOString().split("T")[0];
 
-      if (formatType === "pdf") {
-        const title = "Task List";
-        const columns = [
-          "Task Name",
-          "Description",
-          "Claim Number",
-          "Date Initiated",
-          "Assigned To",
-          "Status",
-          "Priority",
-          "Due Date",
-          "Completion Date",
-        ];
-
-        const rows = data.map((record) => [
-          record?.task_name || "-",
-          record?.task_description || "-",
-          record?.claim_number || "-",
-          formatDate(record?.created_at),
-          record?.assigned_to?.user_name || "-",
-          record?.status || "-",
-          record?.priority || "-",
-          formatDate(record?.due_date),
-          formatDate(record?.completed_date),
-        ]);
-
-        const pdfResult = await generatePDF(
-          "task-report",
-          title,
-          columns,
-          rows
-        );
-
-        return {
-          stream: Buffer.from(pdfResult),
-          filename: `task_list_${currentDate}.pdf`,
-          format: "pdf",
-        };
-      } else {
+     
         const headerRow = [
-          "Task Name",
-          "Task Description",
-          "Claim Number",
+          "File Number",
           "Date Initiated",
+          "From User",
+          "Task Description",
           "Assigned To",
-          "Status",
-          "Task Priority",
-          "Due Date",
-          "Completion Date",
+          "Task Name",
+          "File Name",
+          "Flow",
+          "Step",
+          "Due Date"
         ];
 
         const taskData = data.map((record) => [
-          record?.task_name || "-",
-          record?.task_description || "-",
           record?.claim_number || "-",
           formatDate(record?.created_at),
+          record?.created_by.user_name,
           record?.assigned_to?.user_name || "-",
-          record?.status || "-",
-          record?.priority || "-",
+          record?.task_name || "-",
+          record?.folder?.display_folder_name|| "-",
+          record?.task_description || "-",
+          record?.department?.department_name || "-",
+          record?.step?.step_name || "-",
           formatDate(record?.due_date),
-          formatDate(record?.completed_date),
         ]);
 
         const filename = `task_list_${currentDate}.xlsx`;
-        const csvBuffer = await xlsxExport(taskData, headerRow, "Task List");
-        return { stream: Buffer.from(csvBuffer), filename, format: "xlsx" };
-      }
+        const csvBuffer = await xlsxExport(taskData, headerRow, "My Task List");
+        return { stream: Buffer.from(csvBuffer), filename };
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
+
+  async exportMyTaskPageWise(
+    res,
+    req,
+    param,
+    body
+  ): Promise<{ stream: any; filename: string; }> {
+    try {
+      const user = req?.user;
+      const pagination = PaginationMapper(param);
+      const order = OrderMapper(param);
+      const filter_input = body?.filter ? { ...body.filter } : {};
+      filter_input.is_deleted = false;
+      filter_input.assigned_to={id:req?.user.id}
+ 
+      if (filter_input.folder) {
+        filter_input["folder"] = { id: filter_input.folder };
+      }
+ 
+      if (filter_input?.created_at) {
+        filter_input.created_at = Between(
+          startOfDay(new Date(filter_input?.created_at)),
+          endOfDay(new Date(filter_input?.created_at))
+        );
+      }
+ 
+      if (filter_input?.due_date) {
+        filter_input.due_date = Between(
+          startOfDay(new Date(filter_input?.due_date)),
+          endOfDay(new Date(filter_input?.due_date))
+        );
+      }
+ 
+      if (filter_input.department) {
+        filter_input["department"] = {
+          id: filter_input.department,
+        };
+      }
+ 
+      if (filter_input.step) {
+        filter_input["step"] = {
+          id: filter_input.step,
+        };
+      }
+ 
+      const filters = FilterMapper(filter_input, param);
+      const { skip, take } = pagination;
+      const searchFilter: any = {
+        where: filters,
+        order,
+        skip,
+        take,
+        relations: ["folder", "step", "user", "assigned_to", "task_notes","status","department","created_by"],
+      };
+ 
+      const data = await this.taskTableDbService.find(searchFilter);
+      if (!data || data.length === 0) {
+        throw new Error("No tasks found");
+      }
+ 
+      const formatDate = (date: any) => {
+        if (!date) return "-";
+        return new Date(date)
+          .toLocaleString("en-US", {
+            timeZone: user?.time_zone,
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+          })
+          .replace(",", "")
+          .replace(/(\d{2})\/(\d{2})\/(\d{4})/, "$1-$2-$3");
+      };
+ 
+      const formatType = body.format?.toLowerCase() || "csv";
+      const currentDate = new Date().toISOString().split("T")[0];
+ 
+      
+        const headerRow = [
+          "File Number",
+          "Date Initiated",
+          "From User",
+          "Assigned To",
+          "Task Name",
+          "File Name",
+          "Description",
+          "Flow",
+          "Step",
+          "Due Date"
+        ];
+ 
+        const taskData = data.map((record) => [
+          record?.claim_number || "-",
+          formatDate(record?.created_at),
+          record?.created_by.user_name,
+          record?.assigned_to?.user_name || "-",
+          record?.task_name || "-",
+          record?.folder.display_folder_name,
+          record?.task_description || "-",
+          record?.department.department_name || "-",
+          record?.step.step_name || "-",
+          formatDate(record?.due_date),
+        ]);
+ 
+        const filename = `task_list_${currentDate}.xlsx`;
+        const csvBuffer = await xlsxExport(taskData, headerRow, "My Task List");
+        return { stream: Buffer.from(csvBuffer), filename };
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+ 
 
   async getTaskCount(req, res, param: SearchInputDto, body: any) {
     try {
