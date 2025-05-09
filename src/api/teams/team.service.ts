@@ -232,12 +232,12 @@ export class TeamService {
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.is_deleted = false;
       filter_input.is_active = true;
+      filter_input.search_by = "team_name"
 
-      if (filter_input?.createdById) {
+      if (filter_input?.created_by) {
         filter_input.created_by = {
-          id: filter_input?.createdById,
+          id: filter_input?.created_by,
         };
-        delete filter_input.createdById;
       }
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
