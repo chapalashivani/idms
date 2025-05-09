@@ -69,6 +69,7 @@ export class PdfTimerService {
         id: id,
         overall_duration: body?.loading_close_time ? overall_duration : null,
         ...body,
+        updated_by: req?.user?.id,
       });
       const updatePdfEditorDetails =
         await this.pdfTimerDbService.update(pdfEditorDetailsBind);
