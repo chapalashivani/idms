@@ -39,17 +39,11 @@ export class TaskController {
     @Body() body: any
   ): Promise<void> {
     try {
-      const { stream, filename, format } = await this.taskService.exportAllTask(res, req, param, body);
-
+      const { stream, filename } = await this.taskService.exportAllTask(res, req, param, body);
       res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
-
-      if (format === "pdf") {
-        res.setHeader("Content-Type", "application/pdf");
-        res.send(stream);
-      } else {
-        res.setHeader("Content-Type", "text/csv");
-        res.send(stream);
-      }
+      res.setHeader("Content-Type", "text/csv");
+      res.send(stream);
+     
     } catch (error) {
       res.status(400).send({ message: error.message });
     }
@@ -63,17 +57,11 @@ export class TaskController {
     @Body() body: any
   ): Promise<void> {
     try {
-      const { stream, filename, format } = await this.taskService.exportAllTaskPageWise(res, req, param, body);
-
+      const { stream, filename } = await this.taskService.exportAllTaskPageWise(res, req, param, body);
       res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
-
-      if (format === "pdf") {
-        res.setHeader("Content-Type", "application/pdf");
-        res.send(stream);
-      } else {
-        res.setHeader("Content-Type", "text/csv");
-        res.send(stream);
-      }
+      res.setHeader("Content-Type", "text/csv");
+      res.send(stream);
+     
     } catch (error) {
       res.status(400).send({ message: error.message });
     }
@@ -87,17 +75,11 @@ export class TaskController {
     @Body() body: any
   ): Promise<void> {
     try {
-      const { stream, filename, format } = await this.taskService.exportMyTask(res, req, param, body);
-
+      const { stream, filename } = await this.taskService.exportMyTask(res, req, param, body);
       res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
-
-      if (format === "pdf") {
-        res.setHeader("Content-Type", "application/pdf");
-        res.send(stream);
-      } else {
-        res.setHeader("Content-Type", "text/csv");
-        res.send(stream);
-      }
+      res.setHeader("Content-Type", "text/csv");
+      res.send(stream);
+     
     } catch (error) {
       res.status(400).send({ message: error.message });
     }
@@ -111,17 +93,10 @@ export class TaskController {
     @Body() body: any
   ): Promise<void> {
     try {
-      const { stream, filename, format } = await this.taskService.exportMyTaskPageWise(res, req, param, body);
-
+      const { stream, filename } = await this.taskService.exportMyTaskPageWise(res, req, param, body);
       res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
-
-      if (format === "pdf") {
-        res.setHeader("Content-Type", "application/pdf");
-        res.send(stream);
-      } else {
-        res.setHeader("Content-Type", "text/csv");
-        res.send(stream);
-      }
+      res.setHeader("Content-Type", "text/csv");
+      res.send(stream);
     } catch (error) {
       res.status(400).send({ message: error.message });
     }

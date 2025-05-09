@@ -269,7 +269,7 @@ export class TaskService {
     req,
     param,
     body
-  ): Promise<{ stream: any; filename: string; format: string }> {
+  ): Promise<{ stream: any; filename: string }> {
     try {
       const user = req?.user;
       const order = OrderMapper(param);
@@ -342,49 +342,6 @@ export class TaskService {
 
       const formatType = body.format?.toLowerCase() || "csv";
       const currentDate = new Date().toISOString().split("T")[0];
-
-      if (formatType === "pdf") {
-        const title = "Task List";
-        const columns = [
-          "File Number",
-          "Date Initiated",
-          "From User",
-          "Assigned To",
-          "Task Name",
-          "File Name",
-          "Task Description",
-          "Flow",
-          "Step",
-          "Due Date"
-        ];
-        
-
-        const rows = data.map((record) => [
-          record?.claim_number || "-",
-          formatDate(record?.created_at),
-          record?.created_by?.user_name,
-          record?.assigned_to?.user_name || "-",
-          record?.task_name || "-",
-          record?.folder.display_folder_name,
-          record?.task_description || "-",
-          record?.department?.department_name || "-",
-          record?.step?.step_name || "-",
-          formatDate(record?.due_date),
-          // formatDate(record?.completed_date),
-        ]);
-        const pdfResult = await generatePDF(
-          "task-report",
-          title,
-          columns,
-          rows
-        );
-
-        return {
-          stream: Buffer.from(pdfResult),
-          filename: `task_list_${currentDate}.pdf`,
-          format: "pdf",
-        };
-      } else {
         const headerRow = [
           "File Number",
           "Date Initiated",
@@ -413,8 +370,8 @@ export class TaskService {
 
         const filename = `task_list_${currentDate}.xlsx`;
         const csvBuffer = await xlsxExport(taskData, headerRow, "All Task List");
-        return { stream: Buffer.from(csvBuffer), filename, format: "xlsx" };
-      }
+        return { stream: Buffer.from(csvBuffer), filename};
+     
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
@@ -425,7 +382,7 @@ export class TaskService {
     req,
     param,
     body
-  ): Promise<{ stream: any; filename: string; format: string }> {
+  ): Promise<{ stream: any; filename: string;  }> {
     try {
       const user = req?.user;
       const pagination = PaginationMapper(param);
@@ -503,48 +460,7 @@ export class TaskService {
       const formatType = body.format?.toLowerCase() || "csv";
       const currentDate = new Date().toISOString().split("T")[0];
  
-      if (formatType === "pdf") {
-        const title = "Task List";
-        const columns = [
-          "File Number",
-          "Date Initiated",
-          "From User",
-          "Assigned To",
-          "Task Name",
-          "File Name",
-          "Task Description",
-          "Flow",
-          "Step",
-          "Due Date"
-        ];
-        
-        const rows = data.map((record) => [
-          record?.claim_number || "-",
-          formatDate(record?.created_at),
-          record?.created_by.user_name,
-          record?.assigned_to?.user_name || "-",
-          record?.task_name || "-",
-          record?.folder.display_folder_name,
-          record?.task_description || "-",
-          record?.department?.department_name || "-",
-          record?.step?.step_name || "-",
-          formatDate(record?.due_date),
-          // formatDate(record?.completed_date),
-        ]);
-        
-        const pdfResult = await generatePDF(
-          "task-report",
-          title,
-          columns,
-          rows
-        );
- 
-        return {
-          stream: Buffer.from(pdfResult),
-          filename: `task_list_${currentDate}.pdf`,
-          format: "pdf",
-        };
-      } else {
+     
         const headerRow = [
           "File Number",
           "Date Initiated",
@@ -567,13 +483,11 @@ export class TaskService {
           record?.step.step_name || "-",
           record?.department.department_name || "-",
           formatDate(record?.due_date),
-          // formatDate(record?.completed_date),
         ]);
  
         const filename = `task_list_${currentDate}.xlsx`;
         const csvBuffer = await xlsxExport(taskData, headerRow, "All Task List");
-        return { stream: Buffer.from(csvBuffer), filename, format: "xlsx" };
-      }
+        return { stream: Buffer.from(csvBuffer), filename };
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
@@ -584,7 +498,7 @@ export class TaskService {
     req,
     param,
     body
-  ): Promise<{ stream: any; filename: string; format: string }> {
+  ): Promise<{ stream: any; filename: string;  }> {
     try {
       const user = req?.user;
       const order = OrderMapper(param);
@@ -653,49 +567,7 @@ export class TaskService {
       const formatType = body.format?.toLowerCase() || "csv";
       const currentDate = new Date().toISOString().split("T")[0];
 
-      if (formatType === "pdf") {
-        const title = "Task List";
-        const columns = [
-          "File Number",
-          "Date Initiated",
-          "From User",
-          "Task Description",
-          "Assigned To",
-          "Task Name",
-          "File Name",
-          "Flow",
-          "Step",
-          "Due Date"
-        ];
-        
-
-        const rows = data.map((record) => [
-          record?.claim_number || "-",
-          formatDate(record?.created_at),
-          record?.created_by.user_name,
-          record?.task_description || "-",
-          record?.assigned_to?.user_name || "-",
-          record?.task_name || "-",
-          record?.folder.display_folder_name,
-          record?.department?.department_name || "-",
-          record?.step?.step_name || "-",
-          formatDate(record?.due_date),
-          // formatDate(record?.completed_date),
-        ]);
-
-        const pdfResult = await generatePDF(
-          "task-report",
-          title,
-          columns,
-          rows
-        );
-
-        return {
-          stream: Buffer.from(pdfResult),
-          filename: `task_list_${currentDate}.pdf`,
-          format: "pdf",
-        };
-      } else {
+     
         const headerRow = [
           "File Number",
           "Date Initiated",
@@ -720,13 +592,11 @@ export class TaskService {
           record?.department?.department_name || "-",
           record?.step?.step_name || "-",
           formatDate(record?.due_date),
-          // formatDate(record?.completed_date),
         ]);
 
         const filename = `task_list_${currentDate}.xlsx`;
         const csvBuffer = await xlsxExport(taskData, headerRow, "My Task List");
-        return { stream: Buffer.from(csvBuffer), filename, format: "xlsx" };
-      }
+        return { stream: Buffer.from(csvBuffer), filename };
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
@@ -737,7 +607,7 @@ export class TaskService {
     req,
     param,
     body
-  ): Promise<{ stream: any; filename: string; format: string }> {
+  ): Promise<{ stream: any; filename: string; }> {
     try {
       const user = req?.user;
       const pagination = PaginationMapper(param);
@@ -810,48 +680,7 @@ export class TaskService {
       const formatType = body.format?.toLowerCase() || "csv";
       const currentDate = new Date().toISOString().split("T")[0];
  
-      if (formatType === "pdf") {
-        const title = "Task List";
-        const columns = [
-          "File Number",
-          "Date Initiated",
-          "From User",
-          "Assigned To",
-          "Task Name",
-          "File Name",
-          "Description",
-          "Flow",
-          "Step",
-          "Due Date"
-        ];
-        
-        const rows = data.map((record) => [
-          record?.claim_number || "-",
-          formatDate(record?.created_at),
-          record?.created_by.user_name,
-          record?.assigned_to?.user_name || "-",
-          record?.task_name || "-",
-          record?.folder.display_folder_name,
-          record?.task_description || "-",
-          record?.department?.department_name || "-",
-          record?.step?.step_name || "-",
-          formatDate(record?.due_date),
-          // formatDate(record?.completed_date),
-        ]);
-        
-        const pdfResult = await generatePDF(
-          "task-report",
-          title,
-          columns,
-          rows
-        );
- 
-        return {
-          stream: Buffer.from(pdfResult),
-          filename: `task_list_${currentDate}.pdf`,
-          format: "pdf",
-        };
-      } else {
+      
         const headerRow = [
           "File Number",
           "Date Initiated",
@@ -876,13 +705,11 @@ export class TaskService {
           record?.department.department_name || "-",
           record?.step.step_name || "-",
           formatDate(record?.due_date),
-          // formatDate(record?.completed_date),
         ]);
  
         const filename = `task_list_${currentDate}.xlsx`;
         const csvBuffer = await xlsxExport(taskData, headerRow, "My Task List");
-        return { stream: Buffer.from(csvBuffer), filename, format: "xlsx" };
-      }
+        return { stream: Buffer.from(csvBuffer), filename };
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
