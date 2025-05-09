@@ -70,6 +70,8 @@ import { StatusDbService } from "./status.db-service";
 import { Status } from "../entities/status.entity";
 import { LossDbService } from "./loss-type.db-service";
 import { LossType } from "../entities/loss-type.entity";
+import { PdfTimerDbService } from "./pdf-timer.db-service";
+import { PdfTimer } from "../entities/pdf-timer.entity";
 
 @Module({
     imports: [
@@ -107,7 +109,8 @@ import { LossType } from "../entities/loss-type.entity";
           Division,
           FileProcessingInfo,
           Status,
-          LossType
+          LossType,
+          PdfTimer
         ])],
     providers: [
         I18nIdmsService,
@@ -145,7 +148,8 @@ import { LossType } from "../entities/loss-type.entity";
         FileProcessingInfoDbService,
         LoggerService,
         StatusDbService,
-        LossDbService
+        LossDbService,
+        PdfTimerDbService
     ],
     exports: [
         I18nIdmsService,
@@ -182,7 +186,8 @@ import { LossType } from "../entities/loss-type.entity";
         DivisionDbService,
         FileProcessingInfoDbService,
         StatusDbService,
-        LossDbService
+        LossDbService,
+        PdfTimerDbService
     ],
 })
 export class DbServicesModule { }
