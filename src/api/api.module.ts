@@ -37,6 +37,7 @@ import { DivisionModule } from './division/division.module';
 import { TeamModule } from "./teams/team.module";
 import { StatusModule } from "./status/status.module";
 import { LossTypeModule } from "./loss-type/loss-type.module";
+import { PdfTimerModule } from "./pdf-timer/pdf-timer.module";
 
 
 @Module({
@@ -80,7 +81,8 @@ import { LossTypeModule } from "./loss-type/loss-type.module";
     DivisionModule,
     TeamModule,
     StatusModule,
-    LossTypeModule
+    LossTypeModule,
+    PdfTimerModule
   ],
 })
 export class ApiModule {}

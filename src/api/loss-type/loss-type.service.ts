@@ -123,7 +123,7 @@ export class LossTypeService {
       const pagination = PaginationMapper(param);
       const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
-      filter_input.search_by = "name";
+      filter_input.search_by = "name,code";
       filter_input.is_active = true;
       filter_input.is_deleted = false;
 
