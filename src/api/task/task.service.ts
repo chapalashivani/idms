@@ -421,7 +421,8 @@ export class TaskService {
       const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.is_deleted = false;
-      filter_input.search_by = "claim_number,task_name,task_description";
+      filter_input.search_by = param.search_by;
+      filter_input.search = param.search;
       
 
       //Date Filter
@@ -458,46 +459,7 @@ export class TaskService {
         };
       }
      
-      let data={};
-      filter_input.status = StatusType?.TODO
-      let filters = FilterMapper(filter_input, param);
-      let searchFilter: any = {
-        where: filters,
-        order
-      };
-      data["todo"]= await this.taskTableDbService.count(searchFilter);
-
-      filter_input.status = StatusType?.IN_PROGRESS
-      filters = FilterMapper(filter_input, param);
-      searchFilter = {
-        where: filters,
-        order
-      };
-      data["in_progress"] = await this.taskTableDbService.count(searchFilter);
-
-      filter_input.status = StatusType?.IN_REVIEW
-      filters = FilterMapper(filter_input, param);
-      searchFilter = {
-        where: filters,
-        order
-      };
-      data["in_review"] = await this.taskTableDbService.count(searchFilter);
-
-      filter_input.status = StatusType?.COMPLETED
-      filters = FilterMapper(filter_input, param);
-      searchFilter = {
-        where: filters,
-        order
-      };
-      data["completed"] = await this.taskTableDbService.count(searchFilter);
-
-      filter_input.status = StatusType?.UNASSIGNED
-      filters = FilterMapper(filter_input, param);
-      searchFilter = {
-        where: filters,
-        order
-      };
-      data["unassigned"] = await this.taskTableDbService.count(searchFilter);
+      const data = await this.taskTableDbService.getFilteredStatusCounts(filter_input);
 
       return res
         .status(200)
