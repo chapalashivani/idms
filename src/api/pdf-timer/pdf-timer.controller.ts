@@ -15,10 +15,10 @@ import { PdfTimerService } from "./pdf-timer.service";
 import { CreatePdfTimerDto, EditPdfTimerDto } from "./dto/pdf-time.dto";
 
 @Controller("pdf-timer")
-@UseGuards(AuthGuard)
 export class PdfTimerController {
   constructor(private readonly pdfTimerService: PdfTimerService) {}
 
+  @UseGuards(AuthGuard)
   @Post()
   async createPdfEditorDetails(
     @Req() req: Request,
