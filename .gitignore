@@ -1,6 +1,5 @@
 node_modules
 dist
 .env
-backup
 /idms_storage_drive
 /uploads/logger

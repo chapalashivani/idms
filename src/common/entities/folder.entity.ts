@@ -24,6 +24,7 @@ import { MarkedPage } from "./marked-page.entity";
 import { FileMarks } from "./file-marker.entity";
 import { FolderStructure } from "./folder-structure.entity";
 import { TaskTable } from "./task.entity";
+import { LossType } from "./loss-type.entity";
 
 @Entity("tbl_folder")
 @Tree("closure-table")
@@ -34,8 +35,8 @@ export class Folder {
   @Column({ nullable: false })
   folder_name: string;
 
-  @Column({ nullable: true })
-  loss_type: string;
+  @ManyToOne(() => LossType, { onDelete: "SET NULL" })
+  loss_type: LossType;
 
   @Column({ nullable: true })
   display_folder_name: string;

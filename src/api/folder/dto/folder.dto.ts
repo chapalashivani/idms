@@ -22,6 +22,11 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
 
     @IsString()
     @IsNotEmpty()
+    folder_type: string;
+    
+
+    @IsString()
+    @IsNotEmpty()
     file_type: string;
 
     @IsString()
@@ -61,6 +66,10 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsString()
     @IsOptional()
     file_type: string;
+
+    @IsString()
+    @IsNotEmpty()
+    folder_type: string;
 
     @IsString()
     @IsOptional()
