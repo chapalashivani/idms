@@ -1,0 +1,258 @@
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='6440ab83-ac42-4f82-81c6-87bfb357fe0e';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='1be0c325-b63e-455d-a297-64cfd1c6ef40';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='3dc81548-8884-4bbe-8fbf-b6d76245631a';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='b3382d3a-9686-4209-9f9d-7ef0ba11bb12';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='daff02af-efb4-48b6-a27d-c6472dd2cb8f';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='64928cd4-aff6-44b9-b33d-9bfda30aeec9';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='df48304b-615e-43b4-8f54-b7b3780cd29f';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='8fcabcc9-39ac-4814-a390-a6c0a6303acc';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='e78ef84e-a755-4cc9-aae3-ffc3e18dd97c';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='c0f259ca-06b9-42b2-94a7-0b298e3248a7';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='a57d8d88-cbac-479d-ad3b-29b5a222760b';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='4622b8bd-8fac-4939-9b62-4aa750c13810';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='5015e3b7-41d4-4a54-a351-3c651b2a87f0';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='0e3d4a1d-816f-4f07-b2d9-316b5072e828';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='4c66b651-cfd8-4034-bbf9-9d6e041bd8b4';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='73b972a8-aa69-4916-b217-db18e59755de';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='3b7469c8-130f-4a82-86b9-b78bb650f697';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='a2278ec9-8313-45c4-bcd8-ad30b390fb4d';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='e9ab5290-5707-4062-b44e-53a8ec77c6df';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='fa270320-29c7-47fc-abce-34ad4b0c112c';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='e21bd603-bd0f-414f-b6ac-c5629c7e9657';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='da20a904-0f08-44a5-bd4f-67539454587d';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='3cf0bc9f-b30d-4d89-90e3-c6d99a08e0fb';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='7c9337d8-ae9a-43ce-bf4e-a8dbe40df1ba';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='06708c8a-4354-456c-9c57-242062d2b738';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='b39d38ab-7340-44f1-bc21-41b8beee8bac';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='3e47f8c9-9d04-4f9f-a679-543203437e4b';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='9ee00917-ce4a-41bf-bbd2-509d36609126';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='06793ea2-9a7b-4245-947d-e4d85a00a560';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='c664f3d9-3782-43c4-a949-5fc377d63d68';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='ad616fa6-8bc2-4e7d-9101-e7e740e0bb28';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='1b1bb678-11cf-499a-86b5-53d59a2c3f69';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='e8bbb055-c529-46f7-a647-dc53fe5db95b';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='4f740ee8-766f-4c3f-b281-189972845b4f';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='bbb28eab-ad40-4b04-9482-336e600c6dd2';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='42e7c374-4871-413e-9736-7fea9308d55c';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='ae71c701-1177-4773-9063-568e43612545';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='4dc4391c-9830-44fd-8653-9419572eba56';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='363cc360-4d38-4959-ad60-972a52255c27';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='32a77f88-08db-49b2-95f5-0e8ada16fbfc';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='1506906b-7d65-405e-bbf3-0796c98060d3';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='1f538380-4464-40c9-b49e-6a07e118c3e4';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='3bc9ae1b-bd74-4b07-a40f-7c078c60a079';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='0e7243bd-06c7-43c5-a9d0-ee30173591f6';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='c5cba356-9520-4827-ab76-8891f3cad000';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='e6ecf739-b439-4fc6-bc6e-5077f04526d7';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='05ff22c2-b5f3-4f6c-811c-2e82d14afa00';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='329cb407-9563-4f37-905b-523e2742668d';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='3567fe5d-7d40-4a80-b51e-ba5bf7b5ebdb';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='73a78561-32d0-4cf0-be17-3bb341ea19b0';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='4666b081-8989-4757-a0c1-3cc338a7eb21';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='07884f62-fd12-4365-a5db-9d0d646d8bbd';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='87b8e0aa-44af-44fe-8908-de60676ac612';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='6f9398d5-c683-42d1-a873-b1f972d2f8cc';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='7ac0bb70-ca81-44c6-8217-e040163a2782';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='3162bfaf-97fb-4b48-b01a-9237a84a89c8';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='cbf88b99-15e9-401b-a15b-fd07d09c9de0';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='a1c7a64f-739b-4ef8-9171-5b3fa5ff123a';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='034ef930-e6e0-4a12-84af-8a85846a1e59';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='5c2218db-de35-48aa-bd43-804c01c1d6c4';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='50b6c0e6-5919-4ce6-9ba1-8cbe3e6307cc';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='9f95c3d9-7436-477a-8f70-bdcb60d2995c';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='f68d36d9-83b3-4e0c-9d48-0a2e938539c9';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='1d0bec3e-cc7d-4358-9dd3-d35be8e30e38';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='145d7b86-0199-4f33-8737-392d0c41eb25';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='0f464732-8e68-4bea-83b5-690bb58b2f1a';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='121e3a39-d42e-47d7-ad8e-d5485235e5f4';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='5a0b1528-462e-40dd-941f-58e760a43f42';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='b1ba79d0-4b2c-44d5-b1db-75bc079052d8';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='6705418a-0911-4dfb-86d9-07bc0220b4ca';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='f8e0d6fc-6529-4119-800f-c75d0372a624';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='c114933f-05cd-495e-b97f-7a684b0f3acb';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='d86e4287-768a-4b85-a8b7-ddff62e82747';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='57b64aaf-064c-4a2f-a1c2-159b5a9c7a2c';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='b6829dca-402b-4f16-af1a-46195cc0d6c6';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='6097a2a5-69e6-40f8-a9b4-85db2729a7be';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='68a6f2ae-34c6-4e45-988f-94fc9e86d426';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='91dbfd60-5628-4e42-8682-3bb4b7c95e04';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='949ef9ca-02fa-4429-a5be-e431bcbc732b';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='4e0cbc1f-9114-4b22-b58b-0722cb3b3e2f';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='f9f77af7-638f-4f51-8d29-9b4663e7f832';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='ee5110aa-61a1-49a4-8bbf-5b7834110a39';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='a0ccb20b-6b8e-48ee-ba96-fbabe040407e';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='ddac627e-c51e-4335-ad3b-8a46e33ef29a';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='64f8ce0d-ffe7-4397-a7f9-90b3ab22dc7d';
+UPDATE idms_backend.tbl_folder_structure
+	SET folderTypeId='d7a71092-cd22-11ef-b370-70cd0d7eaa27'
+	WHERE id='9bd29a41-7604-4110-8ea1-84c719f7b414';
