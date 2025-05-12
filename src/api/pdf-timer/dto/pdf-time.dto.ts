@@ -16,6 +16,10 @@ export class CreatePdfTimerDto {
   @IsString()
   @IsNotEmpty()
   folder_name: string;
+
+  @IsString()
+  @IsNotEmpty()
+  url: string;
 }
 
 export class EditPdfTimerDto {
