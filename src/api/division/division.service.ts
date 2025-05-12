@@ -147,6 +147,11 @@ export class DivisionService {
                 }
                 // delete filter_input?.department
             }
+            if (filter_input?.created_by) {
+                filter_input.created_by = {
+                    id: filter_input?.created_by
+                }
+            }
             const filters = FilterMapper(filter_input, param);
             const { skip, take } = pagination;
             const searchFilter: any = {

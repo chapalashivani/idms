@@ -248,7 +248,7 @@ export class EntitySettingService {
         skip,
         take,
         order,
-        relations: ["created_by", "folder_properties", 'structure', 'permissions'],
+        relations: ["created_by", "folder_properties", 'structure', 'permissions',"loss_type"],
       };
       const [data, total] =
         await this.entitySettingsTableDbService.findAndCount(searchFilter);

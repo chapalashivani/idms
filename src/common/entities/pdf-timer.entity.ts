@@ -11,9 +11,6 @@ export class PdfTimer {
   start_time: Date;
 
   @Column({ type: "timestamp", nullable: true })
-  document_open_time: Date;
-
-  @Column({ type: "timestamp", nullable: true })
   protocal_hit_time: Date;
 
   @Column({ type: "timestamp", nullable: true })
@@ -51,8 +48,6 @@ export class PdfTimer {
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.start_time !== undefined) this.start_time = obj.start_time;
-    if (obj.document_open_time !== undefined)
-      this.document_open_time = obj.document_open_time;
     if (obj.protocal_hit_time !== undefined)
       this.protocal_hit_time = obj.protocal_hit_time;
     if (obj.render_time !== undefined) this.render_time = obj.render_time;

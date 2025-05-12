@@ -7,6 +7,7 @@ import * as path from 'path';
 import { ConfigService } from '@nestjs/config';
 import { exec, spawn } from 'child_process';
 import { FolderDbService } from 'src/common/db-services/folder.db-service';
+import { PdfTimerService } from '../pdf-timer/pdf-timer.service';
 // import { Readable } from 'stream';
 @Injectable()
 export class SambaService {
@@ -15,6 +16,7 @@ export class SambaService {
   constructor(
     private readonly configService: ConfigService,
     private readonly folderDbService: FolderDbService,
+    private readonly pdfTimerService: PdfTimerService
   ) {
     this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");
   }
@@ -174,6 +176,15 @@ export class SambaService {
     } catch (error) {
       console.log(error)
       throw new Error(`Failed to download file: ${error.message}`);
+    }
+  }
+
+  async closeFileLoader(req, res, body): Promise<any> {
+    try {
+      body.loading_close_time = new Date();
+      await this.pdfTimerService.updatePdfEditorDetails(req, res, body.id, body)
+    } catch (e) {
+      throw new Error(`Failed to close file loader: ${e.message}`);
     }
   }
 
