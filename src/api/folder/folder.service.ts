@@ -832,7 +832,11 @@ export class FolderService {
       const file = req?.files?.file?.[0];
       const redact = req?.files?.redact?.[0];
       const created_by = req?.user?.id;
-
+      let findLossType;
+      if(body?.loss_type) {
+        //   loss_type = LOSS_TYPES.find(item => item.key === body?.loss_type)?.value || null;
+          findLossType = await this.lossDbService.findOne({where:{code:body?.loss_type}})
+      }
       console.log("==================================")
       console.log("file",req?.files?.file?.[0])
       console.log("==================================")
@@ -910,7 +914,7 @@ export class FolderService {
             service_provider:value ? value[ENTITY_FIELD_LIST?.SERVICE_PROVIDER] : null,
             file_type:body?.file_type || null
           },
-          loss_type:body?.loss_type
+          loss_type:new LossType().bind({id:findLossType?.id})
         });
         let createDocument = await this.folderDbService.save(createDocumentBind);
 
