@@ -872,7 +872,7 @@ export class TaskService {
           status:updatedTask.status,
           priority:updatedTask.priority,
           file_number:updatedTask.claim_number,
-          sub_claim_number:updateTask.sub_claim_number,
+          sub_claim_number:updatedTask.sub_claim_number,
           modified_date:updatedTask.updated_at,
           document_name:updatedTask.folder.folder_name,
           folder_name:updatedTask.folder.parent.folder_name,
@@ -882,7 +882,7 @@ export class TaskService {
           step: updatedTask.step,
           file_type:rootFolder.folder_type.name,
           file_name:rootFolder.insured_name,
-          folder:updateTask.folder.id,
+          folder:updatedTask.folder.id,
           operation:body.is_locked === true ? Operation.LOCK : body.is_locked === false ? Operation.UNLOCK : Operation.UPDATE
           
         }
