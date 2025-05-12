@@ -30,7 +30,7 @@ export class EditPdfTimerDto {
 
   @IsString()
   @IsOptional()
-  render_time: Date;
+  render_time: string;
 
   @IsString()
   @IsOptional()
