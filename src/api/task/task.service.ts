@@ -375,9 +375,6 @@ export class TaskService {
           formatDate(record?.due_date),
           record?.priority || "-",
         ]);
-        console.log("taskData",taskData);
-        
-
         const filename = `task_list_${currentDate}.xlsx`;
         const csvBuffer = await xlsxExport(taskData, headerRow, "All Task List");
         return { stream: Buffer.from(csvBuffer), filename};
