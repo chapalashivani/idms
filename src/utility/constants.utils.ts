@@ -50,6 +50,18 @@ export const LOSS_TYPES= [
       value: "No-fault"
     },
     {
+      key: "LT",
+      value: "Loss Transfer"
+    },
+    {
+      key: "SUM",
+      value: "Subrogation"
+    },
+    {
+      key: "CMP",
+      value: "CC - Comp and Collision"
+    },
+    {
       key: "BI",
       value: "Bodily Injury"
     },
