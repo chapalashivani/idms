@@ -55,6 +55,7 @@ export class PdfTimerService {
         throw new CustomError({ code: 11002, source: "Pdf timer" });
       }
       let overall_duration = "";
+      let protocal_hit_duration = "";
       if (body?.loading_close_time) {
         const date1 = new Date(pdfEditorDetails?.start_time);
         const date2 = new Date(body?.loading_close_time);
@@ -65,9 +66,28 @@ export class PdfTimerService {
         const milliseconds = Math.floor(diffInMs % 1000);
         overall_duration = `${minutes}:${seconds}:${milliseconds}`;
       }
+      if (body?.protocal_hit_time) {
+        const date1 = new Date(pdfEditorDetails?.start_time);
+        const date2 = new Date(body?.protocal_hit_time);
+
+        const diffInMs = date2.getTime() - date1.getTime();
+        const minutes = Math.floor(diffInMs / 60000);
+        const seconds = Math.floor((diffInMs % 60000) / 1000);
+        const milliseconds = Math.floor(diffInMs % 1000);
+        protocal_hit_duration = `${minutes}:${seconds}:${milliseconds}`;
+      }
       let pdfEditorDetailsBind = await new PdfTimer().bind({
         id: id,
-        overall_duration: body?.loading_close_time ? overall_duration : null,
+        overall_duration: body?.loading_close_time
+          ? overall_duration
+          : pdfEditorDetails?.overall_duration
+            ? pdfEditorDetails?.overall_duration
+            : null,
+        protocal_hit_duration: body?.protocal_hit_time
+          ? protocal_hit_duration
+          : pdfEditorDetails?.protocal_hit_duration
+            ? pdfEditorDetails?.protocal_hit_duration
+            : null,
         ...body,
         updated_by: req?.user?.id,
       });

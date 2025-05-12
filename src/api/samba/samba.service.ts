@@ -181,7 +181,6 @@ export class SambaService {
 
   async closeFileLoader(req, res, body): Promise<any> {
     try {
-      body.loading_close_time = new Date();
       await this.pdfTimerService.updatePdfEditorDetails(req, res, body.id, body)
     } catch (e) {
       throw new Error(`Failed to close file loader: ${e.message}`);

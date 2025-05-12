@@ -20,6 +20,9 @@ export class PdfTimer {
   loading_close_time: Date;
 
   @Column({ nullable: true })
+  protocal_hit_duration: string;
+
+  @Column({ nullable: true })
   overall_duration: string;
 
   @ManyToOne(() => Folder, {
@@ -54,6 +57,7 @@ export class PdfTimer {
     if (obj.loading_close_time !== undefined)
       this.loading_close_time = obj.loading_close_time;
     if (obj.folder !== undefined) this.folder = obj.folder;
+    if (obj.protocal_hit_duration !== undefined) this.protocal_hit_duration = obj.protocal_hit_duration;
     if (obj.folder_name !== undefined) this.folder_name = obj.folder_name;
     if (obj.overall_duration !== undefined) this.overall_duration = obj.overall_duration;
     if (obj.created_by !== undefined) this.created_by = obj.created_by;
