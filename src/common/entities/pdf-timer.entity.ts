@@ -33,6 +33,9 @@ export class PdfTimer {
   @Column({ type: "varchar", nullable: false })
   folder_name: string;
 
+  @Column({ type: "varchar", nullable: true })
+  url: string;
+
   @Column({ type: "boolean", default: true })
   is_active: boolean;
 
@@ -59,6 +62,7 @@ export class PdfTimer {
     if (obj.folder !== undefined) this.folder = obj.folder;
     if (obj.protocal_hit_duration !== undefined) this.protocal_hit_duration = obj.protocal_hit_duration;
     if (obj.folder_name !== undefined) this.folder_name = obj.folder_name;
+    if (obj.url !== undefined) this.url = obj.url;
     if (obj.overall_duration !== undefined) this.overall_duration = obj.overall_duration;
     if (obj.created_by !== undefined) this.created_by = obj.created_by;
     if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;

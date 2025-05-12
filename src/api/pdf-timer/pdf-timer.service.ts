@@ -24,6 +24,7 @@ export class PdfTimerService {
       let pdfEditorDetailsBind = await new PdfTimer().bind({
         id: body?.id,
         start_time: body?.start_time,
+        url: body?.url,
         folder: new Folder().bind({
           id: body.folder,
         }),
