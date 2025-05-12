@@ -43,7 +43,7 @@ export class TaskService {
       try {
         if(body?.root_id){
           const rootFolder=this.folderDbService.find({ where: { id: body?.root_id, is_active: true, is_deleted: false,is_root:true }})
-          if(rootFolder){
+          if(!rootFolder){
             throw new CustomError({ code: 11002, source: "Root Folder" });
           }
         }
@@ -358,7 +358,8 @@ export class TaskService {
           "Task Description",
           "Flow",
           "Step",
-          "Due Date"
+          "Due Date",
+          "Priority"
         ];
 
         const taskData = data.map((record) => [
@@ -372,7 +373,10 @@ export class TaskService {
           record?.department?.department_name || "-",
           record?.step?.step_name || "-",
           formatDate(record?.due_date),
+          record?.priority || "-",
         ]);
+        console.log("taskData",taskData);
+        
 
         const filename = `task_list_${currentDate}.xlsx`;
         const csvBuffer = await xlsxExport(taskData, headerRow, "All Task List");
@@ -484,6 +488,7 @@ export class TaskService {
           "Flow",
           "Step",
           "Due Date",
+          "Priority"
         ];
  
         const taskData = data.map((record) => [
@@ -496,6 +501,7 @@ export class TaskService {
           record?.step.step_name || "-",
           record?.department.department_name || "-",
           formatDate(record?.due_date),
+          record?.priority || "-",
         ]);
  
         const filename = `task_list_${currentDate}.xlsx`;
@@ -599,7 +605,8 @@ export class TaskService {
           "File Name",
           "Flow",
           "Step",
-          "Due Date"
+          "Due Date",
+          "Priority"
         ];
 
         const taskData = data.map((record) => [
@@ -613,6 +620,7 @@ export class TaskService {
           record?.department?.department_name || "-",
           record?.step?.step_name || "-",
           formatDate(record?.due_date),
+          record?.priority || "-",
         ]);
 
         const filename = `task_list_${currentDate}.xlsx`;
@@ -719,7 +727,8 @@ export class TaskService {
           "Description",
           "Flow",
           "Step",
-          "Due Date"
+          "Due Date",
+          "Priority"
         ];
  
         const taskData = data.map((record) => [
@@ -733,6 +742,7 @@ export class TaskService {
           record?.department.department_name || "-",
           record?.step.step_name || "-",
           formatDate(record?.due_date),
+          record?.priority || "-",
         ]);
  
         const filename = `task_list_${currentDate}.xlsx`;
