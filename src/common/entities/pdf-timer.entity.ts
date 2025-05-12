@@ -33,7 +33,7 @@ export class PdfTimer {
   @Column({ type: "varchar", nullable: false })
   folder_name: string;
 
-  @Column({ type: "varchar", nullable: true })
+  @Column({ type:'text', nullable: true })
   url: string;
 
   @Column({ type: "boolean", default: true })
