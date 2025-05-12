@@ -80,14 +80,14 @@ export class PdfTimerService {
         id: id,
         overall_duration: body?.loading_close_time
           ? overall_duration
-          : pdfEditorDetails?.overall_duration
+          : (pdfEditorDetails?.overall_duration
             ? pdfEditorDetails?.overall_duration
-            : null,
+            : null),
         protocal_hit_duration: body?.protocal_hit_time
           ? protocal_hit_duration
-          : pdfEditorDetails?.protocal_hit_duration
+          : (pdfEditorDetails?.protocal_hit_duration
             ? pdfEditorDetails?.protocal_hit_duration
-            : null,
+            : null),
         ...body,
         updated_by: req?.user?.id,
       });
