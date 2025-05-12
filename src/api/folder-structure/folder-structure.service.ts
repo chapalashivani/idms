@@ -286,7 +286,7 @@ export class FolderStructureService {
         skip,
         take,
         order,
-        relations: ["created_by", "department","folder_type"],
+        relations: ["created_by", "department", "folder_type"],
       };
       const [data, total] =
         await this.folderStructureDbService.findAndCount(searchFilter);

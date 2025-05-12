@@ -9,6 +9,7 @@ import { AccountResponseDto } from "src/api/account/types/accountResponse.type";
 import { DivisionListResponseDto } from "src/api/division/types/divisionResponse.type";
 import { FolderPropertiesListResponseDto } from "src/api/folder-properties/types/folder-properties.type";
 import { FolderStructureListResponseDTO } from "src/api/folder-structure/types/folder-structure.types";
+import { LossTypeResponseDTO } from "src/api/loss-type/types/loss-type.types";
 import { PermissionResponseDto } from "src/api/permission/types/permissionResposne.type";
 
 @Exclude()
@@ -34,6 +35,10 @@ export class EntitySettingListResponseDto {
   @Expose()
   @Type(() => PermissionResponseDto)
   permissions: PermissionResponseDto;
+
+  @Expose()
+  @Type(() => LossTypeResponseDTO)
+  loss_type: LossTypeResponseDTO;
 
   @Expose()
   @Type(() => AccountResponseDto)
