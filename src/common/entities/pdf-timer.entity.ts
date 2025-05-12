@@ -13,8 +13,8 @@ export class PdfTimer {
   @Column({ type: "timestamp", nullable: true })
   protocal_hit_time: Date;
 
-  @Column({ type: "timestamp", nullable: true })
-  render_time: Date;
+  @Column({ nullable: true })
+  render_time: string;
 
   @Column({ type: "timestamp", nullable: true })
   loading_close_time: Date;
