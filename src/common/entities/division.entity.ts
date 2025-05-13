@@ -2,6 +2,7 @@ import { Account } from 'src/common/entities/account.entity';
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, CreateDateColumn, UpdateDateColumn, JoinColumn, OneToMany, ManyToMany, JoinTable } from 'typeorm';
 import { TeamTable } from './team.entity';
 import { Department } from './department.entity';
+import { FolderType } from './folder-type.entity';
 
 @Entity('tbl_division')
 export class Division {
@@ -47,6 +48,9 @@ export class Division {
 
   @ManyToOne(() => Department, { onDelete: "SET NULL" })
   department: Department;
+
+  @ManyToOne(() => FolderType, { onDelete: "SET NULL" })
+  file_type: FolderType;
   
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
@@ -61,6 +65,7 @@ export class Division {
     if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
     if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
     if (obj.department !== undefined) this.department = obj.department;
+    if (obj.file_type !== undefined) this.file_type = obj.file_type;
     return this;
   }
 }
