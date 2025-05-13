@@ -218,7 +218,7 @@ export class FolderService {
               created_by: created_by,
               department: new Department().bind({ id: findEntity?.structure?.department?.id }),
               folder_type: folder_type?.id,
-              loss_type:new LossType().bind({ id: findLossType?.id})
+              loss_type:findLossType?.id ? new LossType().bind({ id: findLossType?.id}) : null
             })
           );
           const action = `<b>Claim folder ${rootFolder?.folder_name}</b> created for <b>Claim ${rootFolder?.claim_number}</b>`
@@ -319,7 +319,7 @@ export class FolderService {
                 is_root: parent === null, // Root folder if no parent
                 created_by: created_by,
                 structure: new FolderStructure().bind({id:folderData?.id}),
-                loss_type:new LossType().bind({ id: findLossType?.id})
+                loss_type:findLossType?.id ? new LossType().bind({ id: findLossType?.id}) : null
               });
 
               if(parent) {
@@ -400,7 +400,7 @@ export class FolderService {
           where: { claim_number: body?.claim_number,insured_name:body?.claimant_name,is_root:true },
         });
         if(!topFolder) {
-          let data = await this.uploadFileTemp(req, body)
+          let data = await this.uploadFileTemp(req,res,body)
           const action = 'File uploaded in the temp folder'
           this.eventEmitter.emit('event.data.audit', {
             action: action,
@@ -566,7 +566,7 @@ export class FolderService {
                     parent: new Folder().bind({ id: findParentFolder?.id }),
                     created_by: created_by,
                     structure: new FolderStructure().bind({id:obj?.id}),
-                    loss_type: new LossType().bind({id:findLossType?.id})
+                    loss_type: findLossType?.id ? new LossType().bind({id:findLossType?.id}) : null
                   });
                   const updateParentCount = new Folder().bind({
                     id: findParentFolder?.id,
@@ -627,7 +627,7 @@ export class FolderService {
                     duplicate_files :findDocumentByTempId && findDocumentByTempId.length ? findDocumentByTempId.map((d) => {
                       return new Folder().bind({ id: d?.id });
                     }) : null,
-                    loss_type: new LossType().bind({id:findLossType?.id})
+                    loss_type: findLossType?.id ? new LossType().bind({id:findLossType?.id}) : null
                   }); 
                   let createDocument = await this.folderDbService.save(createDocumentBind);
                   const action = `<b>${createDocument?.display_folder_name}</b> document is uploaded in <b>${savedFolder ? savedFolder?.folder_name : existingClaimFolder?.folder_name}</b>`
@@ -664,7 +664,7 @@ export class FolderService {
                 await this.folderDbService.save(updateParentCount);
               } else {
                 obj["is_not_created"] = true;
-                await this.uploadFileTemp(req, body)
+                await this.uploadFileTemp(req,res,body)
               }
             }
             return res
@@ -677,7 +677,7 @@ export class FolderService {
                 )
               );
           } else {
-            let data = await this.uploadFileTemp(req, body)
+            let data = await this.uploadFileTemp(req,res,body)
             return res
               .status(200)
               .send(
@@ -689,7 +689,7 @@ export class FolderService {
               );
           }
         } else {
-          let data = await this.uploadFileTemp(req, body)
+          let data = await this.uploadFileTemp(req,res,body)
           return res
             .status(200)
             .send(
@@ -701,7 +701,7 @@ export class FolderService {
             );
         }
       } else {
-        let data = await this.uploadFileTemp(req, body)
+        let data = await this.uploadFileTemp(req,res,body)
         return res
           .status(200)
           .send(
@@ -826,7 +826,7 @@ export class FolderService {
   }
 
   //Upload file to Temp
-  async uploadFileTemp(req, body) {
+  async uploadFileTemp(req,res,body) {
     try {
       console.log("738")
       const file = req?.files?.file?.[0];
@@ -914,7 +914,7 @@ export class FolderService {
             service_provider:value ? value[ENTITY_FIELD_LIST?.SERVICE_PROVIDER] : null,
             file_type:body?.file_type || null
           },
-          loss_type:new LossType().bind({id:findLossType?.id})
+          loss_type:findLossType?.id ? new LossType().bind({id:findLossType?.id}) : null
         });
         let createDocument = await this.folderDbService.save(createDocumentBind);
 
@@ -955,7 +955,7 @@ export class FolderService {
         id: tempFolder?.id
       }
     } catch (error) {
-      throw new Error(error?.message)
+      return res.status(400).send(this.i18n.handleError(error?.message, "en"));
     }
   }
   
