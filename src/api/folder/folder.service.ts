@@ -4239,7 +4239,7 @@ export class FolderService {
             source: "Claim Folder"
           },
           "en",
-          updatedRootFolder
+         {id:updatedRootFolder.id}
         )
       );
     } catch (e) {
