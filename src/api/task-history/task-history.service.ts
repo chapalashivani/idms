@@ -268,7 +268,7 @@ export class TaskHistoryService {
     req,
     param,
     body
-  ): Promise<{ stream: any; filename: string; format: string }> {
+  ): Promise<{ stream: any; filename: string}> {
     try {
       const user = req?.user;
       const order = OrderMapper(param);
@@ -296,7 +296,7 @@ export class TaskHistoryService {
       const searchFilter: any = {
         where: filters,
         order,
-        relations: ["assigned_to", "task","folder","folder.parent", "step"],
+        relations: ["assigned_to", "task","folder","folder.parent", "step","step.department", "task.file_type"],
       };
 
       const data = await this.taskHistoryDbService.find(searchFilter);
@@ -320,36 +320,28 @@ export class TaskHistoryService {
           .replace(/(\d{2})\/(\d{2})\/(\d{4})/, "$1-$2-$3");
       };
 
-      const formatType = body.format?.toLowerCase() || "csv";
       const currentDate = new Date().toISOString().split("T")[0];
 
       const title = "Task History Report";
 
       const columns = headers.map(header => header.name);
+      const getNestedValue = (obj: any, path: string): any => {
+        return path.split('.').reduce((acc, part) => acc?.[part], obj);
+      };
       const rows = data.map(record =>
-        headers.map(header =>
-          (header.fieldname === "date_initiated" || header.fieldname === "due_date" || header.fieldname === "document_date_captured" || header.fieldname === "modified_date" || header.fieldname === "created_at" || header.fieldname === "updated_at" )
-            ? formatDate(record?.[header.fieldname]) || "-"
-            : record?.[header.fieldname] || "-"
-        )
+        headers.map(header => {
+          const value = getNestedValue(record, header.fieldname);
+          return (
+            ['date_initiated', 'due_date', 'document_date_captured', 'modified_date', 'created_at', 'updated_at'].includes(header.fieldname)
+              ? formatDate(value)
+              : value ?? '-'
+          );
+        })
       );
-      if (formatType === "pdf") {
-        const pdfResult = await generatePDF(
-          "task-history-report",
-          title,
-          columns,
-          rows
-        );
-        return {
-          stream: Buffer.from(pdfResult),
-          filename: `task_list_${currentDate}.pdf`,
-          format: "pdf",
-        };
-      } else {
-        const filename = `task_list_${currentDate}.xlsx`;
+      const unixTime = Math.floor(new Date().getTime() / 1000);
+        const filename = `task_list_${currentDate}_${unixTime}.xlsx`;
         const csvBuffer = await xlsxExport(rows, columns, "Task History Report");
-        return { stream: Buffer.from(csvBuffer), filename, format: "xlsx" };
-      }
+        return { stream: Buffer.from(csvBuffer), filename };
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }

@@ -45,7 +45,8 @@
     "110042":"Can't cut paste {source} in the same folder",
     "110043": "Existing OTP not expired",
     "110044":"File with this claim number already exists",
-    "110045":"Team mapped with this Division. So you can't able to delete"
+    "110045":"Team mapped with this Division. So you can't able to delete",
+    "110046":"{source} already exists in this division"
   },
   "success": {
     "create":"{source} created successfully",

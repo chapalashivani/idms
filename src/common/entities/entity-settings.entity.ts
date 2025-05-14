@@ -16,6 +16,7 @@ import { FolderPropertiesTable } from "./folder-properties.entity";
 import { FolderStructure } from "./folder-structure.entity";
 import { Permission } from "./permission.entity";
 import { LossType } from "./loss-type.entity";
+import { Division } from "./division.entity";
 // Enum for Entity Type
 export enum EntityType {
   DOCUMENT = "document",
@@ -83,6 +84,10 @@ export class EntitySettingsTable {
   @JoinColumn()
   loss_type: LossType;
 
+  @ManyToOne(() => Division, { nullable: true })
+  @JoinColumn()
+  division: Division;
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.name !== undefined) this.name = obj.name;
@@ -101,6 +106,7 @@ export class EntitySettingsTable {
     if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
     if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
     if (obj.loss_type !== undefined) this.loss_type = obj.loss_type;
+    if (obj.division !== undefined) this.division = obj.division;
 
     return this;
   }

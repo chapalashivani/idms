@@ -30,7 +30,6 @@ export class TeamService {
     try {
       const validate = await this.teamDbService.findOne({
         where: {
-          team_name: body.team_name,
           division: { id: body.division },
           is_active: true,
           is_deleted: false
@@ -38,7 +37,7 @@ export class TeamService {
       });
 
       if (validate) {
-        throw new CustomError({ code: 11015, source: body.team_name });
+        throw new CustomError({ code: 110046, source: 'Team' });
       }
       // let existingUser;
       // for (const user of body.users) {
