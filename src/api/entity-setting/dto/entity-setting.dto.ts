@@ -40,7 +40,7 @@ export class EntityCreationDTO {
 
   @IsString()
   @IsNotEmpty()
-  loss_type: string;
+  division: string;
 
 }
 
@@ -79,7 +79,7 @@ export class EntityUpdateDTO {
 
   @IsOptional()
   @IsString()
-  loss_type: string;
+  division: string;
 
 }
 
@@ -90,5 +90,5 @@ export class EntityByDepartment {
   department: string;
 
   @IsNotEmpty()
-  loss_type: string;
+  division: string;
 }
