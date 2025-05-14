@@ -51,6 +51,9 @@ export class Division {
 
   @ManyToOne(() => FolderType, { onDelete: "SET NULL" })
   file_type: FolderType;
+
+  @Column({ type: 'varchar' })
+  version: string;
   
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
@@ -66,6 +69,7 @@ export class Division {
     if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
     if (obj.department !== undefined) this.department = obj.department;
     if (obj.file_type !== undefined) this.file_type = obj.file_type;
+    if (obj.version !== undefined) this.version = obj.version;
     return this;
   }
 }

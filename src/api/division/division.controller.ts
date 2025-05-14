@@ -8,6 +8,7 @@ import { AuthGuard } from 'src/guard/auth.guard';
 @UseGuards(AuthGuard)
 export class DivisionController {
   constructor(private readonly divisionService: DivisionService) {}
+
   @Post()
   async createDivision(
     @Req() req: Request,
@@ -33,15 +34,15 @@ export class DivisionController {
     return this.divisionService.getDivision(req,res);
   }
 
-  @Patch('/:id')
-  async editDivision(
-    @Req() req: Request,
-    @Res() res: Response,
-    @Param("id") id: string,
-    @Body() body: DivisionUpdateDTO,
-  ): Promise<any> {
-    return this.divisionService.updateDivision(req,res,body);
-  }
+  // @Patch('/:id')
+  // async editDivision(
+  //   @Req() req: Request,
+  //   @Res() res: Response,
+  //   @Param("id") id: string,
+  //   @Body() body: DivisionUpdateDTO,
+  // ): Promise<any> {
+  //   return this.divisionService.updateDivision(req,res,body);
+  // }
 
   @Delete('/:id')
     async deleteDepartment(

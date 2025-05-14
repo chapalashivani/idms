@@ -23,8 +23,11 @@ export class DivisionCreationDTO {
   @IsOptional()
   @IsString()
   division_code: string;
-  
 
+  @IsOptional()
+  @IsString()
+  file_type_id: string;
+  
 }
 
 export class DivisionUpdateDTO {
