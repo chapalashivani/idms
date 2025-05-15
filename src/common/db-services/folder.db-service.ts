@@ -37,7 +37,7 @@ export class FolderDbService {
             let folder = await this.FolderRepository.findOne(query);
             if(folder) {
                 let treeData = await this.FolderRepository.findDescendantsTree(folder,{relations:query?.relations,depth:query?.depth});
-                let sortedData = await this.sortTreeByUpdatedAtASC([treeData])
+                let sortedData = await this.sortTreeByCreatedAtASC([treeData])
                 return sortedData[0];
             } else{
                 return;
@@ -82,7 +82,7 @@ export class FolderDbService {
     async findAndCount(query: FindManyOptions<Folder>): Promise<any> {
         try {
             let totalData = await this.FolderRepository.findAndCount(query);
-            let sortData = await this.sortTreeByCreatedAtASC(totalData[0]);
+            let sortData = await this.sortTreeByUpdatedAtASC(totalData[0]);
             return [sortData,totalData[1]]
         } catch (err) {
             throw new CustomError({code:11004,error:err?.message})
