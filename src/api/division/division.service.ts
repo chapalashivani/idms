@@ -119,7 +119,7 @@ export class DivisionService {
 
     async getDivision(req, res): Promise<any> {
         try {
-            const findDivision = await this.divisionDbService.findOne({ where: { id: req?.params.id, is_active: true, is_deleted: false }, relations: ['created_by', 'department'] })
+            const findDivision = await this.divisionDbService.findOne({ where: { id: req?.params.id, is_active: true, is_deleted: false }, relations: ['created_by', 'department','folder_type'] })
             if (!findDivision) {
                 throw new CustomError({ code: 11002, source: "Division" });
             }
@@ -147,6 +147,12 @@ export class DivisionService {
                 }
                 // delete filter_input?.department
             }
+            if (filter_input?.folder_type) {
+                filter_input.folder_type = {
+                    id: filter_input?.folder_type
+                }
+                // delete filter_input?.department
+            }
             if (filter_input?.created_by) {
                 filter_input.created_by = {
                     id: filter_input?.created_by
@@ -159,7 +165,7 @@ export class DivisionService {
                 skip,
                 take,
                 order,
-                relations: ["created_by", "teams", 'department'],
+                relations: ["created_by", "teams", 'department','folder_type'],
             };
             const [data, total] =
                 await this.divisionDbService.findAndCount(searchFilter);

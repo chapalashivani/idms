@@ -50,7 +50,7 @@ export class Division {
   department: Department;
 
   @ManyToOne(() => FolderType, { onDelete: "SET NULL" })
-  file_type: FolderType;
+  folder_type: FolderType;
   
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
@@ -65,7 +65,7 @@ export class Division {
     if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
     if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
     if (obj.department !== undefined) this.department = obj.department;
-    if (obj.file_type !== undefined) this.file_type = obj.file_type;
+    if (obj.folder_type !== undefined) this.folder_type = obj.folder_type;
     return this;
   }
 }
