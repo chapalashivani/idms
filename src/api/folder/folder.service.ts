@@ -426,7 +426,7 @@ export class FolderService {
               )
             );
         }
-        const value = JSON.parse(body.value);
+        const value = body.value ? JSON.parse(body.value) : null;
         if(body?.file_type) {
           let findEntity;
           if(body?.division) {
@@ -851,7 +851,7 @@ export class FolderService {
       console.log("redact",req?.files?.redact?.[0])
       console.log("==================================")
       let addBasePath = "Temp";
-      const value = JSON.parse(body.value)
+      const value = body.value ? JSON.parse(body.value) : null;
       const tempFolder = await this.folderDbService.findOne({
         where: { folder_path: addBasePath },
       });
