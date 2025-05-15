@@ -50,7 +50,7 @@ export class DivisionController {
   // }
 
   @Delete('/:id')
-    async deleteDepartment(
+    async deleteDivision(
       @Req() req: Request,
       @Res() res: Response,
     ): Promise<any> {

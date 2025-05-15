@@ -329,9 +329,13 @@ export class DivisionService {
 
     async deleteDivision(req, res): Promise<any> {
         try {
-            const division = await this.divisionDbService.findOne({ where: { id: req?.params.id, is_active: true, is_deleted: false } })
+            const division = await this.divisionDbService.findOne({ where: { id: req?.params.id, is_deleted: false } })
             if (!division) {
                 throw new CustomError({ code: 11002, source: "Department" });
+            }
+
+            if(division.is_active === true){
+                throw new CustomError({code: 110047})
             }
 
             const team = await this.teamDbService.findOne({
