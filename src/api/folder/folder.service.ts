@@ -4198,40 +4198,14 @@ export class FolderService {
         throw new CustomError({ code: 11002, source: "Claim Folder" });
       }
   
-      // Recursively update is_freezedd on all subfolders
-      const updateLockOnSubFolders = async (folders: Folder[]) => {
-        for (const folder of folders) {
-          const updatedFolder = new Folder().bind({
-            id: folder.id,
-            is_freezed: body?.is_freezed,
-            updated_by: req?.user?.id
-          });
-      
-          await this.folderDbService.save(updatedFolder);
-  
-          const loadedFolder = await this.folderDbService.findOne({
-            where: { id: folder.id },
-            relations: ["sub_folder"]
-          });
-  
-          if (loadedFolder?.sub_folder?.length) {
-            await updateLockOnSubFolders(loadedFolder.sub_folder);
-          }
+     await this.folderDbService.update(
+        { claim_number: claimFolder.claim_number },
+        {
+          is_freezed: body?.is_freezed,
+          updated_by: req?.user?.id,
         }
-      };
-  
-      if (claimFolder.sub_folder?.length) {
-        await updateLockOnSubFolders(claimFolder.sub_folder);
-      }
-  
-      const rootFolder = new Folder().bind({
-        id: req.params.id,
-        is_freezed: body?.is_freezed,
-        updated_by: req?.user?.id
-      });
-  
-      const updatedRootFolder = await this.folderDbService.save(rootFolder);
-  
+      );
+
       return res.status(200).send(
         this.i18n.handleSuccess(
           {
@@ -4239,7 +4213,7 @@ export class FolderService {
             source: "Claim Folder"
           },
           "en",
-         {id:updatedRootFolder.id}
+         {id:claimFolder.id}
         )
       );
     } catch (e) {
