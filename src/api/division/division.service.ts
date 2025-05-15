@@ -335,6 +335,32 @@ export class DivisionService {
         }
     }
 
+    async listDivisionByDepartmentAndFileType(req, res, body): Promise<any>{
+        try{
+            const findDivision = await this.divisionDbService.find({
+                where: {
+                    department: { id: body.department },
+                    file_type: { id: body.file_type },
+                    is_active: true,
+                    is_deleted: false
+                },
+                relations: ["department", "file_type"]
+            });
+
+            return res.status(200).send(
+                this.i18n.handleSuccess(
+                    { actions: "retrived", source: "Department" },
+                    "en",
+                    plainToInstance(DivisionListResponseDto, findDivision, {
+                        excludeExtraneousValues: true,
+                    })
+                )
+            );
+        }catch(e){
+            return res.status(400).send(this.i18n.handleError(e?.message, 'en'));
+        }
+    }
+
     async deleteDivision(req, res): Promise<any> {
         try {
             const division = await this.divisionDbService.findOne({ where: { id: req?.params.id, is_deleted: false } })

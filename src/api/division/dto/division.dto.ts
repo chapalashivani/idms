@@ -57,3 +57,14 @@ export class DivisionActiveOrInactveDto {
 
 }
 
+export class GetDivisionByDepartmentAndFileTypeDto {
+
+  @IsNotEmpty()
+  @IsString()
+  department: string;
+
+  @IsNotEmpty()
+  @IsString()
+  file_type: string;
+
+}
