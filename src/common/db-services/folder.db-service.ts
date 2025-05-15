@@ -37,7 +37,7 @@ export class FolderDbService {
             let folder = await this.FolderRepository.findOne(query);
             if(folder) {
                 let treeData = await this.FolderRepository.findDescendantsTree(folder,{relations:query?.relations,depth:query?.depth});
-                let sortedData = await this.sortTreeByCreatedAtASC([treeData])
+                let sortedData = await this.sortTreeByUpdatedAtASC([treeData])
                 return sortedData[0];
             } else{
                 return;
@@ -117,6 +117,20 @@ export class FolderDbService {
         );
     }
 
+    async sortTreeByUpdatedAtASC(folder: any[]): Promise<any[]> {
+        if (!Array.isArray(folder)) return [];
+
+        return await Promise.all(
+            folder.map(async (node) => ({
+                ...node,
+                sub_folder: node.sub_folder?.length
+                    ? (await this.sortTreeByCreatedAtASC(node.sub_folder))
+                        .sort((a, b) => new Date(a.updated_at).getTime() - new Date(b.updated_at).getTime())
+                    : [],
+            }))
+        );
+    }
+
     async findAndCountTree(query: FindManyOptions<Folder>,filter?:boolean): Promise<any> {
         try {
            
@@ -189,4 +203,13 @@ export class FolderDbService {
             throw new CustomError({code:11004,error:err?.message})
         }
     }
+
+    async update(condition: any, updateData: Partial<Folder>): Promise<any> {
+        try {
+          return await this.FolderRepository.update(condition, updateData);
+        } catch (err) {
+          throw new CustomError({ code: 11004, error: err?.message });
+        }
+      }
+ 
 }

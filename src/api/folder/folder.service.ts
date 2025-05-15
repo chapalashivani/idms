@@ -180,6 +180,10 @@ export class FolderService {
         const existingClaimFolder = await this.folderDbService.findOne({
           where: { folder_name: root_path },
         });
+
+        if(existingClaimFolder && existingClaimFolder.is_freezed){
+          throw new CustomError({code:110047,source:"Folder"})
+        }
         let rootFolder;
         if (!existingClaimFolder) {
           let folderStructure = await this.folderStructureDbService.findOne({
@@ -399,6 +403,10 @@ export class FolderService {
         const topFolder = await this.folderDbService.findOne({
           where: { claim_number: body?.claim_number,insured_name:body?.claimant_name,is_root:true },
         });
+
+        if(topFolder && topFolder.is_freezed){
+          throw new CustomError({code:110047,source:"Folder"})
+        }
         if(!topFolder) {
           let data = await this.uploadFileTemp(req,res,body)
           const action = 'File uploaded in the temp folder'
@@ -1267,9 +1275,13 @@ export class FolderService {
       const findFolder = await this.folderDbService.findOne({
         where: { id: body?.parent_id, is_active: true, is_deleted: false },
         relations: ['linked_files']
-      });
+      });   
       if (!findFolder) {
         throw new CustomError({ code: 11002, source: "Folder" });
+      }
+
+      if(findFolder && findFolder.is_freezed){
+        throw new CustomError({code:110047,source:"Folder"})
       }
 
       const findFolders = await this.folderDbService.find({ where: { id: In(body?.folders), is_active: true, is_deleted: false } })
@@ -1352,6 +1364,9 @@ export class FolderService {
       if (!findParentFolder) {
         throw new CustomError({ code: 11002, source: "Folder" });
       }
+      if(findParentFolder && findParentFolder.is_freezed){
+        throw new CustomError({code:110047,source:"Folder"})
+      }
 
       const findFolder = await this.folderDbService.findOne({
         where: { id: body?.linked_file_id, is_active: true, is_deleted: false },
@@ -1359,6 +1374,9 @@ export class FolderService {
       });
       if (!findFolder) {
         throw new CustomError({ code: 11002, source: "Linked File" });
+      }
+      if(findFolder && findFolder.is_freezed){
+        throw new CustomError({code:110047,source:"Document"})
       }
 
       const removeFolderId = findParentFolder?.linked_files.filter(obj => obj?.id !=body?.linked_file_id).map(obj => obj.id);
@@ -1422,6 +1440,10 @@ export class FolderService {
 
       if (!folderRecord) {
         throw new CustomError({ code: 11002, Source: 'Folder' });
+      }
+
+      if(folderRecord && folderRecord.is_freezed){
+        throw new CustomError({code:110047,source:"Document"})
       }
 
       const oldFolderPath = folderRecord.folder_path;
@@ -1491,6 +1513,10 @@ export class FolderService {
 
       if (!folderRecord) {
         throw new CustomError({ code: 11002, Source: 'Folder' });
+      }
+
+      if(folderRecord && folderRecord.is_freezed){
+        throw new CustomError({code:110047,source:"Document"})
       }
       
       const existingFolder = await this.folderDbService.findOne({
@@ -1705,6 +1731,10 @@ export class FolderService {
         parentFolder = await this.folderDbService.findOne({
           where: { id: parent_id, is_active: true, is_deleted: false },
         });
+
+        if(parentFolder && parentFolder.is_freezed){
+          throw new CustomError({code:110047,source:"Folder"})
+        }
 
         if (!parentFolder) {
           throw new CustomError({
@@ -2023,6 +2053,10 @@ export class FolderService {
             "structure.sub_folder"
           ],
         })
+
+        if(findFolder && findFolder.is_freezed){
+          throw new CustomError({code:110047,source:"Folder"})
+        }
         folderStructure = findFolder?.structure
         if (!findFolder) {
           throw new CustomError({
@@ -2570,6 +2604,10 @@ export class FolderService {
             "structure.sub_folder"
           ],
         })
+
+        if(findFolder && findFolder.is_freezed){
+          throw new CustomError({code:110047,source:"Folder"})
+        }
         folderStructure = findFolder?.structure
         rootFolder = await this.folderDbService.findOne({ where: { claim_number: findFolder.claim_number, is_root: true } })
         if (!findFolder) {
@@ -2847,6 +2885,10 @@ export class FolderService {
         throw new CustomError({ code: 11002, source: "Folder" });
       }
 
+      if(folderRecord &&  folderRecord.is_freezed){
+        throw new CustomError({code:110047,source:"Folder"})
+      }
+
       const folderOrDocument = folderRecord.entity_type === "folder" ? "Folder" : "Document";
       const sharedfolder = await this.mailService.shareFolder(req?.user.account_name, email, message, link, folderOrDocument)
       const action = `<b>${folderRecord.entity_type === EntityType.DOCUMENT ? folderRecord?.display_folder_name : folderRecord?.folder_name} ${folderRecord.entity_type === 'document' ? 'document' : 'folder'}</b> shared`
@@ -3006,6 +3048,9 @@ export class FolderService {
   
   
         const validFolderIds = folders.map((folder) => folder.id);
+        if(folders.some((folder)=>folder.is_freezed)){
+          throw new CustomError({code:110047,source:"Folder"})
+        }
           // Identify invalid folder IDs
         const invalidFolderIds = folderIds.filter((id) => !validFolderIds.includes(id));
     
@@ -3116,6 +3161,9 @@ export class FolderService {
 
         // Identify invalid folder IDs
         const validFolderIds = allFolders.map((folder) => folder.id);
+        if(allFolders.some((folder)=>folder.is_freezed)){
+          throw new CustomError({code:110047,source:"Folder"})
+        }
         const invalidFolderIds = folderIds.filter((id) => !validFolderIds.includes(id));
 
         if (invalidFolderIds.length > 0) {
@@ -3433,6 +3481,10 @@ export class FolderService {
         throw new CustomError({ code: 11002, source: "Folder" });
       }
 
+      if(folder && folder.is_freezed){
+        throw new CustomError({code:110047,source:"Folder"})
+      }
+
       let fileMarkers = [];
 
        // Fetch the file marker
@@ -3641,6 +3693,10 @@ export class FolderService {
       const body = req?.body;
       const created_by = req?.user?.id;
       const file = await this.folderDbService.findOne({where: {id: body?.id}, relations:['parent']});
+
+      if(file && file.is_freezed){
+        throw new CustomError({code:110047,source:"Folder"})
+      }
       if (!file) {
         throw new CustomError({ code: 11002, source: "File" });
       }
@@ -4099,5 +4155,48 @@ export class FolderService {
           return res.status(400).send(this.i18n.handleError(e?.message, "en"))
         }
   }
+
+  async lockClaimFolder(req, res) {
+    try {
+      const {body}=req
+      const isLocked = req?.body?.is_freezed;
+  
+      const claimFolder = await this.folderDbService.findOne({
+        where: {
+          id: req?.params.id,
+          is_active: true,
+          is_deleted: false,
+          is_root: true
+        },
+        relations: ["sub_folder"]
+      });
+  
+      if (!claimFolder) {
+        throw new CustomError({ code: 11002, source: "Claim Folder" });
+      }
+  
+     await this.folderDbService.update(
+        { claim_number: claimFolder.claim_number },
+        {
+          is_freezed: body?.is_freezed,
+          updated_by: req?.user?.id,
+        }
+      );
+
+      return res.status(200).send(
+        this.i18n.handleSuccess(
+          {
+            actions: isLocked ? "frozen" : "unfrozen",
+            source: "Claim Folder"
+          },
+          "en",
+         {id:claimFolder.id}
+        )
+      );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+  
 
 }

@@ -185,6 +185,9 @@ export class Folder {
   @Column({ type: 'json', nullable: true })
   reason: any;
 
+  @Column({ type: 'boolean', default: false })
+  is_freezed: boolean;
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.folder_name !== undefined) this.folder_name = obj.folder_name;
@@ -229,6 +232,7 @@ export class Folder {
     if (obj.service_provider !== undefined) this.service_provider = obj.service_provider;
     if (obj.reason !== undefined) this.reason = obj.reason;
     if (obj.division !== undefined) this.division = obj.division;
+    if (obj.is_freezed !== undefined) this.is_freezed = obj.is_freezed;
     return this;
   }
 }
