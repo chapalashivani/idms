@@ -47,7 +47,9 @@
     "110044":"File with this claim number already exists",
     "110045":"Team mapped with this Division. So you can't able to delete",
     "110046":"{source} already exists in this division",
-    "110047":"You cannot delete an active version. Please activate another version with same department, file type and use it."
+    "110048":"You cannot delete an active version. Please activate another version with same department, file type and use it."
+    "110047":"{source} frozen, action cannot be executed."
+
   },
   "success": {
     "create":"{source} created successfully",
@@ -70,6 +72,8 @@
     "removeLinked":"linked file removed successfully",
     "activated": "{source} Activated successfully",
     "deActivated": "{source} Deactivated successfully",
-    "TaskRetrieved":"{source} for the  Task Retrieved successfully"
+    "TaskRetrieved":"{source} for the  Task Retrieved successfully",
+    "frozen":"{source} frozen successfully",
+    "unfrozen":"{source} unfrozen successfully"
   }
 }

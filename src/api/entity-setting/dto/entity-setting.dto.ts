@@ -42,6 +42,10 @@ export class EntityCreationDTO {
   @IsNotEmpty()
   division: string;
 
+  @IsString()
+  @IsOptional()
+  document_title: string;
+
 }
 
 export class EntityPermissionsUpdateDTO {
@@ -80,6 +84,10 @@ export class EntityUpdateDTO {
   @IsOptional()
   @IsString()
   division: string;
+
+  @IsOptional()
+  @IsString()
+  document_title: string;
 
 }
 

@@ -54,6 +54,7 @@ export class Division {
 
   @Column({ type: 'varchar' })
   version: string;
+
   
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
@@ -70,6 +71,7 @@ export class Division {
     if (obj.department !== undefined) this.department = obj.department;
     if (obj.file_type !== undefined) this.file_type = obj.file_type;
     if (obj.version !== undefined) this.version = obj.version;
+
     return this;
   }
 }

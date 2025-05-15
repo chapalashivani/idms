@@ -24,7 +24,7 @@ import { MarkedPage } from "./marked-page.entity";
 import { FileMarks } from "./file-marker.entity";
 import { FolderStructure } from "./folder-structure.entity";
 import { TaskTable } from "./task.entity";
-import { LossType } from "./loss-type.entity";
+import { Division } from "./division.entity";
 
 @Entity("tbl_folder")
 @Tree("closure-table")
@@ -35,8 +35,8 @@ export class Folder {
   @Column({ nullable: false })
   folder_name: string;
 
-  @ManyToOne(() => LossType, { onDelete: "SET NULL" })
-  loss_type: LossType;
+  @ManyToOne(() => Division, { onDelete: "SET NULL", nullable:true })
+  division: Division;
 
   @Column({ nullable: true })
   display_folder_name: string;
@@ -185,6 +185,9 @@ export class Folder {
   @Column({ type: 'json', nullable: true })
   reason: any;
 
+  @Column({ type: 'boolean', default: false })
+  is_freezed: boolean;
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.folder_name !== undefined) this.folder_name = obj.folder_name;
@@ -228,7 +231,8 @@ export class Folder {
     if (obj.sub_claimant_name !== undefined) this.sub_claimant_name = obj.sub_claimant_name;
     if (obj.service_provider !== undefined) this.service_provider = obj.service_provider;
     if (obj.reason !== undefined) this.reason = obj.reason;
-    if (obj.loss_type !== undefined) this.loss_type = obj.loss_type;
+    if (obj.division !== undefined) this.division = obj.division;
+    if (obj.is_freezed !== undefined) this.is_freezed = obj.is_freezed;
     return this;
   }
 }

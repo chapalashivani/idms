@@ -36,9 +36,6 @@ export class EntitySettingListResponseDto {
   @Type(() => PermissionResponseDto)
   permissions: PermissionResponseDto;
 
-  @Expose()
-  @Type(() => LossTypeResponseDTO)
-  loss_type: LossTypeResponseDTO;
 
   @Expose()
   @Type(() => AccountResponseDto)
@@ -53,4 +50,7 @@ export class EntitySettingListResponseDto {
   @Expose()
   @Type(() => DivisionListResponseDto)
   division: DivisionListResponseDto;
+
+  @Expose()
+  document_title: string;
 }
