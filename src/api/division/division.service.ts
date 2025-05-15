@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { DivisionDbService } from 'src/common/db-services/division.db-service';
 import { CustomError, I18nIdmsService } from '../i18n/i18nIdms.service';
-import { DivisionCreationDTO, DivisionUpdateDTO } from './dto/division.dto';
+import { DivisionActiveOrInactveDto, DivisionCreationDTO, DivisionUpdateDTO } from './dto/division.dto';
 import { Division } from 'src/common/entities/division.entity';
 import { DivisionListResponseDto } from './types/divisionResponse.type';
 import { plainToInstance } from 'class-transformer';
@@ -15,6 +15,8 @@ import { In, Not } from 'typeorm';
 import { Department } from 'src/common/entities/department.entity';
 import { TeamDbService } from 'src/common/db-services/team.db-service';
 import { FolderType } from 'src/common/entities/folder-type.entity';
+import { EntitySettingsTableDbService } from 'src/common/db-services/entity-settings.db-service';
+import { EntitySettingsTable } from 'src/common/entities/entity-settings.entity';
 
 @Injectable()
 export class DivisionService {
@@ -23,6 +25,7 @@ export class DivisionService {
         private readonly departmentDbService: DepartmentDbService,
         private readonly i18n: I18nIdmsService,
         private readonly teamDbService: TeamDbService,
+        private readonly entityDbService: EntitySettingsTableDbService
     ) { }
 
     async createDivision(req, res, body: DivisionCreationDTO): Promise<any> {
@@ -163,6 +166,77 @@ export class DivisionService {
     //         return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     //     }
     // }
+
+    async activeInactive(req, res, body: DivisionActiveOrInactveDto): Promise<any>{
+        try{
+
+            const existingDivision = await this.divisionDbService.findOne({ 
+                where: { id: body.division_id },
+                relations: ['department', 'file_type']
+            });
+
+            if(!existingDivision){
+                throw new CustomError({code: 11002, source:'Division'});
+            }
+
+            const currentlyActiveDivision = await this.divisionDbService.findOne({
+                where:{
+                    is_active: true,
+                    is_deleted: false,
+                    department: { id: existingDivision.department.id },
+                    file_type: { id: existingDivision.file_type.id }
+                },
+                relations: [ 'department', 'file_type' ]
+            });
+
+            if(currentlyActiveDivision && currentlyActiveDivision.id !== existingDivision.id){
+                const deactivationBind = await new Division().bind({
+                    id: currentlyActiveDivision.id,
+                    is_active: false,
+                    updated_by: req?.user?.id
+                });
+                await this.divisionDbService.save(deactivationBind);
+            }
+
+            const activationBind = await new Division().bind({
+                id: existingDivision.id,
+                is_active: true,
+                updated_by: req?.user?.id
+            });
+
+            await this.divisionDbService.save(activationBind);
+
+
+            // updating entities with old active version to new active version
+            if(currentlyActiveDivision && currentlyActiveDivision.id !== existingDivision.id){
+                const oldEntities = await this.entityDbService.find({
+                    where:{
+                        division: { id: currentlyActiveDivision.id },
+                        is_deleted: false
+                    },
+                    relations:['division']
+                });
+
+                for(const entity of oldEntities){
+                    const updatedEntityBind = new EntitySettingsTable().bind({
+                        id: entity.id,
+                        division: new Division().bind({ id: existingDivision.id }),
+                        updated_by: req?.user?.id
+                    });
+                    await this.entityDbService.save(updatedEntityBind)
+                }
+            }
+
+            return res.status(200).send(
+                this.i18n.handleSuccess({ actions: 'update', source: 'Division' }, 'en', {
+                    id: existingDivision.id
+                })
+            );
+
+        }catch(e){
+            return res.status(400).send(this.i18n.handleError(e?.message, 'en'))
+        }
+    }
 
     async getDivision(req, res): Promise<any> {
         try {

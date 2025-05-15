@@ -49,3 +49,11 @@ export class DivisionUpdateDTO {
   division_code: string;
 }
 
+export class DivisionActiveOrInactveDto {
+
+  @IsNotEmpty()
+  @IsString()
+  division_id: string;
+
+}
+
