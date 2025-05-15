@@ -53,4 +53,7 @@ export class EntitySettingListResponseDto {
   @Expose()
   @Type(() => DivisionListResponseDto)
   division: DivisionListResponseDto;
+
+  @Expose()
+  document_title: string;
 }
