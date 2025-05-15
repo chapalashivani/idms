@@ -31,7 +31,7 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
 
     @IsString()
     @IsOptional()
-    loss_type: string;
+    division: string;
   
   }
 
@@ -85,7 +85,7 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
 
     @IsString()
     @IsOptional()
-    loss_type: string;
+    division: string;
 
   }
 
@@ -114,10 +114,6 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsString()
     @IsNotEmpty()
     id: string;
-
-    @IsString()
-    @IsOptional()
-    loss_type: string;
   }
 
   export class DupFileUploadDTO {
