@@ -203,4 +203,13 @@ export class FolderDbService {
             throw new CustomError({code:11004,error:err?.message})
         }
     }
+
+    async update(condition: any, updateData: Partial<Folder>): Promise<any> {
+        try {
+          return await this.FolderRepository.update(condition, updateData);
+        } catch (err) {
+          throw new CustomError({ code: 11004, error: err?.message });
+        }
+      }
+ 
 }
