@@ -106,6 +106,13 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsOptional()
     value: object;
 
+    @IsString()
+    @IsOptional()
+    division: string;
+
+    @IsString()
+    @IsNotEmpty()
+    folder_type: string;
 
     @IsString()
     @IsNotEmpty()
@@ -113,7 +120,7 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
 
     @IsString()
     @IsNotEmpty()
-    id: string;
+    id: string; //Folder ID from folder table
   }
 
   export class DupFileUploadDTO {

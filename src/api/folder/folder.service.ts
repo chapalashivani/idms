@@ -3707,6 +3707,11 @@ export class FolderService {
         })
         await this.folderDbService.save(parentFolder);
       }
+
+      let findDivision;
+      if(body?.division) {
+        findDivision = await this.divisionDbService.findOne({where:{division_code:body?.division}})
+      }
       // const findEntity = await this.entitySettingsTableDbService.findOne({
       //   where: {
       //     name: body?.file_type,
@@ -3715,16 +3720,40 @@ export class FolderService {
       //   },
       //   relations: ["structure.department"],
       // });
-      let findEntity = await this.entitySettingsTableDbService.findOne({
+      let findEntity;
+      if(body?.division) {
+        findEntity = await this.entitySettingsTableDbService.findOne({
           where: {
             id: body?.file_type,
             entity_type: EntityType?.DOCUMENT,
             is_active: true,
+            structure:{
+              folder_type:{
+                name:body?.folder_type
+              }
+            },
+            division:{
+              division_code:body?.division
+            },
           },
           relations: ["structure.department"],
         });
-     
-
+      } else {
+        findEntity = await this.entitySettingsTableDbService.findOne({
+          where: {
+            id: body?.file_type,
+            entity_type: EntityType?.DOCUMENT,
+            is_active: true,
+            structure:{
+              folder_type:{
+                name:body?.folder_type
+              }
+            },
+          },
+          relations: ["structure.department"],
+        });
+      }
+      
       const root_path = `${body?.claim_number}-${body?.claimant_name}`;
       const value = body?.value
       if (!findEntity) {
