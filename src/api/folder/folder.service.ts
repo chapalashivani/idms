@@ -32,7 +32,7 @@ import { MarkedPageDbService } from 'src/common/db-services/marked-page.db-servi
 import { MarkedPageListResponseDto } from '../marked-page/types/marked-page.type';
 import { DefaultEntitySettingsDbService } from 'src/common/db-services/default-entity-settings.db-service';
 import { DefaultEntitySettingsTable } from 'src/common/entities/default-entity-settings.entity';
-import { ENTITY_FIELD_LIST, getFormattedDate, LOSS_TYPES } from 'src/utility/constants.utils';
+import { ENTITY_FIELD_LIST, getFormattedDate } from 'src/utility/constants.utils';
 import { FolderStructure } from 'src/common/entities/folder-structure.entity';
 import { SambaService } from '../samba/samba.service';
 import { FileOptionsTableDbService } from "src/common/db-services/file-options.db-service";
@@ -44,6 +44,8 @@ import { MarkedPage } from 'src/common/entities/marked-page.entity';
 import { commonService } from 'src/common/helpers/common.service';
 import { LossDbService } from 'src/common/db-services/loss-type.db-service';
 import { LossType } from 'src/common/entities/loss-type.entity';
+import { DivisionDbService } from 'src/common/db-services/division.db-service';
+import { Division } from 'src/common/entities/division.entity';
 const archiver = require('archiver');
 
 
@@ -67,7 +69,7 @@ export class FolderService {
     private readonly defaultEntitySettingsDbService:DefaultEntitySettingsDbService,
     private fileOptionsTableDbService: FileOptionsTableDbService,
     private readonly fileProcessingInfoDbService: FileProcessingInfoDbService,
-    private readonly lossDbService:LossDbService
+    private readonly divisionDbService:DivisionDbService
   ) {
     this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");
   }
@@ -135,14 +137,13 @@ export class FolderService {
       if(!folder_type) {
         throw new CustomError({ code: 11002, source: 'File type' })
       }
-      // let loss_type;
-      let findLossType;
-      if(body?.loss_type) {
-      //   loss_type = LOSS_TYPES.find(item => item.key === body?.loss_type)?.value || null;
-        findLossType = await this.lossDbService.findOne({where:{code:body?.loss_type}})
+
+      let findDivision;
+      if(body?.division) {
+        findDivision = await this.divisionDbService.findOne({where:{division_code:body?.division}})
       }
       let findEntity;
-      if(body?.loss_type) {
+      if(body?.division) {
         findEntity = await this.entitySettingsTableDbService.findOne({
           where: {
             name: body?.file_type,
@@ -152,8 +153,8 @@ export class FolderService {
                 name:body?.folder_type
               }
             },
-            loss_type:{
-              code:body?.loss_type
+            division:{
+              division_code:body?.division
             },
             is_active: true,
           },
@@ -218,7 +219,7 @@ export class FolderService {
               created_by: created_by,
               department: new Department().bind({ id: findEntity?.structure?.department?.id }),
               folder_type: folder_type?.id,
-              loss_type:findLossType?.id ? new LossType().bind({ id: findLossType?.id}) : null
+              division:findDivision?.id ? new Division().bind({ id: findDivision?.id}) : null
             })
           );
           const action = `<b>Claim folder ${rootFolder?.folder_name}</b> created for <b>Claim ${rootFolder?.claim_number}</b>`
@@ -319,7 +320,7 @@ export class FolderService {
                 is_root: parent === null, // Root folder if no parent
                 created_by: created_by,
                 structure: new FolderStructure().bind({id:folderData?.id}),
-                loss_type:findLossType?.id ? new LossType().bind({ id: findLossType?.id}) : null
+                division:findDivision?.id ? new Division().bind({ id: findDivision?.id}) : null
               });
 
               if(parent) {
@@ -387,10 +388,9 @@ export class FolderService {
       }
       const redact = req?.files?.redact ? req?.files?.redact?.[0] : null;
       const body = req?.body;
-      let findLossType;
-      if(body?.loss_type) {
-      //   loss_type = LOSS_TYPES.find(item => item.key === body?.loss_type)?.value || null;
-        findLossType = await this.lossDbService.findOne({where:{code:body?.loss_type}})
+      let findDivision;
+      if(body?.division) {
+        findDivision = await this.divisionDbService.findOne({where:{division_code:body?.division}})
       }
       // body.file_type = body.file_type ? body.file_type;
       const created_by = req?.user?.id;
@@ -421,7 +421,7 @@ export class FolderService {
         const value = JSON.parse(body.value);
         if(body?.file_type) {
           let findEntity;
-          if(body?.loss_type) {
+          if(body?.division) {
             findEntity = await this.entitySettingsTableDbService.findOne({
               where: {
                 name: body?.file_type,
@@ -432,9 +432,9 @@ export class FolderService {
                     name:body?.folder_type
                   }
                 },
-                loss_type:{
-                  code:body?.loss_type
-                }
+                division:{
+                  division_code:body?.division
+                },
               },
               relations: ["structure.department"],
             });
@@ -566,7 +566,7 @@ export class FolderService {
                     parent: new Folder().bind({ id: findParentFolder?.id }),
                     created_by: created_by,
                     structure: new FolderStructure().bind({id:obj?.id}),
-                    loss_type: findLossType?.id ? new LossType().bind({id:findLossType?.id}) : null
+                    division: findDivision?.id ? new Division().bind({id:findDivision?.id}) : null
                   });
                   const updateParentCount = new Folder().bind({
                     id: findParentFolder?.id,
@@ -627,7 +627,7 @@ export class FolderService {
                     duplicate_files :findDocumentByTempId && findDocumentByTempId.length ? findDocumentByTempId.map((d) => {
                       return new Folder().bind({ id: d?.id });
                     }) : null,
-                    loss_type: findLossType?.id ? new LossType().bind({id:findLossType?.id}) : null
+                    division: findDivision?.id ? new Division().bind({id:findDivision?.id}) : null
                   }); 
                   let createDocument = await this.folderDbService.save(createDocumentBind);
                   const action = `<b>${createDocument?.display_folder_name}</b> document is uploaded in <b>${savedFolder ? savedFolder?.folder_name : existingClaimFolder?.folder_name}</b>`
@@ -832,10 +832,9 @@ export class FolderService {
       const file = req?.files?.file?.[0];
       const redact = req?.files?.redact?.[0];
       const created_by = req?.user?.id;
-      let findLossType;
-      if(body?.loss_type) {
-        //   loss_type = LOSS_TYPES.find(item => item.key === body?.loss_type)?.value || null;
-          findLossType = await this.lossDbService.findOne({where:{code:body?.loss_type}})
+      let findDivision;
+      if(body?.division) {
+        findDivision = await this.divisionDbService.findOne({where:{division_code:body?.division}})
       }
       console.log("==================================")
       console.log("file",req?.files?.file?.[0])
@@ -914,7 +913,7 @@ export class FolderService {
             service_provider:value ? value[ENTITY_FIELD_LIST?.SERVICE_PROVIDER] : null,
             file_type:body?.file_type || null
           },
-          loss_type:findLossType?.id ? new LossType().bind({id:findLossType?.id}) : null
+          division:findDivision?.id ? new Division().bind({id:findDivision?.id}) : null
         });
         let createDocument = await this.folderDbService.save(createDocumentBind);
 
@@ -3652,10 +3651,6 @@ export class FolderService {
         })
         await this.folderDbService.save(parentFolder);
       }
-      let loss_type;
-      if (body?.loss_type) {
-        loss_type = LOSS_TYPES.find((item) => item.key === body?.loss_type)?.value || null;
-      }
       // const findEntity = await this.entitySettingsTableDbService.findOne({
       //   where: {
       //     name: body?.file_type,
@@ -3664,21 +3659,7 @@ export class FolderService {
       //   },
       //   relations: ["structure.department"],
       // });
-      let findEntity;
-      if (loss_type) {
-        findEntity = await this.entitySettingsTableDbService.findOne({
-          where: {
-            id: body?.file_type,
-            entity_type: EntityType?.DOCUMENT,
-            structure: {
-              folder_path: Like(`%${loss_type}%`),
-            },
-            is_active: true,
-          },
-          relations: ["structure.department"],
-        });
-      } else {
-        findEntity = await this.entitySettingsTableDbService.findOne({
+      let findEntity = await this.entitySettingsTableDbService.findOne({
           where: {
             id: body?.file_type,
             entity_type: EntityType?.DOCUMENT,
@@ -3686,7 +3667,7 @@ export class FolderService {
           },
           relations: ["structure.department"],
         });
-      }
+     
 
       const root_path = `${body?.claim_number}-${body?.claimant_name}`;
       const value = body?.value
@@ -3744,8 +3725,7 @@ export class FolderService {
               entity_type: EntityType?.FOLDER,
               created_by: created_by,
               department: new Department().bind({ id: findEntity?.structure?.department?.id }),
-              folder_type: folder_type?.id,
-              loss_type:body?.loss_type
+              folder_type: folder_type?.id
             })
           );
 
@@ -3847,7 +3827,6 @@ export class FolderService {
                 is_root: parent === null, // Root folder if no parent
                 created_by: created_by,
                 structure: new FolderStructure().bind({id:folderData?.id}),
-                loss_type:body?.loss_type
               });
 
               if(parent) {
@@ -3966,7 +3945,6 @@ export class FolderService {
                   parent: new Folder().bind({ id: findParentFolder?.id }),
                   created_by: created_by,
                   structure: new FolderStructure().bind({id:obj?.id}),
-                  loss_type:body?.loss_type
                 });
                 const updateParentCount = new Folder().bind({
                   id: findParentFolder?.id,
@@ -4013,7 +3991,6 @@ export class FolderService {
                     document_description: findEntity?.description
                   },
                   claim_number: body?.claim_number,
-                  loss_type:body?.loss_type,
                   sub_claim_number: body?.sub_claim_number,
                   parent: new Folder().bind({ id: savedFolder ? savedFolder?.id : claimFolder?.id }),
                   created_by: created_by,
