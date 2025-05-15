@@ -36,9 +36,6 @@ export class EntitySettingListResponseDto {
   @Type(() => PermissionResponseDto)
   permissions: PermissionResponseDto;
 
-  @Expose()
-  @Type(() => LossTypeResponseDTO)
-  loss_type: LossTypeResponseDTO;
 
   @Expose()
   @Type(() => AccountResponseDto)

@@ -80,10 +80,6 @@ export class EntitySettingsTable {
   @Column({ type: 'boolean', default: false })
   is_deleted: boolean;
 
-  @ManyToOne(() => LossType, { nullable: true })
-  @JoinColumn()
-  loss_type: LossType;
-
   @ManyToOne(() => Division, { nullable: true })
   @JoinColumn()
   division: Division;
@@ -108,7 +104,6 @@ export class EntitySettingsTable {
     if (obj.is_active !== undefined) this.is_active = obj.is_active;
     if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
     if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
-    if (obj.loss_type !== undefined) this.loss_type = obj.loss_type;
     if (obj.division !== undefined) this.division = obj.division;
     if (obj.document_title !== undefined) this.document_title = obj.document_title;
 
