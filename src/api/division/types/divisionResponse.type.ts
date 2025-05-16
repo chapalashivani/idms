@@ -47,5 +47,8 @@ export class DivisionListResponseDto {
   @Expose()
   @Type(()=> FolderTypeListResponseDTO)
   file_type: FolderTypeListResponseDTO;
+
+  @Expose()
+  is_active: boolean;
   
 }
