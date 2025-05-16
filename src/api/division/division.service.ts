@@ -261,7 +261,7 @@ export class DivisionService {
             const pagination = PaginationMapper(param);
             const order = OrderMapper(param);
             const filter_input = body?.filter ? { ...body.filter } : {};
-            filter_input.is_active=true;
+            // filter_input.is_active=true;
             filter_input.is_deleted=false;
             filter_input.search_by = "division_name";
             if (filter_input?.department) {
