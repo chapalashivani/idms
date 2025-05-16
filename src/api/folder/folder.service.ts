@@ -1716,7 +1716,7 @@ export class FolderService {
 
   async createManualFolder(req, res): Promise<any> {
     try {
-      const { folder_name, parent_id, entity_type,structure } = req.body;
+      const { folder_name, parent_id, entity_type,structure,entity_setting } = req.body;
 
       const created_by = req?.user?.id;
 
@@ -1730,6 +1730,7 @@ export class FolderService {
       if (parent_id) {
         parentFolder = await this.folderDbService.findOne({
           where: { id: parent_id, is_active: true, is_deleted: false },
+          relations:['structure']
         });
 
         if(parentFolder && parentFolder.is_freezed){
@@ -1764,18 +1765,19 @@ export class FolderService {
   
       }
       
-      const entity = await this.entitySettingsTableDbService.findOne({
-        where: {
-          structure: {
-            id: structure,
-          },
-          is_active: true,
-          entity_type:EntityType.FOLDER
-        }
-      });
+     
       // Generate folder ID and create entity
       let savedFolder;
       if (entity_type === EntityType?.FOLDER) {
+        const entity = await this.entitySettingsTableDbService.findOne({
+          where: {
+            structure: {
+              id: structure,
+            },
+            is_active: true,
+            entity_type:EntityType.FOLDER
+          }
+        });
         const folderBind = new Folder().bind({
           folder_name: folder_name,
           structure:structure,
@@ -1817,6 +1819,13 @@ export class FolderService {
           // await this.sambaService.createDirectory(folderPath);
         // }
       } else {
+        const entity = await this.entitySettingsTableDbService.findOne({
+          where: {
+            id: entity_setting,
+            is_active: true,
+            entity_type:EntityType.DOCUMENT
+          }
+        });
         let saveFolder = [];
         let date = getFormattedDate();
 
@@ -1849,8 +1858,13 @@ export class FolderService {
             created_by: req?.user?.id,
             is_manual: true,
             temp_id:tempId,
-            default_entity_setting: new DefaultEntitySettingsTable().bind({id:defaultEntity?.id}),
-            claim_number: parentFolder?.claim_number || null
+            entity_setting: new EntitySettingsTable().bind({id:entity?.id}),
+            folder_properties: {
+              folder_type: entity?.name,
+              folder_description: entity?.description
+            },
+            claim_number: parentFolder?.claim_number || null,
+            structure:parentFolder?.structure?.id || null
           })
           // const folderPath = parent_id ? path.join(this.basePath, `/${parentFolder?.folder_path}/${date}-${obj.originalname}`) : path.join(this.basePath,`${date}-${obj.originalname}`)
           // await this.sambaService.writeFile(folderPath,Buffer.from(obj?.buffer)) 

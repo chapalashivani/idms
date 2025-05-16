@@ -155,6 +155,11 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsNotEmpty()
     @IsString()
     structure: string;
+
+    @ValidateIf((o) => o.entity_type === EntityType.DOCUMENT)
+    @IsNotEmpty()
+    @IsString()
+    entity_setting: string;
 }
   
   export class FolderRenameDto{
