@@ -270,9 +270,9 @@ export class DivisionService {
                 }
                 // delete filter_input?.department
             }
-            if (filter_input?.folder_type) {
-                filter_input.folder_type = {
-                    id: filter_input?.folder_type
+            if (filter_input?.file_type) {
+                filter_input.file_type = {
+                    id: filter_input?.file_type
                 }
                 // delete filter_input?.department
             }
@@ -288,7 +288,7 @@ export class DivisionService {
                 skip,
                 take,
                 order,
-                relations: ["created_by", "teams", 'department','folder_type'],
+                relations: ["created_by", "teams", 'department','file_type'],
             };
             const [data, total] =
                 await this.divisionDbService.findAndCount(searchFilter);
