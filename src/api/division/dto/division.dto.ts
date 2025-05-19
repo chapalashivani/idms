@@ -23,8 +23,11 @@ export class DivisionCreationDTO {
   @IsOptional()
   @IsString()
   division_code: string;
-  
 
+  @IsOptional()
+  @IsString()
+  file_type_id: string;
+  
 }
 
 export class DivisionUpdateDTO {
@@ -46,3 +49,22 @@ export class DivisionUpdateDTO {
   division_code: string;
 }
 
+export class DivisionActiveOrInactveDto {
+
+  @IsNotEmpty()
+  @IsString()
+  division_id: string;
+
+}
+
+export class GetDivisionByDepartmentAndFileTypeDto {
+
+  @IsNotEmpty()
+  @IsString()
+  department: string;
+
+  @IsNotEmpty()
+  @IsString()
+  file_type: string;
+
+}

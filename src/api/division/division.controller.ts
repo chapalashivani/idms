@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
 import { DivisionService } from './division.service';
-import { DivisionCreationDTO, DivisionUpdateDTO } from './dto/division.dto';
+import { DivisionActiveOrInactveDto, DivisionCreationDTO, DivisionUpdateDTO, GetDivisionByDepartmentAndFileTypeDto } from './dto/division.dto';
 import { SearchInputDto } from 'src/utility/search/search.input.dto';
 import { AuthGuard } from 'src/guard/auth.guard';
 
@@ -8,6 +8,7 @@ import { AuthGuard } from 'src/guard/auth.guard';
 @UseGuards(AuthGuard)
 export class DivisionController {
   constructor(private readonly divisionService: DivisionService) {}
+
   @Post()
   async createDivision(
     @Req() req: Request,
@@ -33,18 +34,32 @@ export class DivisionController {
     return this.divisionService.getDivision(req,res);
   }
 
-  @Patch('/:id')
-  async editDivision(
-    @Req() req: Request,
-    @Res() res: Response,
-    @Param("id") id: string,
-    @Body() body: DivisionUpdateDTO,
-  ): Promise<any> {
-    return this.divisionService.updateDivision(req,res,body);
+  @Post("/active-inactive")
+  async activeInactive(@Body() body:DivisionActiveOrInactveDto, @Req() req: Request, @Res() res: Response) {
+      return this.divisionService.activeInactive(req,res, body);
   }
 
+  @Post("/list-division-by-department-filetype")
+  async getDivisionByDepartmentAndFileType(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: GetDivisionByDepartmentAndFileTypeDto
+  ): Promise<any>{
+    return this.divisionService.listDivisionByDepartmentAndFileType(req, res, body);
+  }
+
+  // @Patch('/:id')
+  // async editDivision(
+  //   @Req() req: Request,
+  //   @Res() res: Response,
+  //   @Param("id") id: string,
+  //   @Body() body: DivisionUpdateDTO,
+  // ): Promise<any> {
+  //   return this.divisionService.updateDivision(req,res,body);
+  // }
+
   @Delete('/:id')
-    async deleteDepartment(
+    async deleteDivision(
       @Req() req: Request,
       @Res() res: Response,
     ): Promise<any> {

@@ -39,7 +39,7 @@ export class EntityCreationDTO {
   description: string;
 
   @IsString()
-  @IsNotEmpty()
+  @IsOptional()
   division: string;
 
   @IsString()

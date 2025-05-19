@@ -25,6 +25,9 @@ export class DivisionListResponseDto {
   division_description: string;
 
   @Expose()
+  version: string
+
+  @Expose()
   @Type(() => AccountResponseDto)
   created_by: AccountResponseDto;
 
@@ -42,6 +45,10 @@ export class DivisionListResponseDto {
   department: DepartmentListResponseDto;
 
   @Expose()
-  @Type(() => FolderTypeListResponseDTO)
-  folder_type:FolderTypeListResponseDTO
+  @Type(()=> FolderTypeListResponseDTO)
+  file_type: FolderTypeListResponseDTO;
+
+  @Expose()
+  is_active: boolean;
+  
 }
