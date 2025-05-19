@@ -37,7 +37,7 @@ export class FolderDbService {
             let folder = await this.FolderRepository.findOne(query);
             if(folder) {
                 let treeData = await this.FolderRepository.findDescendantsTree(folder,{relations:query?.relations,depth:query?.depth});
-                let sortedData = await this.sortTreeByUpdatedAtASC([treeData])
+                let sortedData = await this.sortTreeByCreatedAtASC([treeData])
                 return sortedData[0];
             } else{
                 return;

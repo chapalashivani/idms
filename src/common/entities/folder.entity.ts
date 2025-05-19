@@ -188,6 +188,15 @@ export class Folder {
   @Column({ type: 'boolean', default: false })
   is_freezed: boolean;
 
+  @Column({ nullable: true })
+  BBB_file_number: string;
+
+  @Column({ nullable: true })
+  DFS_file_number: string;
+
+  @Column({ nullable: true })
+  complainant_name: string;
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.folder_name !== undefined) this.folder_name = obj.folder_name;

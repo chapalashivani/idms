@@ -15,3 +15,4 @@ INSERT INTO tbl_account (id,account_name,user_name,email,client)
 	VALUES ('50b08f1a-19e0-11f0-96ee-70cd0d7eaa27','Kimesha Barnes','Kbarnes','Kbarnes@american-transit.com','atic');
 INSERT INTO tbl_account (id,account_name,user_name,email,client)
 	VALUES ('53a565b5-19e0-11f0-96ee-70cd0d7eaa27','Jose Hidalgo','jhidalgo','jhidalgo@american-transit.com','atic');
+INSERT INTO tbl_account (id,account_name,user_name,email,client) VALUES ('41380b24-318f-11f0-869a-70cd0d7eaa27','Caine Haw','CHaw','CHaw@american-transit.com','atic');
