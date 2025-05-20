@@ -18,6 +18,7 @@ export class EntitySettingController {
   ): Promise<any> {
     return this.entitySettingService.createEntitySetting(req,res,body);
   }
+  
   @Get("/file-folder/permission-setting")
   async getFileFolderPermissions(
     @Req() req: Request,

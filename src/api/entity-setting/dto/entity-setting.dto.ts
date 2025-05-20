@@ -94,9 +94,12 @@ export class EntityUpdateDTO {
 
 export class EntityByDepartment {
 
-  @IsNotEmpty()
-  department: string;
+  // @IsNotEmpty()
+  // department: string;
 
   @IsNotEmpty()
-  division: string;
+  structure: string;
+
+  // @IsNotEmpty()
+  // division: string;
 }

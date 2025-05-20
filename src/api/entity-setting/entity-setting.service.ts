@@ -335,16 +335,16 @@ export class EntitySettingService {
 
   async getEntityNameByDrawer(req, res, body): Promise<any> {
     try {
-      if (!body.department) {
-        throw new CustomError({ code: 110032, source: "Department" })
-      }
+      // if (!body.department) {
+      //   throw new CustomError({ code: 110032, source: "Department" })
+      // }
       const getAllEntityName = await this.entitySettingsTableDbService.find({
         where: {
           entity_type: EntityType.DOCUMENT,
           structure: { 
-            department : {id : body?.department },
-            folder_path: Like(`%${body?.division}%`)
+            id: body?.structure
           },
+          // division: { id:body?.division },
           is_active:true
         },
         relations:['structure.entity_settings']
