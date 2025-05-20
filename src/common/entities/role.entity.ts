@@ -53,6 +53,9 @@ export class Role {
   @Column({ type: 'boolean', default: false  })
   is_deleted: boolean;
 
+  @Column({ type: 'boolean', default: false  })
+  is_universal: boolean;
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.role_name !== undefined) this.role_name = obj.role_name;
@@ -61,7 +64,7 @@ export class Role {
     if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;
     if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
     if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
-    
+    if (obj.is_universal !== undefined) this.is_universal = obj.is_universal;
     return this;
   }
 }

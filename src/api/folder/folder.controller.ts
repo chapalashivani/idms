@@ -364,7 +364,14 @@ export class FolderController {
     return this.folderService.documentpath(req,res);
   }
 
-
+  @Patch("freeze/:id")
+  @UseGuards(AuthGuard)
+  async lockClaimFOlder(
+    @Req() req:Request,
+    @Res() res:Response
+  ){
+    return this.folderService.lockClaimFolder(req,res)
+  }
 }
 
 

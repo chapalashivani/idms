@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, Res, UseGuards } from "@nestjs/common";
 import { FolderStructureService } from "./folder-structure.service";
-import { FolderStructureDTO, UpdateActiveOrInactiveDto } from "./dto/folder-structure.dto";
+import { FolderStructureByDepartment, FolderStructureDTO, UpdateActiveOrInactiveDto } from "./dto/folder-structure.dto";
 import { SearchInputDto } from "src/utility/search/search.input.dto";
 import { AuthGuard } from "src/guard/auth.guard";
 @Controller('folder-structure')
@@ -67,8 +67,8 @@ export class FolderStructureController {
       return this.folderStructureService.activeInactive(req,res);
   }
 
-  @Get('/department/:id')
-  async getActiveFolderStructureByDepartment(@Req() req: Request, @Res() res: Response ){
+  @Post('/department')
+  async getActiveFolderStructureByDepartment(@Req() req: Request, @Res() res: Response, @Body() body: FolderStructureByDepartment) {
     return this.folderStructureService.getFolderByDepartment(req, res);
   }
 

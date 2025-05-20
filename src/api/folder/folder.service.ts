@@ -32,7 +32,7 @@ import { MarkedPageDbService } from 'src/common/db-services/marked-page.db-servi
 import { MarkedPageListResponseDto } from '../marked-page/types/marked-page.type';
 import { DefaultEntitySettingsDbService } from 'src/common/db-services/default-entity-settings.db-service';
 import { DefaultEntitySettingsTable } from 'src/common/entities/default-entity-settings.entity';
-import { ENTITY_FIELD_LIST, getFormattedDate, LOSS_TYPES } from 'src/utility/constants.utils';
+import { ENTITY_FIELD_LIST, getFormattedDate } from 'src/utility/constants.utils';
 import { FolderStructure } from 'src/common/entities/folder-structure.entity';
 import { SambaService } from '../samba/samba.service';
 import { FileOptionsTableDbService } from "src/common/db-services/file-options.db-service";
@@ -42,6 +42,13 @@ import { FileProcessingInfoDbService } from 'src/common/db-services/file-process
 import { FileProcessingInfo } from 'src/common/entities/file-processing-info.entity';
 import { MarkedPage } from 'src/common/entities/marked-page.entity';
 import { commonService } from 'src/common/helpers/common.service';
+import { LossDbService } from 'src/common/db-services/loss-type.db-service';
+import { LossType } from 'src/common/entities/loss-type.entity';
+import { DivisionDbService } from 'src/common/db-services/division.db-service';
+import { Division } from 'src/common/entities/division.entity';
+import { DeletedFolderDbService } from 'src/common/db-services/deleted-folder.db-service';
+import { DeletedFolder } from 'src/common/entities/deleted-folder.entity';
+import { FolderType } from 'src/common/entities/folder-type.entity';
 const archiver = require('archiver');
 
 
@@ -65,6 +72,8 @@ export class FolderService {
     private readonly defaultEntitySettingsDbService:DefaultEntitySettingsDbService,
     private fileOptionsTableDbService: FileOptionsTableDbService,
     private readonly fileProcessingInfoDbService: FileProcessingInfoDbService,
+    private readonly divisionDbService:DivisionDbService,
+    private readonly deletedFolderDbService: DeletedFolderDbService,
   ) {
     this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");
   }
@@ -126,18 +135,30 @@ export class FolderService {
       const created_by = req?.user?.id;
       const root_path = `${body?.claim_number}-${body?.claimant_name}`;
       // body.file_type = body.file_type ? body.file_type;
-      let loss_type;
-      if(body?.loss_type) {
-        loss_type = LOSS_TYPES.find(item => item.key === body?.loss_type)?.value || null;
+
+      //Folder type
+      let folder_type = await this.folderTypeDbService.findOne({ where: { name: body?.folder_type } })
+      if(!folder_type) {
+        throw new CustomError({ code: 11002, source: 'File type' })
+      }
+
+      let findDivision;
+      if(body?.division) {
+        findDivision = await this.divisionDbService.findOne({where:{division_code:body?.division}})
       }
       let findEntity;
-      if(loss_type) {
+      if(body?.division) {
         findEntity = await this.entitySettingsTableDbService.findOne({
           where: {
             name: body?.file_type,
             entity_type: EntityType?.DOCUMENT,
             structure:{
-              folder_path : Like(`%${loss_type}%`)
+              folder_type:{
+                name:body?.folder_type
+              }
+            },
+            division:{
+              division_code:body?.division
             },
             is_active: true,
           },
@@ -148,6 +169,11 @@ export class FolderService {
           where: {
             name: body?.file_type,
             entity_type: EntityType?.DOCUMENT,
+            structure:{
+              folder_type:{
+                name:body?.folder_type
+              }
+            },
             is_active: true,
           },
           relations: ["structure.department"],
@@ -158,6 +184,10 @@ export class FolderService {
         const existingClaimFolder = await this.folderDbService.findOne({
           where: { folder_name: root_path },
         });
+
+        if(existingClaimFolder && existingClaimFolder.is_freezed){
+          throw new CustomError({code:110047,source:"Folder"})
+        }
         let rootFolder;
         if (!existingClaimFolder) {
           let folderStructure = await this.folderStructureDbService.findOne({
@@ -183,8 +213,7 @@ export class FolderService {
           // }
           let defaultFolder = await this.defaultEntitySettingsDbService.findOne({where:{entity_type:EntityType?.FOLDER,is_active:true,is_deleted:false}})
 
-          //Folder type
-          let folder_type = await this.folderTypeDbService.findOne({ where: { name: 'Claim' } })
+          
           //Root folder saved
           rootFolder = await this.folderDbService.save(
             new Folder().bind({
@@ -198,7 +227,7 @@ export class FolderService {
               created_by: created_by,
               department: new Department().bind({ id: findEntity?.structure?.department?.id }),
               folder_type: folder_type?.id,
-              loss_type:body?.loss_type
+              division:findDivision?.id ? new Division().bind({ id: findDivision?.id}) : null
             })
           );
           const action = `<b>Claim folder ${rootFolder?.folder_name}</b> created for <b>Claim ${rootFolder?.claim_number}</b>`
@@ -299,7 +328,7 @@ export class FolderService {
                 is_root: parent === null, // Root folder if no parent
                 created_by: created_by,
                 structure: new FolderStructure().bind({id:folderData?.id}),
-                loss_type:body?.loss_type
+                division:findDivision?.id ? new Division().bind({ id: findDivision?.id}) : null
               });
 
               if(parent) {
@@ -367,9 +396,9 @@ export class FolderService {
       }
       const redact = req?.files?.redact ? req?.files?.redact?.[0] : null;
       const body = req?.body;
-      let loss_type;
-      if(body?.loss_type) {
-        loss_type = LOSS_TYPES.find(item => item.key === body?.loss_type)?.value || null;
+      let findDivision;
+      if(body?.division) {
+        findDivision = await this.divisionDbService.findOne({where:{division_code:body?.division}})
       }
       // body.file_type = body.file_type ? body.file_type;
       const created_by = req?.user?.id;
@@ -378,8 +407,12 @@ export class FolderService {
         const topFolder = await this.folderDbService.findOne({
           where: { claim_number: body?.claim_number,insured_name:body?.claimant_name,is_root:true },
         });
+
+        if(topFolder && topFolder.is_freezed){
+          throw new CustomError({code:110047,source:"Folder"})
+        }
         if(!topFolder) {
-          let data = await this.uploadFileTemp(req, body)
+          let data = await this.uploadFileTemp(req,res,body)
           const action = 'File uploaded in the temp folder'
           this.eventEmitter.emit('event.data.audit', {
             action: action,
@@ -397,18 +430,23 @@ export class FolderService {
               )
             );
         }
-        const value = JSON.parse(body.value);
+        const value = body.value ? JSON.parse(body.value) : null;
         if(body?.file_type) {
           let findEntity;
-          if(loss_type) {
+          if(body?.division) {
             findEntity = await this.entitySettingsTableDbService.findOne({
               where: {
                 name: body?.file_type,
                 entity_type: EntityType?.DOCUMENT,
                 is_active: true,
                 structure:{
-                  folder_path: Like(`%${loss_type}%`)
-                }
+                  folder_type:{
+                    name:body?.folder_type
+                  }
+                },
+                division:{
+                  division_code:body?.division
+                },
               },
               relations: ["structure.department"],
             });
@@ -418,6 +456,11 @@ export class FolderService {
                 name: body?.file_type,
                 entity_type: EntityType?.DOCUMENT,
                 is_active: true,
+                structure:{
+                  folder_type:{
+                    name:body?.folder_type
+                  }
+                },
               },
               relations: ["structure.department"],
             });
@@ -535,7 +578,7 @@ export class FolderService {
                     parent: new Folder().bind({ id: findParentFolder?.id }),
                     created_by: created_by,
                     structure: new FolderStructure().bind({id:obj?.id}),
-                    loss_type: body?.loss_type
+                    division: findDivision?.id ? new Division().bind({id:findDivision?.id}) : null
                   });
                   const updateParentCount = new Folder().bind({
                     id: findParentFolder?.id,
@@ -596,7 +639,7 @@ export class FolderService {
                     duplicate_files :findDocumentByTempId && findDocumentByTempId.length ? findDocumentByTempId.map((d) => {
                       return new Folder().bind({ id: d?.id });
                     }) : null,
-                    loss_type: body?.loss_type
+                    division: findDivision?.id ? new Division().bind({id:findDivision?.id}) : null
                   }); 
                   let createDocument = await this.folderDbService.save(createDocumentBind);
                   const action = `<b>${createDocument?.display_folder_name}</b> document is uploaded in <b>${savedFolder ? savedFolder?.folder_name : existingClaimFolder?.folder_name}</b>`
@@ -633,7 +676,7 @@ export class FolderService {
                 await this.folderDbService.save(updateParentCount);
               } else {
                 obj["is_not_created"] = true;
-                await this.uploadFileTemp(req, body)
+                await this.uploadFileTemp(req,res,body)
               }
             }
             return res
@@ -646,7 +689,7 @@ export class FolderService {
                 )
               );
           } else {
-            let data = await this.uploadFileTemp(req, body)
+            let data = await this.uploadFileTemp(req,res,body)
             return res
               .status(200)
               .send(
@@ -658,7 +701,7 @@ export class FolderService {
               );
           }
         } else {
-          let data = await this.uploadFileTemp(req, body)
+          let data = await this.uploadFileTemp(req,res,body)
           return res
             .status(200)
             .send(
@@ -670,7 +713,7 @@ export class FolderService {
             );
         }
       } else {
-        let data = await this.uploadFileTemp(req, body)
+        let data = await this.uploadFileTemp(req,res,body)
         return res
           .status(200)
           .send(
@@ -795,13 +838,16 @@ export class FolderService {
   }
 
   //Upload file to Temp
-  async uploadFileTemp(req, body) {
+  async uploadFileTemp(req,res,body) {
     try {
       console.log("738")
       const file = req?.files?.file?.[0];
       const redact = req?.files?.redact?.[0];
       const created_by = req?.user?.id;
-
+      let findDivision;
+      if(body?.division) {
+        findDivision = await this.divisionDbService.findOne({where:{division_code:body?.division}})
+      }
       console.log("==================================")
       console.log("file",req?.files?.file?.[0])
       console.log("==================================")
@@ -809,7 +855,7 @@ export class FolderService {
       console.log("redact",req?.files?.redact?.[0])
       console.log("==================================")
       let addBasePath = "Temp";
-      const value = JSON.parse(body.value)
+      const value = body.value ? JSON.parse(body.value) : null;
       const tempFolder = await this.folderDbService.findOne({
         where: { folder_path: addBasePath },
       });
@@ -878,7 +924,8 @@ export class FolderService {
             sub_claimant_name:value ? value[ENTITY_FIELD_LIST?.CLAIMANT] : null,
             service_provider:value ? value[ENTITY_FIELD_LIST?.SERVICE_PROVIDER] : null,
             file_type:body?.file_type || null
-          }
+          },
+          division:findDivision?.id ? new Division().bind({id:findDivision?.id}) : null
         });
         let createDocument = await this.folderDbService.save(createDocumentBind);
 
@@ -919,7 +966,7 @@ export class FolderService {
         id: tempFolder?.id
       }
     } catch (error) {
-      throw new Error(error?.message)
+      return res.status(400).send(this.i18n.handleError(error?.message, "en"));
     }
   }
   
@@ -1232,9 +1279,13 @@ export class FolderService {
       const findFolder = await this.folderDbService.findOne({
         where: { id: body?.parent_id, is_active: true, is_deleted: false },
         relations: ['linked_files']
-      });
+      });   
       if (!findFolder) {
         throw new CustomError({ code: 11002, source: "Folder" });
+      }
+
+      if(findFolder && findFolder.is_freezed){
+        throw new CustomError({code:110047,source:"Folder"})
       }
 
       const findFolders = await this.folderDbService.find({ where: { id: In(body?.folders), is_active: true, is_deleted: false } })
@@ -1317,6 +1368,9 @@ export class FolderService {
       if (!findParentFolder) {
         throw new CustomError({ code: 11002, source: "Folder" });
       }
+      if(findParentFolder && findParentFolder.is_freezed){
+        throw new CustomError({code:110047,source:"Folder"})
+      }
 
       const findFolder = await this.folderDbService.findOne({
         where: { id: body?.linked_file_id, is_active: true, is_deleted: false },
@@ -1324,6 +1378,9 @@ export class FolderService {
       });
       if (!findFolder) {
         throw new CustomError({ code: 11002, source: "Linked File" });
+      }
+      if(findFolder && findFolder.is_freezed){
+        throw new CustomError({code:110047,source:"Document"})
       }
 
       const removeFolderId = findParentFolder?.linked_files.filter(obj => obj?.id !=body?.linked_file_id).map(obj => obj.id);
@@ -1387,6 +1444,10 @@ export class FolderService {
 
       if (!folderRecord) {
         throw new CustomError({ code: 11002, Source: 'Folder' });
+      }
+
+      if(folderRecord && folderRecord.is_freezed){
+        throw new CustomError({code:110047,source:"Document"})
       }
 
       const oldFolderPath = folderRecord.folder_path;
@@ -1456,6 +1517,10 @@ export class FolderService {
 
       if (!folderRecord) {
         throw new CustomError({ code: 11002, Source: 'Folder' });
+      }
+
+      if(folderRecord && folderRecord.is_freezed){
+        throw new CustomError({code:110047,source:"Document"})
       }
       
       const existingFolder = await this.folderDbService.findOne({
@@ -1655,7 +1720,7 @@ export class FolderService {
 
   async createManualFolder(req, res): Promise<any> {
     try {
-      const { folder_name, parent_id, entity_type,structure } = req.body;
+      const { folder_name, parent_id, entity_type,structure,entity_setting } = req.body;
 
       const created_by = req?.user?.id;
 
@@ -1669,7 +1734,12 @@ export class FolderService {
       if (parent_id) {
         parentFolder = await this.folderDbService.findOne({
           where: { id: parent_id, is_active: true, is_deleted: false },
+          relations:['structure']
         });
+
+        if(parentFolder && parentFolder.is_freezed){
+          throw new CustomError({code:110047,source:"Folder"})
+        }
 
         if (!parentFolder) {
           throw new CustomError({
@@ -1699,18 +1769,19 @@ export class FolderService {
   
       }
       
-      const entity = await this.entitySettingsTableDbService.findOne({
-        where: {
-          structure: {
-            id: structure,
-          },
-          is_active: true,
-          entity_type:EntityType.FOLDER
-        }
-      });
+     
       // Generate folder ID and create entity
       let savedFolder;
       if (entity_type === EntityType?.FOLDER) {
+        const entity = await this.entitySettingsTableDbService.findOne({
+          where: {
+            structure: {
+              id: structure,
+            },
+            is_active: true,
+            entity_type:EntityType.FOLDER
+          }
+        });
         const folderBind = new Folder().bind({
           folder_name: folder_name,
           structure:structure,
@@ -1752,6 +1823,13 @@ export class FolderService {
           // await this.sambaService.createDirectory(folderPath);
         // }
       } else {
+        const entity = await this.entitySettingsTableDbService.findOne({
+          where: {
+            id: entity_setting,
+            is_active: true,
+            entity_type:EntityType.DOCUMENT
+          }
+        });
         let saveFolder = [];
         let date = getFormattedDate();
 
@@ -1784,8 +1862,13 @@ export class FolderService {
             created_by: req?.user?.id,
             is_manual: true,
             temp_id:tempId,
-            default_entity_setting: new DefaultEntitySettingsTable().bind({id:defaultEntity?.id}),
-            claim_number: parentFolder?.claim_number || null
+            entity_setting: new EntitySettingsTable().bind({id:entity?.id}),
+            folder_properties: {
+              folder_type: entity?.name,
+              folder_description: entity?.description
+            },
+            claim_number: parentFolder?.claim_number || null,
+            structure:parentFolder?.structure?.id || null
           })
           // const folderPath = parent_id ? path.join(this.basePath, `/${parentFolder?.folder_path}/${date}-${obj.originalname}`) : path.join(this.basePath,`${date}-${obj.originalname}`)
           // await this.sambaService.writeFile(folderPath,Buffer.from(obj?.buffer)) 
@@ -1988,6 +2071,10 @@ export class FolderService {
             "structure.sub_folder"
           ],
         })
+
+        if(findFolder && findFolder.is_freezed){
+          throw new CustomError({code:110047,source:"Folder"})
+        }
         folderStructure = findFolder?.structure
         if (!findFolder) {
           throw new CustomError({
@@ -2535,6 +2622,10 @@ export class FolderService {
             "structure.sub_folder"
           ],
         })
+
+        if(findFolder && findFolder.is_freezed){
+          throw new CustomError({code:110047,source:"Folder"})
+        }
         folderStructure = findFolder?.structure
         rootFolder = await this.folderDbService.findOne({ where: { claim_number: findFolder.claim_number, is_root: true } })
         if (!findFolder) {
@@ -2812,6 +2903,10 @@ export class FolderService {
         throw new CustomError({ code: 11002, source: "Folder" });
       }
 
+      if(folderRecord &&  folderRecord.is_freezed){
+        throw new CustomError({code:110047,source:"Folder"})
+      }
+
       const folderOrDocument = folderRecord.entity_type === "folder" ? "Folder" : "Document";
       const sharedfolder = await this.mailService.shareFolder(req?.user.account_name, email, message, link, folderOrDocument)
       const action = `<b>${folderRecord.entity_type === EntityType.DOCUMENT ? folderRecord?.display_folder_name : folderRecord?.folder_name} ${folderRecord.entity_type === 'document' ? 'document' : 'folder'}</b> shared`
@@ -2971,6 +3066,9 @@ export class FolderService {
   
   
         const validFolderIds = folders.map((folder) => folder.id);
+        if(folders.some((folder)=>folder.is_freezed)){
+          throw new CustomError({code:110047,source:"Folder"})
+        }
           // Identify invalid folder IDs
         const invalidFolderIds = folderIds.filter((id) => !validFolderIds.includes(id));
     
@@ -3081,6 +3179,9 @@ export class FolderService {
 
         // Identify invalid folder IDs
         const validFolderIds = allFolders.map((folder) => folder.id);
+        if(allFolders.some((folder)=>folder.is_freezed)){
+          throw new CustomError({code:110047,source:"Folder"})
+        }
         const invalidFolderIds = folderIds.filter((id) => !validFolderIds.includes(id));
 
         if (invalidFolderIds.length > 0) {
@@ -3398,6 +3499,10 @@ export class FolderService {
         throw new CustomError({ code: 11002, source: "Folder" });
       }
 
+      if(folder && folder.is_freezed){
+        throw new CustomError({code:110047,source:"Folder"})
+      }
+
       let fileMarkers = [];
 
        // Fetch the file marker
@@ -3606,6 +3711,10 @@ export class FolderService {
       const body = req?.body;
       const created_by = req?.user?.id;
       const file = await this.folderDbService.findOne({where: {id: body?.id}, relations:['parent']});
+
+      if(file && file.is_freezed){
+        throw new CustomError({code:110047,source:"Folder"})
+      }
       if (!file) {
         throw new CustomError({ code: 11002, source: "File" });
       }
@@ -3616,9 +3725,10 @@ export class FolderService {
         })
         await this.folderDbService.save(parentFolder);
       }
-      let loss_type;
-      if (body?.loss_type) {
-        loss_type = LOSS_TYPES.find((item) => item.key === body?.loss_type)?.value || null;
+
+      let findDivision;
+      if(body?.division) {
+        findDivision = await this.divisionDbService.findOne({where:{division_code:body?.division}})
       }
       // const findEntity = await this.entitySettingsTableDbService.findOne({
       //   where: {
@@ -3629,29 +3739,39 @@ export class FolderService {
       //   relations: ["structure.department"],
       // });
       let findEntity;
-      if (loss_type) {
+      if(body?.division) {
         findEntity = await this.entitySettingsTableDbService.findOne({
           where: {
-            name: body?.file_type,
+            id: body?.file_type,
             entity_type: EntityType?.DOCUMENT,
-            structure: {
-              folder_path: Like(`%${loss_type}%`),
-            },
             is_active: true,
+            structure:{
+              folder_type:{
+                name:body?.folder_type
+              }
+            },
+            division:{
+              division_code:body?.division
+            },
           },
           relations: ["structure.department"],
         });
       } else {
         findEntity = await this.entitySettingsTableDbService.findOne({
           where: {
-            name: body?.file_type,
+            id: body?.file_type,
             entity_type: EntityType?.DOCUMENT,
             is_active: true,
+            structure:{
+              folder_type:{
+                name:body?.folder_type
+              }
+            },
           },
           relations: ["structure.department"],
         });
       }
-
+      
       const root_path = `${body?.claim_number}-${body?.claimant_name}`;
       const value = body?.value
       if (!findEntity) {
@@ -3671,13 +3791,13 @@ export class FolderService {
         let defaultFolder = await this.defaultEntitySettingsDbService.findOne({where:{entity_type:EntityType?.FOLDER,is_active:true,is_deleted:false}})
         if (!existingClaimFolder) {
 
-          const duplicateClaimFolder = await this.folderDbService.findOne({
-            where: { claim_number: body?.claim_number, is_root: true },
-          });
+        // const duplicateClaimFolder = await this.folderDbService.findOne({
+        //   where: { claim_number: body?.claim_number, is_root: true },
+        // });
 
-          if(duplicateClaimFolder){
-            throw new CustomError({code:110044,source:"File"})
-          }
+        // if (duplicateClaimFolder) {
+        //   throw new CustomError({ code: 110044, source: "File" })
+        // }
 
           let folderStructure = await this.folderStructureDbService.findOne({
             where: {
@@ -3708,8 +3828,7 @@ export class FolderService {
               entity_type: EntityType?.FOLDER,
               created_by: created_by,
               department: new Department().bind({ id: findEntity?.structure?.department?.id }),
-              folder_type: folder_type?.id,
-              loss_type:body?.loss_type
+              folder_type: folder_type?.id
             })
           );
 
@@ -3811,7 +3930,6 @@ export class FolderService {
                 is_root: parent === null, // Root folder if no parent
                 created_by: created_by,
                 structure: new FolderStructure().bind({id:folderData?.id}),
-                loss_type:body?.loss_type
               });
 
               if(parent) {
@@ -3930,7 +4048,6 @@ export class FolderService {
                   parent: new Folder().bind({ id: findParentFolder?.id }),
                   created_by: created_by,
                   structure: new FolderStructure().bind({id:obj?.id}),
-                  loss_type:body?.loss_type
                 });
                 const updateParentCount = new Folder().bind({
                   id: findParentFolder?.id,
@@ -3977,7 +4094,6 @@ export class FolderService {
                     document_description: findEntity?.description
                   },
                   claim_number: body?.claim_number,
-                  loss_type:body?.loss_type,
                   sub_claim_number: body?.sub_claim_number,
                   parent: new Folder().bind({ id: savedFolder ? savedFolder?.id : claimFolder?.id }),
                   created_by: created_by,
@@ -4047,7 +4163,7 @@ export class FolderService {
       return res.status(400).send(this.i18n.handleError(error?.message, "en"));
     }
   }
- 
+
   async deleteManualDocument(req, res): Promise<any> {
     try{
       let id = req?.params?.id;
@@ -4091,52 +4207,155 @@ export class FolderService {
     try {
       const folder = await this.folderDbService.findOne({
         where: { id: req?.params.id, is_active: true, is_deleted: false },
-        relations: ["parent","sub_folder"],
+        relations: ["parent", "sub_folder", "structure", "default_entity_setting", "file_marks"],
       });
       if (!folder) {
         throw new CustomError({ code: 11002, source: "Folder" });
       }
-      const deleteRecursive = async (
-        folder: any,
-      ) => {
-        const deleteFolder = new Folder().bind({
-          id: folder.id,
-          is_deleted: true,
-          is_active: false,
-          deleted_at: new Date(),
-          deleted_by: req?.user?.id,
+
+      const deleteRecursive = async (currentFolder: any, is_root: boolean, parent: any) => {
+        const deletedFolder = new DeletedFolder().bind({
+          parent_folder: is_root ? new Folder().bind({ id: currentFolder.parent?.id }) : null,
+          folder_name: currentFolder.folder_name,
+          folder_path: currentFolder.folder_path,
+          claim_number: currentFolder.claim_number,
+          insured_name: currentFolder.insured_name,
+          entity_type: currentFolder.entity_type,
+          created_by: req?.user?.id,
+          structure: currentFolder.structure
+            ? new FolderStructure().bind({ id: currentFolder.structure.id })
+            : null,
+          default_entity_setting: currentFolder.default_entity_setting
+            ? new DefaultEntitySettingsTable().bind({ id: currentFolder.default_entity_setting.id })
+            : null,
+          display_folder_name: currentFolder.display_folder_name,
+          folder_properties: {
+            folder_type: currentFolder.folder_properties?.folder_type,
+            folder_description: currentFolder.folder_properties?.folder_description,
+          },
+          sub_claim_number: currentFolder.sub_claim_number,
+          service_provider: currentFolder.service_provider,
+          sub_claimant_name: currentFolder.sub_claimant_name,
+          annotations_document_path: currentFolder.annotations_document_path,
+          redact_document_path: currentFolder.redact_document_path,
+          is_freezed: currentFolder.is_freezed,
+          updated_by: req?.user?.id,
+          parent: parent ? new DeletedFolder().bind({ id: parent.id }) : null,
+          is_root: is_root,
+          is_manual: currentFolder.is_manual,
+          marked_page: currentFolder.marked_page,
+          task_details: currentFolder.task_details,
+          reason: currentFolder.reason,
+          temp_id: currentFolder.temp_id,
+          is_duplicate: currentFolder.is_duplicate,
+          sub_folder_count: currentFolder.sub_folder_count,
+          department: currentFolder.department
+            ? new Department().bind({ id: currentFolder.department.id })
+            : null,
+          entity_setting: currentFolder.entity_setting
+            ? new EntitySettingsTable().bind({ id: currentFolder.entity_setting.id })
+            : null,
+          pages_count: currentFolder.pages_count,
+          folder_type: currentFolder.folder_type
+            ? new FolderType().bind({ id: currentFolder.folder_type.id })
+            : null,
+          division: currentFolder.division
+            ? new Division().bind({ id: currentFolder.division.id })
+            : null,
         });
-        await this.folderDbService.save(deleteFolder);
-        if (folder.sub_folder && folder.sub_folder.length > 0) {
-          for (const child of folder.sub_folder) {
+        console.log("deletedFolder", deletedFolder);
+    
+        const deleted_folder = await this.deletedFolderDbService.save(deletedFolder);
+
+        if (currentFolder.sub_folder && currentFolder.sub_folder.length > 0) {
+          for (const child of currentFolder.sub_folder) {
             const childFolder = await this.folderDbService.findOne({
-              where: { id: child.id, is_active: true, is_deleted: false },
-              relations: ["sub_folder"],
+              where: { id: child.id },
+              relations: ["sub_folder", "structure", "default_entity_setting", "file_marks", "parent"],
             });
-            await deleteRecursive(childFolder);
+    
+            if (childFolder) {
+              await deleteRecursive(childFolder, false, deleted_folder);
+            }
           }
         }
-      }
-      await deleteRecursive(folder);
+
+        await this.folderDbService.delete({ id: currentFolder.id });
+      };
+
+      await deleteRecursive(folder, true, null);
+
       if (folder.parent) {
-        const parentFolder = new Folder().bind({
-          id: folder?.parent?.id,
-          sub_folder_count: folder?.parent?.sub_folder_count - 1,
-        })
-        await this.folderDbService.save(parentFolder);
+        const parentFolder = await this.folderDbService.findOne({
+          where: { id: folder.parent.id },
+          relations: ["sub_folder"],
+        });
+    
+        if (parentFolder) {
+          const updatedParent = new Folder().bind({
+            id: parentFolder.id,
+            sub_folder_count: Math.max(0, (parentFolder.sub_folder?.length || 1) - 1),
+          });
+          await this.folderDbService.save(updatedParent);
+        }
       }
-      return res
-        .status(200)
-        .send(
-          this.i18n.handleSuccess(
-            { actions: "deleted", source: "Folder" },
-            "en",
-            { id: req?.params.id, folder_name: folder?.folder_name }
-          )
-        );
+    
+      return res.status(200).send(
+        this.i18n.handleSuccess(
+          { actions: "deleted", source: "Folder" },
+          "en",
+          {
+            id: req?.params.id,
+            folder_name: folder?.folder_name,
+          }
+        )
+      );
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
+
+  async lockClaimFolder(req, res) {
+    try {
+      const {body}=req
+      const isLocked = req?.body?.is_freezed;
+  
+      const claimFolder = await this.folderDbService.findOne({
+        where: {
+          id: req?.params.id,
+          is_active: true,
+          is_deleted: false,
+          is_root: true
+        },
+        relations: ["sub_folder"]
+      });
+  
+      if (!claimFolder) {
+        throw new CustomError({ code: 11002, source: "Claim Folder" });
+      }
+  
+     await this.folderDbService.update(
+        { claim_number: claimFolder.claim_number },
+        {
+          is_freezed: body?.is_freezed,
+          updated_by: req?.user?.id,
+        }
+      );
+
+      return res.status(200).send(
+        this.i18n.handleSuccess(
+          {
+            actions: isLocked ? "frozen" : "unfrozen",
+            source: "Claim Folder"
+          },
+          "en",
+         {id:claimFolder.id}
+        )
+      );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+  
 
 }

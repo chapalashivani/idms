@@ -38,6 +38,14 @@ export class EntityCreationDTO {
   @IsString()
   description: string;
 
+  @IsString()
+  @IsOptional()
+  division: string;
+
+  @IsString()
+  @IsOptional()
+  document_title: string;
+
 }
 
 export class EntityPermissionsUpdateDTO {
@@ -73,6 +81,14 @@ export class EntityUpdateDTO {
   @IsString()
   structure_path: string;
 
+  @IsOptional()
+  @IsString()
+  division: string;
+
+  @IsOptional()
+  @IsString()
+  document_title: string;
+
 }
 
 
@@ -82,5 +98,5 @@ export class EntityByDepartment {
   department: string;
 
   @IsNotEmpty()
-  loss_type: string;
+  division: string;
 }

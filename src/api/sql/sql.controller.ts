@@ -1,4 +1,4 @@
-import { Controller, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { Controller, Get, Post, Res, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { SqlService } from './sql.service';
 
@@ -13,4 +13,15 @@ export class SqlController {
     await this.sqlService.executeSqlScript(content);
     return 'SQL file uploaded and executed successfully.';
   }
+
+  // @Get('export/:name')
+  // async exportCsv(@Res() res: Response) {
+  //   const results = this.sqlService.getData(content)
+  //   const headers = Object.keys(results[0]).join(',') + '\n';
+  //   const rows = results.map(row => Object.values(row).join(',')).join('\n');
+
+  //   res.setHeader('Content-Type', 'text/csv');
+  //   res.setHeader('Content-Disposition', 'attachment; filename="data.csv"');
+  //   res.send(headers + rows);
+  // }
 }

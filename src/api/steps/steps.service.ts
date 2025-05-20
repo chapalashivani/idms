@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { CustomError, I18nIdmsService } from "../i18n/i18nIdms.service";
 import { StepsTableDbService } from "src/common/db-services/steps.db-service";
-import { CreateStepDto, DeleteStepDto } from "./dto/steps.dto";
+import { CreateStepDto, DeleteStepDto, UpdateStepDto } from "./dto/steps.dto";
 import { DepartmentDbService } from "src/common/db-services/department.db-service";
 import { StepsTable } from "src/common/entities/steps.entity";
 import { Department } from "src/common/entities/department.entity";
@@ -12,6 +12,7 @@ import { SearchInputDto } from "src/utility/search/search.input.dto";
 import { PaginationResponse } from "src/utility/search/pagination.response";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import { AuditType } from "src/common/entities/audit.entity";
+import { In, Not } from "typeorm";
 
 @Injectable()
 export class StepsService {
@@ -20,11 +21,12 @@ export class StepsService {
     private readonly departmentDbService: DepartmentDbService,
     private readonly i18n: I18nIdmsService,
     private eventEmitter: EventEmitter2,
-  ) {}
+  ) { }
 
   // Create step
-  async createStep(req, res, body: CreateStepDto) {
+  async createStep(req, res) {
     try {
+      const { body } = req;
       const department = await this.departmentDbService.findOne({
         where: { id: body.department },
       });
@@ -41,42 +43,47 @@ export class StepsService {
         where: {
           step_name: body.step_name,
           department: { id: body.department },
+          is_active: true,
+          is_deleted: false
         },
         relations: ["department"],
       });
 
       if (validate) {
-        if (validate.is_deleted) {
-          validate.is_deleted = false;
-          validate.department = body.department;
-          validate.created_at = new Date();
-          (validate.created_by = req?.user?.id),
-            await this.stepsTableDbService.save(validate);
-          return res.status(200).send(
-            this.i18n.handleSuccess(
-              {
-                actions: "create",
-                source: "Step",
-              },
-              "en",
-              {
-                message: "Step created successfully",
-              }
-            )
-          );
-        }
-        throw new CustomError({
-          code: 11015,
-          source: "Step",
-          message: "Step name already exists",
-        });
+        throw new CustomError({ code: 11015, source: "Step" });
       }
+
+      // if (validate) {
+      //   if (validate.is_deleted) {
+      //     validate.is_deleted = false;
+      //     validate.department = body.department;
+      //     validate.created_at = new Date();
+      //     validate.created_by = req?.user?.id;
+      //     await this.stepsTableDbService.save(validate);
+      //     return res.status(200).send(
+      //       this.i18n.handleSuccess(
+      //         {
+      //           actions: "create",
+      //           source: "Step",
+      //         },
+      //         "en",
+      //         {
+      //           id: "Step created successfully",
+      //         }
+      //       )
+      //     );
+      //   }
+      //   throw new CustomError({
+      //     code: 11015,
+      //     source: "Step",
+      //     message: "Step name already exists",
+      //   });
+      // }
       const stepBind = new StepsTable().bind({
         ...body,
         created_by: req?.user?.id,
-        due_time: 1,
       });
-      
+
       const createStep = await this.stepsTableDbService.save(stepBind);
 
       const action = `<b>New step ${createStep?.step_name} created</b> in <b>${department?.department_name}</b>`;
@@ -96,11 +103,13 @@ export class StepsService {
     }
   }
   // Get steps list
-  async getStepList(req, res, param: SearchInputDto, body: any) {
+  async stepList(req, res) {
     try {
-      const pagination = PaginationMapper(param);
-      const order = OrderMapper(param);
+      const { query, body } = req;
+      const pagination = PaginationMapper(query);
+      const order = OrderMapper(query);
       const filter_input = body?.filter ? { ...body.filter } : {};
+      filter_input.is_active = true;
       filter_input.is_deleted = false;
       filter_input.search_by = "step_name";
       if (filter_input.department) {
@@ -108,7 +117,7 @@ export class StepsService {
           id: filter_input.department,
         };
       }
-      const filters = FilterMapper(filter_input, param);
+      const filters = FilterMapper(filter_input, query);
       const { skip, take } = pagination;
       const searchFilter: any = {
         where: filters,
@@ -134,15 +143,20 @@ export class StepsService {
     }
   }
   // Get individual step details
-  async getStep(req, res, param: string) {
+  async getStep(req, res) {
     try {
-      console.log("param", param)
       const findStep = await this.stepsTableDbService.findOne({
         where: {
-          id: param,
+          id: req?.params?.id,
         },
         relations: ["department"]
       });
+      if (!findStep) {
+        throw new CustomError({
+          code: 11002,
+          source: "Step"
+        });
+      }
       return res
         .status(200)
         .send(
@@ -157,22 +171,28 @@ export class StepsService {
     }
   }
   // Delete individual step
-  async deleteStep(req, res, body: DeleteStepDto) {
+  async deleteStep(req, res) {
     try {
-      const deleteId = body.step_id;
       const step = await this.stepsTableDbService.findOne({
         where: {
-          id: deleteId,
+          id: req?.params?.id, is_active: true, is_deleted: false
         },
       });
+      if (!step) {
+        throw new CustomError({
+          code: 11002,
+          source: "Step"
+        });
+      }
 
-      const updateData = new StepsTable().bind({
+      const updateStep = new StepsTable().bind({
         ...step,
         is_deleted: true,
+        is_active: false,
         deleted_by: req?.user?.id,
         deleted_at: new Date()
       });
-      const result = await this.stepsTableDbService.save(updateData);
+      const result = await this.stepsTableDbService.save(updateStep);
       const action = `<b>Step deleted: ${result?.step_name}</b>`;
       this.eventEmitter.emit("event.data.audit", {
         action: action,
@@ -180,8 +200,7 @@ export class StepsService {
         audit_type: AuditType.STEP,
       });
       return res.status(200).send(
-        this.i18n.handleSuccess({ actions: "delete", source: "Step" }, "en", {
-          message: "Step deleted successfully",
+        this.i18n.handleSuccess({ actions: "deleted", source: "Step" }, "en", {
           id: result.id,
         })
       );
@@ -189,31 +208,81 @@ export class StepsService {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
-  // Delete all steps
-  async deleteAllSteps(req, res) {
-    try {
-      const steps = await this.stepsTableDbService.find({});
-      const updatedData = steps.map((record: StepsTable) => ({
-        ...record,
-        is_deleted: true,
-        deleted_at: new Date(),
-        deleted_by: req?.user?.id,
-      }));
 
-      await this.stepsTableDbService.saveMultiple(updatedData);
-      const action = `<b>All steps deleted</b>`;
+
+  //Delete all steps
+  async bulkDeleteStep(req, res) {
+    try {
+      const { step_ids } = req?.body
+      const steps = await this.stepsTableDbService.find({
+        where: {
+          id: In(step_ids), is_active: true, is_deleted: false
+        },
+      });
+
+      const invalidStepIds = step_ids.filter(id => !steps.map(i => i.id).includes(id));
+      if (invalidStepIds.length) {
+        throw new Error(`Invalid Folder are ${invalidStepIds}`);
+      }
+
+      let updateSteps = []
+      for (let step of steps) {
+        updateSteps.push(new StepsTable().bind({
+          ...step,
+          is_active: false,
+          is_deleted: true,
+          updated_by: req?.user?.id,
+        }));
+      }
+      const deletedStepNames = steps.map(i => i.step_name);
+      await this.stepsTableDbService.saveMultiple(updateSteps)
+      const action = `<b>${deletedStepNames} steps deleted</b>`;
       this.eventEmitter.emit("event.data.audit", {
         action: action,
         created_by: req?.user?.id,
         audit_type: AuditType.STEP,
       });
       return res.status(200).send(
-        this.i18n.handleSuccess({ actions: "delete", source: "Step" }, "en", {
-          message: "All steps deleted successfully",
-        })
+        this.i18n.handleSuccess({ actions: "deleted", source: "Steps" }, "en")
       );
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
+
+
+  async updateStep(req, res) {
+    try {
+      const { body } = req
+      const step = await this.stepsTableDbService.findOne({ where: { id: req?.params?.id, is_active: true, is_deleted: false } })
+      if (!step) {
+        throw new CustomError({ code: 11002, source: "step" })
+      }
+
+      if (body?.step_name) {
+        const checkStepName = await this.stepsTableDbService.findOne({ where: { step_name: body?.step_name, id: Not(req?.params?.id), department: { id: body?.department }, is_active: true, is_deleted: false } })
+        if (checkStepName) {
+          throw new CustomError({ code: 11015, source: body?.step_name })
+        }
+      }
+
+      let stepBind = await new StepsTable().bind({
+        ...body,
+        id: req?.params.id,
+        createdBy: req?.user?.id
+      });
+      const updatedStep = await this.stepsTableDbService.save(stepBind);
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess({ actions: "update", source: 'Step' }, "en", {
+            id: updatedStep?.id,
+          })
+        );
+    }
+    catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"))
+    }
+  }
 }
+

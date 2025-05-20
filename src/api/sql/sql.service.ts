@@ -15,4 +15,12 @@ export class SqlService {
       throw new Error(`Failed to execute SQL script: ${error.message}`);
     }
   }
+
+  async getData(table_name:string): Promise<void> {
+    try {
+      return await this.connection.query(`SELECT * FROM ${table_name}`);
+    } catch (error) {
+      throw new Error(`Failed to execute SQL script: ${error.message}`);
+    }
+  }
 }

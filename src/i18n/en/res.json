@@ -41,11 +41,16 @@
     "110038":"{source} can be deleted only by the user who created it",
     "110039":"{source} is already locked",
     "110040":"{source} is already un locked",
-    "110041":"{source} is not activated. Please check with Admin",
+    "110041":"{source} is already in the other team",
     "110042":"Can't cut paste {source} in the same folder",
     "110043": "Existing OTP not expired",
     "110044":"File with this claim number already exists",
-    "110045":"Failed to delete {source}"
+    "110045":"Team mapped with this Division. So you can't able to delete",
+    "110046":"{source} already exists in this division",
+    "110047":"{source} frozen, action cannot be executed.",
+    "110048":"You cannot delete an active version. Please activate another version with same department, file type and use it.",
+    "110049":"Failed to delete {source}"
+
   },
   "success": {
     "create":"{source} created successfully",
@@ -68,6 +73,8 @@
     "removeLinked":"linked file removed successfully",
     "activated": "{source} Activated successfully",
     "deActivated": "{source} Deactivated successfully",
-    "TaskRetrieved":"{source} for the  Task Retrieved successfully"
+    "TaskRetrieved":"{source} for the  Task Retrieved successfully",
+    "frozen":"{source} frozen successfully",
+    "unfrozen":"{source} unfrozen successfully"
   }
 }

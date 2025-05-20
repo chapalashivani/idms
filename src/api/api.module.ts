@@ -34,6 +34,11 @@ import { TaskMasterModule } from './task-master/task-master.module';
 import { TaskNotesModule } from "./task-notes/task-notes.module";
 import { TaskHistoryModule } from "./task-history/task-hostory.module";
 import { DivisionModule } from './division/division.module';
+import { TeamModule } from "./teams/team.module";
+import { StatusModule } from "./status/status.module";
+import { LossTypeModule } from "./loss-type/loss-type.module";
+import { PdfTimerModule } from "./pdf-timer/pdf-timer.module";
+import { DeleteFolderModule } from "./deleted-folder/deleted-folder.module";
 
 
 @Module({
@@ -75,6 +80,11 @@ import { DivisionModule } from './division/division.module';
     TaskNotesModule,
     TaskHistoryModule,
     DivisionModule,
-  ]
+    TeamModule,
+    StatusModule,
+    LossTypeModule,
+    PdfTimerModule,
+    DeleteFolderModule
+  ],
 })
 export class ApiModule {}

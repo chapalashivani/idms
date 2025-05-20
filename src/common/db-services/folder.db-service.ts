@@ -82,7 +82,7 @@ export class FolderDbService {
     async findAndCount(query: FindManyOptions<Folder>): Promise<any> {
         try {
             let totalData = await this.FolderRepository.findAndCount(query);
-            let sortData = await this.sortTreeByCreatedAtASC(totalData[0]);
+            let sortData = await this.sortTreeByUpdatedAtASC(totalData[0]);
             return [sortData,totalData[1]]
         } catch (err) {
             throw new CustomError({code:11004,error:err?.message})
@@ -112,6 +112,20 @@ export class FolderDbService {
                 sub_folder: node.sub_folder?.length 
                     ? (await this.sortTreeByCreatedAtASC(node.sub_folder)) // Recursively sort subfolders
                         .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()) // Sort oldest first
+                    : [],
+            }))
+        );
+    }
+
+    async sortTreeByUpdatedAtASC(folder: any[]): Promise<any[]> {
+        if (!Array.isArray(folder)) return [];
+
+        return await Promise.all(
+            folder.map(async (node) => ({
+                ...node,
+                sub_folder: node.sub_folder?.length
+                    ? (await this.sortTreeByCreatedAtASC(node.sub_folder))
+                        .sort((a, b) => new Date(a.updated_at).getTime() - new Date(b.updated_at).getTime())
                     : [],
             }))
         );
@@ -189,4 +203,21 @@ export class FolderDbService {
             throw new CustomError({code:11004,error:err?.message})
         }
     }
+
+    async update(condition: any, updateData: Partial<Folder>): Promise<any> {
+        try {
+          return await this.FolderRepository.update(condition, updateData);
+        } catch (err) {
+          throw new CustomError({ code: 11004, error: err?.message });
+        }
+      }
+
+    async delete(payload: any): Promise<any> {
+        try {
+            return await this.FolderRepository.delete(payload)
+        } catch (err) {
+            throw new CustomError({ code: 11004, error: err?.message })
+        }
+    }
+ 
 }

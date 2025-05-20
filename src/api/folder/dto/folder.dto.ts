@@ -22,11 +22,16 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
 
     @IsString()
     @IsNotEmpty()
+    folder_type: string;
+    
+
+    @IsString()
+    @IsNotEmpty()
     file_type: string;
 
     @IsString()
     @IsOptional()
-    loss_type: string;
+    division: string;
   
   }
 
@@ -63,6 +68,10 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     file_type: string;
 
     @IsString()
+    @IsNotEmpty()
+    folder_type: string;
+
+    @IsString()
     @IsOptional()
     temp_id: string;
 
@@ -76,7 +85,7 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
 
     @IsString()
     @IsOptional()
-    loss_type: string;
+    division: string;
 
   }
 
@@ -97,6 +106,13 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsOptional()
     value: object;
 
+    @IsString()
+    @IsOptional()
+    division: string;
+
+    @IsString()
+    @IsNotEmpty()
+    folder_type: string;
 
     @IsString()
     @IsNotEmpty()
@@ -104,11 +120,7 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
 
     @IsString()
     @IsNotEmpty()
-    id: string;
-
-    @IsString()
-    @IsOptional()
-    loss_type: string;
+    id: string; //Folder ID from folder table
   }
 
   export class DupFileUploadDTO {
@@ -143,6 +155,11 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsNotEmpty()
     @IsString()
     structure: string;
+
+    @ValidateIf((o) => o.entity_type === EntityType.DOCUMENT)
+    @IsNotEmpty()
+    @IsString()
+    entity_setting: string;
 }
   
   export class FolderRenameDto{

@@ -24,12 +24,16 @@ export class SocketSession {
  
   @UpdateDateColumn()
   updated_at: Date;
+
+  @Column({type: 'varchar', default: ''})
+  browser_id: string;
  
   public bind(data: any) {
     if (data) {
       if (data?.id) this.id = data.id;
       if (data?.socket) this.socket = data.socket;
       if (data?.user) this.user = data.user;
+      if (data?.browser_id) this.browser_id = data.browser_id;
       return data;
     }
   }

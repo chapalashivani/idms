@@ -6,8 +6,10 @@ import {
   Type,
 } from "class-transformer";
 import { AccountResponseDto } from "src/api/account/types/accountResponse.type";
+import { DivisionListResponseDto } from "src/api/division/types/divisionResponse.type";
 import { FolderPropertiesListResponseDto } from "src/api/folder-properties/types/folder-properties.type";
 import { FolderStructureListResponseDTO } from "src/api/folder-structure/types/folder-structure.types";
+import { LossTypeResponseDTO } from "src/api/loss-type/types/loss-type.types";
 import { PermissionResponseDto } from "src/api/permission/types/permissionResposne.type";
 
 @Exclude()
@@ -34,6 +36,7 @@ export class EntitySettingListResponseDto {
   @Type(() => PermissionResponseDto)
   permissions: PermissionResponseDto;
 
+
   @Expose()
   @Type(() => AccountResponseDto)
   created_by: AccountResponseDto;
@@ -43,4 +46,11 @@ export class EntitySettingListResponseDto {
 
   @Expose()
   description: string;
+
+  @Expose()
+  @Type(() => DivisionListResponseDto)
+  division: DivisionListResponseDto;
+
+  @Expose()
+  document_title: string;
 }
