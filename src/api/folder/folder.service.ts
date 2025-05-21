@@ -4263,7 +4263,6 @@ export class FolderService {
             ? new Division().bind({ id: currentFolder.division.id })
             : null,
         });
-        console.log("deletedFolder", deletedFolder);
     
         const deleted_folder = await this.deletedFolderDbService.save(deletedFolder);
 
@@ -4297,6 +4296,32 @@ export class FolderService {
             sub_folder_count: Math.max(0, (parentFolder.sub_folder?.length || 1) - 1),
           });
           await this.folderDbService.save(updatedParent);
+
+          let findFolderAncestors = await this.folderDbService.findAncestors(
+            {
+              where: { is_active: true, id: parentFolder.id },
+              relations: ["created_by", "parent"],
+            }
+          );
+          let folders=[]
+          folders.push({
+            id:parentFolder.id,
+            pages_count:findFolderAncestors.pages_count - folder.pages_count || 0
+          },{
+            id:findFolderAncestors?.id,
+            pages_count:findFolderAncestors.pages_count - folder.pages_count || 0
+          });
+          let current = findFolderAncestors.parent;
+
+          while (current) {
+            current.pages_count = (current.pages_count || 0) - folder.pages_count;
+            folders.push({
+                id:current.id,
+                pages_count:current.pages_count
+            })
+            current = current.parent;
+          }
+          await this.folderDbService.saveMultiple(folders);
         }
       }
     
