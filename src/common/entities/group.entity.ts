@@ -64,6 +64,9 @@ export class Groups {
   @ManyToOne(() => Account)
   updated_by: Account;
 
+  @ManyToOne(()=>Account)
+  deleted_by: Account;
+
   @Column({ type: 'boolean', default: false  })
   is_deleted: boolean;
 
@@ -80,6 +83,7 @@ export class Groups {
     if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
     if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
     if (obj.is_universal !== undefined) this.is_universal = obj.is_universal;
+    if (obj.deleted_by !== undefined) this.deleted_by = obj.deleted_by;
     return this;
   }
 }
