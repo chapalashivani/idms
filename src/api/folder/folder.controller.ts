@@ -148,6 +148,11 @@ export class FolderController {
     return this.folderService.getFolderInfo(req, res);
   }
 
+  @Get("/pdf-viewer/:id")
+  async getFolder(@Req() req: Request, @Res() res: Response) {
+    return this.folderService.getFolderInfo(req, res);
+  }
+
   @Get("/:id/full-tree")
   @UseGuards(AuthGuard)
   async getFullFolderInfo(@Req() req: Request, @Res() res: Response) {
