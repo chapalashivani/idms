@@ -64,7 +64,7 @@ export class AccountController {
     @Body() body: any
   ): Promise<void> {
     try {
-      const { stream, filename } = await this.accountService.exportAccounts(res, req,param);
+      const { stream, filename } = await this.accountService.exportAccounts(req, res,param);
       res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
       res.setHeader("Content-Type", "text/csv");
       res.send(stream);
