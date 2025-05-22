@@ -189,6 +189,43 @@ export class GroupsService {
     }
   }
 
+  async deleteGroup(req, res){
+    try{
+      
+      const groupToDelete = await this.groupDbService.findOne({
+        where: { id: req?.params?.id },
+        relations: ['roles', 'users']
+      });
+
+      if(!groupToDelete){
+        throw new CustomError({ code: 11002, source: "Group" });
+      }
+
+      if(groupToDelete.is_deleted){
+        throw new Error('Group is already deleted');
+      }
+
+      let groupBind = await new Groups().bind({
+        id: req?.params.id,
+        deleted_at: new Date(),
+        deleted_by: req?.user?.id,
+        is_active: false,
+        is_deleted: true
+      });
+
+      const updatedGroup = await this.groupDbService.save(groupBind);
+
+      return res.status(200).send(
+        this.i18n.handleSuccess({ actions: "delete", source: "Group" }, "en", {
+          id: updatedGroup?.id,
+        })
+      );
+
+    }catch(e){
+      return res.status(400).send(this.i18n.handleError(e?.message, 'en'));
+    }
+  }
+
   async getGroup(req,res): Promise<any> {
     try{
     const findGroups = await this.groupDbService.findOne({where:{id:req?.params.id},relations:['created_by','users','roles']})
@@ -242,4 +279,6 @@ export class GroupsService {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
+
+  
 }
