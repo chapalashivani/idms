@@ -25,7 +25,7 @@
     "110022":"Document does not contain {documentName} property.",
     "110023":"File markers already added for {source}",
     "110024":"No Page marked",
-    "110025":"Role is Associated with Groups,So cant able to delete",
+    "110025":"Are you sure you want to delete this role? All associated users and their permissions will be revoked. This action cannot be undone.",
     "110026":"Role is Associated with Permissions,So cant able to delete",
     "110027": "Entity for this structure already exit",
     "110028": "No Annotations found for the file",

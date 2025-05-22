@@ -11,12 +11,13 @@ import { OrderMapper } from 'src/utility/search/order.mapper';
 import { FilterMapper } from 'src/utility/filter.mapper';
 import { PaginationResponse } from 'src/utility/search/pagination.response';
 import { DepartmentDbService } from 'src/common/db-services/department.db-service';
-import { In, Not } from 'typeorm';
+import { Between, In, Not } from 'typeorm';
 import { Department } from 'src/common/entities/department.entity';
 import { TeamDbService } from 'src/common/db-services/team.db-service';
 import { FolderType } from 'src/common/entities/folder-type.entity';
 import { EntitySettingsTableDbService } from 'src/common/db-services/entity-settings.db-service';
 import { EntitySettingsTable } from 'src/common/entities/entity-settings.entity';
+import { startOfDay, endOfDay, sub } from 'date-fns';
 
 @Injectable()
 export class DivisionService {
@@ -283,6 +284,11 @@ export class DivisionService {
                 filter_input.created_by = {
                     id: filter_input?.created_by
                 }
+            }
+            if (filter_input?.start_date && filter_input?.end_date) {
+                filter_input.updated_at = Between(startOfDay(new Date(filter_input?.start_date)), endOfDay(new Date(filter_input?.end_date)))
+                delete filter_input.start_date;
+                delete filter_input.end_date;
             }
             const filters = FilterMapper(filter_input, param);
             const { skip, take } = pagination;
