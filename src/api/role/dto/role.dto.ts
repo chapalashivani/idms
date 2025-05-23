@@ -1,4 +1,4 @@
-import { ArrayNotEmpty, IsArray, IsNotEmpty, IsNumber, IsOptional, IsString } from "class-validator";
+import { ArrayNotEmpty, IsArray, IsBoolean, IsNotEmpty, IsNumber, IsOptional, IsString } from "class-validator";
 
 export class RoleCreateDTO {
   @IsNotEmpty({ message: "role name cannot be empty" })
@@ -31,4 +31,10 @@ export class PermissionCreateDTO {
   @IsString({ message: "permission name must be a valid string" })
   permission_name: string;
 
+}
+
+export class DeleteRoleDTO {
+  @IsOptional()
+  @IsBoolean()
+  is_confirm: boolean;
 }

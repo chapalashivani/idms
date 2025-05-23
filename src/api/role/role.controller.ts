@@ -12,7 +12,7 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import { RoleService } from "./role.service";
-import { PermissionCreateDTO, RoleCreateDTO, RoleEditDTO } from "./dto/role.dto";
+import { DeleteRoleDTO, PermissionCreateDTO, RoleCreateDTO, RoleEditDTO } from "./dto/role.dto";
 import { SearchInputDto } from "src/utility/search/search.input.dto";
 import { AuthGuard } from "src/guard/auth.guard";
 
@@ -63,7 +63,9 @@ export class RoleController {
   async deleteRole(
     @Req() req: Request,
     @Res() res: Response,
-    @Param("id") id: string): Promise<any> {
+    @Param("id") id: string,
+    @Body() body: DeleteRoleDTO,
+  ): Promise<any> {
     return this.roleService.deleteRole(req,res);
   }
 }
