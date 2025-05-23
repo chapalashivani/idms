@@ -1021,7 +1021,19 @@ export class FolderService {
           "default_entity_setting.folder_properties",
           "structure",
           "duplicate_files",
-          "task_details"
+          "task_details",
+          "file_marks",
+          "department",
+          "sub_folder.sub_folder",
+          "sub_folder.duplicate_files",
+          "sub_folder.structure",
+          "sub_folder.task_details",
+          "sub_folder.entity_setting.permissions",
+          "sub_folder.sub_folder.duplicate_files",
+          "sub_folder.sub_folder.structure",
+          "sub_folder.sub_folder.task_details",
+          "sub_folder.sub_folder.entity_setting",
+          "sub_folder.sub_folder.entity_setting.permissions"
         ],
       });
       if (!findFolder) {
