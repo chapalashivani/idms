@@ -245,7 +245,7 @@ export class TeamService {
         skip,
         take,
         order,
-        relations: ["division", "created_by"],
+        relations: ["division", "created_by","team_member","team_member.account"],
       };
       const [data, total] = await this.teamDbService.findAndCount(searchFilter);
       const transformedData = plainToInstance(TeamResponseDto, data, {
