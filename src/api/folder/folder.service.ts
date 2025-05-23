@@ -1021,12 +1021,24 @@ export class FolderService {
           "default_entity_setting.folder_properties",
           "structure",
           "duplicate_files",
-          "task_details"
+          "task_details",
+          "file_marks"
         ],
       });
       if (!findFolder) {
         throw new CustomError({ code: 11002, source: "Folder" });
       }
+      const markedPages = await this.markedPageDbService.find({
+        where: {
+          root_folder: { id: findFolder.id },
+          is_marked: true
+        },
+        relations: ['page_mark', 'created_by'],
+        order: {
+          page_number: 'asc'
+        }
+      });
+      findFolder['marked_page'] = markedPages.length;
       return res
         .status(200)
         .send(
