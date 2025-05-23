@@ -389,16 +389,42 @@ export class AccountService {
   async exportAccounts(req,res,param):Promise<any>{
     try{
       const{ body,user}=req
-      console.log("param",param);
-      
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.search_by = "account_name";
+      let accountIds: number[] = [];
+
+      if(filter_input.group_id && filter_input.role_id){
+        const groupData=await this.groupDbService.findOne({where:{id: filter_input.group_id,is_deleted:false,roles:{id:filter_input.role_id}},relations:["users","roles"]})
+         accountIds=groupData?.users.map((acc)=>acc.id)
+        delete filter_input.group_id
+        delete filter_input.role_id
+        filter_input.id = In(accountIds ? accountIds : []);
+      } 
+      else if(filter_input.group_id){
+        const groupData=await this.groupDbService.findOne({where:{id: filter_input.group_id,is_deleted:false},relations:["users","roles"]})
+         accountIds=groupData?.users.map((acc)=>acc.id)
+        delete filter_input.group_id
+        filter_input.id = In(accountIds ? accountIds : []);  
+      }
+  
+      else if(filter_input.role_id){
+        const groups=await this.groupDbService.find({ where: { roles: { id: filter_input.role_id } }, relations: ["roles","users"] })
+        for (const group of groups) {
+          if (group.users && group.users.length > 0) {
+            for (const user of group.users) {
+              accountIds.push(user.id); 
+            }
+          }
+        }
+        delete filter_input.role_id
+        filter_input.id = In(accountIds ? accountIds : []);
+      }  
       const filters = FilterMapper(filter_input, param);
-     
+       
       const searchFilter: any = {
         where:filters,
-        
-        relations: ["departments"],
+
+        relations: ["departments","role"],
       };
       const data =
         await this.accountDbService.find(searchFilter);

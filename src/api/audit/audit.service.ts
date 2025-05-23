@@ -1,6 +1,6 @@
 import { Injectable, OnModuleInit } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
+import { Between, Repository } from "typeorm";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import { promises } from "dns";
 import { AuditDbService } from "src/common/db-services/audit.db-service";
@@ -17,6 +17,7 @@ import { xlsxExport } from "src/utility/xlsx.report";
 import { FileProcessingInfoDbService } from "src/common/db-services/file-processing-info.db-service";
 import { FileProcessingInfo } from "src/common/entities/file-processing-info.entity";
 import { generatePDF } from "src/utility/pdfGenerator";
+import { endOfDay, startOfDay } from "date-fns";
 
 @Injectable()
 export class AuditService implements OnModuleInit {
@@ -60,6 +61,12 @@ export class AuditService implements OnModuleInit {
         };
         delete filter_input.createdById;
       }
+
+      if (filter_input?.start_date && filter_input?.end_date) {
+        filter_input.created_at = Between(startOfDay(new Date(filter_input?.start_date)), endOfDay(new Date(filter_input?.end_date)))
+      }
+      delete filter_input.start_date;
+      delete filter_input.end_date;
 
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
