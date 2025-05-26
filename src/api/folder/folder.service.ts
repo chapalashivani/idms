@@ -46,6 +46,9 @@ import { LossDbService } from 'src/common/db-services/loss-type.db-service';
 import { LossType } from 'src/common/entities/loss-type.entity';
 import { DivisionDbService } from 'src/common/db-services/division.db-service';
 import { Division } from 'src/common/entities/division.entity';
+import { DeletedFolderDbService } from 'src/common/db-services/deleted-folder.db-service';
+import { DeletedFolder } from 'src/common/entities/deleted-folder.entity';
+import { FolderType } from 'src/common/entities/folder-type.entity';
 const archiver = require('archiver');
 
 
@@ -69,7 +72,8 @@ export class FolderService {
     private readonly defaultEntitySettingsDbService:DefaultEntitySettingsDbService,
     private fileOptionsTableDbService: FileOptionsTableDbService,
     private readonly fileProcessingInfoDbService: FileProcessingInfoDbService,
-    private readonly divisionDbService:DivisionDbService
+    private readonly divisionDbService:DivisionDbService,
+    private readonly deletedFolderDbService: DeletedFolderDbService,
   ) {
     this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");
   }
@@ -4209,6 +4213,143 @@ export class FolderService {
         catch(e){
           return res.status(400).send(this.i18n.handleError(e?.message, "en"))
         }
+  }
+
+  async deleteManualFolder(req, res): Promise<any> {
+    try {
+      const folder = await this.folderDbService.findOne({
+        where: { id: req?.params.id, is_active: true, is_deleted: false },
+        relations: ["parent", "sub_folder", "structure", "default_entity_setting", "file_marks"],
+      });
+      if (!folder) {
+        throw new CustomError({ code: 11002, source: "Folder" });
+      }
+
+      const deleteRecursive = async (currentFolder: any, is_root: boolean, parent: any) => {
+        const deletedFolder = new DeletedFolder().bind({
+          parent_folder: is_root ? new Folder().bind({ id: currentFolder.parent?.id }) : null,
+          folder_name: currentFolder.folder_name,
+          folder_path: currentFolder.folder_path,
+          claim_number: currentFolder.claim_number,
+          insured_name: currentFolder.insured_name,
+          entity_type: currentFolder.entity_type,
+          created_by: req?.user?.id,
+          structure: currentFolder.structure
+            ? new FolderStructure().bind({ id: currentFolder.structure.id })
+            : null,
+          default_entity_setting: currentFolder.default_entity_setting
+            ? new DefaultEntitySettingsTable().bind({ id: currentFolder.default_entity_setting.id })
+            : null,
+          display_folder_name: currentFolder.display_folder_name,
+          folder_properties: {
+            folder_type: currentFolder.folder_properties?.folder_type,
+            folder_description: currentFolder.folder_properties?.folder_description,
+          },
+          sub_claim_number: currentFolder.sub_claim_number,
+          service_provider: currentFolder.service_provider,
+          sub_claimant_name: currentFolder.sub_claimant_name,
+          annotations_document_path: currentFolder.annotations_document_path,
+          redact_document_path: currentFolder.redact_document_path,
+          is_freezed: currentFolder.is_freezed,
+          updated_by: req?.user?.id,
+          parent: parent ? new DeletedFolder().bind({ id: parent.id }) : null,
+          is_root: is_root,
+          is_manual: currentFolder.is_manual,
+          marked_page: currentFolder.marked_page,
+          task_details: currentFolder.task_details,
+          reason: currentFolder.reason,
+          temp_id: currentFolder.temp_id,
+          is_duplicate: currentFolder.is_duplicate,
+          sub_folder_count: currentFolder.sub_folder_count,
+          department: currentFolder.department
+            ? new Department().bind({ id: currentFolder.department.id })
+            : null,
+          entity_setting: currentFolder.entity_setting
+            ? new EntitySettingsTable().bind({ id: currentFolder.entity_setting.id })
+            : null,
+          pages_count: currentFolder.pages_count,
+          folder_type: currentFolder.folder_type
+            ? new FolderType().bind({ id: currentFolder.folder_type.id })
+            : null,
+          division: currentFolder.division
+            ? new Division().bind({ id: currentFolder.division.id })
+            : null,
+        });
+    
+        const deleted_folder = await this.deletedFolderDbService.save(deletedFolder);
+
+        if (currentFolder.sub_folder && currentFolder.sub_folder.length > 0) {
+          for (const child of currentFolder.sub_folder) {
+            const childFolder = await this.folderDbService.findOne({
+              where: { id: child.id },
+              relations: ["sub_folder", "structure", "default_entity_setting", "file_marks", "parent"],
+            });
+    
+            if (childFolder) {
+              await deleteRecursive(childFolder, false, deleted_folder);
+            }
+          }
+        }
+
+        await this.folderDbService.delete({ id: currentFolder.id });
+      };
+
+      await deleteRecursive(folder, true, null);
+
+      if (folder.parent) {
+        const parentFolder = await this.folderDbService.findOne({
+          where: { id: folder.parent.id },
+          relations: ["sub_folder"],
+        });
+    
+        if (parentFolder) {
+          const updatedParent = new Folder().bind({
+            id: parentFolder.id,
+            sub_folder_count: Math.max(0, (parentFolder.sub_folder?.length || 1) - 1),
+          });
+          await this.folderDbService.save(updatedParent);
+
+          let findFolderAncestors = await this.folderDbService.findAncestors(
+            {
+              where: { is_active: true, id: parentFolder.id },
+              relations: ["created_by", "parent"],
+            }
+          );
+          let folders=[]
+          folders.push({
+            id:parentFolder.id,
+            pages_count:findFolderAncestors.pages_count - folder.pages_count || 0
+          },{
+            id:findFolderAncestors?.id,
+            pages_count:findFolderAncestors.pages_count - folder.pages_count || 0
+          });
+          let current = findFolderAncestors.parent;
+
+          while (current) {
+            current.pages_count = (current.pages_count || 0) - folder.pages_count;
+            folders.push({
+                id:current.id,
+                pages_count:current.pages_count
+            })
+            current = current.parent;
+          }
+          await this.folderDbService.saveMultiple(folders);
+        }
+      }
+    
+      return res.status(200).send(
+        this.i18n.handleSuccess(
+          { actions: "deleted", source: "Folder" },
+          "en",
+          {
+            id: req?.params.id,
+            folder_name: folder?.folder_name,
+          }
+        )
+      );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
   }
 
   async lockClaimFolder(req, res) {

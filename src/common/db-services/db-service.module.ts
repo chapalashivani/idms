@@ -72,6 +72,8 @@ import { LossDbService } from "./loss-type.db-service";
 import { LossType } from "../entities/loss-type.entity";
 import { PdfTimerDbService } from "./pdf-timer.db-service";
 import { PdfTimer } from "../entities/pdf-timer.entity";
+import { DeletedFolderDbService } from "./deleted-folder.db-service";
+import { DeletedFolder } from "../entities/deleted-folder.entity";
 
 @Module({
     imports: [
@@ -110,7 +112,8 @@ import { PdfTimer } from "../entities/pdf-timer.entity";
           FileProcessingInfo,
           Status,
           LossType,
-          PdfTimer
+          PdfTimer,
+          DeletedFolder
         ])],
     providers: [
         I18nIdmsService,
@@ -149,7 +152,8 @@ import { PdfTimer } from "../entities/pdf-timer.entity";
         LoggerService,
         StatusDbService,
         LossDbService,
-        PdfTimerDbService
+        PdfTimerDbService,
+        DeletedFolderDbService
     ],
     exports: [
         I18nIdmsService,
@@ -187,7 +191,8 @@ import { PdfTimer } from "../entities/pdf-timer.entity";
         FileProcessingInfoDbService,
         StatusDbService,
         LossDbService,
-        PdfTimerDbService
+        PdfTimerDbService,
+        DeletedFolderDbService
     ],
 })
 export class DbServicesModule { }

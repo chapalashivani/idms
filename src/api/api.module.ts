@@ -38,6 +38,7 @@ import { TeamModule } from "./teams/team.module";
 import { StatusModule } from "./status/status.module";
 import { LossTypeModule } from "./loss-type/loss-type.module";
 import { PdfTimerModule } from "./pdf-timer/pdf-timer.module";
+import { DeleteFolderModule } from "./deleted-folder/deleted-folder.module";
 
 
 @Module({
@@ -82,7 +83,8 @@ import { PdfTimerModule } from "./pdf-timer/pdf-timer.module";
     TeamModule,
     StatusModule,
     LossTypeModule,
-    PdfTimerModule
+    PdfTimerModule,
+    DeleteFolderModule
   ],
 })
 export class ApiModule {}

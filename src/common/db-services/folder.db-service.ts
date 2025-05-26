@@ -211,5 +211,13 @@ export class FolderDbService {
           throw new CustomError({ code: 11004, error: err?.message });
         }
       }
+
+    async delete(payload: any): Promise<any> {
+        try {
+            return await this.FolderRepository.delete(payload)
+        } catch (err) {
+            throw new CustomError({ code: 11004, error: err?.message })
+        }
+    }
  
 }
