@@ -133,7 +133,7 @@ export class FolderService {
     try {
       const body = req?.body;
       const created_by = req?.user?.id;
-      const root_path = `${body?.claim_number}-${body?.claimant_name}`;
+      const root_path = `${body?.file_number}-${body?.file_name}`;
       // body.file_type = body.file_type ? body.file_type;
 
       //Folder type
@@ -218,6 +218,8 @@ export class FolderService {
           rootFolder = await this.folderDbService.save(
             new Folder().bind({
               folder_name: root_path,
+              file_number:body?.file_number,
+              file_name:body?.file_name,
               insured_name: body?.claimant_name,
               folder_path: root_path,
               claim_number: body?.claim_number,
@@ -318,6 +320,8 @@ export class FolderService {
                   : null,
                 default_entity_setting: new DefaultEntitySettingsTable().bind({ id: defaultFolder?.id }),
                 claim_number: body?.claim_number,
+                file_number:body?.file_number,
+                file_name:body?.file_name,
                 folder_properties: {
                   folder_type: entity?.name,
                   folder_description: entity?.description
@@ -350,7 +354,8 @@ export class FolderService {
                 created_by: created_by,
                 audit_type: AuditType.FOLDER,
                 folder: savedFolder?.id,
-                claim_number: savedFolder?.claim_number,
+                // claim_number: savedFolder?.claim_number,
+                file_number:savedFolder?.file_number,
                 folder_name: savedFolder?.folder_name
               });
 
@@ -402,10 +407,10 @@ export class FolderService {
       }
       // body.file_type = body.file_type ? body.file_type;
       const created_by = req?.user?.id;
-      const root_path = `${body?.claim_number}-${body?.claimant_name}`;
-      if (body?.claim_number && body?.claimant_name) {
+      const root_path = `${body?.file_number}-${body?.file_name}`;
+      if (body?.file_number && body?.file_name) {
         const topFolder = await this.folderDbService.findOne({
-          where: { claim_number: body?.claim_number,insured_name:body?.claimant_name,is_root:true },
+          where: { file_number: body?.file_number,file_name:body?.file_name,is_root:true },
         });
 
         if(topFolder && topFolder.is_freezed){
@@ -470,7 +475,7 @@ export class FolderService {
           // return;
           if (findEntity) {
             const existingClaimFolder = await this.folderDbService.findOne({
-              where: { claim_number: body?.claim_number, is_root:true },
+              where: { file_number: body?.file_number, is_root:true },
             });
             if (!existingClaimFolder) {
               throw new CustomError({ code: 11002, source: "Root folder" });
@@ -571,6 +576,8 @@ export class FolderService {
                       folder_description: entity?.description
                     },
                     claim_number: body?.claim_number,
+                    file_number:body?.file_number,
+                    file_name:body?.file_name,
                     // temp_id: body?.temp_id,
                     sub_claimant_name: sub_claimant_name ? sub_claimant_name : null,
                     service_provider: service_provider ? service_provider : null,
@@ -632,6 +639,8 @@ export class FolderService {
                     },
                     claim_number: body?.claim_number,
                     sub_claim_number: body?.sub_claim_number,
+                    file_number:body?.file_number,
+                    file_name:body?.file_name,
                     parent: new Folder().bind({ id: savedFolder ? savedFolder?.id : existingClaimFolder?.id }),
                     created_by: created_by,
                     structure: new FolderStructure().bind({id:findEntity?.structure?.id}),
@@ -648,7 +657,8 @@ export class FolderService {
                     created_by: created_by,
                     audit_type: createDocument.entity_type,
                     folder: createDocument.id,
-                    claim_number: createDocument?.claim_number,
+                    // claim_number: createDocument?.claim_number,
+                    file_number:createDocument?.file_number,
                     folder_name: createDocument?.display_folder_name
                   });
                   if (body.temp_id) {
@@ -658,7 +668,8 @@ export class FolderService {
                         id: findFile?.id,
                         action: `${createDocument?.display_folder_name} file is uploaded in the ${savedFolder ? savedFolder?.folder_name : existingClaimFolder?.folder_name}`,
                         is_completed: true,
-                        claim_number: body?.claim_number || null
+                        // claim_number: body?.claim_number || null
+                        file_number:body?.file_number
                       }));
                     }
                   }
@@ -801,7 +812,8 @@ export class FolderService {
           created_by: created_by,
           audit_type: createDocument.entity_type,
           folder: createDocument.id,
-          claim_number: createDocument?.claim_number,
+          // claim_number: createDocument?.claim_number,
+          file_number:createDocument?.file_number,
           folder_name: createDocument?.display_folder_name
         });
         // let {dir,}
@@ -957,7 +969,8 @@ export class FolderService {
                 id: findFile?.id,
                 action: action,
                 is_completed: true,
-                claim_number: body?.claim_number || null
+                // claim_number: body?.claim_number || null
+                file_number:body?.file_number || null
               }));
             }
           }
@@ -1064,7 +1077,7 @@ export class FolderService {
       const pagination = PaginationMapper(query);
       const order = OrderMapper(query);
       const filter_input = body?.filter ? { ...body.filter } : {};
-      filter_input.search_by = "claim_number,insured_name";
+      filter_input.search_by = "file_number,file_name";
 
       // if (query?.search && query?.search != "Temp") {
       //   filter_input.folder_name = Not('temp');
@@ -1175,7 +1188,7 @@ export class FolderService {
       const pagination = PaginationMapper(query);
       const order = OrderMapper(query);
       const filter_input = body?.filter ? { ...body.filter } : {};
-      filter_input.search_by = "claim_number";
+      filter_input.search_by = "file_number";
       filter_input.is_root = true
       filter_input.is_deleted = false
 
@@ -1198,6 +1211,10 @@ export class FolderService {
 
       if (filter_input.claim_number) {
         filter_input.claim_number = filter_input.claim_number
+      }
+
+      if (filter_input.file_number) {
+        filter_input.file_number = filter_input.file_number
       }
 
       if (filter_input.department) {
@@ -1350,7 +1367,8 @@ export class FolderService {
         created_by: user,
         audit_type: findFolder.entity_type,
         folder: findFolder.id,
-        claim_number: findFolder?.claim_number,
+        // claim_number: findFolder?.claim_number,
+        file_number:findFolder?.file_number,
         folder_name: findFolder.entity_type == EntityType.DOCUMENT ? findFolder?.display_folder_name : findFolder?.folder_name
       });
 
@@ -1424,7 +1442,8 @@ export class FolderService {
         created_by: user,
         audit_type: findParentFolder.entity_type,
         folder: findParentFolder.id,
-        claim_nuber: findParentFolder?.claim_number,
+        // claim_nuber: findParentFolder?.claim_number,
+        file_number:findParentFolder?.file_number,
         folder_name: findFolder.entity_type === EntityType.DOCUMENT ? findFolder?.display_folder_name : findFolder?.folder_name
       });
 
@@ -1502,7 +1521,8 @@ export class FolderService {
         created_by: user.id,
         audit_type: folderRecord.entity_type,
         folder: req?.params.id,
-        claim_number: folderRecord?.claim_number,
+        // claim_number: folderRecord?.claim_number,
+        file_number:folderRecord?.file_number,
         folder_name: body?.folder_name
       });
       const folderRecordUpdated = await this.folderDbService.findOne({
@@ -1588,7 +1608,8 @@ export class FolderService {
         created_by: user.id,
         audit_type: folderRecord.entity_type,
         folder: req?.params.id,
-        claim_number: folderRecord?.claim_number,
+        // claim_number: folderRecord?.claim_number,
+        file_number:folderRecord?.file_number,
         folder_name: body?.folder_name,
       });
       let renamedFolder = await this.folderDbService.find({ where: { id: folderRecord.id }, relations: ["structure","default_entity_setting","parent"] })
@@ -1625,7 +1646,8 @@ export class FolderService {
         created_by: user,
         audit_type: folder.entity_type,
         folder: folder.id,
-        claim_number: folder?.claim_number,
+        // claim_number: folder?.claim_number,
+        file_number:folder?.file_number,
         folder_name: folder.entity_type === EntityType.DOCUMENT ? folder?.display_folder_name : folder?.folder_name
       });
       return res
@@ -1821,7 +1843,8 @@ export class FolderService {
             created_by: req?.user?.id,
             audit_type: folder.entity_type,
             folder: folder.id,
-            claim_number: folder?.claim_number,
+            // claim_number: folder?.claim_number,
+            file_number:folder?.file_number,
             folder_name: folder?.folder_name
           });
         }
@@ -1904,7 +1927,8 @@ export class FolderService {
             created_by: req?.user?.id,
             audit_type: folder.entity_type,
             folder: folder.id,
-            claim_number: folder?.claim_number,
+            // claim_number: folder?.claim_number,
+            file_number:folder?.file_number,
             folder_name: folder?.display_folder_name,
           });
         }
@@ -2341,7 +2365,8 @@ export class FolderService {
           created_by: created_by,
           audit_type: folder.entity_type,
           folder: folder.id,
-          claim_number: folder.claim_number,
+          // claim_number: folder.claim_number,
+          file_number:folder?.file_number,
           folder_name: folder.entity_type === EntityType.DOCUMENT ? folder.display_folder_name :  folder.folder_name
         });
       }
@@ -2856,7 +2881,8 @@ export class FolderService {
           created_by: created_by,
           audit_type: folder.entity_type,
           folder: folder.id,
-          claim_number: folder?.claim_number,
+          // claim_number: folder?.claim_number,
+          file_number:folder?.file_number,
           folder_name: folder?.entity_type === EntityType.DOCUMENT ? folder?.display_folder_name : folder?.folder_name
         });
 
@@ -2927,7 +2953,8 @@ export class FolderService {
         created_by: req?.user?.id,
         audit_type: folderRecord?.entity_type,
         folder: req?.params?.id,
-        claim_number: folderRecord?.claim_number,
+        // claim_number: folderRecord?.claim_number,
+        file_number:folderRecord?.file_number,
         folder_name: folderRecord.entity_type === EntityType.DOCUMENT ? folderRecord?.display_folder_name : folderRecord?.folder_name
       });
       return res
@@ -3160,7 +3187,8 @@ export class FolderService {
             created_by: user,
             audit_type: folder.entity_type,
             folder: folder,
-            claim_number: folder?.claim_number,
+            // claim_number: folder?.claim_number,
+            file_number:folder?.file_number,
             folder_name: folder.entity_type === EntityType.DOCUMENT ? folder.display_folder_name : folder?.folder_name
           });
         }
@@ -3245,7 +3273,8 @@ export class FolderService {
             created_by: user,
             audit_type: file.entity_type,
             folder: file.id,
-            claim_number: file?.claim_number,
+            // claim_number: file?.claim_number,
+            file_number:file?.file_number,
             folder_name: file?.display_folder_name
         });
 
@@ -3269,7 +3298,7 @@ export class FolderService {
       const pagination = PaginationMapper(query);
       const order = OrderMapper(query);
       let filter_input = body?.filter ? { ...body.filter } : {};
-      filter_input.search_by = "claim_number";
+      filter_input.search_by = "claim_number file_number";
 
       filter_input.is_deleted = false
       filter_input.sub_folder=[]
@@ -3284,9 +3313,14 @@ export class FolderService {
         }
 
         //File number
-        if (filter_input?.file.claim_number) {
-          filter_input.claim_number = filter_input?.file.claim_number
+        // if (filter_input?.file.claim_number) {
+        //   filter_input.claim_number = filter_input?.file.claim_number
+        // }
+
+        if (filter_input?.file.file_number) {
+          filter_input.file_number = filter_input?.file.file_number
         }
+
 
         if (filter_input?.file.insured_name) {
           filter_input.insured_name = ILike(`%${filter_input.file.insured_name}%`);
@@ -3548,7 +3582,8 @@ export class FolderService {
           created_by: user,
           audit_type: savedFileMarker.entity_type,
           folder: savedFileMarker.id,
-          claim_number: savedFileMarker?.claim_number,
+          // claim_number: savedFileMarker?.claim_number,
+          file_number:savedFileMarker?.file_number,
           folder_name: savedFileMarker?.entity_type === EntityType.DOCUMENT ? savedFolder?.display_folder_name : savedFileMarker?.folder_name,
         });
       }
@@ -3850,7 +3885,8 @@ export class FolderService {
             created_by: created_by,
             audit_type: AuditType.FOLDER,
             folder: rootFolder?.id,
-            claim_number: rootFolder?.claim_number,
+            // claim_number: rootFolder?.claim_number,
+            file_number:rootFolder?.file_number,
             folder_name: rootFolder?.folder_name
           });
 
@@ -4074,7 +4110,8 @@ export class FolderService {
                   created_by: created_by,
                   audit_type: savedFolder.entity_type,
                   folder: savedFolder.id,
-                  claim_number: savedFolder?.claim_number,
+                  // claim_number: savedFolder?.claim_number,
+                  file_number:savedFolder?.file_number,
                   folder_name: savedFolder?.folder_name
                 });
               }
@@ -4135,7 +4172,8 @@ export class FolderService {
                   created_by: created_by,
                   audit_type: createDocument.entity_type,
                   folder: createDocument.id,
-                  claim_folder: createDocument?.claim_number,
+                  // claim_folder: createDocument?.claim_number,
+                  file_number:createDocument?.file_number,
                   folder_name: file?.display_folder_name,
                 });
               }

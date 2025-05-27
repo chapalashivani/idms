@@ -23,6 +23,14 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
 
     @IsString()
     @IsOptional()
+    file_number: string;
+
+    @IsString()
+    @IsOptional()
+    file_name: string;
+
+    @IsString()
+    @IsOptional()
     sub_claim_number: string;
   
     @IsString()

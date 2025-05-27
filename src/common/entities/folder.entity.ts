@@ -197,6 +197,12 @@ export class Folder {
   @Column({ nullable: true })
   complainant_name: string;
 
+  @Column({ nullable: true })
+  file_number: string;
+
+  @Column({ nullable: true })
+  file_name: string;
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.folder_name !== undefined) this.folder_name = obj.folder_name;
@@ -242,6 +248,8 @@ export class Folder {
     if (obj.reason !== undefined) this.reason = obj.reason;
     if (obj.division !== undefined) this.division = obj.division;
     if (obj.is_freezed !== undefined) this.is_freezed = obj.is_freezed;
+    if (obj.file_number !== undefined) this.file_number = obj.file_number;
+    if (obj.file_name !== undefined) this.file_name = obj.file_name;
     return this;
   }
 }
