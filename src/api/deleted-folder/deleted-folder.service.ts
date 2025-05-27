@@ -200,6 +200,10 @@ export class DeletedFolderService {
         division: currentFolder.division
           ? new Division().bind({ id: currentFolder.division.id })
           : null,
+        file_number: currentFolder.file_number,
+        file_name: currentFolder.file_name,
+        is_annotations: currentFolder.is_annotations,
+        redact_with_annotations: currentFolder.redact_with_annotations,
       });
 
       const restored_folder = await this.folderDbService.save(restoredFolder);

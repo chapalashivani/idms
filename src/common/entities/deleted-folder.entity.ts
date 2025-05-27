@@ -159,6 +159,12 @@ export class DeletedFolder {
   @Column({ type: "boolean", default: false })
   is_freezed: boolean;
 
+  @Column({ nullable: true })
+  file_number: string;
+
+  @Column({ nullable: true })
+  file_name: string;
+
 	@ManyToOne(() => Folder, { onDelete: "SET NULL" })
 	@JoinColumn()
 	parent_folder: Folder;
@@ -217,6 +223,8 @@ export class DeletedFolder {
     if (obj.reason !== undefined) this.reason = obj.reason;
     if (obj.division !== undefined) this.division = obj.division;
     if (obj.is_freezed !== undefined) this.is_freezed = obj.is_freezed;
+    if (obj.parent_folder !== undefined) this.parent_folder = obj.parent_folder;
+    if (obj.file_number !== undefined) this.file_number = obj.file_number;
     if (obj.parent_folder !== undefined) this.parent_folder = obj.parent_folder;
     return this;
   }

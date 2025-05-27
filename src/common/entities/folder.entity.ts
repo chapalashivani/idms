@@ -74,6 +74,12 @@ export class Folder {
   @Column({ nullable: true })
   claim_number: string;
 
+  @Column({nullable: true})
+  file_number: string;
+
+  @Column({nullable: true})
+  file_name: string;
+
   @Column({ nullable: true })
   sub_claim_number: string;
 
@@ -196,12 +202,6 @@ export class Folder {
 
   @Column({ nullable: true })
   complainant_name: string;
-
-  @Column({ nullable: true })
-  file_number: string;
-
-  @Column({ nullable: true })
-  file_name: string;
 
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;

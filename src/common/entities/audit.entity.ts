@@ -84,7 +84,7 @@ export class Audit {
   removed_data: string;
 
   @Column({ nullable: true })
-  claim_number: string;
+  file_number: string;
 
   @Column({ nullable: true })
   folder_name: string;
@@ -104,7 +104,7 @@ export class Audit {
     if (obj.add_data !== undefined) this.add_data = obj.add_data;
     if (obj.removed_data !== undefined) this.removed_data = obj.removed_data;
     if(obj.temp_id !== undefined) this.temp_id = obj.temp_id;
-    if(obj.claim_number !== undefined) this.claim_number = obj.claim_number;
+    if(obj.file_number !== undefined) this.file_number = obj.file_number;
     if(obj.folder_name !== undefined) this.folder_name = obj.folder_name;
     return this;
   }
