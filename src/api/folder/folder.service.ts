@@ -240,7 +240,8 @@ export class FolderService {
             created_by: created_by,
             audit_type: AuditType.FOLDER,
             folder: rootFolder?.id,
-            claim_number: rootFolder?.claim_number,
+            file_number: rootFolder?.file_number,
+            // claim_number: rootFolder?.claim_number,
             folder_name: rootFolder?.folder_name
           });
 
@@ -603,7 +604,8 @@ export class FolderService {
                     created_by: created_by,
                     audit_type: savedFolder.entity_type,
                     folder: savedFolder.id,
-                    claim_number: savedFolder?.claim_number,
+                    file_number: savedFolder?.file_number,
+                    // claim_number: savedFolder?.claim_number,
                     folder_name: savedFolder?.folder_name
                   });
                 }
