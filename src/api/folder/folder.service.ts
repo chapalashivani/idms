@@ -194,6 +194,9 @@ export class FolderService {
             where: {
               is_active: true,
               department: { id: findEntity?.structure?.department?.id },
+              folder_type:{
+                name:body?.folder_type
+              },
               is_root: true,
             },
             relations: ["created_by", "department", "parent"],
