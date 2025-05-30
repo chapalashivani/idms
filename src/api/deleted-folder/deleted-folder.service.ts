@@ -63,7 +63,7 @@ export class DeletedFolderService {
       const pagination = PaginationMapper(param);
       const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
-      filter_input.search_by = "claim_number,insured_name";
+      filter_input.search_by = "claim_number,insured_name,file_number,file_name";
       if (filter_input?.created_by) {
         filter_input.created_by = {
           id: filter_input?.created_by,
@@ -200,6 +200,10 @@ export class DeletedFolderService {
         division: currentFolder.division
           ? new Division().bind({ id: currentFolder.division.id })
           : null,
+        file_number: currentFolder.file_number,
+        file_name: currentFolder.file_name,
+        is_annotations: currentFolder.is_annotations,
+        redact_with_annotations: currentFolder.redact_with_annotations,
       });
 
       const restored_folder = await this.folderDbService.save(restoredFolder);

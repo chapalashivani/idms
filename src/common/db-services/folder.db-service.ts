@@ -158,7 +158,7 @@ export class FolderDbService {
             let query = `SELECT tf.sub_claimant_name 
                 FROM tbl_folder tf 
                 WHERE tf.sub_claimant_name IS NOT NULL
-                AND tf.claim_number=${body?.claimant_number}`
+                AND tf.file_number=${body?.claimant_number}`
             const queryParams: any[] = [];
             if (body?.search) {
                 query += ` AND tf.sub_claimant_name LIKE ?`;
@@ -179,7 +179,7 @@ export class FolderDbService {
             let query = `SELECT tf.service_provider 
                 FROM tbl_folder tf 
                 WHERE tf.service_provider IS NOT NULL
-                AND tf.claim_number=${body?.claimant_number}`
+                AND tf.file_number=${body?.claimant_number}`
             const queryParams: any[] = [];
             if (body?.search) {
                 query += ` AND tf.service_provider LIKE ?`;

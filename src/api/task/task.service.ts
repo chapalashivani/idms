@@ -88,7 +88,8 @@ export class TaskService {
           created_by: req?.user?.id,
           audit_type: AuditType.TASK,
           folder: folder?.id,
-          claim_name: folder?.claim_number,
+          // claim_name: folder?.claim_number,
+          file_number:folder?.file_number,
           folder_name: folder?.folder_name,
         });
 
@@ -848,7 +849,8 @@ export class TaskService {
           created_by: req?.user?.id,
           audit_type: AuditType.TASK,
           folder: updatedTask?.folder?.id,
-          claim_name: updatedTask?.folder?.claim_number,
+          // claim_name: updatedTask?.folder?.claim_number,
+          file_number:updatedTask?.file_number,
           folder_name: updatedTask?.folder?.folder_name,
         });
        const existingHistory = await this.taskHistoryDbService.findOne({

@@ -171,7 +171,8 @@ export class AuditService implements OnModuleInit {
         "User",
         "Object Type",
         "Date & Time",
-        "Claim Number",
+        // "Claim Number",
+        "File Number",
         "Folder/Document Name",
         "Actions",
       ];
@@ -180,7 +181,8 @@ export class AuditService implements OnModuleInit {
         record.created_by ? record.created_by.account_name : "System",
         record.audit_type ? record.audit_type.charAt(0).toUpperCase() + record.audit_type.slice(1) : "-",
         `${convertDataFormat(record.created_at)}` || "-",
-        record.claim_number || "-",
+        // record.claim_number || "-",4
+        record.file_number || "-",
         record.folder ? record.folder_name : "-",
         record.action,
       ]);
