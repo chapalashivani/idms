@@ -59,6 +59,12 @@ class SubFolderDto {
     @Expose()
     @Type(() => SubFolderDto)
     sub_folder: SubFolderDto[];
+
+    @Expose()
+    file_number: string;
+
+    @Expose()
+    file_name: string
   }
   
   export class FolderResponseDto {
@@ -132,6 +138,12 @@ class SubFolderDto {
   
     @Expose()
     department: string | null;
+
+    @Expose()
+    file_number: string;
+
+    @Expose()
+    file_name: string;
   }
 
   export class FolderPathResponseDto {

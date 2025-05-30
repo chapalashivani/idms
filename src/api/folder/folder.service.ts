@@ -1071,21 +1071,21 @@ export class FolderService {
       const findFolder = await this.folderDbService.findOne({
         where: { id: req?.params.id, is_active: true, is_deleted: false },
         relations: [
-          // "created_by",
-          // "folder_type",
-          // "entity_setting",
-          // "entity_setting.folder_properties",
-          // "entity_setting.permissions",
-          // "linked_files",
-          // "linked_files.folder_type",
-          // "linked_files.department",
-          // "default_entity_setting",
-          // "default_entity_setting.folder_properties",
-          // "structure",
-          // "duplicate_files",
-          // "task_details"
+          "created_by",
+          "folder_type",
+          "entity_setting",
+          "entity_setting.folder_properties",
+          "entity_setting.permissions",
+          "linked_files",
+          "linked_files.folder_type",
+          "linked_files.department",
+          "default_entity_setting",
+          "default_entity_setting.folder_properties",
+          "structure",
+          "duplicate_files",
+          "task_details"
         ],
-        depth: 20,
+        depth: 2,
       });
       if (!findFolder) {
         throw new CustomError({ code: 11002, source: "Folder" });
@@ -3754,10 +3754,10 @@ export class FolderService {
       }
 
       let files
-      if (rootFolder.claim_number) {
-        files = await this.folderDbService.find({where: {claim_number: rootFolder.claim_number, entity_type: EntityType.DOCUMENT, is_active: true, parent: {id: Not(tempFolder.id)}}, order: { created_at: 'DESC' }})
+      if (rootFolder.file_number) {
+        files = await this.folderDbService.find({where: {file_number: rootFolder.file_number, entity_type: EntityType.DOCUMENT, is_active: true, parent: {id: Not(tempFolder.id)}}, order: { created_at: 'DESC' }})
       } else {
-        files = await this.folderDbService.find({where: {claim_number: null, entity_type: EntityType.DOCUMENT}, order: { created_at: 'DESC' }})
+        files = await this.folderDbService.find({where: {file_number: null, entity_type: EntityType.DOCUMENT}, order: { created_at: 'DESC' }})
       }
 
       return res.status(200).send(
