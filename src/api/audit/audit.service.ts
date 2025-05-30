@@ -120,6 +120,13 @@ export class AuditService implements OnModuleInit {
         };
         delete filter_input.createdById;
       }
+      
+      if (filter_input?.start_date && filter_input?.end_date) {
+        filter_input.created_at = Between(startOfDay(new Date(filter_input?.start_date)), endOfDay(new Date(filter_input?.end_date)))
+      }
+      delete filter_input.start_date;
+      delete filter_input.end_date;
+
       const filters = FilterMapper(filter_input, param);
 
       const searchFilter: any = {
