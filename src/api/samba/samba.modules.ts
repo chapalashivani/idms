@@ -11,6 +11,7 @@ import { FolderDbService } from "src/common/db-services/folder.db-service";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { Folder } from "src/common/entities/folder.entity";
 import { SocketModule } from "../socket/socket.module";
+import { PdfTimerService } from "../pdf-timer/pdf-timer.service";
 @Module({
   imports: [
     DbServicesModule,
@@ -22,7 +23,8 @@ import { SocketModule } from "../socket/socket.module";
       SambaService,
       AuthService,
       MailService,
-      JwtService
+      JwtService,
+      PdfTimerService
     ],
   })
   export class SambaModule {}

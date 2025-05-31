@@ -62,6 +62,8 @@ import { DivisionDbService } from "./division.db-service";
 import { FileProcessingInfo } from "../entities/file-processing-info.entity";
 import { FileProcessingInfoDbService } from "./file-processing-info.db-service";
 import { LoggerService } from "src/api/logger/logger.service";
+import { PdfTimer } from "../entities/pdf-timer.entity";
+import { PdfTimerDbService } from "./pdf-timer.db-service";
 
 @Module({
     imports: [
@@ -95,7 +97,8 @@ import { LoggerService } from "src/api/logger/logger.service";
           TaskMasterTable,
           TaskHistory,
           Division,
-          FileProcessingInfo
+          FileProcessingInfo,
+          PdfTimer
         ])],
     providers: [
         I18nIdmsService,
@@ -129,7 +132,8 @@ import { LoggerService } from "src/api/logger/logger.service";
         TaskHistoryDbService,
         DivisionDbService,
         FileProcessingInfoDbService,
-        LoggerService
+        LoggerService,
+        PdfTimerDbService
     ],
     exports: [
         I18nIdmsService,
@@ -162,7 +166,8 @@ import { LoggerService } from "src/api/logger/logger.service";
         TaskMasterTableDbService,
         TaskHistoryDbService,
         DivisionDbService,
-        FileProcessingInfoDbService
+        FileProcessingInfoDbService,
+        PdfTimerDbService
     ],
 })
 export class DbServicesModule { }
