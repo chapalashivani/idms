@@ -12,6 +12,7 @@ import { fileFilter } from 'src/utility/file-upload.util';
 import { SocketModule } from 'src/api/socket/socket.module';
 import { SambaService } from '../samba/samba.service';
 import { ConfigModule, ConfigService } from "@nestjs/config";
+import { PdfTimerService } from '../pdf-timer/pdf-timer.service';
 
 @Module({
   imports: [
@@ -31,6 +32,6 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
     SocketModule
 ],
   controllers: [FolderController],
-  providers: [FolderService,AuthService,MailService,JwtService,MarkedPageService,SambaService],
+  providers: [FolderService,AuthService,MailService,JwtService,MarkedPageService,SambaService,PdfTimerService],
 })
 export class FolderModule {}

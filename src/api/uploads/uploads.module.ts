@@ -12,6 +12,7 @@ import { SocketModule } from "src/api/socket/socket.module";
 import { SambaService } from "../samba/samba.service";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { LoggerService } from "../logger/logger.service";
+import { PdfTimerService } from "../pdf-timer/pdf-timer.service";
 
 @Module({
   imports: [
@@ -37,7 +38,8 @@ import { LoggerService } from "../logger/logger.service";
     MailService,
     JwtService,
     SambaService,
-    LoggerService
+    LoggerService,
+    PdfTimerService
   ],
 })
 export class UploadsModule {}
