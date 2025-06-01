@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Req, Res } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Req, Res } from '@nestjs/common';
 import { SambaService } from './samba.service';
 import { Request,Response } from "express";
 import * as mime from 'mime-types';
@@ -55,7 +55,7 @@ export class SambaController {
     }
   }
 
-  @Post('close-file-loader/:id')
+  @Patch('close-file-loader/:id')
   async openFileLoader(
     @Req() req: Request,
     @Res() res: Response,
@@ -70,7 +70,8 @@ export class SambaController {
       });
       console.log('close-file')
       await this.socketGateway.handleMessage({user_id: accountId},socketsesssion.map(i=>i.id),SOCKET_MESSAGE?.CLOSE_PDF_VIEWER_LOADER);
-      return await this.sambaService.closeFileLoader(req,res,body)
+      // return await this.sambaService.closeFileLoader(req,res,body)
+      return res.send({ message: `Pdf closed` });
     } catch (error) {
       return res.status(400).send({ message: `Failed to create directory: ${error}` });
     }
