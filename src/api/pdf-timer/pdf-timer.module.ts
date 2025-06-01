@@ -8,9 +8,10 @@ import { TaskHistoryService } from "../task-history/task-history.service";
 import { TaskHistoryModule } from "../task-history/task-hostory.module";
 import { PdfTimerController } from "./pdf-timer.controller";
 import { PdfTimerService } from "./pdf-timer.service";
+import { SocketModule } from "../socket/socket.module";
 
 @Module({
-  imports: [DbServicesModule, I18nIdmsModule, TaskHistoryModule],
+  imports: [DbServicesModule, I18nIdmsModule, TaskHistoryModule,SocketModule],
   controllers: [PdfTimerController],
   providers: [
     PdfTimerService,
@@ -18,6 +19,7 @@ import { PdfTimerService } from "./pdf-timer.service";
     MailService,
     JwtService,
     TaskHistoryService,
+    
   ],
 })
 export class PdfTimerModule {}

@@ -6,12 +6,17 @@ import { start } from "repl";
 import { Folder } from "src/common/entities/folder.entity";
 import { PdfTimerDbService } from "src/common/db-services/pdf-timer.db-service";
 import { PdfTimer } from "src/common/entities/pdf-timer.entity";
+import { SocketGateway } from "../socket/socket.gateway";
+import { SocketService } from "../socket/socket.service";
+import { SOCKET_MESSAGE } from "src/utility/constants.utils";
 
 @Injectable()
 export class PdfTimerService {
   constructor(
     private readonly pdfTimerDbService: PdfTimerDbService,
-    private readonly i18n: I18nIdmsService
+    private readonly i18n: I18nIdmsService,
+    private socketGateway: SocketGateway,
+    private readonly socketService: SocketService,
   ) {}
 
   async createPdfEditorDetails(req, res, body) {
@@ -52,6 +57,7 @@ export class PdfTimerService {
     try {
       const pdfEditorDetails = await this.pdfTimerDbService.findOne({
         where: { id: id },
+        relations:['created_by']
       });
       console.log(pdfEditorDetails,"pdfEditorDetails")
       console.log(body?.loading_close_time,"body?.loading_close_time")
@@ -80,6 +86,14 @@ export class PdfTimerService {
         const seconds = Math.floor((diffInMs % 60000) / 1000);
         const milliseconds = Math.floor(diffInMs % 1000);
         protocal_hit_duration = `${minutes}:${seconds}:${milliseconds}`;
+
+        let socketsesssion = await this.socketService.getSessions({
+          user:{
+            id:pdfEditorDetails?.created_by?.id
+          }
+        });
+        console.log('close-file')
+        await this.socketGateway.handleMessage({user_id: pdfEditorDetails?.created_by?.id},socketsesssion.map(i=>i.id),SOCKET_MESSAGE?.CLOSE_PDF_VIEWER_LOADER);
       }
       let pdfEditorDetailsBind = await new PdfTimer().bind({
         id: id,
