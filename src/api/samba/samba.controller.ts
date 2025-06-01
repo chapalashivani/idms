@@ -63,6 +63,7 @@ export class SambaController {
     @Body() body: any
   ) {
     try {
+      console.log('close-file')
       let socketsesssion = await this.socketService.getSessions({
         user:{
           id:accountId
@@ -70,7 +71,8 @@ export class SambaController {
       });
       console.log('close-file')
       await this.socketGateway.handleMessage({user_id: accountId},socketsesssion.map(i=>i.id),SOCKET_MESSAGE?.CLOSE_PDF_VIEWER_LOADER);
-      return await this.sambaService.closeFileLoader(req,res,body)
+      // return await this.sambaService.closeFileLoader(req,res,body)
+      return { message: `Pdf closed` };
     } catch (error) {
       return res.status(400).send({ message: `Failed to create directory: ${error}` });
     }
