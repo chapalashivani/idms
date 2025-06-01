@@ -53,6 +53,9 @@ export class PdfTimerService {
       const pdfEditorDetails = await this.pdfTimerDbService.findOne({
         where: { id: id },
       });
+      console.log(pdfEditorDetails,"pdfEditorDetails")
+      console.log(body?.loading_close_time,"body?.loading_close_time")
+      console.log(body?.protocal_hit_time,"body?.protocal_hit_time")
       if (!pdfEditorDetails) {
         throw new CustomError({ code: 11002, source: "Pdf timer" });
       }
