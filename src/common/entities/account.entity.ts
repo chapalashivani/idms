@@ -96,7 +96,7 @@ export class Account {
   @Column({ type: 'boolean', default: false  })
   is_first_login: boolean;
 
-  @Column({type: 'uuid'})
+  @Column({type: 'uuid', nullable: true})
   browser_id: string;
 
   public bind(obj) {
