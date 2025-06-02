@@ -19,6 +19,7 @@ import { TaskHistory } from "./task-history.entity";
 import { Status } from "./status.entity";
 import { FolderType } from "./folder-type.entity";
 import { Division } from "./division.entity";
+import { TeamTable } from "./team.entity";
 
 export enum PriorityType {
   HIGHEST = 1,
@@ -56,7 +57,7 @@ export class TaskTable {
   @Column({ nullable: false })
   root_id: string;
 
-  @Column({ nullable: false })
+  @Column({ nullable: true })
   claim_number: string;
 
   @Column({ nullable: true })
@@ -114,6 +115,9 @@ export class TaskTable {
   @JoinColumn()
   deleted_by: Account;
 
+  @ManyToOne(() => TeamTable, { nullable: true })
+  team: TeamTable;
+
   @Column({ type: "boolean", default: false })
   is_deleted: boolean;
 
@@ -159,6 +163,7 @@ export class TaskTable {
     if (obj.is_locked !== undefined) this.is_locked = obj.is_locked;
     if (obj.file_type !== undefined) this.file_type = obj.file_type;
     if (obj.division !== undefined) this.division = obj.division;
+    if (obj.team !== undefined) this.team = obj.team;
     return this;
   }
 }
