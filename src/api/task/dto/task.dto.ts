@@ -134,6 +134,10 @@ export class UpdateTaskDto {
   @IsOptional()
   @IsBoolean()
   is_locked: boolean;
+
+  @IsOptional()
+  @IsString()
+  team:string
 }
 
 export class BulkUpdateTaskDto {
@@ -157,5 +161,9 @@ export class BulkUpdateTaskDto {
   @IsOptional()
   @IsString()
   assigned_to: string;
+
+  @IsOptional()
+  @IsString()
+  team: string;
 }
 
