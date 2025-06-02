@@ -53,9 +53,12 @@ export class TaskService {
         const folder = await this.folderDbService.findOne({
           where: { id: body?.folder, is_active: true, is_deleted: false },relations:["department","folder_type","parent","parent.folder_type"]
         });
+        let claimFolder
+        if(body?.claim_number){
         const claimFolder=await this.folderDbService.findOne({
           where: { claim_number: folder?.claim_number, is_active: true, is_deleted: false,is_root:true },relations:["folder_type"]
         });
+      }
         if (!folder) {
           throw new CustomError({ code: 11002, source: "Document" });
         }
