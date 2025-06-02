@@ -23,6 +23,8 @@ import { Operation, TaskHistory } from "src/common/entities/task-history.entity"
 import { AuditType } from "src/common/entities/audit.entity";
 import { xlsxExport } from "src/utility/xlsx.report";
 import { generatePDF } from "src/utility/pdfGenerator";
+import { TeamDbService } from "src/common/db-services/team.db-service";
+import { TeamTable } from "src/common/entities/team.entity";
 
 @Injectable()
 export class TaskService {
@@ -32,6 +34,7 @@ export class TaskService {
     private readonly folderDbService: FolderDbService,
     private readonly accountDbService: AccountDbService,
     private readonly stepDbService: StepsTableDbService,
+    private readonly teamDbService:TeamDbService,
     private readonly taskHistoryService: TaskHistoryService,
     private eventEmitter: EventEmitter2,
     private readonly taskHistoryDbService:TaskHistoryDbService
@@ -50,18 +53,31 @@ export class TaskService {
         const folder = await this.folderDbService.findOne({
           where: { id: body?.folder, is_active: true, is_deleted: false },relations:["department","folder_type","parent","parent.folder_type"]
         });
-        const rootFolder=await this.folderDbService.findOne({
-          where: { claim_number: folder.claim_number, is_active: true, is_deleted: false,is_root:true },relations:["folder_type"]
+        const claimFolder=await this.folderDbService.findOne({
+          where: { claim_number: folder?.claim_number, is_active: true, is_deleted: false,is_root:true },relations:["folder_type"]
         });
         if (!folder) {
           throw new CustomError({ code: 11002, source: "Document" });
         }
 
+        if (!body?.assigned_to && !body?.team) {
+          throw new CustomError({ code: 11002, source: "Assigned User or Team" });
+        }
+
         const assigned_user = await this.accountDbService.findOne({
           where: { id: body?.assigned_to, is_active: true, is_deleted: false },
         });
-        if (!assigned_user) {
+
+        if(!assigned_user){
           throw new CustomError({ code: 11002, source: "Assigned User" });
+        }
+        
+        const team=await this.teamDbService.findOne({
+          where:{ id:body?.team, is_active:true, is_deleted:false}
+        })
+
+        if(!team){
+          throw new CustomError({ code: 11002, source: "Team" });
         }
 
         const step = await this.stepDbService.findOne({
@@ -76,6 +92,7 @@ export class TaskService {
           step: new StepsTable().bind({id: step.id}),
           user: new Account().bind({id:user?.id }),
           assigned_to: assigned_user ? new Account().bind({id: assigned_user.id}): null,
+          team:body?.team? new TeamTable().bind({id:team.id}):null,
           folder: new Folder().bind({ id: folder.id }),
           created_by: req?.user?.id,
         });
@@ -112,8 +129,8 @@ export class TaskService {
           due_date:createTask.due_date,
           is_latest: true,
           step: createTask.step,
-          file_name:rootFolder.insured_name,
-          file_type:rootFolder.folder_type.name,
+          file_name:claimFolder?.insured_name ? claimFolder?.insured_name : null ,
+          file_type:claimFolder?.folder_type.name?claimFolder?.folder_type.name : null,
           operation:Operation.CREATE,
           folder:folder.id
         }
@@ -909,7 +926,7 @@ export class TaskService {
       try {
         const findTask = await this.taskTableDbService.findOne({
           where: { id, is_active: true, is_deleted: false },
-          relations: ["folder", "step", "user", "assigned_to","task_notes","task_history", "task_notes.created_by", "department","division","file_type","status"],
+          relations: ["folder", "step", "user", "assigned_to","task_notes","task_history", "task_notes.created_by", "department","division","file_type","status","team"],
         });
         return res
           .status(200)

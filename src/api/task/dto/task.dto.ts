@@ -23,7 +23,7 @@ export class CreateTaskDto {
   @IsString()
   root_id: string;
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsString()
   claim_number: string;
 
@@ -62,6 +62,10 @@ export class CreateTaskDto {
   @IsOptional()
   @IsString()
   assigned_to: string;
+
+  @IsOptional()
+  @IsString()
+  team:string
 
   @IsNotEmpty()
   @IsString()
