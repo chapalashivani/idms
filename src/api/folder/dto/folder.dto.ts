@@ -60,6 +60,10 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsString()
     @IsNotEmpty()
     file_type: string;
+
+    @IsString()
+    @IsNotEmpty()
+    folder_type: string;
   }
 
 
