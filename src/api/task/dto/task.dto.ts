@@ -108,8 +108,7 @@ export class UpdateTaskDto {
   task_description: string
 
   @IsOptional()
-  @IsEnum(StatusType)
-  status: StatusType;
+  status: string;
 
   @IsOptional()
   @IsString()

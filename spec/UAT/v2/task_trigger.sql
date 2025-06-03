@@ -10,7 +10,7 @@ LIMIT 1;
  
 -- If no existing task_id, start from 1000001
 IF last_code IS NULL THEN  
-SET NEW.task_id = '1000001';
+SET NEW.task_id = 'T0000001';
 ELSE  
 -- Increment the last task_id and pad with leading zeros
 SET NEW.task_id = LPAD(last_code + 1, 7, '0');

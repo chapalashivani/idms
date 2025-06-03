@@ -468,7 +468,7 @@ export class TaskService {
       const searchFilter: any = {
         where: filters,
         order,
-        relations: ["folder", "step", "user", "assigned_to", "task_notes","status","department","created_by"],
+        relations: ["folder", "step", "user", "assigned_to", "task_notes","status","department","created_by","team"],
       };
  
       const data = await this.taskTableDbService.find(searchFilter);
@@ -707,7 +707,7 @@ export class TaskService {
       const searchFilter: any = {
         where: filters,
         order,
-        relations: ["folder", "step", "user", "assigned_to", "task_notes","status","department","created_by"],
+        relations: ["folder", "step", "user", "assigned_to", "task_notes","status","department","created_by","team"],
       };
  
       const data = await this.taskTableDbService.find(searchFilter);
@@ -857,7 +857,7 @@ export class TaskService {
         const updateTask = await this.taskTableDbService.save(taskBind);
         const updatedTask=await this.taskTableDbService.findOne({
           where: { id: id, is_active: true, is_deleted: false },
-          relations: ["folder","folder.parent", "step","step.department", "user", "assigned_to","task_notes","task_history", "department"],
+          relations: ["folder","folder.parent", "step","step.department", "user", "assigned_to","task_notes","task_history", "department","team"],
         });
         const rootFolder=await this.folderDbService.findOne({
           where: { claim_number: updatedTask.folder.claim_number, is_active: true, is_deleted: false,is_root:true },relations:["folder_type"]
@@ -992,7 +992,7 @@ export class TaskService {
         const { task_ids,  assigned_to, status, priority, due_date} = body;
         const tasks = await this.taskTableDbService.find({
           where: { id: In(task_ids) },
-          relations: ["assigned_to", "user", "folder", "step", "task_notes", "task_history", "department", "folder.parent"],
+          relations: ["assigned_to", "user", "folder", "step", "task_notes", "task_history", "department", "folder.parent","team"],
         });
         if (!tasks || tasks.length === 0) {
           throw new CustomError({ code: 11002, source: "Task" });
@@ -1109,7 +1109,7 @@ export class TaskService {
         skip,
         take,
         order,
-        relations: ["folder", "step", "user", "assigned_to","task_notes","task_history","department","status",'division'],
+        relations: ["folder", "step", "user", "assigned_to","task_notes","task_history","department","status",'division',"team"],
       };
       const [data, total] =
         await this.taskTableDbService.findAndCount(searchFilter);
