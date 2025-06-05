@@ -1716,6 +1716,10 @@ export class FolderService {
         throw new CustomError({ code: 11002, source: "Folder" });
       }
 
+      if (folder && folder.is_freezed) {
+        throw new CustomError({ code: 110047, source: "Folder" });
+      }
+
       let folderBind = new Folder().bind({
         id: params.id,
         folder_properties: body?.folder_properties,
@@ -3704,7 +3708,7 @@ export class FolderService {
       const findMarkedPage = await this.markedPageDbService.find({
         where: {
           folder: {
-            claim_number:existingClaimFolder?.claim_number
+            claim_number:existingClaimFolder?.file_number
           },
           is_marked:true,
           is_active: true,
@@ -4516,6 +4520,16 @@ export class FolderService {
           updated_by: req?.user?.id,
         }
       );
+      const action = `<b>Claim folder ${claimFolder.folder_name}</b> is ${body.is_freezed ? 'freezed' : 'unfreeze'}</b>`
+      this.eventEmitter.emit('event.data.audit', {
+        action: action,
+        created_by: req?.user?.id,
+        audit_type: AuditType.FOLDER,
+        folder: claimFolder?.id,
+        claim_number: claimFolder?.claim_number,
+        file_number: claimFolder?.file_number,
+        folder_name: claimFolder?.folder_name
+      });
 
       return res.status(200).send(
         this.i18n.handleSuccess(

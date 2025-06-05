@@ -305,7 +305,10 @@ export class MarkedPageService {
             this.eventEmitter.emit('event.data.audit', {
                 action: action,
                 created_by: req?.user.id,
-                audit_type: AuditType.MARKED_PAGE
+                audit_type: AuditType.MARKED_PAGE,
+                folder: findMarkedPage?.folder?.id,
+                folder_name: findMarkedPage?.folder?.display_folder_name || findMarkedPage?.folder?.folder_name,
+                file_number: findMarkedPage?.folder?.file_number,
             });
             return res
                 .status(200)

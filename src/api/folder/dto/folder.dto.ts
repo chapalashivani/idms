@@ -137,6 +137,15 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
   }
 
   export class MoveFileDTO {
+
+    @IsString()
+    @IsOptional()
+    file_number: string;
+
+    @IsString()
+    @IsOptional()
+    file_name: string;
+
     @IsString()
     @IsOptional()
     claim_number: string;
