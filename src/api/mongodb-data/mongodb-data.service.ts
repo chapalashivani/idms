@@ -115,6 +115,13 @@ export class MongodbDataService {
       if (!temp_id && !claim_number) {
         throw new CustomError({ code: 110016 });
       }
+      const file = await this.folderDbService.findOne({ where: { temp_id } });
+      if (!file) {
+        throw new CustomError({ code: 11002, source: "Document" });
+      }
+      if (file.is_freezed) {
+        throw new CustomError({code:110047,source:"Folder"})
+      }
       const db = this.connection.db;
       // Fetch the document_name
       const documentName = await this.getDocumentNameFromCollectionType(req,res);
@@ -149,14 +156,12 @@ export class MongodbDataService {
         throw new CustomError({ code: 110019, source: File });
       }
 
-      const file = await this.folderDbService.findOne({ where: { temp_id } });
-
       this.eventEmitter.emit("event.data.audit", {
         action:`<b>Meta data updated</b>`,
         created_by: req?.user,
         audit_type: AuditType.DOCUMENT,
         folder: file.id,
-        claim_number: file?.claim_number,
+        file_number: file?.file_number,
         folder_name: file?.display_folder_name,
       });
 
