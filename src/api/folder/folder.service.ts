@@ -136,6 +136,9 @@ export class FolderService {
           where: {
             name: body?.file_type,
             entity_type: EntityType?.DOCUMENT,
+            structure: {
+              folder_type: { name: body?.folder_type },
+            },
             is_active: true,
           },
           relations: ["structure.department", "division"],
