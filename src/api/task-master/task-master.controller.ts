@@ -21,7 +21,7 @@ export class TaskMasterController {
     return this.taskMasterService.createTaskMaster(req, res, body);
   }
 
-  @Post("list-all")
+  @Post("list")
   async getListAll(
     @Req() req: Request,
     @Res() res: Response,
