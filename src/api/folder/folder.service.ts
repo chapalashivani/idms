@@ -181,8 +181,20 @@ export class FolderService {
           relations: ["structure.department"],
         }); 
       }
+      let findStructure
+      if (!findEntity) {
+        findStructure = await this.folderStructureDbService.findOne({
+          where: {
+            is_active: true,
+            folder_type: { name: body?.folder_type },
+            is_root: true,
+          },
+          relations: ["created_by", "department", "parent"],
+          depth: 1
+        })
+      }
       // console.log(findEntity)
-      if (findEntity) {
+      if (findEntity || findStructure) {
         const existingClaimFolder = await this.folderDbService.findOne({
           where: { folder_name: root_path },
         });
@@ -192,18 +204,23 @@ export class FolderService {
         }
         let rootFolder;
         if (!existingClaimFolder) {
-          let folderStructure = await this.folderStructureDbService.findOne({
-            where: {
-              is_active: true,
-              department: { id: findEntity?.structure?.department?.id },
-              folder_type:{
-                name:body?.folder_type
+          let folderStructure
+          if (!findStructure) {
+            folderStructure = await this.folderStructureDbService.findOne({
+              where: {
+                is_active: true,
+                department: { id: findEntity?.structure?.department?.id },
+                folder_type:{
+                  name:body?.folder_type
+                },
+                is_root: true,
               },
-              is_root: true,
-            },
-            relations: ["created_by", "department", "parent"],
-            depth: 1,
-          });
+              relations: ["created_by", "department", "parent"],
+              depth: 1,
+            });
+          } else {
+            folderStructure = findStructure
+          }
           //Root Directory
           //FS
           const folderPath = path.join(this.basePath, root_path);
@@ -1109,6 +1126,54 @@ export class FolderService {
     try {
       const findFolder = await this.folderDbService.findOne({
         where: { id: req?.params.id, is_active: true, is_deleted: false },
+        relations: [
+          "created_by",
+          "folder_type",
+          "entity_setting",
+          "entity_setting.folder_properties",
+          "linked_files",
+          "linked_files.folder_type",
+          "linked_files.department",
+          "default_entity_setting",
+          "default_entity_setting.folder_properties",
+          "structure",
+          "duplicate_files",
+          "task_details",
+          "file_marks"
+        ],
+      });
+      if (!findFolder) {
+        throw new CustomError({ code: 11002, source: "Folder" });
+      }
+      const markedPages = await this.markedPageDbService.find({
+        where: {
+          root_folder: { id: findFolder.id },
+          is_marked: true
+        },
+        relations: ['page_mark', 'created_by'],
+        order: {
+          page_number: 'asc'
+        }
+      });
+      findFolder['marked_page'] = markedPages.length;
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Folder" },
+            "en",
+            findFolder
+          )
+        );
+    } catch (error) {
+      return res.status(400).send(this.i18n.handleError(error?.message, "en"));
+    }
+  }
+
+  async getFullTreeInfo(req, res, body): Promise<any> {
+    try {
+      const findFolder = await this.folderDbService.findOne({
+        where: { file_number: body.file_number, is_active: true, is_deleted: false },
         relations: [
           "created_by",
           "folder_type",
@@ -3708,7 +3773,7 @@ export class FolderService {
       const findMarkedPage = await this.markedPageDbService.find({
         where: {
           folder: {
-            claim_number:existingClaimFolder?.file_number
+            file_number:existingClaimFolder?.file_number
           },
           is_marked:true,
           is_active: true,
