@@ -322,7 +322,13 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsOptional()
     search: string;
   }
-  
+
+  export class FullTreeListDto {
+    @IsNotEmpty()
+    @IsString()
+    file_number: string;
+  }
+
   // export class SubClaimantListDto {
   //   @IsNotEmptyObject()
   //   @ValidateNested()

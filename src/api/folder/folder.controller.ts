@@ -30,7 +30,8 @@ import {
   removeLinkedFolderDto,
   DupFileUploadDTO,
   MoveFileDTO,
-  SubClaimantListDto
+  SubClaimantListDto,
+  FullTreeListDto
 } from "./dto/folder.dto";
 import { UpdateFolderPropertiesDTO } from "./dto/folder.dto";
 import { ConfigService } from "@nestjs/config";
@@ -158,6 +159,12 @@ export class FolderController {
   @UseGuards(AuthGuard)
   async getFullFolderInfo(@Req() req: Request, @Res() res: Response) {
     return this.folderService.getFullFolderInfo(req, res);
+  }
+
+  @Post("/full-tree")
+  @UseGuards(AuthGuard)
+  async getFullTreeInfo(@Req() req: Request, @Res() res: Response, @Body() body: FullTreeListDto) {
+    return this.folderService.getFullTreeInfo(req, res, body);
   }
 
   @Post("list")
