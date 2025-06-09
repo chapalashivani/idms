@@ -129,6 +129,47 @@ export class FolderService {
     }
   }
 
+  async findDivisionNames(req, res): Promise<any> {
+    try {
+      const body = req?.body;
+      const findEntity = await this.entitySettingsTableDbService.find({
+          where: {
+            name: body?.file_type,
+            entity_type: EntityType?.DOCUMENT,
+            structure: {
+              folder_type: { name: body?.folder_type },
+            },
+            is_active: true,
+          },
+          relations: ["structure.department", "division"],
+        });
+
+      const uniqueDivisions = Array.from(
+        new Map(
+          findEntity.map((item) => [
+            item.division.division_code,
+            {
+              department_name: item.division.division_name,
+              department_code: item.division.division_code,
+            },
+          ])
+        ).values()
+      );
+
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Folder Division Name" },
+            "en",
+            uniqueDivisions
+          )
+        );
+    } catch (err) {
+      return res.status(400).send(this.i18n.handleError(err?.message, "en"));
+    }
+  }
+
 
   async createFolder(req, res): Promise<any> {
     try {
@@ -1173,7 +1214,7 @@ export class FolderService {
   async getFullTreeInfo(req, res, body): Promise<any> {
     try {
       const findFolder = await this.folderDbService.findOne({
-        where: { file_number: body.file_number, is_active: true, is_deleted: false },
+        where: { file_number: body.file_number, is_root: true, is_active: true, is_deleted: false },
         relations: [
           "created_by",
           "folder_type",

@@ -62,6 +62,15 @@ export class FolderController {
     return this.folderService.findFieldNames(req, res);
   }
 
+  @Post("division-list")
+  async findDivision(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: any
+  ): Promise<any> {
+    return this.folderService.findDivisionNames(req, res);
+  }
+
   @Get("marked-page/:id")
   async findMarkedPage(
     @Req() req: Request,
