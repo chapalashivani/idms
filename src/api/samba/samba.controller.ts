@@ -55,21 +55,20 @@ export class SambaController {
     }
   }
 
-  @Patch('close-file-loader/:id')
+  @Post('close-file-loader')
   async openFileLoader(
     @Req() req: Request,
     @Res() res: Response,
-    @Param("id") accountId: string,
     @Body() body: any
   ) {
     try {
       let socketsesssion = await this.socketService.getSessions({
         user:{
-          id:accountId
+          id:body?.account_id
         }
       });
       console.log('close-file')
-      await this.socketGateway.handleMessage({user_id: accountId},socketsesssion.map(i=>i.id),SOCKET_MESSAGE?.CLOSE_PDF_VIEWER_LOADER);
+      await this.socketGateway.handleMessage({user_id: body?.account_id},socketsesssion.map(i=>i.id),SOCKET_MESSAGE?.CLOSE_PDF_VIEWER_LOADER);
       // return await this.sambaService.closeFileLoader(req,res,body)
       return res.send({ message: `Pdf closed` });
     } catch (error) {
