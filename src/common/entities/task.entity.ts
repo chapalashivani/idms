@@ -20,6 +20,7 @@ import { Status } from "./status.entity";
 import { FolderType } from "./folder-type.entity";
 import { Division } from "./division.entity";
 import { TeamTable } from "./team.entity";
+import { TaskMasterTable } from "./task-master.entity";
 
 export enum PriorityType {
   HIGHEST = 1,
@@ -133,6 +134,10 @@ export class TaskTable {
   @Column({ type: "timestamp", nullable: true })
   deleted_at?: Date;
 
+  @ManyToOne(() => TaskMasterTable, { nullable: true })
+  @JoinColumn()
+  task_master: TaskMasterTable;
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.task_name !== undefined) this.task_name = obj.task_name;
@@ -164,6 +169,7 @@ export class TaskTable {
     if (obj.file_type !== undefined) this.file_type = obj.file_type;
     if (obj.division !== undefined) this.division = obj.division;
     if (obj.team !== undefined) this.team = obj.team;
+    if (obj.task_master !== undefined) this.task_master = obj.task_master;
     return this;
   }
 }

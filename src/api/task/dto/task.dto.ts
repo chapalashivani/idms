@@ -71,6 +71,10 @@ export class CreateTaskDto {
   @IsString()
   department: string;
 
+  @IsNotEmpty()
+  @IsString()
+  task_master: string
+
 
 }
 
@@ -137,6 +141,10 @@ export class UpdateTaskDto {
   @IsOptional()
   @IsString()
   team:string
+
+  @IsOptional()
+  @IsString()
+  task_master: string
 }
 
 export class BulkUpdateTaskDto {
@@ -164,5 +172,9 @@ export class BulkUpdateTaskDto {
   @IsOptional()
   @IsString()
   team: string;
+
+  @IsOptional()
+  @IsString()
+  task_master: string;
 }
 
