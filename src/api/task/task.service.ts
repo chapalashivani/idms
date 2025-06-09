@@ -389,7 +389,7 @@ export class TaskService {
           record?.created_by.user_name,
           record?.assigned_to?.user_name || "-",
           record?.task_name || "-",
-          record?.folder.display_folder_name,
+          record?.folder?.display_folder_name,
           record?.task_description || "-",
           record?.department?.department_name || "-",
           record?.step?.step_name || "-",

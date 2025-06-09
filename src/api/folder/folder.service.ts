@@ -181,8 +181,20 @@ export class FolderService {
           relations: ["structure.department"],
         }); 
       }
+      let findStructure
+      if (!findEntity) {
+        findStructure = await this.folderStructureDbService.findOne({
+          where: {
+            is_active: true,
+            folder_type: { name: body?.folder_type },
+            is_root: true,
+          },
+          relations: ["created_by", "department", "parent"],
+          depth: 1
+        })
+      }
       // console.log(findEntity)
-      if (findEntity) {
+      if (findEntity || findStructure) {
         const existingClaimFolder = await this.folderDbService.findOne({
           where: { folder_name: root_path },
         });
@@ -192,18 +204,23 @@ export class FolderService {
         }
         let rootFolder;
         if (!existingClaimFolder) {
-          let folderStructure = await this.folderStructureDbService.findOne({
-            where: {
-              is_active: true,
-              department: { id: findEntity?.structure?.department?.id },
-              folder_type:{
-                name:body?.folder_type
+          let folderStructure
+          if (!findStructure) {
+            folderStructure = await this.folderStructureDbService.findOne({
+              where: {
+                is_active: true,
+                department: { id: findEntity?.structure?.department?.id },
+                folder_type:{
+                  name:body?.folder_type
+                },
+                is_root: true,
               },
-              is_root: true,
-            },
-            relations: ["created_by", "department", "parent"],
-            depth: 1,
-          });
+              relations: ["created_by", "department", "parent"],
+              depth: 1,
+            });
+          } else {
+            folderStructure = findStructure
+          }
           //Root Directory
           //FS
           const folderPath = path.join(this.basePath, root_path);
@@ -3708,7 +3725,7 @@ export class FolderService {
       const findMarkedPage = await this.markedPageDbService.find({
         where: {
           folder: {
-            claim_number:existingClaimFolder?.file_number
+            file_number:existingClaimFolder?.file_number
           },
           is_marked:true,
           is_active: true,
