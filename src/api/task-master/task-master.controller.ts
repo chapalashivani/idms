@@ -3,6 +3,7 @@ import { TaskMasterService } from "./task-master.service";
 import {
   CreateTaskMasterDto,
   DeleteTaskMasterDto,
+  UpdateTaskMasterDto,
 } from "./dto/task-master.dto";
 import { SearchInputDto } from "src/utility/search/search.input.dto";
 import { AuthGuard } from "src/guard/auth.guard";
@@ -52,7 +53,7 @@ export class TaskMasterController {
   async updateTaskMaster(
     @Req() req: Request,
     @Res() res: Response,
-    @Body() body: CreateTaskMasterDto,
+    @Body() body: UpdateTaskMasterDto,
     @Param("id") id: string
   ): Promise<any> {
     return this.taskMasterService.updateTaskMaster(req, res, id, body);
