@@ -145,6 +145,12 @@ export class TaskTable {
   })
   watchers: Account[];
 
+  @ManyToMany(() => TaskTable)
+  @JoinTable({
+    name: 'tbl_linked_task',
+  })
+  linked_task: TaskTable[];
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.task_name !== undefined) this.task_name = obj.task_name;
@@ -178,6 +184,7 @@ export class TaskTable {
     if (obj.team !== undefined) this.team = obj.team;
     if (obj.task_master !== undefined) this.task_master = obj.task_master;
     if (obj.watchers !== undefined) this.watchers = obj.watchers;
+    if (obj.linked_task !== undefined) this.linked_task = obj.linked_task;
     return this;
   }
 }

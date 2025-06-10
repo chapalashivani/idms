@@ -100,7 +100,8 @@ export class TaskService {
           created_by: req?.user?.id,
           watchers: (body.watchersId || []).map((d) =>{
             return new Account().bind({ id: d })
-          })
+          }),
+          linked_task: (body?.linked_task_ids ?? []).map(id => new TaskTable().bind({ id })),
         });
 
         const createTask = await this.taskTableDbService.save(taskBind);
@@ -159,7 +160,7 @@ export class TaskService {
       filter_input.is_deleted = false;
       // filter_input.search_by = "step_name";
 
-      filter_input.search_by = "claim_number,task_name,task_description";
+      filter_input.search_by = "claim_number,task_name,task_description,task_id";
       
 
       //Date Filter
@@ -858,7 +859,8 @@ export class TaskService {
           updated_by: req?.user?.id,
           watchers: (body.watchersId || []).map((d) =>{
             return new Account().bind({ id: d })
-          })
+          }),
+          linked_task: (body?.linked_task_ids ?? []).map(id => new TaskTable().bind({ id })),
         });
         const updateTask = await this.taskTableDbService.save(taskBind);
         const updatedTask=await this.taskTableDbService.findOne({
@@ -1017,7 +1019,8 @@ export class TaskService {
             updated_by: user?.id,
             watchers: (body.watchersId || []).map((d) =>{
               return new Account().bind({ id: d })
-            })
+            }),
+            linked_task: (body?.linked_task_ids ?? []).map(id => new TaskTable().bind({ id })),
           }));
           const existingHistory = await this.taskHistoryDbService.findOne({
             where: { task: { id: tasks.id }, is_latest: true },});
