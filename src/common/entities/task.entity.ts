@@ -4,6 +4,7 @@ import {
   Entity,
   JoinColumn,
   JoinTable,
+  ManyToMany,
   ManyToOne,
   OneToMany,
   OneToOne,
@@ -16,12 +17,18 @@ import { Department } from "./department.entity";
 import { Folder } from "./folder.entity";
 import { TaskNotes } from "./task-notes.entity";
 import { TaskHistory } from "./task-history.entity";
+import { Status } from "./status.entity";
+import { FolderType } from "./folder-type.entity";
+import { Division } from "./division.entity";
+import { TeamTable } from "./team.entity";
+import { TaskMasterTable } from "./task-master.entity";
 
 export enum PriorityType {
-  HIGH = "high",
-  MEDIUM = "medium",
-  LOW = "low",
-  LEAST = "least",
+  HIGHEST = 1,
+  HIGH = 2,
+  MEDIUM = 3,
+  LOW = 4,
+  LEAST = 5,
 }
 
 export enum StatusType {
@@ -52,7 +59,7 @@ export class TaskTable {
   @Column({ nullable: false })
   root_id: string;
 
-  @Column({ nullable: false })
+  @Column({ nullable: true })
   claim_number: string;
 
   @Column({ nullable: true })
@@ -67,8 +74,8 @@ export class TaskTable {
   @Column({ type: "enum", enum: PriorityType, nullable: false })
   priority?: PriorityType;
 
-  @Column({ type: "enum", enum: StatusType, nullable: false })
-  status?: StatusType;
+  @ManyToOne(()=>Status,{onDelete:"SET NULL"})
+  status?: Status;
 
   @ManyToOne(() => Account, { onDelete: "SET NULL" })
   user: Account;
@@ -78,6 +85,12 @@ export class TaskTable {
 
   @ManyToOne(() => Department, { onDelete: "SET NULL" })
   department: Department;
+
+  @ManyToOne(() => FolderType, { onDelete: "SET NULL" })
+  file_type: FolderType;
+
+  @ManyToOne(() => Division, { onDelete: "SET NULL" })
+  division: Division;
 
   @OneToMany(
     () => TaskNotes,
@@ -104,6 +117,9 @@ export class TaskTable {
   @JoinColumn()
   deleted_by: Account;
 
+  @ManyToOne(() => TeamTable, { nullable: true })
+  team: TeamTable;
+
   @Column({ type: "boolean", default: false })
   is_deleted: boolean;
 
@@ -118,6 +134,16 @@ export class TaskTable {
 
   @Column({ type: "timestamp", nullable: true })
   deleted_at?: Date;
+
+  @ManyToOne(() => TaskMasterTable, { nullable: true })
+  @JoinColumn()
+  task_master: TaskMasterTable;
+
+  @ManyToMany(() => Account)
+  @JoinTable({
+    name: 'tbl_task_watchers',
+  })
+  watchers: Account[];
 
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
@@ -147,6 +173,11 @@ export class TaskTable {
     if (obj.is_active !== undefined) this.is_active = obj.is_active;
     if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
     if (obj.is_locked !== undefined) this.is_locked = obj.is_locked;
+    if (obj.file_type !== undefined) this.file_type = obj.file_type;
+    if (obj.division !== undefined) this.division = obj.division;
+    if (obj.team !== undefined) this.team = obj.team;
+    if (obj.task_master !== undefined) this.task_master = obj.task_master;
+    if (obj.watchers !== undefined) this.watchers = obj.watchers;
     return this;
   }
 }

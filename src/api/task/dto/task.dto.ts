@@ -9,13 +9,21 @@ export class CreateTaskDto {
 
   @IsNotEmpty()
   @IsString()
+  file_type: string;
+
+  @IsNotEmpty()
+  @IsString()
+  division: string;
+
+  @IsNotEmpty()
+  @IsString()
   folder: string;
 
   @IsNotEmpty()
   @IsString()
   root_id: string;
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsString()
   claim_number: string;
 
@@ -36,8 +44,8 @@ export class CreateTaskDto {
   task_description: string
 
   @IsNotEmpty()
-  @IsEnum(StatusType)
-  status: StatusType;
+  @IsString()
+  status: string;
 
   @IsNotEmpty()
   @IsString()
@@ -55,10 +63,21 @@ export class CreateTaskDto {
   @IsString()
   assigned_to: string;
 
+  @IsOptional()
+  @IsString()
+  team:string
+
   @IsNotEmpty()
   @IsString()
   department: string;
 
+  @IsNotEmpty()
+  @IsString()
+  task_master: string
+
+  @IsOptional()
+  @IsArray()
+  watchersId: string[];
 
 }
 
@@ -96,8 +115,7 @@ export class UpdateTaskDto {
   task_description: string
 
   @IsOptional()
-  @IsEnum(StatusType)
-  status: StatusType;
+  status: string;
 
   @IsOptional()
   @IsString()
@@ -122,6 +140,18 @@ export class UpdateTaskDto {
   @IsOptional()
   @IsBoolean()
   is_locked: boolean;
+
+  @IsOptional()
+  @IsString()
+  team:string
+
+  @IsOptional()
+  @IsString()
+  task_master: string
+
+  @IsOptional()
+  @IsArray()
+  watchersId: string[];
 }
 
 export class BulkUpdateTaskDto {
@@ -145,5 +175,17 @@ export class BulkUpdateTaskDto {
   @IsOptional()
   @IsString()
   assigned_to: string;
+
+  @IsOptional()
+  @IsString()
+  team: string;
+
+  @IsOptional()
+  @IsString()
+  task_master: string;
+
+  @IsOptional()
+  @IsArray()
+  watchersId: string[];
 }
 

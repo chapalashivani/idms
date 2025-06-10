@@ -43,7 +43,8 @@ export class TaskNotesService {
         created_by: req?.user?.id,
         audit_type: AuditType.TASK,
         folder: task?.folder,
-        claim_number:  task?.folder?.claim_number,
+        // claim_number:  task?.folder?.claim_number,
+        file_number:task?.folder?.file_number,
         folder_name:  task?.folder?.folder_name
       });
       return res
@@ -122,7 +123,8 @@ export class TaskNotesService {
       created_by: req?.user?.id,
       audit_type: AuditType.TASK,
       folder: task?.folder,
-      claim_name: task?.folder?.claim_number,
+      // claim_name: task?.folder?.claim_number,
+      file_number:task?.folder?.file_number,
       folder_name: task?.folder?.folder_name,
     });
     return res.status(200).send(
@@ -192,7 +194,8 @@ async deleteTaskNotes(req, res): Promise<any> {
       created_by: req?.user?.id,
       audit_type: AuditType.TASK,
       folder: findTaskNotes?.task.folder,
-      claim_name: findTaskNotes?.task?.folder?.claim_number,
+      // claim_name: findTaskNotes?.task?.folder?.claim_number,
+      file_number:findTaskNotes?.task?.folder?.file_number,
       folder_name: findTaskNotes?.task?.folder?.folder_name,
     });
     return res.status(200).send(

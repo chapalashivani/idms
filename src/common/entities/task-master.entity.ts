@@ -11,6 +11,7 @@ import {
   UpdateDateColumn,
 } from "typeorm";
 import { Account } from "./account.entity";
+import { Division } from "./division.entity";
 
 
 @Entity("tbl_task_master")
@@ -49,6 +50,10 @@ export class TaskMasterTable {
   @Column({ type: "timestamp", nullable: true })
   deleted_at?: Date;
 
+  @ManyToOne(() => Division, { nullable: true })
+  @JoinColumn()
+  division: Division;
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.task_name !== undefined) this.task_name = obj.task_name;
@@ -62,6 +67,7 @@ export class TaskMasterTable {
     if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
     if (obj.is_active !== undefined) this.is_active = obj.is_active;
     if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
+    if (obj.division !== undefined) this.division = obj.division;
     return this;
   }
 }

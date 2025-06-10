@@ -35,11 +35,12 @@ export class SocketService {
     }
   } 
 
-  async addSession(user: Account, id: string) {
+  async addSession(user: Account, id: string, browser_id: string) {
 
     const session = await this.socketDbService.save(new SocketSession().bind({
         socket: id,
         user: user,
+        browser_id: browser_id
     }));
     return session;
 
