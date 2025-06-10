@@ -4,6 +4,7 @@ import {
   Entity,
   JoinColumn,
   JoinTable,
+  ManyToMany,
   ManyToOne,
   OneToMany,
   OneToOne,
@@ -138,6 +139,12 @@ export class TaskTable {
   @JoinColumn()
   task_master: TaskMasterTable;
 
+  @ManyToMany(() => Account)
+  @JoinTable({
+    name: 'tbl_task_watchers',
+  })
+  watchers: Account[];
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.task_name !== undefined) this.task_name = obj.task_name;
@@ -170,6 +177,7 @@ export class TaskTable {
     if (obj.division !== undefined) this.division = obj.division;
     if (obj.team !== undefined) this.team = obj.team;
     if (obj.task_master !== undefined) this.task_master = obj.task_master;
+    if (obj.watchers !== undefined) this.watchers = obj.watchers;
     return this;
   }
 }
