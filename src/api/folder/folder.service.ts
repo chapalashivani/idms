@@ -961,11 +961,11 @@ export class FolderService {
         }
         await fs.writeFileSync(`${folderFullPath}/${date}-${file?.originalname}`, Buffer.from(file?.buffer));
         if (redact) {
-          const redactFullPath = path.join(this.basePath, existingTempFolder?.folder_path, `${date}-${redact?.originalname}`);
+          const redactFullPath = path.join(this.basePath, existingTempFolder?.folder_path);
           if (!fs.existsSync(redactFullPath)) {
             fs.mkdirSync(redactFullPath, { recursive: true });
           }
-          await fs.writeFileSync(redactFullPath, Buffer.from(redact?.buffer));
+          await fs.writeFileSync(`${redactFullPath}/${date}-${file?.originalname}`, Buffer.from(redact?.buffer));
         }
         const folderPath = path.join(existingTempFolder?.folder_path, `${date}-${file?.originalname}`);
 
