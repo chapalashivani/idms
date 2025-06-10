@@ -25,7 +25,7 @@ export class FolderPropertiesTable {
     })
     field_type: FieldType;
 
-    @Column({ type: 'varchar' })
+    @Column({ type: 'varchar',nullable:true})
     placeholder: string;
 
     @Column({ type: 'varchar' })
