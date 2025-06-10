@@ -105,15 +105,15 @@ export class PdfTimerService {
       const updatePdfEditorDetails =
         await this.pdfTimerDbService.update(pdfEditorDetailsBind);
 
-      // if(body?.protocal_hit_time) {
-      //   let socketsesssion = await this.socketService.getSessions({
-      //     user:{
-      //       id:pdfEditorDetails?.created_by?.id
-      //     }
-      //   });
-      //   console.log('close-file')
-      //   await this.socketGateway.handleMessage({user_id: pdfEditorDetails?.created_by?.id},socketsesssion.map(i=>i.id),SOCKET_MESSAGE?.CLOSE_PDF_VIEWER_LOADER);
-      // }
+      if(body?.protocal_hit_time) {
+        let socketsesssion = await this.socketService.getSessions({
+          user:{
+            id:pdfEditorDetails?.created_by?.id
+          }
+        });
+        console.log('close-file')
+        await this.socketGateway.handleMessage({user_id: pdfEditorDetails?.created_by?.id},socketsesssion.map(i=>i.id),SOCKET_MESSAGE?.CLOSE_PDF_VIEWER_LOADER);
+      }
       return res.status(200).send(
         this.i18n.handleSuccess(
           { actions: "update", source: "Pdf timer" },
