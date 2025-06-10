@@ -75,6 +75,9 @@ export class CreateTaskDto {
   @IsString()
   task_master: string
 
+  @IsOptional()
+  @IsArray()
+  watchersId: string[];
 
 }
 
@@ -145,6 +148,10 @@ export class UpdateTaskDto {
   @IsOptional()
   @IsString()
   task_master: string
+
+  @IsOptional()
+  @IsArray()
+  watchersId: string[];
 }
 
 export class BulkUpdateTaskDto {
@@ -176,5 +183,9 @@ export class BulkUpdateTaskDto {
   @IsOptional()
   @IsString()
   task_master: string;
+
+  @IsOptional()
+  @IsArray()
+  watchersId: string[];
 }
 

@@ -98,6 +98,9 @@ export class TaskService {
           team:body?.team? new TeamTable().bind({id:team.id}):null,
           folder: new Folder().bind({ id: folder.id }),
           created_by: req?.user?.id,
+          watchers: (body.watchersId || []).map((d) =>{
+            return new Account().bind({ id: d })
+          })
         });
 
         const createTask = await this.taskTableDbService.save(taskBind);
@@ -195,7 +198,7 @@ export class TaskService {
         skip,
         take,
         order,
-        relations: ["folder", "step", "user", "assigned_to","task_notes","task_history", "department","task_master"],
+        relations: ["folder", "step", "user", "assigned_to","task_notes","task_history", "department","task_master","watchers"],
       };
       const [data, total] =
         await this.taskTableDbService.findAndCount(searchFilter);
@@ -853,6 +856,9 @@ export class TaskService {
           ...body,
           id: req?.params.id,
           updated_by: req?.user?.id,
+          watchers: (body.watchersId || []).map((d) =>{
+            return new Account().bind({ id: d })
+          })
         });
         const updateTask = await this.taskTableDbService.save(taskBind);
         const updatedTask=await this.taskTableDbService.findOne({
@@ -929,7 +935,7 @@ export class TaskService {
       try {
         const findTask = await this.taskTableDbService.findOne({
           where: { id, is_active: true, is_deleted: false },
-          relations: ["folder", "step", "user", "assigned_to","task_notes","task_history", "task_notes.created_by", "department","division","file_type","status","team","task_master"],
+          relations: ["folder", "step", "user", "assigned_to","task_notes","task_history", "task_notes.created_by", "department","division","file_type","status","team","task_master","watchers"],
         });
         return res
           .status(200)
@@ -966,7 +972,8 @@ export class TaskService {
           order,
           relations: [
             "folder",
-            "task_master"
+            "task_master",
+            "watchers"
             // "step", "user", "assigned_to","task_notes"
           ],
         };
@@ -993,7 +1000,7 @@ export class TaskService {
         const { task_ids,  assigned_to, status, priority, due_date} = body;
         const tasks = await this.taskTableDbService.find({
           where: { id: In(task_ids) },
-          relations: ["assigned_to", "user", "folder", "step", "task_notes", "task_history", "department", "folder.parent","team","task_master"],
+          relations: ["assigned_to", "user", "folder", "step", "task_notes", "task_history", "department", "folder.parent","team","task_master","watchers"],
         });
         if (!tasks || tasks.length === 0) {
           throw new CustomError({ code: 11002, source: "Task" });
@@ -1008,6 +1015,9 @@ export class TaskService {
             due_date: due_date ? due_date : task.due_date,
             assigned_to: assigned_to ? new Account().bind({ id: assigned_to }) : task.assigned_to,
             updated_by: user?.id,
+            watchers: (body.watchersId || []).map((d) =>{
+              return new Account().bind({ id: d })
+            })
           }));
           const existingHistory = await this.taskHistoryDbService.findOne({
             where: { task: { id: tasks.id }, is_latest: true },});
@@ -1110,7 +1120,7 @@ export class TaskService {
         skip,
         take,
         order,
-        relations: ["folder", "step", "user", "assigned_to","task_notes","task_history","department","status",'division',"team","task_master"],
+        relations: ["folder", "step", "user", "assigned_to","task_notes","task_history","department","status",'division',"team","task_master","watchers"],
       };
       const [data, total] =
         await this.taskTableDbService.findAndCount(searchFilter);
