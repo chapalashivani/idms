@@ -946,7 +946,7 @@ export class FolderService {
           relations: ["structure"],
         });
         const existingTempFolder = await this.folderDbService.findOne({
-          where: { file_number: body?.file_number, structure: {id: tempFolderStructure.id} },
+          where: { file_number: body?.file_number, structure: {id: tempFolderStructure.id}, entity_type: EntityType?.FOLDER},
         });
         if(existingTempFolder && existingTempFolder.is_freezed){
           throw new CustomError({code:110047,source:"Folder"})
@@ -965,7 +965,7 @@ export class FolderService {
           if (!fs.existsSync(redactFullPath)) {
             fs.mkdirSync(redactFullPath, { recursive: true });
           }
-          await fs.writeFileSync(`${redactFullPath}/${date}-${file?.originalname}`, Buffer.from(redact?.buffer));
+          await fs.writeFileSync(`${redactFullPath}/${date}-${redact?.originalname}`, Buffer.from(redact?.buffer));
         }
         const folderPath = path.join(existingTempFolder?.folder_path, `${date}-${file?.originalname}`);
 
