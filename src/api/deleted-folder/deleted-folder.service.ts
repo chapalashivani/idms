@@ -63,7 +63,7 @@ export class DeletedFolderService {
       const pagination = PaginationMapper(param);
       const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
-      filter_input.search_by = "claim_number,insured_name,file_number,file_name";
+      filter_input.search_by = "insured_name,file_number,file_name";
       if (filter_input?.created_by) {
         filter_input.created_by = {
           id: filter_input?.created_by,
@@ -151,7 +151,6 @@ export class DeletedFolderService {
       const restoredFolder = new Folder().bind({
         folder_name: currentFolder.folder_name,
         folder_path: currentFolder.folder_path,
-        claim_number: currentFolder.claim_number,
         insured_name: currentFolder.insured_name,
         entity_type: currentFolder.entity_type,
         created_by: user?.id,

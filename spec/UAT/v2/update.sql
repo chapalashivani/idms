@@ -1,0 +1,1 @@
+UPDATE idms_backend.tbl_file_options SET name='File Number', created_at='2025-03-02 13:14:38.260751', updated_at='2025-06-11 16:51:56.902031', deleted_at=NULL, is_active=1, is_deleted=0, createdById=NULL, updatedById='5bfd1ba9-4de1-4a75-b605-c34a06ba3ecb', deletedById=NULL, `key`='file_number', is_selected=1 WHERE id='662e8fa0-f7b9-4927-be78-46027477dd1d';

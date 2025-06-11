@@ -25,7 +25,7 @@ export class CreateTaskDto {
 
   @IsOptional()
   @IsString()
-  claim_number: string;
+  file_number: string;
 
   @IsOptional()
   @IsString()
@@ -100,7 +100,7 @@ export class UpdateTaskDto {
 
   @IsOptional()
   @IsString()
-  claim_number: string;
+  file_number: string;
 
   @IsOptional()
   @IsString()
