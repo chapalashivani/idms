@@ -14,6 +14,7 @@ import { EventEmitter2 } from "@nestjs/event-emitter";
 import { AuditType } from "src/common/entities/audit.entity";
 import { TaskTableDbService } from "src/common/db-services/task.db-service";
 import { TaskNotesResponseDto } from "./types/task-notesResponse.type";
+import { Account } from "src/common/entities/account.entity";
 
 
 @Injectable()
@@ -35,6 +36,7 @@ export class TaskNotesService {
       const taskNotesBind = new TaskNotes().bind({
         ...body,
         created_by: req?.user?.id,
+        mentioned_users: (body?.mentioned_users ?? []).map(id => new Account().bind({ id })),
       });
       const createTaskNotes = await this.taskNotesDbService.save(taskNotesBind);
       const action = `<b>Task note created</b> for <b>${task?.folder?.folder_name}</b>`;
@@ -114,6 +116,7 @@ export class TaskNotesService {
       ...body,
       id: req?.params.id,
       created_by: req?.user?.id,
+      mentioned_users: (body?.mentioned_users ?? []).map(id => new Account().bind({ id })),
     });
     const updateTaskNote =
       await this.taskNotesDbService.save(TaskNotesBind);
