@@ -47,12 +47,6 @@ export class TaskTable {
   @Column({ type: "varchar", nullable: true})
   task_id: string;
 
-  @Column({ type: "varchar", nullable: false, length: 100 })
-  task_name: string;
-
-  @Column({ type: "text", nullable: false })
-  task_description: string;
-
   @ManyToOne(() => Folder, { onDelete: "SET NULL" })
   folder: Folder;
 
@@ -145,11 +139,14 @@ export class TaskTable {
   })
   watchers: Account[];
 
+  @ManyToMany(() => TaskTable)
+  @JoinTable({
+    name: 'tbl_linked_task',
+  })
+  linked_task: TaskTable[];
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
-    if (obj.task_name !== undefined) this.task_name = obj.task_name;
-    if (obj.task_description !== undefined)
-      this.task_description = obj.task_description;
     if (obj.folder !== undefined) this.folder = obj.folder;
     if (obj.root_id !== undefined) this.root_id = obj.root_id;
     if (obj.claim_number !== undefined) this.claim_number = obj.claim_number;
@@ -178,6 +175,7 @@ export class TaskTable {
     if (obj.team !== undefined) this.team = obj.team;
     if (obj.task_master !== undefined) this.task_master = obj.task_master;
     if (obj.watchers !== undefined) this.watchers = obj.watchers;
+    if (obj.linked_task !== undefined) this.linked_task = obj.linked_task;
     return this;
   }
 }

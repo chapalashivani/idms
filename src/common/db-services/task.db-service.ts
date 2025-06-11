@@ -82,7 +82,7 @@ export class TaskTableDbService {
             .where("task.is_deleted = false")
             .andWhere("task.is_active = true");
       
-            console.log(filter_input);
+            // console.log(filter_input);
             
           // Dynamically apply filters
           if (filter_input?.department) {

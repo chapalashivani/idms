@@ -171,7 +171,7 @@ export class TaskController {
     return await this.taskService.getTaskDetail(req, res, id);
   }
 
-  @Post("docuemnt-task-list")
+  @Post("document-task-list")
   async getDocumentTaskList(
     @Req() req: Request,
     @Res() res: Response,
