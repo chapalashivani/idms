@@ -54,7 +54,7 @@ export class TaskTable {
   root_id: string;
 
   @Column({ nullable: true })
-  claim_number: string;
+  file_number: string;
 
   @Column({ nullable: true })
   sub_claim_number: string;
@@ -149,7 +149,7 @@ export class TaskTable {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.folder !== undefined) this.folder = obj.folder;
     if (obj.root_id !== undefined) this.root_id = obj.root_id;
-    if (obj.claim_number !== undefined) this.claim_number = obj.claim_number;
+    if (obj.file_number !== undefined) this.file_number = obj.file_number;
     if (obj.sub_claim_number !== undefined)
       this.sub_claim_number = obj.sub_claim_number;
     if (obj.step !== undefined) this.step = obj.step;

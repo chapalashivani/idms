@@ -71,9 +71,6 @@ export class Folder {
   @Column({ default:0 })
   pages_count: number;
 
-  @Column({ nullable: true })
-  claim_number: string;
-
   @Column({nullable: true})
   file_number: string;
 
@@ -194,15 +191,6 @@ export class Folder {
   @Column({ type: 'boolean', default: false })
   is_freezed: boolean;
 
-  @Column({ nullable: true })
-  BBB_file_number: string;
-
-  @Column({ nullable: true })
-  DFS_file_number: string;
-
-  @Column({ nullable: true })
-  complainant_name: string;
-
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.folder_name !== undefined) this.folder_name = obj.folder_name;
@@ -215,7 +203,6 @@ export class Folder {
     if (obj.is_manual !== undefined) this.is_manual = obj.is_manual;
     if (obj.sub_folder_count !== undefined) this.sub_folder_count = obj.sub_folder_count;
     if (obj.pages_count !== undefined) this.pages_count = obj.pages_count;
-    if (obj.claim_number !== undefined) this.claim_number = obj.claim_number;
     if (obj.sub_claim_number !== undefined) this.sub_claim_number = obj.sub_claim_number;
     if (obj.parent !== undefined) this.parent = obj.parent;
     if (obj.sub_folder !== undefined) this.sub_folder = obj.sub_folder;

@@ -118,7 +118,7 @@ export class ElasticService {
           const fileDetails = await this.folderDbService.findOne({
             where: {
               folder_name: documentSource.file_name,
-              claim_number: documentSource.claim_no,
+              file_number: documentSource.claim_no,
             },
           });
 

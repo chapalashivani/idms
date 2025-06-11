@@ -73,7 +73,7 @@ export class DeletedFolder {
   pages_count: number;
 
   @Column({ nullable: true })
-  claim_number: string;
+  file_number: string;
 
   @Column({ nullable: true })
   sub_claim_number: string;
@@ -160,9 +160,6 @@ export class DeletedFolder {
   is_freezed: boolean;
 
   @Column({ nullable: true })
-  file_number: string;
-
-  @Column({ nullable: true })
   file_name: string;
 
 	@ManyToOne(() => Folder, { onDelete: "SET NULL" })
@@ -184,7 +181,7 @@ export class DeletedFolder {
     if (obj.sub_folder_count !== undefined)
       this.sub_folder_count = obj.sub_folder_count;
     if (obj.pages_count !== undefined) this.pages_count = obj.pages_count;
-    if (obj.claim_number !== undefined) this.claim_number = obj.claim_number;
+    if (obj.file_number !== undefined) this.file_number = obj.file_number;
     if (obj.sub_claim_number !== undefined)
       this.sub_claim_number = obj.sub_claim_number;
     if (obj.parent !== undefined) this.parent = obj.parent;

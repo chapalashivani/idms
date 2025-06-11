@@ -20,8 +20,6 @@ class SubFolderDto {
     @Expose()
     sub_folder_count: number;
   
-    @Expose()
-    claim_number: string;
   
     @Expose()
     sub_claim_number: string | null;
@@ -85,9 +83,6 @@ class SubFolderDto {
   
     @Expose()
     sub_folder_count: number;
-  
-    @Expose()
-    claim_number: string;
   
     @Expose()
     sub_claim_number: string | null;

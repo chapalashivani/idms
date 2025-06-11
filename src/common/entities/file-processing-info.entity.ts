@@ -51,7 +51,7 @@ export class FileProcessingInfo {
   is_completed: boolean
 
   @Column({ nullable: true })
-  claim_number: string;
+  file_number: string;
 
   @ManyToOne(() => Account, { onDelete: "SET NULL" })
   created_by: Account;
@@ -92,7 +92,7 @@ export class FileProcessingInfo {
     if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
     if(obj.temp_id !== undefined) this.temp_id = obj.temp_id;
     if(obj.is_completed !== undefined) this.is_completed = obj.is_completed;
-    if(obj.claim_number !== undefined) this.claim_number = obj.claim_number;
+    if(obj.file_number !== undefined) this.file_number = obj.file_number;
     return this;
   }
 }

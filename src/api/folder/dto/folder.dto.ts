@@ -17,17 +17,10 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @MaxLength(100, { message: 'Complainant name must not exceed 100 characters' })
     complainant_name: string;
 
-    @IsString()
-    @IsOptional()
-    claim_number: string;
 
     @IsString()
     @IsOptional()
     file_number: string;
-
-    @IsString()
-    @IsOptional()
-    file_name: string;
 
     @IsString()
     @IsOptional()
@@ -36,7 +29,7 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsString()
     @IsOptional()
     @MaxLength(100, { message: 'Claimant name must not exceed 100 characters' })
-    claimant_name: string;
+    file_name: string;
 
     @IsOptional()
     value: object;
@@ -69,26 +62,11 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
 
   export class FileUploadDTO {
 
-    @IsString()
-    @IsOptional()
-    BBB_file_number: string;
 
+  
     @IsString()
     @IsOptional()
-    DFS_file_number: string;
-
-    @IsString()
-    @IsOptional()
-    @MaxLength(100, { message: 'Complainant name must not exceed 100 characters' })
-    complainant_name: string;
-    
-    @IsString()
-    @IsOptional()
-    claim_number: string;
-
-    @IsString()
-    @IsOptional()
-    claimant_name: string;
+    file_name: string;
 
     @IsString()
     @IsOptional()
@@ -130,10 +108,6 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsOptional()
     file_number: string;
 
-    @IsString()
-    @IsOptional()
-    file_name: string;
-
   }
 
   export class MoveFileDTO {
@@ -146,13 +120,6 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsOptional()
     file_name: string;
 
-    @IsString()
-    @IsOptional()
-    claim_number: string;
-
-    @IsString()
-    @IsOptional()
-    claimant_name: string;
 
     @IsString()
     @IsOptional()

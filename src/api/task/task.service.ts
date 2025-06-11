@@ -54,11 +54,15 @@ export class TaskService {
           where: { id: body?.folder, is_active: true, is_deleted: false },relations:["department","folder_type","parent","parent.folder_type"]
         });
         let claimFolder
-        if(body?.claim_number){
-        const claimFolder=await this.folderDbService.findOne({
-          where: { claim_number: folder?.claim_number, is_active: true, is_deleted: false,is_root:true },relations:["folder_type"]
-        });
-      }
+        if(body?.file_number){
+          claimFolder=await this.folderDbService.findOne({
+            where: { file_number: body?.file_number, is_active: true, is_deleted: false,is_root:true },relations:["folder_type"]
+          });
+        } else {
+          claimFolder=await this.folderDbService.findOne({
+            where: { file_number: folder?.file_number, is_active: true, is_deleted: false,is_root:true },relations:["folder_type"]
+          });
+        }
         if (!folder) {
           throw new CustomError({ code: 11002, source: "Document" });
         }
@@ -112,7 +116,6 @@ export class TaskService {
           created_by: req?.user?.id,
           audit_type: AuditType.TASK,
           folder: folder?.id,
-          // claim_name: folder?.claim_number,
           file_number:folder?.file_number,
           folder_name: folder?.folder_name,
         });
@@ -126,7 +129,7 @@ export class TaskService {
           department:step.department.department_name,
           status:createTask.status,
           priority:createTask.priority,
-          file_number:createTask.claim_number,
+          file_number:createTask.file_number,
           sub_claim_number:createTask.sub_claim_number,
           modified_date:createTask.updated_at,
           document_name:folder.folder_name,
@@ -160,7 +163,7 @@ export class TaskService {
       filter_input.is_deleted = false;
       // filter_input.search_by = "step_name";
 
-      filter_input.search_by = "claim_number,task_master.task_name,task_master.task_description,task_id";
+      filter_input.search_by = "file_number,task_master.task_name,task_master.task_description,task_id";
       
 
       //Date Filter
@@ -225,7 +228,7 @@ export class TaskService {
       const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.is_deleted = false;
-      filter_input.search_by = "claim_number,task_master.task_name,task_master.task_description";
+      filter_input.search_by = "file_number,task_master.task_name,task_master.task_description";
       
       filter_input.assigned_to = { id: user?.id }
       //Date Filter
@@ -388,7 +391,7 @@ export class TaskService {
         ];
 
         const taskData = data.map((record) => [
-          record?.claim_number || "-",
+          record?.file_number || "-",
           formatDate(record?.created_at),
           record?.created_by.user_name,
           record?.assigned_to?.user_name || "-",
@@ -514,7 +517,7 @@ export class TaskService {
         ];
  
         const taskData = data.map((record) => [
-          record?.claim_number || "-",
+          record?.file_number || "-",
           formatDate(record?.created_at),
           record?.created_by.user_name,
           record?.assigned_to?.user_name || "-",
@@ -632,7 +635,7 @@ export class TaskService {
         ];
 
         const taskData = data.map((record) => [
-          record?.claim_number || "-",
+          record?.file_number || "-",
           formatDate(record?.created_at),
           record?.created_by.user_name,
           record?.assigned_to?.user_name || "-",
@@ -754,7 +757,7 @@ export class TaskService {
         ];
  
         const taskData = data.map((record) => [
-          record?.claim_number || "-",
+          record?.file_number || "-",
           formatDate(record?.created_at),
           record?.created_by.user_name,
           record?.assigned_to?.user_name || "-",
@@ -868,7 +871,7 @@ export class TaskService {
           relations: ["folder","folder.parent", "step","step.department", "user", "assigned_to","task_notes","task_history", "department","team","task_master","status","division"],
         });
         const rootFolder=await this.folderDbService.findOne({
-          where: { claim_number: updatedTask.folder.claim_number, is_active: true, is_deleted: false,is_root:true },relations:["folder_type"]
+          where: { file_number: updatedTask.folder.file_number, is_active: true, is_deleted: false,is_root:true },relations:["folder_type"]
         });
 
         const action = `<b>Task updated: ${updateTask?.task_id}</b>`;
@@ -877,7 +880,6 @@ export class TaskService {
           created_by: req?.user?.id,
           audit_type: AuditType.TASK,
           folder: updatedTask?.folder?.id,
-          // claim_name: updatedTask?.folder?.claim_number,
           file_number:updatedTask?.file_number,
           folder_name: updatedTask?.folder?.folder_name,
         });
@@ -900,7 +902,7 @@ export class TaskService {
           department:updatedTask.step.department.department_name,
           status:updatedTask.status,
           priority:updatedTask.priority,
-          file_number:updatedTask.claim_number,
+          file_number:updatedTask.file_number,
           sub_claim_number:updatedTask.sub_claim_number,
           modified_date:updatedTask.updated_at,
           document_name:updatedTask.folder.folder_name,
@@ -1038,7 +1040,7 @@ export class TaskService {
             department: task?.department?.department_name,
             status: status ? status : task?.status,
             priority: priority ? priority : task?.priority,
-            file_number: task?.claim_number,
+            file_number: task?.file_number,
             sub_claim_number: task?.sub_claim_number,
             modified_date: new Date(),
             document_name: task?.folder?.folder_name,
@@ -1074,7 +1076,7 @@ export class TaskService {
       const order = OrderMapper(param)
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.is_deleted = false;
-      filter_input.search_by = "claim_number,task_master.task_name,task_master.task_description";
+      filter_input.search_by = "file_number,task_master.task_name,task_master.task_description";
       
       if (filter_input?.created_at) {
         filter_input.created_at = Between(startOfDay(new Date(filter_input?.created_at)), endOfDay(new Date(filter_input?.created_at)))
