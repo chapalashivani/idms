@@ -120,7 +120,6 @@ export class TaskService {
         const taskHistoryDetails={
           assigned_to:createTask.assigned_to,
           date_initiated:createTask.created_at,
-          task_description:createTask.task_description,
           document_date_captured:folder.created_at,
           document_type:folder.folder_properties?.document_type,
           folder_type:folder.parent?.folder_properties?.folder_type,
@@ -139,7 +138,8 @@ export class TaskService {
           file_name:claimFolder?.insured_name ? claimFolder?.insured_name : null ,
           file_type:claimFolder?.folder_type.name?claimFolder?.folder_type.name : null,
           operation:Operation.CREATE,
-          folder:folder.id
+          folder:folder.id,
+          task_master: createTask?.task_master
         }
         const taskHistory=await this.taskHistoryService.create(taskHistoryDetails)
         return res.status(200).send(
@@ -160,7 +160,7 @@ export class TaskService {
       filter_input.is_deleted = false;
       // filter_input.search_by = "step_name";
 
-      filter_input.search_by = "claim_number,task_name,task_description,task_id";
+      filter_input.search_by = "claim_number,task_master.task_name,task_master.task_description,task_id";
       
 
       //Date Filter
@@ -225,7 +225,7 @@ export class TaskService {
       const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.is_deleted = false;
-      filter_input.search_by = "claim_number,task_name,task_description";
+      filter_input.search_by = "claim_number,task_master.task_name,task_master.task_description";
       
       filter_input.assigned_to = { id: user?.id }
       //Date Filter
@@ -392,9 +392,9 @@ export class TaskService {
           formatDate(record?.created_at),
           record?.created_by.user_name,
           record?.assigned_to?.user_name || "-",
-          record?.task_name || "-",
+          record?.task_master?.task_name || "-",
           record?.folder?.display_folder_name,
-          record?.task_description || "-",
+          record?.task_master?.task_description || "-",
           record?.department?.department_name || "-",
           record?.step?.step_name || "-",
           formatDate(record?.due_date),
@@ -518,8 +518,8 @@ export class TaskService {
           formatDate(record?.created_at),
           record?.created_by.user_name,
           record?.assigned_to?.user_name || "-",
-          record?.task_name || "-",
-          record?.task_description || "-",
+          record?.task_master?.task_name || "-",
+          record?.task_master?.task_description || "-",
           record?.step.step_name || "-",
           record?.department.department_name || "-",
           formatDate(record?.due_date),
@@ -636,9 +636,9 @@ export class TaskService {
           formatDate(record?.created_at),
           record?.created_by.user_name,
           record?.assigned_to?.user_name || "-",
-          record?.task_name || "-",
+          record?.task_master?.task_name || "-",
           record?.folder?.display_folder_name|| "-",
-          record?.task_description || "-",
+          record?.task_master?.task_description || "-",
           record?.department?.department_name || "-",
           record?.step?.step_name || "-",
           formatDate(record?.due_date),
@@ -758,9 +758,9 @@ export class TaskService {
           formatDate(record?.created_at),
           record?.created_by.user_name,
           record?.assigned_to?.user_name || "-",
-          record?.task_name || "-",
+          record?.task_master?.task_name || "-",
           record?.folder.display_folder_name,
-          record?.task_description || "-",
+          record?.task_master?.task_description || "-",
           record?.department.department_name || "-",
           record?.step.step_name || "-",
           formatDate(record?.due_date),
@@ -894,7 +894,6 @@ export class TaskService {
         const taskHistoryDetails={
           assigned_to:updatedTask.assigned_to,
           date_initiated:updatedTask.created_at,
-          task_description:updatedTask.task_description,
           document_date_captured:updatedTask.folder.created_at,
           document_type:updatedTask.folder.folder_properties?.document_type,
           folder_type:updatedTask.folder.parent?.folder_properties?.folder_type,
@@ -1033,7 +1032,6 @@ export class TaskService {
             assigned_to: assigned_to ? new Account().bind({ id: assigned_to }) : task?.assigned_to,
             folder: task?.folder?.id,
             date_initiated: task?.created_at,
-            task_description: task?.task_description,
             document_date_captured: task?.folder?.created_at,
             document_type: task?.folder?.folder_properties?.document_type,
             folder_type: task?.folder?.parent?.folder_properties?.folder_type,
@@ -1076,7 +1074,7 @@ export class TaskService {
       const order = OrderMapper(param)
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.is_deleted = false;
-      filter_input.search_by = "claim_number,task_name,task_description";
+      filter_input.search_by = "claim_number,task_master.task_name,task_master.task_description";
       
       if (filter_input?.created_at) {
         filter_input.created_at = Between(startOfDay(new Date(filter_input?.created_at)), endOfDay(new Date(filter_input?.created_at)))
