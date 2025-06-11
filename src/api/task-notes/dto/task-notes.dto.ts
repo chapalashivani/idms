@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsOptional, IsString } from "class-validator";
+import { IsArray, IsNotEmpty, IsOptional, IsString } from "class-validator";
 
 export class TaskNotesDTO {
   
@@ -9,6 +9,10 @@ export class TaskNotesDTO {
     @IsNotEmpty()
     @IsString()
     task:string
+
+    @IsOptional()
+    @IsArray()
+    mentioned_users: string[];
   
   }
 
@@ -22,5 +26,8 @@ export class TaskNotesDTO {
     @IsString()
     notes: string;
   
+    @IsOptional()
+    @IsArray()
+    mentioned_users: string[];
    
   }
