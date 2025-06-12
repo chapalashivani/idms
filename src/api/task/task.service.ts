@@ -94,6 +94,13 @@ export class TaskService {
           throw new CustomError({ code: 11002, source: "Step" });
         }
 
+        const findTasks = await this.taskTableDbService.find({ where: { id: In(body?.linked_task_ids), is_active: true, is_deleted: false } })
+
+        const invalidTaskIds = body?.linked_task_ids.filter(id => !findTasks.map(i => i.id).includes(id));
+        if (invalidTaskIds.length) {
+          throw new Error(`Invalid Task are ${invalidTaskIds}`);
+        }
+
         const taskBind = new TaskTable().bind({
           ...body,
           step: new StepsTable().bind({id: step.id}),
@@ -105,10 +112,34 @@ export class TaskService {
           watchers: (body.watchersId || []).map((d) =>{
             return new Account().bind({ id: d })
           }),
-          linked_task: (body?.linked_task_ids ?? []).map(id => new TaskTable().bind({ id })),
+          linked_task: body?.linked_task_ids && body?.linked_task_ids.length ? body?.linked_task_ids.map(id => new TaskTable().bind({ id })) : [],
         });
 
         const createTask = await this.taskTableDbService.save(taskBind);
+
+        if(body?.linked_task_ids && body?.linked_task_ids.length) {
+          const reverseTaskBind = await Promise.all(body?.linked_task_ids.map(async i => {
+            const find_reverse_task = await this.taskTableDbService.findOne({
+              where: { id:i, is_active: true, is_deleted: false },
+              relations: ['linked_task']
+            });
+            let prevLinkedTasks;
+            if(find_reverse_task?.linked_task.length) {
+              prevLinkedTasks= [...find_reverse_task?.linked_task.map(i=>i.id),createTask?.id]
+            } else {
+              prevLinkedTasks = [createTask?.id]
+            }
+            return new TaskTable().bind({
+              id: i,
+              linked_task: prevLinkedTasks.map((d) => {
+                return new Folder().bind({ id: d });
+              }),
+            })
+          }))
+          await this.taskTableDbService.saveMultiple(reverseTaskBind)
+        }
+        
+
 
         const action = `<b>Task created: ${createTask?.task_id}</b> for <b>${folder?.folder_name}</b>`;
         this.eventEmitter.emit("event.data.audit", {
@@ -195,6 +226,12 @@ export class TaskService {
         };
       }
 
+      if(filter_input.watchers) {
+        filter_input["watchers"] = {
+          id: filter_input.watchers,
+        }; 
+      }
+
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
       const searchFilter: any = {
@@ -202,7 +239,7 @@ export class TaskService {
         skip,
         take,
         order,
-        relations: ["folder", "step", "user", "assigned_to","task_notes","task_history", "department","task_master","watchers"],
+        relations: ["folder", "step", "user", "assigned_to","task_notes","task_history", "department","task_master","watchers","linked_task"],
       };
       const [data, total] =
         await this.taskTableDbService.findAndCount(searchFilter);
@@ -265,6 +302,12 @@ export class TaskService {
           id: filter_input.folder,
         };
       }     
+
+      if(filter_input.watchers) {
+        filter_input["watchers"] = {
+          id: filter_input.watchers,
+        }; 
+      }
 
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
@@ -822,6 +865,12 @@ export class TaskService {
           id: filter_input.folder,
         };
       }
+
+      if(filter_input.watchers) {
+        filter_input["watchers"] = {
+          id: filter_input.watchers,
+        }; 
+      }
      
       const data = await this.taskTableDbService.getFilteredStatusCounts(filter_input);
 
@@ -847,9 +896,24 @@ export class TaskService {
             is_deleted: false,
             is_active: true
           },
+        relations:['linked_task']
         });
         if (!existingData) {
           throw new CustomError({ code: 11002, source: "Task" });
+        }
+
+        const findTasks = await this.taskTableDbService.find({ where: { id: In(body?.linked_task_ids), is_active: true, is_deleted: false } })
+
+        const invalidTaskIds = body?.linked_task_ids.filter(id => !findTasks.map(i => i.id).includes(id));
+        if (invalidTaskIds.length) {
+          throw new Error(`Invalid Task are ${invalidTaskIds}`);
+        }
+
+        let prevLinkedTasks;
+        if(existingData?.linked_task.length) {
+          prevLinkedTasks= [...existingData?.linked_task.map(i=>i.id),...body?.linked_task_ids]
+        } else {
+          prevLinkedTasks = body?.linked_task_ids
         }
         // **Validation: Prevent redundant updates to is_locked**
         if (body.is_locked !== undefined && body.is_locked === existingData.is_locked) {
@@ -863,9 +927,31 @@ export class TaskService {
           watchers: (body.watchersId || []).map((d) =>{
             return new Account().bind({ id: d })
           }),
-          linked_task: (body?.linked_task_ids ?? []).map(id => new TaskTable().bind({ id })),
+          linked_task: prevLinkedTasks && prevLinkedTasks.length ? prevLinkedTasks.map(id => new TaskTable().bind({ id })):[],
         });
         const updateTask = await this.taskTableDbService.save(taskBind);
+
+        if(body?.linked_task_ids && body?.linked_task_ids.length) {
+          const reverseTaskBind = await Promise.all(body?.linked_task_ids.map(async i => {
+            const find_reverse_task = await this.taskTableDbService.findOne({
+              where: { id:i, is_active: true, is_deleted: false },
+              relations: ['linked_task']
+            });
+            let prevLinkedTasks;
+            if(find_reverse_task?.linked_task.length) {
+              prevLinkedTasks= [...find_reverse_task?.linked_task.map(i=>i.id),req?.params.id]
+            } else {
+              prevLinkedTasks = [req?.params.id]
+            }
+            return new TaskTable().bind({
+              id: i,
+              linked_task: prevLinkedTasks.map((d) => {
+                return new Folder().bind({ id: d });
+              }),
+            })
+          }))
+          await this.taskTableDbService.saveMultiple(reverseTaskBind)
+        }
         const updatedTask=await this.taskTableDbService.findOne({
           where: { id: id, is_active: true, is_deleted: false },
           relations: ["folder","folder.parent", "step","step.department", "user", "assigned_to","task_notes","task_history", "department","team","task_master","status","division"],
@@ -938,7 +1024,7 @@ export class TaskService {
       try {
         const findTask = await this.taskTableDbService.findOne({
           where: { id, is_active: true, is_deleted: false },
-          relations: ["folder", "step", "user", "assigned_to","task_notes","task_history", "task_notes.created_by", "department","division","file_type","status","team","task_master","watchers"],
+          relations: ["folder", "step", "user", "assigned_to","task_notes","task_history", "task_notes.created_by", "department","division","file_type","status","team","task_master","watchers","linked_task"],
         });
         return res
           .status(200)
@@ -1003,7 +1089,7 @@ export class TaskService {
         const { task_ids,  assigned_to, status, priority, due_date} = body;
         const tasks = await this.taskTableDbService.find({
           where: { id: In(task_ids) },
-          relations: ["assigned_to", "user", "folder", "step", "task_notes", "task_history", "department", "folder.parent","team","task_master","watchers"],
+          relations: ["assigned_to", "user", "folder", "step", "task_notes", "task_history", "department", "folder.parent","team","task_master","watchers","linked_task"],
         });
         if (!tasks || tasks.length === 0) {
           throw new CustomError({ code: 11002, source: "Task" });
@@ -1116,6 +1202,12 @@ export class TaskService {
         };
       }
 
+      if(filter_input.watchers) {
+        filter_input["watchers"] = {
+          id: filter_input.watchers,
+        }; 
+      }
+
       const filters = FilterMapper(filter_input, param)
       const { skip, take } = pagination;
       const searchFilter: any = {
@@ -1123,7 +1215,7 @@ export class TaskService {
         skip,
         take,
         order,
-        relations: ["folder", "step", "user", "assigned_to","task_notes","task_history","department","status",'division',"team","task_master","watchers"],
+        relations: ["folder", "step", "user", "assigned_to","task_notes","task_history","department","status",'division',"team","task_master","watchers","linked_task"],
       };
       const [data, total] =
         await this.taskTableDbService.findAndCount(searchFilter);
