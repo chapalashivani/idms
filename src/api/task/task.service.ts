@@ -25,6 +25,8 @@ import { xlsxExport } from "src/utility/xlsx.report";
 import { generatePDF } from "src/utility/pdfGenerator";
 import { TeamDbService } from "src/common/db-services/team.db-service";
 import { TeamTable } from "src/common/entities/team.entity";
+import { StatusDbService } from "src/common/db-services/status.db-service";
+import { TaskMasterTableDbService } from "src/common/db-services/task-master.db-service";
 
 @Injectable()
 export class TaskService {
@@ -37,7 +39,9 @@ export class TaskService {
     private readonly teamDbService:TeamDbService,
     private readonly taskHistoryService: TaskHistoryService,
     private eventEmitter: EventEmitter2,
-    private readonly taskHistoryDbService:TaskHistoryDbService
+    private readonly taskHistoryDbService:TaskHistoryDbService,
+    private readonly statusDbService: StatusDbService,
+    private readonly taskMasterTableDbService: TaskMasterTableDbService,
 
   ) {}
 
@@ -141,14 +145,11 @@ export class TaskService {
 
         const createTask = await this.taskTableDbService.save(taskBind);
 
-        const action = `<b>Task created: ${createTask?.task_id}</b> for <b>${folder?.folder_name}</b>`;
-        this.eventEmitter.emit("event.data.audit", {
-          action: action,
+        const taskAction = `Task is created and assigned to <b>${assigned_user?.user_name}</b>`;
+        this.eventEmitter.emit("event.data.task_audit", {
+          action: taskAction,
           created_by: req?.user?.id,
-          audit_type: AuditType.TASK,
-          folder: folder?.id,
-          file_number:folder?.file_number,
-          folder_name: folder?.folder_name,
+          task: createTask?.id,
         });
 
         const taskHistoryDetails={
@@ -884,6 +885,7 @@ export class TaskService {
             is_deleted: false,
             is_active: true
           },
+          relations: ["watchers","step","team","task_master","status"]
         });
         if (!existingData) {
           throw new CustomError({ code: 11002, source: "Task" });
@@ -911,15 +913,147 @@ export class TaskService {
           where: { file_number: updatedTask.folder.file_number, is_active: true, is_deleted: false,is_root:true },relations:["folder_type"]
         });
 
-        const action = `<b>Task updated: ${updateTask?.task_id}</b>`;
-        this.eventEmitter.emit("event.data.audit", {
-          action: action,
-          created_by: req?.user?.id,
-          audit_type: AuditType.TASK,
-          folder: updatedTask?.folder?.id,
-          file_number:updatedTask?.file_number,
-          folder_name: updatedTask?.folder?.folder_name,
-        });
+
+        function formatToLocalDateString(utcDate: string, timeZone: string): string {
+          const options: Intl.DateTimeFormatOptions = {
+            timeZone,
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+          };
+
+          const formatted = new Date(utcDate)
+            .toLocaleString('en-US', options)
+            .replace(",", "");
+
+          const [mm, dd, yyyy,] = formatted.split(/[\s/]+/);
+          return `${yyyy}-${mm}-${dd}`;
+        }
+        if (body.is_locked && (body.is_locked !== existingData.is_locked)) {
+          this.eventEmitter.emit("event.data.task_audit", {
+            action: `Task <b>${body.is_locked ? "Locked" : "Unlocked"}</b>`,
+            created_by: req?.user?.id,
+            task: updatedTask.id,
+          });
+        } 
+        if (body?.priority !== existingData.priority) {
+          this.eventEmitter.emit("event.data.task_audit", {
+            action: `Task priority updated to <b>${body?.priority}</b>`,
+            created_by: req?.user?.id,
+            task: updatedTask.id,
+          });
+        }
+        if (body?.status !== existingData.status?.id) {
+          const status = await this.statusDbService.findOne({
+            where: { id: body?.status, is_active: true, is_deleted: false },
+          })
+          this.eventEmitter.emit("event.data.task_audit", {
+            action: `Task status updated to <b>${status.name}</b>`,
+            created_by: req?.user?.id,
+            task: updatedTask.id,
+          });
+        }
+        if (body?.due_date && formatToLocalDateString(body?.due_date, req?.user?.time_zone) !== formatToLocalDateString(existingData.due_date, req?.user?.time_zone)) {
+          this.eventEmitter.emit("event.data.task_audit", {
+            action: `Task due date updated to <b>${body?.due_date}</b>`,
+            created_by: req?.user?.id,
+            task: updatedTask.id,
+          });
+        }
+        if (body?.assigned_to && body?.assigned_to !== existingData.assigned_to?.id) {
+          const assignedUser = await this.accountDbService.findOne({
+            where: { id: body?.assigned_to, is_active: true, is_deleted: false },
+          });
+          this.eventEmitter.emit("event.data.task_audit", {
+            action: `Task assigned to <b>${assignedUser?.user_name}</b>`,
+            created_by: req?.user?.id,
+            task: updatedTask.id,
+          });
+        }
+        if (body?.step && body?.step !== existingData.step.id) {
+          const step = await this.stepDbService.findOne({
+            where: { id: body?.step, is_active: true, is_deleted: false },
+          });
+          this.eventEmitter.emit("event.data.task_audit", {
+            action: `Task step updated to <b>${step?.step_name}</b>`,
+            created_by: req?.user?.id,
+            task: updatedTask.id,
+          });
+        }
+        if (body?.team && body?.team !== existingData.team?.id) {
+          const team = await this.teamDbService.findOne({
+            where: { id: body?.team, is_active: true, is_deleted: false },
+          });
+          this.eventEmitter.emit("event.data.task_audit", {
+            action: `Task team updated to <b>${team?.team_name}</b>`,
+            created_by: req?.user?.id,
+            task: updatedTask.id,
+          });
+        }
+        if (body?.task_master && body?.task_master !== existingData.task_master?.id) {
+          const taskMaster = await this.taskMasterTableDbService.findOne({
+            where: { id: body?.task_master, is_active: true, is_deleted: false },
+          });
+          this.eventEmitter.emit("event.data.task_audit", {
+            action: `Task master updated to <b>${taskMaster?.task_name}</b>`,
+            created_by: req?.user?.id,
+            task: updatedTask.id,
+          });
+        }
+        if (body?.watchersId && body?.watchersId.length > 0) {
+          const watchers = await this.accountDbService.find({
+            where: { id: In(body?.watchersId), is_active: true, is_deleted: false },
+          });
+          const updatedUsernames = watchers.map((user) => user.user_name);
+
+          const currentUsernames = existingData.watchers.map((user) => user.user_name);
+
+          const usersAdded = updatedUsernames.filter(username => !currentUsernames.includes(username));
+          const usersRemoved = currentUsernames.filter(username => !updatedUsernames.includes(username));
+
+          if (usersAdded.length > 0) {
+            this.eventEmitter.emit("event.data.task_audit", {
+              action: `<b>${usersAdded.join(', ')}</b> added as watchers.`,
+              created_by: req?.user?.id,
+              task: updatedTask.id,
+            });
+          }
+
+          if (usersRemoved.length > 0) {
+            this.eventEmitter.emit("event.data.task_audit", {
+              action: `<b>${usersRemoved.join(', ')}</b> removed from watchers.`,
+              created_by: req?.user?.id,
+              task: updatedTask.id,
+            });
+          }
+          
+        }
+        if (body?.linked_task_ids && body?.linked_task_ids.length > 0) {
+          const linkedTasks = await this.taskTableDbService.find({
+            where: { id: In(body?.linked_task_ids), is_active: true, is_deleted: false },
+          });
+          const updatedUsernames = linkedTasks.map((task) => task.task_id);
+          const currentUsernames = existingData.linked_task.map((task) => task.task_id);
+          const tasksAdded = updatedUsernames.filter(taskId => !currentUsernames.includes(taskId));
+          const tasksRemoved = currentUsernames.filter(taskId => !updatedUsernames.includes(taskId));
+          if (tasksAdded.length > 0) {
+            this.eventEmitter.emit("event.data.task_audit", {
+              action: `<b>${tasksAdded.join(", ")}</b> are linked`,
+              created_by: req?.user?.id,
+              task: updatedTask.id,
+            });
+          }
+          if (tasksRemoved.length > 0) {
+            this.eventEmitter.emit("event.data.task_audit", {
+              action: `<b>${tasksRemoved.join(", ")}</b> are unlinked`,
+              created_by: req?.user?.id,
+              task: updatedTask.id,
+            });
+          }
+        }
        const existingHistory = await this.taskHistoryDbService.findOne({
          where: { task: { id:id }, is_latest: true },});
 
