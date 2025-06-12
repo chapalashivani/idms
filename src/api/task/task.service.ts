@@ -975,7 +975,7 @@ export class TaskService {
       try {
         const findTask = await this.taskTableDbService.findOne({
           where: { id, is_active: true, is_deleted: false },
-          relations: ["folder", "step", "user", "assigned_to","task_notes","task_history", "task_notes.created_by", "department","division","file_type","status","team","task_master","watchers"],
+          relations: ["folder", "step", "user", "assigned_to","task_notes","task_history", "task_notes.created_by","task_notes.mentioned_users","department","division","file_type","status","team","task_master","watchers"],
         });
         return res
           .status(200)
