@@ -1013,8 +1013,11 @@ export class TaskService {
           relations: [
             "folder",
             "task_master",
-            "watchers"
-            // "step", "user", "assigned_to","task_notes"
+            "watchers",
+            "task_notes",
+            "task_notes.mentioned_users",
+            "step",
+            "assigned_to"
           ],
         };
         const [data, total] =
