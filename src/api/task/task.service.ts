@@ -70,21 +70,52 @@ export class TaskService {
         if (!body?.assigned_to && !body?.team) {
           throw new CustomError({ code: 11002, source: "Assigned User or Team" });
         }
+        let assigned_user
+        if (body.assigned_to) {
+          assigned_user = await this.accountDbService.findOne({
+            where: { id: body?.assigned_to, is_active: true, is_deleted: false },
+          });
 
-        const assigned_user = await this.accountDbService.findOne({
-          where: { id: body?.assigned_to, is_active: true, is_deleted: false },
-        });
-
-        if(!assigned_user){
-          throw new CustomError({ code: 11002, source: "Assigned User" });
+          if(!assigned_user){
+            throw new CustomError({ code: 11002, source: "Assigned User" });
+          }
         }
-        
-        const team=await this.teamDbService.findOne({
-          where:{ id:body?.team, is_active:true, is_deleted:false}
-        })
+        let team
+        if (body.team) {
+          team = await this.teamDbService.findOne({
+            where:{ id:body?.team, is_active:true, is_deleted:false},
+            relations: ["team_member","team_member.account"]
+          })
+          if(!team){
+            throw new CustomError({ code: 11002, source: "Team" });
+          }
+          let assigned_users = team?.team_member?.map((d) => d.account?.id).filter((id) => id);
+          let userTaskCounts = {};
+          let minCount = Infinity;
+          let userWithMinCount = null;
+          for (const userId of assigned_users) {
+            const count = await this.taskTableDbService.count({
+              where: {
+                assigned_to: { id: userId },
+                is_active: true,
+                is_deleted: false
+              }
+            });
 
-        if(!team){
-          throw new CustomError({ code: 11002, source: "Team" });
+            userTaskCounts[userId] = count;
+
+            if (count < minCount) {
+              minCount = count;
+              userWithMinCount = userId;
+            }
+          }
+          const minUsers = Object.keys(userTaskCounts).filter(
+            id => userTaskCounts[id] === minCount
+          );
+          const assigned_to = minUsers[Math.floor(Math.random() * minUsers.length)];
+          assigned_user = await this.accountDbService.findOne({
+            where: { id: assigned_to, is_active: true, is_deleted: false },
+          })
         }
 
         const step = await this.stepDbService.findOne({
@@ -232,6 +263,12 @@ export class TaskService {
         }; 
       }
 
+      if(filter_input.team) {
+        filter_input["team"] = {
+          id: filter_input.team,
+        }
+      }
+
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
       const searchFilter: any = {
@@ -239,7 +276,7 @@ export class TaskService {
         skip,
         take,
         order,
-        relations: ["folder", "step", "user", "assigned_to","task_notes","task_history", "department","task_master","watchers","linked_task"],
+        relations: ["folder", "step", "user", "assigned_to","task_notes","task_history", "department","task_master","watchers","team","linked_task"],
       };
       const [data, total] =
         await this.taskTableDbService.findAndCount(searchFilter);
@@ -1024,7 +1061,7 @@ export class TaskService {
       try {
         const findTask = await this.taskTableDbService.findOne({
           where: { id, is_active: true, is_deleted: false },
-          relations: ["folder", "step", "user", "assigned_to","task_notes","task_history", "task_notes.created_by", "department","division","file_type","status","team","task_master","watchers","linked_task"],
+          relations: ["folder", "step", "user", "assigned_to","task_notes","task_history", "task_notes.created_by","task_notes.mentioned_users","department","division","file_type","status","team","task_master","watchers","linked_task"],
         });
         return res
           .status(200)
@@ -1062,8 +1099,11 @@ export class TaskService {
           relations: [
             "folder",
             "task_master",
-            "watchers"
-            // "step", "user", "assigned_to","task_notes"
+            "watchers",
+            "task_notes",
+            "task_notes.mentioned_users",
+            "step",
+            "assigned_to"
           ],
         };
         const [data, total] =
