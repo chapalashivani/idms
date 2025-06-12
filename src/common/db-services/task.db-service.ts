@@ -76,6 +76,7 @@ export class TaskTableDbService {
           const query = this.taskRepository
             .createQueryBuilder("task")
             .leftJoin("task.status", "status")
+            .leftJoin("task.watchers", "watcher")
             .select("status.id", "id")
             .addSelect("status.name", "status")
             .addSelect("COUNT(task.id)", "count")
@@ -99,6 +100,10 @@ export class TaskTableDbService {
       
           if (filter_input?.folder) {
             query.andWhere("task.folder = :folder", { folder: filter_input.folder.id });
+          }
+
+          if (filter_input?.watchers) {
+            query.andWhere("watcher.id = :watcherId", { watcherId: filter_input.watchers.id });
           }
       
           if (filter_input?.due_date) {
