@@ -1280,6 +1280,58 @@ export class TaskService {
             }),
             linked_task: (body?.linked_task_ids ?? []).map(id => new TaskTable().bind({ id })),
           }));
+          function formatToLocalDateString(utcDate: string, timeZone: string): string {
+          const options: Intl.DateTimeFormatOptions = {
+            timeZone,
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+          };
+
+          const formatted = new Date(utcDate)
+            .toLocaleString('en-US', options)
+            .replace(",", "");
+
+          const [mm, dd, yyyy,] = formatted.split(/[\s/]+/);
+          return `${yyyy}-${mm}-${dd}`;
+        }
+          if (body?.priority !== task.priority) {
+          this.eventEmitter.emit("event.data.task_audit", {
+            action: `Task priority updated to <b>${body?.priority}</b>`,
+            created_by: req?.user?.id,
+            task: task.id,
+          });
+        }
+        if (body?.status !== task.status?.id) {
+          const status = await this.statusDbService.findOne({
+            where: { id: body?.status, is_active: true, is_deleted: false },
+          })
+          this.eventEmitter.emit("event.data.task_audit", {
+            action: `Task status updated to <b>${status.name}</b>`,
+            created_by: req?.user?.id,
+            task: task.id,
+          });
+        }
+        if (body?.due_date && formatToLocalDateString(body?.due_date, req?.user?.time_zone) !== formatToLocalDateString(task.due_date, req?.user?.time_zone)) {
+          this.eventEmitter.emit("event.data.task_audit", {
+            action: `Task due date updated to <b>${body?.due_date}</b>`,
+            created_by: req?.user?.id,
+            task: task.id,
+          });
+        }
+        if (body?.assigned_to && body?.assigned_to !== task.assigned_to?.id) {
+          const assignedUser = await this.accountDbService.findOne({
+            where: { id: body?.assigned_to, is_active: true, is_deleted: false },
+          });
+          this.eventEmitter.emit("event.data.task_audit", {
+            action: `Task assigned to <b>${assignedUser?.user_name}</b>`,
+            created_by: req?.user?.id,
+            task: task.id,
+          });
+        }
           const existingHistory = await this.taskHistoryDbService.findOne({
             where: { task: { id: tasks.id }, is_latest: true },});
    
