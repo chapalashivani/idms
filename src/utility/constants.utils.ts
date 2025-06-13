@@ -74,3 +74,20 @@ export const LOSS_TYPES= [
       value: "File Archive"
     }
 ]
+
+
+export const formatDate = (date: any,user) => {
+  if (!date) return "-";
+  return new Date(date)
+    .toLocaleString("en-US", {
+      timeZone: user?.time_zone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    })
+    .replace(",", "")
+    .replace(/(\d{2})\/(\d{2})\/(\d{4})/, "$1-$2-$3");
+};

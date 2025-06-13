@@ -269,7 +269,7 @@ export class FolderStructureService {
       const pagination = PaginationMapper(query);
       const order = OrderMapper(query);
       const filter_input = body?.filter ? { ...body.filter } : {};
-      filter_input.search_by = "version,department.department_name";
+      filter_input.search_by = "version,department.department_name,folder_type.name";
       filter_input.is_root = true;
       filter_input.is_deleted = false;
       if (filter_input?.department) {

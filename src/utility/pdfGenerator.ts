@@ -4,7 +4,7 @@ import * as puppeteer from "puppeteer";
 import * as Handlebars from "handlebars";
 
 const compileTemplate = (templateName: string) => {
-  const templatePath = path.join(__dirname, `../../views/task-report.hbs`);
+  const templatePath = path.join(__dirname, `../../views/${templateName}.hbs`);
   const templateHtml = fs.readFileSync(templatePath, "utf8");
   return Handlebars.compile(templateHtml);
 };
