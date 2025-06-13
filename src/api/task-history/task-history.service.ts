@@ -53,7 +53,7 @@ export class TaskHistoryService {
         const pagination = PaginationMapper(param);
         const order = OrderMapper(param);
         const filter_input = body?.filter ? { ...body.filter } : {};
-        filter_input.search_by = "file_number"
+        filter_input.search_by = "file_number,task_master.task_name,step.step_name,task_master.task_description,assigned_to.account_name,created_by.account_name";
 
         //Date Filter
         if (filter_input?.date_initiated) {
@@ -121,7 +121,7 @@ export class TaskHistoryService {
         const order = OrderMapper(param);
         const filter_input = body?.filter ? { ...body.filter } : {};
         filter_input.is_latest = true;
-        filter_input.search_by = "file_number"
+        filter_input.search_by = "file_number,task_master.task_name,step.step_name,task_master.task_description,assigned_to.account_name,created_by.account_name"
         //Date Filter
         if (filter_input?.date_initiated) {
           filter_input.date_initiated = Between(startOfDay(new Date(filter_input?.date_initiated)), endOfDay(new Date(filter_input?.date_initiated)))
