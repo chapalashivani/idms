@@ -10,6 +10,12 @@ export class TaskAudit {
   @Column()
   action: string;
 
+  @Column({ nullable: true })
+  old_value: string;
+
+  @Column({ nullable: true })
+  new_value: string;
+
   @ManyToOne(() => TaskTable, { onDelete: "SET NULL" })
   task: TaskTable;
 
@@ -48,6 +54,8 @@ export class TaskAudit {
     if (obj.is_active !== undefined) this.is_active = obj.is_active;
     if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
     if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
+    if (obj.old_value !== undefined) this.old_value = obj.old_value;
+    if (obj.new_value !== undefined) this.new_value = obj.new_value;
     return this;
   }
 }

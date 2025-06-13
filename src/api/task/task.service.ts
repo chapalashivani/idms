@@ -498,6 +498,7 @@ export class TaskService {
     try {
       const user = req?.user;
       const order = OrderMapper(param);
+      const pagination = PaginationMapper(req?.query);
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.is_deleted = false;
  
@@ -549,13 +550,17 @@ export class TaskService {
       
 
       const filters = FilterMapper(filter_input, param);
+      const { skip, take } = pagination;
       const searchFilter: any = {
         where: filters,
+        skip,
+        take,
         order,
         relations: ["folder", "step", "user", "assigned_to", "task_notes","status","department","created_by","team","task_master","watchers"],
       };
  
-      const data = await this.taskTableDbService.findAndCount(searchFilter);
+      const result = await this.taskTableDbService.findAndCount(searchFilter); 
+      const [data, total] = result;
       if (!data || data.length === 0) {
         throw new Error("No tasks found");
       }
@@ -734,6 +739,7 @@ export class TaskService {
     try {
       const user = req?.user;
       const order = OrderMapper(param);
+      const pagination = PaginationMapper(req?.query);
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.is_deleted = false;
       filter_input.assigned_to={id:req?.user.id}
@@ -780,13 +786,17 @@ export class TaskService {
       
  
       const filters = FilterMapper(filter_input, param);
+      const { skip, take } = pagination;
       const searchFilter: any = {
         where: filters,
+        skip,
+        take,
         order,
         relations: ["folder", "step", "user", "assigned_to", "task_notes","status","department","created_by","team","task_master","watchers"],
       };
  
-      const data = await this.taskTableDbService.find(searchFilter);
+      const result = await this.taskTableDbService.find(searchFilter);
+      const [data, total] = result;
       if (!data || data.length === 0) {
         throw new Error("No tasks found");
       }
@@ -1007,6 +1017,8 @@ export class TaskService {
             action: `Task <b>${body.is_locked ? "Locked" : "Unlocked"}</b>`,
             created_by: req?.user?.id,
             task: updatedTask.id,
+            old_value: existingData.is_locked,
+            new_value: body.is_locked,
           });
         } 
         if (body?.priority !== existingData.priority) {
@@ -1014,6 +1026,8 @@ export class TaskService {
             action: `Task priority updated to <b>${body?.priority}</b>`,
             created_by: req?.user?.id,
             task: updatedTask.id,
+            old_value: existingData.priority,
+            new_value: body?.priority,
           });
         }
         if (body?.status !== existingData.status?.id) {
@@ -1024,6 +1038,8 @@ export class TaskService {
             action: `Task status updated to <b>${status.name}</b>`,
             created_by: req?.user?.id,
             task: updatedTask.id,
+            old_value: existingData.status?.name,
+            new_value: status.name,
           });
         }
         if (body?.due_date && formatToLocalDateString(body?.due_date, req?.user?.time_zone) !== formatToLocalDateString(existingData.due_date, req?.user?.time_zone)) {
@@ -1031,6 +1047,8 @@ export class TaskService {
             action: `Task due date updated to <b>${body?.due_date}</b>`,
             created_by: req?.user?.id,
             task: updatedTask.id,
+            old_value: formatToLocalDateString(existingData.due_date, req?.user?.time_zone),
+            new_value: formatToLocalDateString(body?.due_date, req?.user?.time_zone),
           });
         }
         if (body?.assigned_to && body?.assigned_to !== existingData.assigned_to?.id) {
@@ -1041,6 +1059,8 @@ export class TaskService {
             action: `Task assigned to <b>${assignedUser?.user_name}</b>`,
             created_by: req?.user?.id,
             task: updatedTask.id,
+            old_value: existingData.assigned_to?.user_name,
+            new_value: assignedUser?.user_name,
           });
         }
         if (body?.step && body?.step !== existingData.step.id) {
@@ -1051,6 +1071,8 @@ export class TaskService {
             action: `Task step updated to <b>${step?.step_name}</b>`,
             created_by: req?.user?.id,
             task: updatedTask.id,
+            old_value: existingData.step?.step_name,
+            new_value: step?.step_name,
           });
         }
         if (body?.team && body?.team !== existingData.team?.id) {
@@ -1061,6 +1083,8 @@ export class TaskService {
             action: `Task team updated to <b>${team?.team_name}</b>`,
             created_by: req?.user?.id,
             task: updatedTask.id,
+            old_value: existingData.team?.team_name,
+            new_value: team?.team_name,
           });
         }
         if (body?.task_master && body?.task_master !== existingData.task_master?.id) {
@@ -1071,6 +1095,8 @@ export class TaskService {
             action: `Task master updated to <b>${taskMaster?.task_name}</b>`,
             created_by: req?.user?.id,
             task: updatedTask.id,
+            old_value: existingData?.task_master?.task_name,
+            new_value: taskMaster?.task_name,
           });
         }
         if (body?.watchersId && body?.watchersId.length > 0) {
