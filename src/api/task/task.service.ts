@@ -430,7 +430,7 @@ export class TaskService {
       const searchFilter: any = {
         where: filters,
         order,
-        relations: ["folder", "step", "user", "assigned_to", "task_notes","created_by","department","status","task_master"],
+        relations: ["folder", "step", "user", "assigned_to", "task_notes","created_by","department","status","task_master","watchers"],
       };
 
       const data = await this.taskTableDbService.find(searchFilter);
@@ -457,31 +457,23 @@ export class TaskService {
       const formatType = body.format?.toLowerCase() || "csv";
       const currentDate = new Date().toISOString().split("T")[0];
         const headerRow = [
-          "File Number",
-          "Date Initiated",
-          "From User",
-          "Assigned To",
           "Task Name",
-          "File Name",
-          "Task Description",
-          "Flow",
+          "Description",
+          "Assigned To",
           "Step",
           "Due Date",
-          "Priority"
+          "Watchers",
+          "Status",
         ];
 
         const taskData = data.map((record) => [
-          record?.file_number || "-",
-          formatDate(record?.created_at),
-          record?.created_by.user_name,
-          record?.assigned_to?.user_name || "-",
           record?.task_master?.task_name || "-",
-          record?.folder?.display_folder_name,
           record?.task_master?.task_description || "-",
-          record?.department?.department_name || "-",
+          record?.assigned_to?.user_name || "-",
           record?.step?.step_name || "-",
           formatDate(record?.due_date),
-          record?.priority || "-",
+          record?.watchers?.map((watcher) => watcher.user_name).join(", ") || "-",
+          record?.status?.name || "-",
         ]);
         const filename = `task_list_${currentDate}.xlsx`;
         const csvBuffer = await xlsxExport(taskData, headerRow, "All Task List");
@@ -555,7 +547,7 @@ export class TaskService {
       const searchFilter: any = {
         where: filters,
         order,
-        relations: ["folder", "step", "user", "assigned_to", "task_notes","status","department","created_by","team","task_master"],
+        relations: ["folder", "step", "user", "assigned_to", "task_notes","status","department","created_by","team","task_master","watchers"],
       };
  
       const data = await this.taskTableDbService.find(searchFilter);
@@ -584,29 +576,23 @@ export class TaskService {
  
      
         const headerRow = [
-          "File Number",
-          "Date Initiated",
-          "From User",
-          "Assigned To",
           "Task Name",
-          "Task Description",
-          "Flow",
+          "Description",
+          "Assigned To",
           "Step",
           "Due Date",
-          "Priority"
+          "Watchers",
+          "Status",
         ];
- 
+
         const taskData = data.map((record) => [
-          record?.file_number || "-",
-          formatDate(record?.created_at),
-          record?.created_by.user_name,
-          record?.assigned_to?.user_name || "-",
           record?.task_master?.task_name || "-",
           record?.task_master?.task_description || "-",
-          record?.step.step_name || "-",
-          record?.department.department_name || "-",
+          record?.assigned_to?.user_name || "-",
+          record?.step?.step_name || "-",
           formatDate(record?.due_date),
-          record?.priority || "-",
+          record?.watchers?.map((watcher) => watcher.user_name).join(", ") || "-",
+          record?.status?.name || "-",
         ]);
  
         const filename = `task_list_${currentDate}.xlsx`;
@@ -672,7 +658,7 @@ export class TaskService {
       const searchFilter: any = {
         where: filters,
         order,
-        relations: ["folder", "step", "user", "assigned_to", "task_notes","department","created_by","status","task_master"],
+        relations: ["folder", "step", "user", "assigned_to", "task_notes","department","created_by","status","task_master","watchers"],
       };
 
       const data = await this.taskTableDbService.find(searchFilter);
@@ -701,31 +687,23 @@ export class TaskService {
 
      
         const headerRow = [
-          "File Number",
-          "Date Initiated",
-          "From User",
-          "Task Description",
-          "Assigned To",
           "Task Name",
-          "File Name",
-          "Flow",
+          "Description",
+          "Assigned To",
           "Step",
           "Due Date",
-          "Priority"
+          "Watchers",
+          "Status",
         ];
 
         const taskData = data.map((record) => [
-          record?.file_number || "-",
-          formatDate(record?.created_at),
-          record?.created_by.user_name,
-          record?.assigned_to?.user_name || "-",
           record?.task_master?.task_name || "-",
-          record?.folder?.display_folder_name|| "-",
           record?.task_master?.task_description || "-",
-          record?.department?.department_name || "-",
+          record?.assigned_to?.user_name || "-",
           record?.step?.step_name || "-",
           formatDate(record?.due_date),
-          record?.priority || "-",
+          record?.watchers?.map((watcher) => watcher.user_name).join(", ") || "-",
+          record?.status?.name || "-",
         ]);
 
         const filename = `task_list_${currentDate}.xlsx`;
@@ -794,7 +772,7 @@ export class TaskService {
       const searchFilter: any = {
         where: filters,
         order,
-        relations: ["folder", "step", "user", "assigned_to", "task_notes","status","department","created_by","team","task_master"],
+        relations: ["folder", "step", "user", "assigned_to", "task_notes","status","department","created_by","team","task_master","watchers"],
       };
  
       const data = await this.taskTableDbService.find(searchFilter);
@@ -823,31 +801,23 @@ export class TaskService {
  
       
         const headerRow = [
-          "File Number",
-          "Date Initiated",
-          "From User",
-          "Assigned To",
           "Task Name",
-          "File Name",
           "Description",
-          "Flow",
+          "Assigned To",
           "Step",
           "Due Date",
-          "Priority"
+          "Watchers",
+          "Status",
         ];
- 
+
         const taskData = data.map((record) => [
-          record?.file_number || "-",
-          formatDate(record?.created_at),
-          record?.created_by.user_name,
-          record?.assigned_to?.user_name || "-",
           record?.task_master?.task_name || "-",
-          record?.folder.display_folder_name,
           record?.task_master?.task_description || "-",
-          record?.department.department_name || "-",
-          record?.step.step_name || "-",
+          record?.assigned_to?.user_name || "-",
+          record?.step?.step_name || "-",
           formatDate(record?.due_date),
-          record?.priority || "-",
+          record?.watchers?.map((watcher) => watcher.user_name).join(", ") || "-",
+          record?.status?.name || "-",
         ]);
  
         const filename = `task_list_${currentDate}.xlsx`;
