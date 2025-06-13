@@ -1317,6 +1317,8 @@ export class TaskService {
             action: `Task priority updated to <b>${body?.priority}</b>`,
             created_by: req?.user?.id,
             task: task.id,
+            old_value: task.priority,
+            new_value: body?.priority,
           });
         }
         if (body?.status !== task.status?.id) {
@@ -1327,6 +1329,8 @@ export class TaskService {
             action: `Task status updated to <b>${status.name}</b>`,
             created_by: req?.user?.id,
             task: task.id,
+            old_value: task.status?.name,
+            new_value: status.name,
           });
         }
         if (body?.due_date && formatToLocalDateString(body?.due_date, req?.user?.time_zone) !== formatToLocalDateString(task.due_date, req?.user?.time_zone)) {
@@ -1334,6 +1338,8 @@ export class TaskService {
             action: `Task due date updated to <b>${body?.due_date}</b>`,
             created_by: req?.user?.id,
             task: task.id,
+            old_value: formatToLocalDateString(task.due_date, req?.user?.time_zone),
+            new_value: formatToLocalDateString(body?.due_date, req?.user?.time_zone),
           });
         }
         if (body?.assigned_to && body?.assigned_to !== task.assigned_to?.id) {
@@ -1344,6 +1350,8 @@ export class TaskService {
             action: `Task assigned to <b>${assignedUser?.user_name}</b>`,
             created_by: req?.user?.id,
             task: task.id,
+            old_value: task.assigned_to?.user_name,
+            new_value: assignedUser?.user_name,
           });
         }
           const existingHistory = await this.taskHistoryDbService.findOne({
