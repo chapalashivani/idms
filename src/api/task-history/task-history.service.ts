@@ -16,6 +16,7 @@ import { Between } from 'typeorm';
 import { endOfDay, startOfDay } from 'date-fns';
 import { generatePDF } from 'src/utility/pdfGenerator';
 import { xlsxExport } from 'src/utility/xlsx.report';
+import { formatDate } from 'src/utility/constants.utils';
 
 @Injectable()
 export class TaskHistoryService {
@@ -304,22 +305,7 @@ export class TaskHistoryService {
         throw new Error("No tasks found");
       }
 
-      const formatDate = (date: any) => {
-        if (!date) return "-";
-        return new Date(date)
-          .toLocaleString("en-US", {
-            timeZone: user?.time_zone,
-            year: "numeric",
-            month: "2-digit",
-            day: "2-digit",
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: false,
-          })
-          .replace(",", "")
-          .replace(/(\d{2})\/(\d{2})\/(\d{4})/, "$1-$2-$3");
-      };
-
+    
       const currentDate = new Date().toISOString().split("T")[0];
 
       const title = "Task History Report";
@@ -333,7 +319,7 @@ export class TaskHistoryService {
           const value = getNestedValue(record, header.fieldname);
           return (
             ['date_initiated', 'due_date', 'document_date_captured', 'modified_date', 'created_at', 'updated_at'].includes(header.fieldname)
-              ? formatDate(value)
+              ? formatDate(value,user)
               : value ?? '-'
           );
         })

@@ -31,7 +31,7 @@ import { PaginationResponse } from "src/utility/search/pagination.response";
 import { GroupDbService } from "src/common/db-services/group.db-service";
 import { SocketGateway } from "src/api/socket/socket.gateway";
 import { SocketService } from "../socket/socket.service";
-import { SOCKET_MESSAGE } from "src/utility/constants.utils";
+import { formatDate, SOCKET_MESSAGE } from "src/utility/constants.utils";
 import { AuditType } from "src/common/entities/audit.entity";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import { v4 as uuidv4 } from "uuid";
@@ -433,22 +433,6 @@ export class AccountService {
         throw new Error("No accounts found");
       }
 
-      const formatDate = (date: any) => {
-        if (!date) return "-";
-        return new Date(date)
-          .toLocaleString("en-US", {
-            timeZone: user?.time_zone,
-            year: "numeric",
-            month: "2-digit",
-            day: "2-digit",
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: false,
-          })
-          .replace(",", "")
-          .replace(/(\d{2})\/(\d{2})\/(\d{4})/, "$1-$2-$3");
-      };
-
        const currentDate = new Date().toISOString().split("T")[0];
               const headerRow = [
                 "Account Name",
@@ -463,7 +447,7 @@ export class AccountService {
                 record?.user_name,
                 record?.email || "-",
                 record?.is_active === true? "Active": record?.is_active === false  ? "Inactive" : "-",
-                formatDate(record?.created_at),
+                formatDate(record?.created_at,user),
               ]);
               const filename = `account_list_${currentDate}.xlsx`;
               const csvBuffer = await xlsxExport(taskData, headerRow, "All Account List");

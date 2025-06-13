@@ -195,7 +195,7 @@ export class AuditService implements OnModuleInit {
         return { stream: Buffer.from(csvBuffer), filename, format: "xlsx" };
       } else if (body.format === "pdf") {
         const pdfResult = await generatePDF(
-          "task-history-report",
+          "audit-report",
           "Audit List",
           headerRow,
           auditData

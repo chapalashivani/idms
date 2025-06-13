@@ -27,6 +27,7 @@ import { TeamDbService } from "src/common/db-services/team.db-service";
 import { TeamTable } from "src/common/entities/team.entity";
 import { StatusDbService } from "src/common/db-services/status.db-service";
 import { TaskMasterTableDbService } from "src/common/db-services/task-master.db-service";
+import { formatDate } from "src/utility/constants.utils";
 
 @Injectable()
 export class TaskService {
@@ -437,22 +438,6 @@ export class TaskService {
         throw new Error("No tasks found");
       }
 
-      const formatDate = (date: any) => {
-        if (!date) return "-";
-        return new Date(date)
-          .toLocaleString("en-US", {
-            timeZone: user?.time_zone,
-            year: "numeric",
-            month: "2-digit",
-            day: "2-digit",
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: false,
-          })
-          .replace(",", "")
-          .replace(/(\d{2})\/(\d{2})\/(\d{4})/, "$1-$2-$3");
-      };
-
       const formatType = body.format?.toLowerCase() || "csv";
       const currentDate = new Date().toISOString().split("T")[0];
         const headerRow = [
@@ -460,6 +445,7 @@ export class TaskService {
           "Description",
           "Assigned To",
           "Step",
+          "Created on",
           "Due Date",
           "Watchers",
           "Status",
@@ -470,13 +456,32 @@ export class TaskService {
           record?.task_master?.task_description || "-",
           record?.assigned_to?.user_name || "-",
           record?.step?.step_name || "-",
-          formatDate(record?.due_date),
+          formatDate(record?.created_at,user),
+          formatDate(record?.due_date,user),
           record?.watchers?.map((watcher) => watcher.user_name).join(", ") || "-",
           record?.status?.name || "-",
         ]);
-        const filename = `task_list_${currentDate}.xlsx`;
-        const csvBuffer = await xlsxExport(taskData, headerRow, "All Task List");
-        return { stream: Buffer.from(csvBuffer), filename};
+        // const filename = `task_list_${currentDate}.xlsx`;
+        // const csvBuffer = await xlsxExport(taskData, headerRow, "All Task List");
+        // return { stream: Buffer.from(csvBuffer), filename};
+        const unixTime = Math.floor(new Date().getTime() / 1000);
+        if (body.format === "csv") {
+          const filename = `task_list_${currentDate}_${unixTime}.xlsx`;
+  
+          const csvBuffer = await xlsxExport(taskData, headerRow, "All Task List");
+          return { stream: Buffer.from(csvBuffer), filename};
+        } else if (body.format === "pdf") {
+          const pdfResult = await generatePDF(
+            "task-report",
+            "All Task List",
+            headerRow,
+            taskData
+          );
+          return {
+            stream: Buffer.from(pdfResult),
+            filename: `task_list_${currentDate}_${unixTime}.pdf`
+          };
+        }
      
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
@@ -549,26 +554,10 @@ export class TaskService {
         relations: ["folder", "step", "user", "assigned_to", "task_notes","status","department","created_by","team","task_master","watchers"],
       };
  
-      const data = await this.taskTableDbService.find(searchFilter);
+      const data = await this.taskTableDbService.findAndCount(searchFilter);
       if (!data || data.length === 0) {
         throw new Error("No tasks found");
       }
- 
-      const formatDate = (date: any) => {
-        if (!date) return "-";
-        return new Date(date)
-          .toLocaleString("en-US", {
-            timeZone: user?.time_zone,
-            year: "numeric",
-            month: "2-digit",
-            day: "2-digit",
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: false,
-          })
-          .replace(",", "")
-          .replace(/(\d{2})\/(\d{2})\/(\d{4})/, "$1-$2-$3");
-      };
  
       const formatType = body.format?.toLowerCase() || "csv";
       const currentDate = new Date().toISOString().split("T")[0];
@@ -589,14 +578,33 @@ export class TaskService {
           record?.task_master?.task_description || "-",
           record?.assigned_to?.user_name || "-",
           record?.step?.step_name || "-",
-          formatDate(record?.due_date),
+          formatDate(record?.due_date,user),
           record?.watchers?.map((watcher) => watcher.user_name).join(", ") || "-",
           record?.status?.name || "-",
         ]);
  
-        const filename = `task_list_${currentDate}.xlsx`;
-        const csvBuffer = await xlsxExport(taskData, headerRow, "All Task List");
-        return { stream: Buffer.from(csvBuffer), filename };
+        // const filename = `task_list_${currentDate}.xlsx`;
+        // const csvBuffer = await xlsxExport(taskData, headerRow, "All Task List");
+        // return { stream: Buffer.from(csvBuffer), filename };
+
+        const unixTime = Math.floor(new Date().getTime() / 1000);
+        if (body.format === "csv") {
+          const filename = `task_list_${currentDate}_${unixTime}.xlsx`;
+  
+          const csvBuffer = await xlsxExport(taskData, headerRow, "All Task List");
+          return { stream: Buffer.from(csvBuffer), filename};
+        } else if (body.format === "pdf") {
+          const pdfResult = await generatePDF(
+            "task-report",
+            "All Task List",
+            headerRow,
+            taskData
+          );
+          return {
+            stream: Buffer.from(pdfResult),
+            filename: `task_list_${currentDate}_${unixTime}.pdf`
+          };
+        }
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
@@ -665,22 +673,7 @@ export class TaskService {
         throw new Error("No tasks found");
       }
 
-      const formatDate = (date: any) => {
-        if (!date) return "-";
-        return new Date(date)
-          .toLocaleString("en-US", {
-            timeZone: user?.time_zone,
-            year: "numeric",
-            month: "2-digit",
-            day: "2-digit",
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: false,
-          })
-          .replace(",", "")
-          .replace(/(\d{2})\/(\d{2})\/(\d{4})/, "$1-$2-$3");
-      };
-
+      
       const formatType = body.format?.toLowerCase() || "csv";
       const currentDate = new Date().toISOString().split("T")[0];
 
@@ -700,14 +693,32 @@ export class TaskService {
           record?.task_master?.task_description || "-",
           record?.assigned_to?.user_name || "-",
           record?.step?.step_name || "-",
-          formatDate(record?.due_date),
+          formatDate(record?.due_date,user),
           record?.watchers?.map((watcher) => watcher.user_name).join(", ") || "-",
           record?.status?.name || "-",
         ]);
 
-        const filename = `task_list_${currentDate}.xlsx`;
-        const csvBuffer = await xlsxExport(taskData, headerRow, "My Task List");
-        return { stream: Buffer.from(csvBuffer), filename };
+        // const filename = `task_list_${currentDate}.xlsx`;
+        // const csvBuffer = await xlsxExport(taskData, headerRow, "My Task List");
+        // return { stream: Buffer.from(csvBuffer), filename };
+        const unixTime = Math.floor(new Date().getTime() / 1000);
+        if (body.format === "csv") {
+          const filename = `task_list_${currentDate}_${unixTime}.xlsx`;
+  
+          const csvBuffer = await xlsxExport(taskData, headerRow, "All Task List");
+          return { stream: Buffer.from(csvBuffer), filename};
+        } else if (body.format === "pdf") {
+          const pdfResult = await generatePDF(
+            "task-report",
+            "All Task List",
+            headerRow,
+            taskData
+          );
+          return {
+            stream: Buffer.from(pdfResult),
+            filename: `task_list_${currentDate}_${unixTime}.pdf`
+          };
+        }
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
@@ -779,21 +790,7 @@ export class TaskService {
         throw new Error("No tasks found");
       }
  
-      const formatDate = (date: any) => {
-        if (!date) return "-";
-        return new Date(date)
-          .toLocaleString("en-US", {
-            timeZone: user?.time_zone,
-            year: "numeric",
-            month: "2-digit",
-            day: "2-digit",
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: false,
-          })
-          .replace(",", "")
-          .replace(/(\d{2})\/(\d{2})\/(\d{4})/, "$1-$2-$3");
-      };
+      
  
       const formatType = body.format?.toLowerCase() || "csv";
       const currentDate = new Date().toISOString().split("T")[0];
@@ -814,14 +811,33 @@ export class TaskService {
           record?.task_master?.task_description || "-",
           record?.assigned_to?.user_name || "-",
           record?.step?.step_name || "-",
-          formatDate(record?.due_date),
+          formatDate(record?.due_date,user),
           record?.watchers?.map((watcher) => watcher.user_name).join(", ") || "-",
           record?.status?.name || "-",
         ]);
  
-        const filename = `task_list_${currentDate}.xlsx`;
-        const csvBuffer = await xlsxExport(taskData, headerRow, "My Task List");
-        return { stream: Buffer.from(csvBuffer), filename };
+        // const filename = `task_list_${currentDate}.xlsx`;
+        // const csvBuffer = await xlsxExport(taskData, headerRow, "My Task List");
+        // return { stream: Buffer.from(csvBuffer), filename };
+
+        const unixTime = Math.floor(new Date().getTime() / 1000);
+        if (body.format === "csv") {
+          const filename = `task_list_${currentDate}_${unixTime}.xlsx`;
+  
+          const csvBuffer = await xlsxExport(taskData, headerRow, "All Task List");
+          return { stream: Buffer.from(csvBuffer), filename};
+        } else if (body.format === "pdf") {
+          const pdfResult = await generatePDF(
+            "task-report",
+            "All Task List",
+            headerRow,
+            taskData
+          );
+          return {
+            stream: Buffer.from(pdfResult),
+            filename: `task_list_${currentDate}_${unixTime}.pdf`
+          };
+        }
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
