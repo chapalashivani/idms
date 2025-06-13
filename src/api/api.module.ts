@@ -39,6 +39,7 @@ import { StatusModule } from "./status/status.module";
 import { LossTypeModule } from "./loss-type/loss-type.module";
 import { PdfTimerModule } from "./pdf-timer/pdf-timer.module";
 import { DeleteFolderModule } from "./deleted-folder/deleted-folder.module";
+import { TaskAuditModule } from "./task-audit/task-audit.module";
 
 
 @Module({
@@ -84,7 +85,8 @@ import { DeleteFolderModule } from "./deleted-folder/deleted-folder.module";
     StatusModule,
     LossTypeModule,
     PdfTimerModule,
-    DeleteFolderModule
+    DeleteFolderModule,
+    TaskAuditModule
   ],
 })
 export class ApiModule {}
