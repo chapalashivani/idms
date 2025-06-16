@@ -80,7 +80,7 @@ export class TaskTableDbService {
             .leftJoin("task.folder", "folder")
             .select("status.id", "id")
             .addSelect("status.name", "status")
-            .addSelect("COUNT(task.id)", "count")
+            .addSelect("COUNT(DISTINCT task.id)", "count")
             .where("task.is_deleted = false")
             .andWhere("task.is_active = true");
       
