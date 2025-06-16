@@ -381,7 +381,7 @@ export class FolderStructureService {
         // Fetch the folder to be activated
         const findFolder = await this.folderStructureDbService.findOne({
             where: { id: body.id, is_deleted: false, is_root: true },
-            relations: ["created_by", "department", "sub_folder"]
+            relations: ["created_by", "department", "sub_folder","folder_type"],
         });
 
         if (!findFolder) {
@@ -396,6 +396,7 @@ export class FolderStructureService {
         const activeExistingFolder = await this.folderStructureDbService.findOne({
             where: {
                 department: { id: findFolder.department.id },
+                folder_type: { id: findFolder.folder_type.id },
                 is_root: true,
                 is_active: true,
             },

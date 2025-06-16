@@ -81,7 +81,7 @@ export class TaskAuditService {
           is_active: true,
           is_deleted: false,
         },
-        relations: ["task"],
+        relations: ["task","created_by"],
       });
       return res
         .status(200)
