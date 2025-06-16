@@ -69,7 +69,7 @@ export class FolderStructure {
     entity_settings: EntitySettingsTable[];
 
     @ManyToOne(() => FolderType, (folder_type) => folder_type.folder_structure)
-    folder_type: FolderType[];
+    folder_type: FolderType;
 
     @Column({ type: 'boolean', default: false })
     is_temp: boolean;
