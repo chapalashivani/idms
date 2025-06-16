@@ -77,6 +77,7 @@ export class TaskTableDbService {
             .createQueryBuilder("task")
             .leftJoin("task.status", "status")
             .leftJoin("task.watchers", "watcher")
+            .leftJoin("task.folder", "folder")
             .select("status.id", "id")
             .addSelect("status.name", "status")
             .addSelect("COUNT(task.id)", "count")
@@ -98,8 +99,12 @@ export class TaskTableDbService {
             query.andWhere("task.assigned_to = :assigned_to", { assigned_to: filter_input.assigned_to.id });
           }
       
-          if (filter_input?.folder) {
-            query.andWhere("task.folder = :folder", { folder: filter_input.folder.id });
+          if (filter_input?.file_number) {
+            query.andWhere("task.file_number = :file_number", { file_number: filter_input.file_number });
+          }
+
+          if (filter_input?.priority) {
+            query.andWhere("task.priority = :priority", { priority: filter_input.priority });
           }
 
           if (filter_input?.watchers) {
@@ -113,10 +118,17 @@ export class TaskTableDbService {
             });
           }
       
-          if (filter_input?.created_at) {
+          if (filter_input?.start_date && filter_input?.end_date) {
             query.andWhere("task.created_at BETWEEN :startCreated AND :endCreated", {
-              startCreated: startOfDay(new Date(filter_input.created_at)),
-              endCreated: endOfDay(new Date(filter_input.created_at)),
+              startCreated: startOfDay(new Date(filter_input.start_date)),
+              endCreated: endOfDay(new Date(filter_input.end_date)),
+            });
+          }
+
+          if (filter_input?.document_start_date && filter_input?.document_end_date) {
+            query.andWhere("folder.created_at BETWEEN :startCreated AND :endCreated", {
+              startCreated: startOfDay(new Date(filter_input.document_start_date)),
+              endCreated: endOfDay(new Date(filter_input.document_end_date)),
             });
           }
           

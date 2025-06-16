@@ -1,1 +1,0 @@
-UPDATE idms_backend.tbl_account SET is_first_login = '0' WHERE id = 'd6c4f3a9-6bd5-442b-808c-cb559350b4fc';
