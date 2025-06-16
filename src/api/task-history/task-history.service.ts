@@ -56,9 +56,25 @@ export class TaskHistoryService {
         filter_input.search_by = "file_number,task_master.task_name,step.step_name,task_master.task_description,assigned_to.account_name,created_by.account_name";
 
         //Date Filter
-        if (filter_input?.date_initiated) {
-          filter_input.date_initiated = Between(startOfDay(new Date(filter_input?.date_initiated)), endOfDay(new Date(filter_input?.date_initiated)))
-        }
+        if (filter_input.captured_date_from && filter_input.captured_date_to) {
+        filter_input.document_date_captured = Between(
+          startOfDay(new Date(filter_input.captured_date_from)),
+          endOfDay(new Date(filter_input.captured_date_to))
+        );
+
+        delete filter_input.captured_date_from;
+        delete filter_input.captured_date_to;
+      }
+
+      if (filter_input.initiated_date_from && filter_input.initiated_date_to) {
+        filter_input.date_initiated = Between(
+          startOfDay(new Date(filter_input.initiated_date_from)),
+          endOfDay(new Date(filter_input.initiated_date_to))
+        );
+
+        delete filter_input.initiated_date_from;
+        delete filter_input.initiated_date_to;
+      }
         
         //Due date
         if (filter_input?.due_date) {
@@ -95,7 +111,7 @@ export class TaskHistoryService {
           skip,
           take,
           order,
-          relations: ["assigned_to","task","folder","folder.parent","step","created_by"],
+          relations: ["assigned_to","task","folder","folder.parent","step","created_by","task.task_master"],
         };
         const [data, total] =
           await this.taskHistoryDbService.findAndCount(searchFilter);
@@ -150,6 +166,26 @@ export class TaskHistoryService {
           id: filter_input.assigned_to,
         };
       }
+
+      if (filter_input.captured_date_from && filter_input.captured_date_to) {
+        filter_input.document_date_captured = Between(
+          startOfDay(new Date(filter_input.captured_date_from)),
+          endOfDay(new Date(filter_input.captured_date_to))
+        );
+
+        delete filter_input.captured_date_from;
+        delete filter_input.captured_date_to;
+      }
+
+      if (filter_input.initiated_date_from && filter_input.initiated_date_to) {
+        filter_input.date_initiated = Between(
+          startOfDay(new Date(filter_input.initiated_date_from)),
+          endOfDay(new Date(filter_input.initiated_date_to))
+        );
+
+        delete filter_input.initiated_date_from;
+        delete filter_input.initiated_date_to;
+      }
   
         const filters = FilterMapper(filter_input, param);
         const { skip, take } = pagination;
@@ -159,7 +195,7 @@ export class TaskHistoryService {
           skip,
           take,
           order,
-          relations: ["assigned_to", "task","folder","folder.parent", "step","created_by"
+          relations: ["assigned_to", "task","folder","folder.parent", "step","created_by", "task.task_master"
           ],
         };
         const [data, total] =
@@ -293,11 +329,35 @@ export class TaskHistoryService {
         };
       }
 
+      if (filter_input.captured_date_from && filter_input.captured_date_to) {
+        filter_input.document_date_captured = Between(
+          startOfDay(new Date(filter_input.captured_date_from)),
+          endOfDay(new Date(filter_input.captured_date_to))
+        );
+
+        delete filter_input.captured_date_from;
+        delete filter_input.captured_date_to;
+      }
+
+      if (filter_input.initiated_date_from && filter_input.initiated_date_to) {
+        filter_input.date_initiated = Between(
+          startOfDay(new Date(filter_input.initiated_date_from)),
+          endOfDay(new Date(filter_input.initiated_date_to))
+        );
+
+        delete filter_input.initiated_date_from;
+        delete filter_input.initiated_date_to;
+      }
+
+      if (filter_input.department) {
+        filter_input.department = filter_input.department;
+      }
+
       const filters = FilterMapper(filter_input, param);
       const searchFilter: any = {
         where: filters,
         order,
-        relations: ["assigned_to", "task","folder","folder.parent", "step","step.department", "task.file_type"],
+        relations: ["assigned_to", "task","folder","folder.parent", "step","step.department", "task.file_type", "task.task_master"],
       };
 
       const data = await this.taskHistoryDbService.find(searchFilter);
