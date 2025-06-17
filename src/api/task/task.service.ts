@@ -160,7 +160,6 @@ export class TaskService {
           relations: ["task_master", "assigned_to"],
         });
         
-        console.log('CreateTask:',createTask)
         await this.notificationsService.notifyMultipleUsers(
           [assigned_user?.id, ...(body?.watchersId || [])],
           {

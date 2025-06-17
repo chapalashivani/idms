@@ -87,7 +87,6 @@ export class SocketGateway
     if (socketSession && socketSession.length) {
       socketSession.map(async (session) => {
         let cons = await this.server.to(session.socket).emit(message, payload);
-        console.log(cons)
       });
     }
     // this.server.emit('chatMessage', payload); // Broadcast the message to all connected clients
