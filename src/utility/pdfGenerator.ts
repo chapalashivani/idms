@@ -9,11 +9,17 @@ const compileTemplate = (templateName: string) => {
   return Handlebars.compile(templateHtml);
 };
 
+// const validPdfFormats: puppeteer.PaperFormat[] = [
+//   "letter", "legal", "tabloid", "ledger",
+//   "a0", "a1", "a2", "a3", "a4", "a5"
+// ];
+
 export const generatePDF = async (
   templateName: string,
   title: string,
   columns: string[],
-  rows: any[][]
+  rows: any[][],
+  pdf_format: puppeteer.PaperFormat
 ) => {
   const compiledTemplate = compileTemplate(templateName);
   const htmlContent = compiledTemplate({ title, columns, rows });
@@ -26,7 +32,7 @@ export const generatePDF = async (
   await page.setContent(htmlContent, { waitUntil: "networkidle0" });
 
   const pdfBuffer = await page.pdf({
-    format: "A4",
+    format: pdf_format,
     printBackground: true,
   });
 

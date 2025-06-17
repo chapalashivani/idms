@@ -198,7 +198,8 @@ export class AuditService implements OnModuleInit {
           "audit-report",
           "Audit List",
           headerRow,
-          auditData
+          auditData,
+          "A4"
         );
         return {
           stream: Buffer.from(pdfResult),

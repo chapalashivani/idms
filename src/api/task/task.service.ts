@@ -517,7 +517,8 @@ export class TaskService {
             "task-report",
             "All Task List",
             headerRow,
-            taskData
+            taskData,
+            "A4"
           );
           return {
             stream: Buffer.from(pdfResult),
@@ -657,7 +658,8 @@ export class TaskService {
               "task-report",
               "All Task List",
               headerRow,
-              taskData
+              taskData,
+              "A4"
             );
             return {
               stream: Buffer.from(pdfResult),
@@ -789,7 +791,8 @@ export class TaskService {
             "task-report",
             "All Task List",
             headerRow,
-            taskData
+            taskData,
+            "A4"
           );
           return {
             stream: Buffer.from(pdfResult),
@@ -923,7 +926,8 @@ export class TaskService {
               "task-report",
               "All Task List",
               headerRow,
-              taskData
+              taskData,
+               "A4"
             );
             return {
               stream: Buffer.from(pdfResult),
