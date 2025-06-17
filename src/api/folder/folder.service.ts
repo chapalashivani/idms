@@ -722,7 +722,7 @@ export class FolderService {
                     if (findFile) {
                       await this.fileProcessingInfoDbService.save(new FileProcessingInfo().bind({
                         id: findFile?.id,
-                        action: `${createDocument?.display_folder_name} file is uploaded in the ${savedFolder ? savedFolder?.folder_name : existingClaimFolder?.folder_name}`,
+                        action: `<b>${createDocument?.display_folder_name}</b> file is uploaded in the <b>${savedFolder ? savedFolder?.folder_name : existingClaimFolder?.folder_name}</b>`,
                         is_completed: true,
                         file_number:body?.file_number
                       }));
