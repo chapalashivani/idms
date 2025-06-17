@@ -28,6 +28,7 @@ import { TeamTable } from "src/common/entities/team.entity";
 import { StatusDbService } from "src/common/db-services/status.db-service";
 import { TaskMasterTableDbService } from "src/common/db-services/task-master.db-service";
 import { formatDate } from "src/utility/constants.utils";
+import { NotificationsService } from "../notifications/notifications.service";
 
 @Injectable()
 export class TaskService {
@@ -43,6 +44,7 @@ export class TaskService {
     private readonly taskHistoryDbService:TaskHistoryDbService,
     private readonly statusDbService: StatusDbService,
     private readonly taskMasterTableDbService: TaskMasterTableDbService,
+    private readonly notificationsService: NotificationsService
 
   ) {}
 
@@ -152,6 +154,21 @@ export class TaskService {
         });
 
         const createTask = await this.taskTableDbService.save(taskBind);
+
+        await this.notificationsService.notifyMultipleUsers(
+          [assigned_user?.id, ...(body?.watchersId || [])],
+          {
+            notification_type: 'task',
+            title: 'New Task Assigned',
+            content: `Task: <b>${createTask.task_master.task_name}</b> created and assigned to <b>${createTask.assigned_to.account_name}</b>`,
+            data: {
+              task_id: createTask?.id,
+              folder_id: folder?.id,
+              file_number: createTask?.file_number
+            },
+            created_by: user?.id
+          }
+        );
 
         if(body?.linked_task_ids && body?.linked_task_ids.length) {
           const reverseTaskBind = await Promise.all(body?.linked_task_ids.map(async i => {

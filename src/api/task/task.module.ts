@@ -8,10 +8,13 @@ import { MailService } from '../mail/mail.service';
 import { AuthService } from '../auth/auth.service';
 import { TaskHistoryService } from '../task-history/task-history.service';
 import { TaskHistoryModule } from '../task-history/task-hostory.module';
+import { NotificationsService } from '../notifications/notifications.service';
+import { SocketService } from '../socket/socket.service';
+import { SocketGateway } from '../socket/socket.gateway';
 
 @Module({
   imports: [DbServicesModule, I18nIdmsModule,TaskHistoryModule],
   controllers: [TaskController],
-  providers: [TaskService, AuthService, MailService, JwtService,TaskHistoryService],
+  providers: [TaskService, AuthService, MailService, JwtService,TaskHistoryService, NotificationsService, SocketService,SocketGateway],
 })
 export class TaskModule {}
