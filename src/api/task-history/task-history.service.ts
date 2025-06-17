@@ -353,6 +353,13 @@ export class TaskHistoryService {
         filter_input.department = filter_input.department;
       }
 
+      if (filter_input.task) {
+        filter_input.task = {
+          id: filter_input.task,
+        };
+        filter_input.is_latest = false;
+      }
+
       const filters = FilterMapper(filter_input, param);
       const searchFilter: any = {
         where: filters,
