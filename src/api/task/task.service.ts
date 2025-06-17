@@ -155,12 +155,18 @@ export class TaskService {
 
         const createTask = await this.taskTableDbService.save(taskBind);
 
+        const taskWithRelations = await this.taskTableDbService.findOne({
+          where: { id: createTask.id },
+          relations: ["task_master", "assigned_to"],
+        });
+        
+        console.log('CreateTask:',createTask)
         await this.notificationsService.notifyMultipleUsers(
           [assigned_user?.id, ...(body?.watchersId || [])],
           {
-            notification_type: 'task',
+            notification_type: 'create_task',
             title: 'New Task Assigned',
-            content: `Task: <b>${createTask.task_master.task_name}</b> created and assigned to <b>${createTask.assigned_to.account_name}</b>`,
+            content: `Task: <b>${taskWithRelations?.task_master?.task_name}</b> created and assigned to <b>${taskWithRelations?.assigned_to?.account_name}</b>`,
             data: {
               task_id: createTask?.id,
               folder_id: folder?.id,
