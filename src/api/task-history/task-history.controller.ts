@@ -56,8 +56,13 @@ export class TaskHistoryController {
       try {
         const { stream, filename} = await this.taskHistoryService.exportTaskHistory(res, req, param, body);
         res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
-        res.setHeader("Content-Type", "text/csv");
-        res.send(stream);
+        if (body.format === "pdf") {
+          res.setHeader("Content-Type", "application/pdf");
+          res.send(stream);
+        } else {
+          res.setHeader("Content-Type", "text/csv");
+          res.send(stream);
+        }
       } catch (error) {
         res.status(400).send({ message: error.message });
       }

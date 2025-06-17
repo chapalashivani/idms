@@ -385,9 +385,27 @@ export class TaskHistoryService {
         })
       );
       const unixTime = Math.floor(new Date().getTime() / 1000);
-        const filename = `task_list_${currentDate}_${unixTime}.xlsx`;
-        const csvBuffer = await xlsxExport(rows, columns, "Task History Report");
-        return { stream: Buffer.from(csvBuffer), filename };
+        // const filename = `task_list_${currentDate}_${unixTime}.xlsx`;
+        // const csvBuffer = await xlsxExport(rows, columns, "Task History Report");
+        // return { stream: Buffer.from(csvBuffer), filename };
+          if (body.format === "csv") {
+            const filename = `task_list_${currentDate}_${unixTime}.xlsx`;
+    
+            const csvBuffer = await xlsxExport(rows, columns, "Task history");
+            return { stream: Buffer.from(csvBuffer), filename};
+          } else if (body.format === "pdf") {
+            const pdfResult = await generatePDF(
+              "task-history-report",
+              "Task history",
+              columns,
+              rows,
+              "a1"
+            );
+            return {
+              stream: Buffer.from(pdfResult),
+              filename: `task_list_${currentDate}_${unixTime}.pdf`
+            };
+          }
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
