@@ -11,7 +11,7 @@ export class MongodbDataController {
     @Req() req: Request,
     @Res() res: Response,
     @Query('filename') filename: string,
-    @Query('claim_number') claim_number: string,
+    @Query('file_number') file_number: string,
     @Query('temp_id') temp_id: string,
   ) {
     return this.myDocumentService.getExtractedData(req,res);
@@ -23,7 +23,7 @@ export class MongodbDataController {
     @Req() req: Request,
     @Res() res: Response,
     @Query('filename') filename: string,
-    @Query('claim_number') claim_number: string,
+    @Query('file_number') file_number: string,
     @Query('temp_id') temp_id: string,
     @Body() body: any,
   ): Promise<any> {
