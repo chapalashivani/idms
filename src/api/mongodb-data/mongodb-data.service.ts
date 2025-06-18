@@ -20,7 +20,7 @@ export class MongodbDataService {
 
   private async getDocumentNameFromCollectionType(req,res){
     try {
-      const { claim_number, temp_id } = req.query
+      const { file_number, temp_id } = req.query
       const db = this.connection.db; // Get the database connection
       const collectionDocumentType = db.collection('collection_document_type');
       if (!collectionDocumentType) {
@@ -55,9 +55,9 @@ export class MongodbDataService {
   async getExtractedData(req,res) {
     try {
       // Validate inputs
-      const { claim_number,temp_id } = req?.query;
+      const { file_number,temp_id } = req?.query;
 
-      if (!temp_id && !claim_number) {
+      if (!temp_id && !file_number) {
         throw new CustomError({ code: 110016 });
       }
       const db = this.connection.db;
@@ -110,9 +110,9 @@ export class MongodbDataService {
 
   async updateExtractedData(req,res,body) {
     try {
-      const { claim_number,temp_id } = req?.query;
+      const { file_number,temp_id } = req?.query;
 
-      if (!temp_id && !claim_number) {
+      if (!temp_id && !file_number) {
         throw new CustomError({ code: 110016 });
       }
       const file = await this.folderDbService.findOne({ where: { temp_id } });
