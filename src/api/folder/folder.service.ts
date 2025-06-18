@@ -4586,7 +4586,7 @@ export class FolderService {
           updated_by: req?.user?.id,
         }
       );
-      const action = `<b>Claim folder ${claimFolder.folder_name}</b> is ${body.is_freezed ? 'freezed' : 'unfreeze'}</b>`
+      const action = `<b>Claim folder ${claimFolder.folder_name}</b> is ${body.is_freezed ? 'frozen' : 'unfrozen'}</b>`
       this.eventEmitter.emit('event.data.audit', {
         action: action,
         created_by: req?.user?.id,

@@ -81,6 +81,7 @@ export class TaskAuditService {
           is_active: true,
           is_deleted: false,
         },
+        order: {created_at: 'DESC'},
         relations: ["task","created_by"],
       });
       return res
