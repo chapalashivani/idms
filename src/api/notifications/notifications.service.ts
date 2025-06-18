@@ -3,7 +3,7 @@ import { NotificationsDbService } from "src/common/db-services/notifications.db-
 import { SocketService } from "../socket/socket.service";
 import { SocketGateway } from "../socket/socket.gateway";
 import { CreateNotificationDto } from "./dto/notifications.dto";
-import { I18nIdmsService } from "../i18n/i18nIdms.service";
+import { CustomError, I18nIdmsService } from "../i18n/i18nIdms.service";
 import { Notifications } from "src/common/entities/notifications.entity";
 import { PaginationMapper } from "src/utility/search/pagination.mapper";
 import { FilterMapper } from "src/utility/filter.mapper";
@@ -124,6 +124,66 @@ export class NotificationsService {
     }
   }
 
-  
+  async markAsRead(req, res, notificationId: string): Promise<any>{
+    try{
+
+      const { query } = req;
+
+      const user = req?.user;
+
+      const notification = await this.notificationsDbService.findOne({
+        where: { id: notificationId, is_deleted: false }
+      });
+
+      if(!notification){
+        throw new CustomError({ code: 11002, source: "Notification" });
+      }
+
+      const updated_notification = await this.notificationsDbService.save({
+        ...notification,
+        is_read: true,
+        updated_by: user
+      });
+
+      console.log('updated: ', updated_notification)
+
+      return res.status(200).send(this.i18n.handleSuccess(
+        { actions: 'updated', source: 'Notification' },
+        'en'
+      ))
+
+
+    }catch(error){
+      return res.status(400).send(this.i18n.handleError(error?.message, "en"));
+    }
+  }
+
+  async markAllAsRead(req, res):Promise<any>{
+    try{
+
+      const user = req?.user;
+
+      await this.notificationsDbService.update(
+        {
+          user: user?.id,
+          is_read: false
+        },
+        {
+          is_read: true,
+          updated_by: user?.id
+        }
+      );
+
+      return res.status(200).send(
+        this.i18n.handleSuccess(
+          { actions: 'updated', source: 'Notifications' },
+          'en'
+        )
+      );
+
+    }catch(error){
+      return res.status(400).send(this.i18n.handleError(error?.message, 'en'));
+    }
+  }
   
 }

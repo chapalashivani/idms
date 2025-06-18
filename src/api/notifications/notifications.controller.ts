@@ -9,6 +9,7 @@ import {
     Body,
     Delete,
     Param,
+    Patch,
   } from "@nestjs/common";
   import { Request, Response } from "express";
 import { I18nAbstractLoader } from "nestjs-i18n";
@@ -37,13 +38,32 @@ import { SearchInputDto } from "src/utility/search/search.input.dto";
 
     @Post("/list")
     @UseGuards(AuthGuard)
-    async linkedFolderList(
+    async notificationList(
       @Req() req: Request,
       @Res() res: Response,
       @Query() param: SearchInputDto,
       @Body() body: any
     ) {
       return this.notificationsService.list(req, res);
+    }
+
+    @Patch('/mark-read/:id')
+    @UseGuards(AuthGuard)
+    async markAsRead(
+      @Req() req: Request,
+      @Res() res: Response,
+      @Param("id") notificationId: string
+    ){
+      return this.notificationsService.markAsRead(req, res, notificationId);
+    }
+
+    @Post('/mark-all-read')
+    @UseGuards(AuthGuard)
+    async markAllAsRead(
+      @Req() req: Request,
+      @Res() res: Response
+    ){
+      return this.notificationsService.markAllAsRead(req, res);
     }
 
   
