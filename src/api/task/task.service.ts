@@ -29,6 +29,7 @@ import { StatusDbService } from "src/common/db-services/status.db-service";
 import { TaskMasterTableDbService } from "src/common/db-services/task-master.db-service";
 import { formatDate } from "src/utility/constants.utils";
 import { NotificationsService } from "../notifications/notifications.service";
+import { notificationType } from "src/common/entities/notifications.entity";
 
 @Injectable()
 export class TaskService {
@@ -163,7 +164,7 @@ export class TaskService {
         await this.notificationsService.notifyMultipleUsers(
           [assigned_user?.id, ...(body?.watchersId || [])],
           {
-            notification_type: 'create_task',
+            notification_type: notificationType.TASK_CREATION,
             title: 'New Task Assigned',
             content: `Task: <b>${taskWithRelations?.task_master?.task_name}</b> created and assigned to <b>${taskWithRelations?.assigned_to?.account_name}</b>`,
             data: {

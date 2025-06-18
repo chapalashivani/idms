@@ -2,20 +2,26 @@ import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGenerat
 import { Account } from "./account.entity";
 import { TaskTable } from "./task.entity";
 
+export enum notificationType {
+ 
+  TASK_CREATION = 'task_creation',
+  TASK_UPDATE = 'task_update'
+ 
+}
 @Entity()
 export class NotificationsDb {
 
     @PrimaryGeneratedColumn("uuid")
     public id!: string;
  
-    // @Column({
-    //     type: "enum",
-    //     enum: notificationType
-    // })
-    // type: notificationType;
+    @Column({
+        type: "enum",
+        enum: notificationType
+    })
+    type: notificationType;
 
-    @Column({ type: 'varchar'})
-    notification_type: string;
+    // @Column({ type: 'varchar'})
+    // notification_type: string;
  
     @Column({ type: "varchar"})
     public title: string;
@@ -53,7 +59,7 @@ export class NotificationsDb {
     public bind(obj: any) {
       if (obj) {
         if (obj.id) this.id = obj.id;
-        if (obj.notification_type) this.notification_type = obj.notification_type;
+        if (obj.type) this.type = obj.type;
         if (obj.title) this.title = obj.title;
         if (obj.content) this.content = obj.content;
         if (obj.data) this.data = obj.data;
