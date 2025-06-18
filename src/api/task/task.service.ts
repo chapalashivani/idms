@@ -29,7 +29,7 @@ import { StatusDbService } from "src/common/db-services/status.db-service";
 import { TaskMasterTableDbService } from "src/common/db-services/task-master.db-service";
 import { formatDate } from "src/utility/constants.utils";
 import { NotificationsService } from "../notifications/notifications.service";
-import { notificationType } from "src/common/entities/notifications.entity";
+import { Notifications, notificationType } from "src/common/entities/notifications.entity";
 
 @Injectable()
 export class TaskService {
@@ -154,7 +154,38 @@ export class TaskService {
           linked_task: body?.linked_task_ids && body?.linked_task_ids.length ? body?.linked_task_ids.map(id => new TaskTable().bind({ id })) : [],
         });
 
-        const createTask = await this.taskTableDbService.save(taskBind);        
+        const createTask = await this.taskTableDbService.save(taskBind); 
+        
+        const fullTask = await this.taskTableDbService.findOne({
+          where: { id: createTask?.id },
+          relations: ["assigned_to", "watchers", "step", "folder", "created_by"]
+        });
+
+        const notificationUsers = [
+          ...(fullTask?.assigned_to ? [fullTask.assigned_to.id] : []),
+          ...(fullTask?.watchers?.map(w => w.id) || [])
+        ];
+
+        const notificationContent = {
+          type: notificationType.TASK,
+          title: `Task Created: ${fullTask?.task_master?.task_name}`,
+          content: `Task has been created and assigned to ${fullTask?.assigned_to?.user_name || 'a user'}.`,
+          data: {
+            task_id: fullTask?.id,
+            task_name: fullTask?.task_name,
+            created_by: user?.user_name,
+          }
+        };
+
+        const notifications = notificationUsers.map(userId =>
+          new Notifications().bind({
+            ...notificationContent,
+            user: userId,
+            created_by: user?.id,
+          })
+        );
+
+        await this.notificationsService.create(notifications, notificationUsers);
 
         if(body?.linked_task_ids && body?.linked_task_ids.length) {
           const reverseTaskBind = await Promise.all(body?.linked_task_ids.map(async i => {

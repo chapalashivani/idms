@@ -9,6 +9,7 @@ import { PaginationMapper } from "src/utility/search/pagination.mapper";
 import { FilterMapper } from "src/utility/filter.mapper";
 import { PaginationResponse } from "src/utility/search/pagination.response";
 import { OrderMapper } from "src/utility/search/order.mapper";
+import { In } from "typeorm";
 
 
 
@@ -18,33 +19,59 @@ export class NotificationsService {
   constructor(
     private readonly notificationsDbService: NotificationsDbService,
     private readonly i18n: I18nIdmsService,
+    private readonly socketService: SocketService,
+    private readonly socketGateway: SocketGateway
   ){}
 
-  async create(req, res): Promise<any> {
-    try {
-      const user = req?.user;
-      const { body } = req;
-      let notifyData = {
-        title: body?.title,
-        type: body?.type,
-        content: body?.content,
-        data: body?.data,
-        user: user?.id,
-        created_by:user?.id
-      };
-      let userNotificationData = new Notifications().bind({...notifyData});
-      const data = await this.notificationsDbService.save(userNotificationData);
-      return res
-        .status(200)
-        .send(this.i18n.handleSuccess("notification_create", res?.locals?.lang, {id:data?.id}));
-    } catch (e) {
-      return res
-        .status(400)
-        .send(this.i18n.handleError(e?.message, res?.locals?.lang));
+  // async create(req, res): Promise<any> {
+  //   try {
+  //     const user = req?.user;
+  //     const { body } = req;
+  //     let notifyData = {
+  //       title: body?.title,
+  //       type: body?.type,
+  //       content: body?.content,
+  //       data: body?.data,
+  //       user: user?.id,
+  //       created_by:user?.id
+  //     };
+  //     let userNotificationData = new Notifications().bind({...notifyData});
+  //     const data = await this.notificationsDbService.save(userNotificationData);
+  //     return res
+  //       .status(200)
+  //       .send(this.i18n.handleSuccess("notification_create", res?.locals?.lang, {id:data?.id}));
+  //   } catch (e) {
+  //     return res
+  //       .status(400)
+  //       .send(this.i18n.handleError(e?.message, res?.locals?.lang));
+  //   }
+  // }
+
+  async create(notifications: Notifications[], userIds: string[]) {
+    const saved = await this.notificationsDbService.saveMultiple(notifications);
+  
+    const sessions = await this.socketService.getSessions({
+      user: { id: In(userIds) },
+    });
+  
+    const sessionIds = sessions.map(session => session.socket);
+  
+    if (sessionIds.length) {
+      const sample = notifications[0]; // assume same title/content/data
+      await this.socketGateway.handleMessage(
+        {
+          title: sample.title,
+          content: sample.content,
+          data: sample.data,
+        },
+        sessionIds,
+        'notification'
+      );
     }
+  
+    return saved;
   }
-
-
+  
   async list(req, res): Promise<any> {
     try {
       let user = req?.user;

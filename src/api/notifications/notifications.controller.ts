@@ -26,14 +26,14 @@ import { SearchInputDto } from "src/utility/search/search.input.dto";
         private readonly notificationsService: NotificationsService,
     ) {}
   
-    @Post("")
-    public async createNotification(
-      @Req() req: Request,
-      @Body() body: CreateNotificationDto,
-      @Res() res: Response
-    ) {
-      return this.notificationsService.create(req,res)
-    }
+    // @Post("")
+    // public async createNotification(
+    //   @Req() req: Request,
+    //   @Body() body: CreateNotificationDto,
+    //   @Res() res: Response
+    // ) {
+    //   return this.notificationsService.create(req,res)
+    // }
 
     @Post("/list")
     @UseGuards(AuthGuard)

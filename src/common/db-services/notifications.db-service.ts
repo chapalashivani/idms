@@ -21,6 +21,14 @@ export class NotificationsDbService {
         }
     }
 
+    async saveMultiple(payloads: Notifications[]): Promise<Notifications[]> {
+        try {
+            return await this.notificationRepository.save(payloads);
+        } catch (err) {
+            throw new CustomError({ code: 11004 });
+        }
+    }
+
     async update(filter:any,body:any):Promise<any>{
         try {
             return await this.notificationRepository.update(filter,body);
