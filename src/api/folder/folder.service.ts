@@ -1260,7 +1260,7 @@ export class FolderService {
       //   filter_input.folder_name = Not('temp');
       //   delete filter_input?.is_temp;
       // }
-      if (query?.search != "Temp" && query?.search != "temp") {
+      if (query?.search?.toLowerCase() != "temp") {
         filter_input.folder_name = Not('Temp');
         delete filter_input?.is_temp;
       }
@@ -1331,7 +1331,7 @@ export class FolderService {
         let tempFolder;
         let send_data;
    
-      if (!query?.search && query?.search != "Temp" && !filter_input.id) {
+      if (!query?.search && query?.search?.toLowerCase() != "temp" && !filter_input.id) {
           tempFolder = await this.folderDbService.findOneSortDesc({
             where: { folder_name: "Temp",is_root:1,is_manual:false },
             relations:["folder_type", "department","sub_folder","entity_setting","structure","sub_folder.duplicate_files","duplicate_files"],
