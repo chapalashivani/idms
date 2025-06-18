@@ -14,12 +14,7 @@ export class CreateNotificationDto {
   @IsNotEmpty()
   content: string;
 
-  @IsString()
   @IsNotEmpty()
   data: object;
-
-  @IsString()
-  @IsNotEmpty()
-  created_by?: string;
 
 }

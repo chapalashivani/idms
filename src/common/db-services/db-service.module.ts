@@ -76,7 +76,7 @@ import { DeletedFolderDbService } from "./deleted-folder.db-service";
 import { DeletedFolder } from "../entities/deleted-folder.entity";
 import { TaskAuditDbService } from "./task-audit.db-service";
 import { TaskAudit } from "../entities/task-audit.entity";
-import { NotificationsDb } from "../entities/notifications.entity";
+import { Notifications } from "../entities/notifications.entity";
 import { NotificationsDbService } from "./notifications.db-service";
 
 @Module({
@@ -119,7 +119,7 @@ import { NotificationsDbService } from "./notifications.db-service";
           PdfTimer,
           DeletedFolder,
           TaskAudit,
-          NotificationsDb
+          Notifications
         ])],
     providers: [
         I18nIdmsService,

@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { FindManyOptions, FindOneOptions, Repository } from "typeorm";
 import { CustomError } from "src/api/i18n/i18nIdms.service";
-import { NotificationsDb } from "../entities/notifications.entity";
+import { Notifications } from "../entities/notifications.entity";
 
 
 @Injectable()
@@ -10,18 +10,26 @@ export class NotificationsDbService {
 
   constructor(){}
 
-  @InjectRepository(NotificationsDb)
-  private readonly notificationRepository: Repository<NotificationsDb>;
+  @InjectRepository(Notifications)
+  private readonly notificationRepository: Repository<Notifications>;
 
-    async save(payload: NotificationsDb): Promise<NotificationsDb> {
+    async save(payload: Notifications): Promise<Notifications> {
         try {
             return await this.notificationRepository.save(payload);
         } catch (err) {
             throw new CustomError({code:11004})
         }
     }
+
+    async update(filter:any,body:any):Promise<any>{
+        try {
+            return await this.notificationRepository.update(filter,body);
+        } catch (err) {
+            throw new CustomError({code:11004})
+        }
+    }
   
-    async findOne(query: FindOneOptions<NotificationsDb>): Promise<any> {
+    async findOne(query: FindOneOptions<Notifications>): Promise<any> {
         try {
             return await this.notificationRepository.findOne(query);
         } catch (err) {
@@ -29,7 +37,7 @@ export class NotificationsDbService {
         }
     }
   
-    async find(query: FindManyOptions<NotificationsDb>): Promise<any> {
+    async find(query: FindManyOptions<Notifications>): Promise<any> {
         try {
             return await this.notificationRepository.find(query);
         } catch (err) {
@@ -37,7 +45,7 @@ export class NotificationsDbService {
         }
     }
   
-    async findAndCount(query: FindManyOptions<NotificationsDb>): Promise<any> {
+    async findAndCount(query: FindManyOptions<Notifications>): Promise<any> {
         try {
             return await this.notificationRepository.findAndCount(query);
         } catch (err) {
@@ -45,7 +53,7 @@ export class NotificationsDbService {
         }
     }
 
-    async count(query: FindManyOptions<NotificationsDb> | any): Promise<number> {
+    async count(query: FindManyOptions<Notifications> | any): Promise<number> {
     try {
         return await this.notificationRepository.count(query);
     } catch (err) {

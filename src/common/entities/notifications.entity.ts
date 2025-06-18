@@ -4,12 +4,12 @@ import { TaskTable } from "./task.entity";
 
 export enum notificationType {
  
-  TASK_CREATION = 'task_creation',
-  TASK_UPDATE = 'task_update'
+  TASK = 'task',
+  DOCUMENT = 'document'
  
 }
-@Entity()
-export class NotificationsDb {
+@Entity("tbl_notification")
+export class Notifications {
 
     @PrimaryGeneratedColumn("uuid")
     public id!: string;

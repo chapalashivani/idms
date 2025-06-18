@@ -8,10 +8,11 @@ import { AuthService } from "../auth/auth.service";
 import { AuthModule } from "../auth/auth.module";
 import { MailService } from "../mail/mail.service";
 import { JwtService } from "@nestjs/jwt";
+import { NotificationController } from "./notifications.controller";
 
 @Module({
   imports: [DbServicesModule, I18nIdmsModule, AuthModule],
-  controllers: [],
+  controllers: [NotificationController],
   providers: [ NotificationsService, SocketGateway, SocketService, AuthService, MailService, JwtService ]
 })
 export class NotificationsModule {}

@@ -154,27 +154,7 @@ export class TaskService {
           linked_task: body?.linked_task_ids && body?.linked_task_ids.length ? body?.linked_task_ids.map(id => new TaskTable().bind({ id })) : [],
         });
 
-        const createTask = await this.taskTableDbService.save(taskBind);
-
-        const taskWithRelations = await this.taskTableDbService.findOne({
-          where: { id: createTask.id },
-          relations: ["task_master", "assigned_to"],
-        });
-        
-        await this.notificationsService.notifyMultipleUsers(
-          [assigned_user?.id, ...(body?.watchersId || [])],
-          {
-            notification_type: notificationType.TASK_CREATION,
-            title: 'New Task Assigned',
-            content: `Task: <b>${taskWithRelations?.task_master?.task_name}</b> created and assigned to <b>${taskWithRelations?.assigned_to?.account_name}</b>`,
-            data: {
-              task_id: createTask?.id,
-              folder_id: folder?.id,
-              file_number: createTask?.file_number
-            },
-            created_by: user?.id
-          }
-        );
+        const createTask = await this.taskTableDbService.save(taskBind);        
 
         if(body?.linked_task_ids && body?.linked_task_ids.length) {
           const reverseTaskBind = await Promise.all(body?.linked_task_ids.map(async i => {

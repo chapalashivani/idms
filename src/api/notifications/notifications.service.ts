@@ -3,12 +3,13 @@ import { NotificationsDbService } from "src/common/db-services/notifications.db-
 import { SocketService } from "../socket/socket.service";
 import { SocketGateway } from "../socket/socket.gateway";
 import { CreateNotificationDto } from "./dto/notifications.dto";
-import { NotificationsDb } from "src/common/entities/notifications.entity";
-import { Between } from "typeorm";
+import { I18nIdmsService } from "../i18n/i18nIdms.service";
+import { Notifications } from "src/common/entities/notifications.entity";
 import { PaginationMapper } from "src/utility/search/pagination.mapper";
+import { FilterMapper } from "src/utility/filter.mapper";
+import { PaginationResponse } from "src/utility/search/pagination.response";
 import { OrderMapper } from "src/utility/search/order.mapper";
-import { FieldSetMapper } from "src/utility/search/fieldset.mapper";
-import { SearchInputDto } from "src/utility/search/search.input.dto";
+
 
 
 @Injectable()
@@ -16,104 +17,85 @@ export class NotificationsService {
 
   constructor(
     private readonly notificationsDbService: NotificationsDbService,
-    private readonly socketService: SocketService,
-    private readonly socketGateway: SocketGateway
+    private readonly i18n: I18nIdmsService,
   ){}
 
-  async notifyUser( userId: string, payload: CreateNotificationDto){
-
-    const { notification_type, title, content, data, created_by } = payload;
-
-    const notification = await this.notificationsDbService.save(
-      new NotificationsDb().bind({
-        notification_type,
-        title,
-        content,
-        data,
-        user: { id: userId },
-        created_by: created_by ? { id: created_by } : null,
-        updated_by: created_by ? { id: created_by } : null
-      })
-    );
-
-    const sessions = await this.socketService.getSessions({ user: { id: userId } });
-    const sessionIds = sessions.map(s => s.socket);
-
-    await this.socketGateway.handleMessage(
-      {
-        title,
-        content,
-        data
-      },
-      sessionIds,
-      'notification'
-    );
-
-    return notification;
-
+  async create(req, res): Promise<any> {
+    try {
+      const user = req?.user;
+      const { body } = req;
+      let notifyData = {
+        title: body?.title,
+        type: body?.type,
+        content: body?.content,
+        data: body?.data,
+        user: user?.id,
+        created_by:user?.id
+      };
+      let userNotificationData = new Notifications().bind({...notifyData});
+      const data = await this.notificationsDbService.save(userNotificationData);
+      return res
+        .status(200)
+        .send(this.i18n.handleSuccess("notification_create", res?.locals?.lang, {id:data?.id}));
+    } catch (e) {
+      return res
+        .status(400)
+        .send(this.i18n.handleError(e?.message, res?.locals?.lang));
+    }
   }
 
-  async notifyMultipleUsers( userIds: string[], payload: CreateNotificationDto ){
 
-    const results = [];
+  async list(req, res): Promise<any> {
+    try {
+      let user = req?.user;
+      const { query, body } = req;
+      const pagination = PaginationMapper(query);
+      const order = OrderMapper(query);
+      const filter_input = body?.filter ? { ...body.filter } : {};
+      filter_input.search_by = "title";
+      filter_input.is_deleted = false
+      filter_input.user = {
+        id: user?.id,
+      };
+      const filters = FilterMapper(filter_input, query);
+      const { skip, take } = pagination;
+      const searchFilter: any = {
+        where: filters,
+        skip,
+        take,
+        order,
+        relations: ["created_by","user"],
+      };
+      const [data, total] = await this.notificationsDbService.findAndCount(searchFilter);
 
-    for(const userId of userIds){
-      const result = await this.notifyUser(userId, payload);
-      results.push(result);
+      const send_data = { data: data, total, pagination };
+
+      // //To Read All messages
+      // await this.notificationsDbService.update(
+      //   {
+      //     user: {
+      //       id: user?.id
+      //     },
+      //   },
+      //   {
+      //     is_read: 1,
+      //     updated_by: user?.id
+      //   }
+      // );
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Notification" },
+            "en",
+            PaginationResponse(send_data)
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
-
   }
 
-  async searchNotifications(
-    userId: string,
-    filters: any = {},
-    pagination = {} as SearchInputDto,
-    order = {} as SearchInputDto,
-    fieldset?: any,
-    relations?: string[]
-  ): Promise<any> {
-    const where: any = {
-      user: { id: userId },
-      is_deleted: false,
-      ...filters
-    };
   
-    if (filters?.start_date && filters?.end_date) {
-      where.created_at = Between(new Date(filters.start_date), new Date(filters.end_date));
-      delete filters.start_date;
-      delete filters.end_date;
-    }
   
-    const { skip, take } = PaginationMapper(pagination);
-    const orderBy = OrderMapper(order);
-  
-    const searchFilter: any = {
-      where,
-      skip,
-      take,
-      order: orderBy,
-      relations,
-    };
-  
-    if (fieldset) {
-      searchFilter.select = FieldSetMapper(fieldset);
-    }
-  
-    const [data, total] = await this.notificationsDbService.findAndCount(searchFilter);
-    const unreadCount = await this.notificationsDbService.count({
-      where: {
-        user: { id: userId },
-        is_read: false,
-        is_deleted: false,
-      }
-    });
-  
-    return {
-      data,
-      total,
-      pagination: { skip, take },
-      unread_count: unreadCount
-    };
-  }
-
 }
