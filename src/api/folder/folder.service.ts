@@ -965,7 +965,7 @@ export class FolderService {
           file_number: body?.file_number,
           file_name: body?.file_name,
           insured_name: body?.file_name,
-          is_root: true,
+          is_root: false,
           parent: new Folder().bind({ id: existingTempFolder?.id }),
           sub_folder_count: 0,
           created_by: created_by,
@@ -974,6 +974,17 @@ export class FolderService {
         })
 
         const saveFolder = await this.folderDbService.save(folder);
+        if (body.temp_id) {
+          let findFile = await this.fileProcessingInfoDbService.findOne({where:{temp_id:body?.temp_id}});
+          if (findFile) {
+            await this.fileProcessingInfoDbService.save(new FileProcessingInfo().bind({
+              id: findFile?.id,
+              action: `<b>${saveFolder?.display_folder_name}</b> file is uploaded in the <b>${existingTempFolder?.folder_name}</b>`,
+              is_completed: true,
+              file_number: body?.file_number || null
+            }));
+          }
+        }
 
         const parantFolder = new Folder().bind({
           id: existingTempFolder?.id,
