@@ -158,14 +158,13 @@ export class TaskService {
         
         const fullTask = await this.taskTableDbService.findOne({
           where: { id: createTask?.id },
-          relations: ["assigned_to", "watchers", "step", "folder", "created_by"]
+          relations: ["assigned_to", "watchers", "step", "folder", "created_by", "task_master"]
         });
 
         const notificationUsers = [
           ...(fullTask?.assigned_to ? [fullTask.assigned_to.id] : []),
           ...(fullTask?.watchers?.map(w => w.id) || [])
         ];
-
         const notificationContent = {
           type: notificationType.TASK,
           title: `Task Created: ${fullTask?.task_master?.task_name}`,

@@ -84,6 +84,7 @@ export class NotificationsService {
       filter_input.user = {
         id: user?.id,
       };
+      filter_input.is_read = query.is_read 
       const filters = FilterMapper(filter_input, query);
       const { skip, take } = pagination;
       const searchFilter: any = {
