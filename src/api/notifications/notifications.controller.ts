@@ -27,14 +27,14 @@ import { SearchInputDto } from "src/utility/search/search.input.dto";
         private readonly notificationsService: NotificationsService,
     ) {}
   
-    // @Post("")
-    // public async createNotification(
-    //   @Req() req: Request,
-    //   @Body() body: CreateNotificationDto,
-    //   @Res() res: Response
-    // ) {
-    //   return this.notificationsService.create(req,res)
-    // }
+    @Post("")
+    public async createNotification(
+      @Req() req: Request,
+      @Body() body: CreateNotificationDto,
+      @Res() res: Response
+    ) {
+      return this.notificationsService.create(req,res)
+    }
 
     @Post("/list")
     @UseGuards(AuthGuard)
@@ -47,14 +47,14 @@ import { SearchInputDto } from "src/utility/search/search.input.dto";
       return this.notificationsService.list(req, res);
     }
 
-    @Patch('/mark-read/:id')
+    @Patch('/read/:id')
     @UseGuards(AuthGuard)
     async markAsRead(
       @Req() req: Request,
       @Res() res: Response,
-      @Param("id") notificationId: string
+      @Param("id") id: string
     ){
-      return this.notificationsService.markAsRead(req, res, notificationId);
+      return this.notificationsService.markAsRead(req, res);
     }
 
     @Post('/mark-all-read')

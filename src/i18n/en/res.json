@@ -76,5 +76,15 @@
     "TaskRetrieved":"{source} for the  Task Retrieved successfully",
     "frozen":"{source} frozen successfully",
     "unfrozen":"{source} unfrozen successfully"
+  },
+  "notify": {
+    "task_created_with_watcher":{
+      "subject": "New Task Created: {task_id}-{task_name}",
+      "message": "You're added as a watcher. Stay updated on task progress."
+    },
+    "task_assigned":{
+      "subject":"Task Assigned: {task_id}-{task_name}",
+      "message": "You've been assigned a new task by {user}."
+    }
   }
 }

@@ -13,6 +13,9 @@ export class Notifications {
 
     @PrimaryGeneratedColumn("uuid")
     public id!: string;
+
+    @Column({ type: "varchar", nullable: true})
+    code: string;
  
     @Column({
         type: "enum",
@@ -59,6 +62,7 @@ export class Notifications {
     public bind(obj: any) {
       if (obj) {
         if (obj.id) this.id = obj.id;
+        if (obj.code) this.code = obj.code;
         if (obj.type) this.type = obj.type;
         if (obj.title) this.title = obj.title;
         if (obj.content) this.content = obj.content;
