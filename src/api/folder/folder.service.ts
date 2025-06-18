@@ -1260,7 +1260,7 @@ export class FolderService {
       //   filter_input.folder_name = Not('temp');
       //   delete filter_input?.is_temp;
       // }
-      if (query?.search && query?.search?.toLowerCase() != "temp") {
+      if (query?.search != "Temp" && query?.search != "temp") {
         filter_input.folder_name = Not('Temp');
         delete filter_input?.is_temp;
       }
