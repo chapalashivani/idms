@@ -175,7 +175,7 @@ export class FolderService {
     try {
       const body = req?.body;
       const created_by = req?.user?.id;
-      const root_path = `${body?.file_number}-${body?.file_name}`;
+      const root_path = body?.file_number && body?.file_name ? `${body?.file_number}-${body?.file_name}` : `${body?.file_number}`;
       // body.file_type = body.file_type ? body.file_type;
 
       //Folder type
@@ -466,11 +466,19 @@ export class FolderService {
       }
       // body.file_type = body.file_type ? body.file_type;
       const created_by = req?.user?.id;
-      const root_path = `${body?.file_number}-${body?.file_name}`;
-      if (body?.file_number && body?.file_name) {
-        const topFolder = await this.folderDbService.findOne({
-          where: { file_number: body?.file_number,file_name:body?.file_name,is_root:true },
-        });
+      const root_path = body?.file_number && body?.file_name ? `${body?.file_number}-${body?.file_name}` : `${body?.file_number}`;
+      if (body?.file_number) {
+        let topFolder;
+        if(body?.file_number && body?.file_name) {
+          topFolder = await this.folderDbService.findOne({
+            where: { file_number: body?.file_number,file_name:body?.file_name,is_root:true },
+          });
+        } else {
+          topFolder = await this.folderDbService.findOne({
+            where: { file_number: body?.file_number,is_root:true },
+          });
+        }
+       
 
         if(topFolder && topFolder.is_freezed){
           throw new CustomError({code:110047,source:"Folder"})
