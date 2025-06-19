@@ -143,6 +143,9 @@ export class TaskNotesService {
       throw new CustomError({ code: 110038,source:"Task note" });
     }
 
+    const previousMentionedIds = findTaskNotes.mentioned_users?.map(u => u.id) || [];
+    const currentMentionedIds = (body?.mentioned_users ?? []);
+    const newlyMentionedIds = currentMentionedIds.filter(id => !previousMentionedIds.includes(id));
 
     let TaskNotesBind = await new TaskNotes().bind({
       ...body,
@@ -150,8 +153,35 @@ export class TaskNotesService {
       created_by: req?.user?.id,
       mentioned_users: (body?.mentioned_users ?? []).map(id => new Account().bind({ id })),
     });
-    const updateTaskNote =
-      await this.taskNotesDbService.save(TaskNotesBind);
+    const updateTaskNote = await this.taskNotesDbService.save(TaskNotesBind);
+
+    if (newlyMentionedIds.length) {
+      const notify_message = await this.i18n.handleNotify(
+        {
+          actions: "task_note_mentioned",
+          task_id: task?.task_id,
+          task_name: task?.task_master?.task_name,
+        },
+        "en"
+      );
+
+      const notifications = newlyMentionedIds.map(userId =>
+        new Notifications().bind({
+          type: notificationType.TASK,
+          title: notify_message["subject"],
+          content: notify_message["message"],
+          data: {
+            task_id: task?.id,
+            note_id: updateTaskNote?.id,
+          },
+          user: userId,
+          created_by: req?.user?.id,
+        })
+      );
+
+      await this.notificationsService.createNotificationTrigger(notifications);
+    }
+
     const action = `<b>Task note is edited</b> in ${task?.folder?.folder_name}`;
     this.eventEmitter.emit("event.data.audit", {
       action: action,
