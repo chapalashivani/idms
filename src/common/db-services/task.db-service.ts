@@ -152,6 +152,29 @@ export class TaskTableDbService {
           throw new CustomError({ code: 11004, error: err?.message });
         }
       }
+
+      async getOverDueTasks(): Promise<TaskTable[]> {
+        try {
+          const today = new Date();
+          today.setHours(0, 0, 0, 0); // start of the day
+      
+          const tasks = await this.taskRepository
+            .createQueryBuilder('task')
+            .leftJoinAndSelect('task.status', 'status')
+            .leftJoinAndSelect('task.watchers', 'watchers')
+            .leftJoinAndSelect('task.assigned_to', 'assigned_to')
+            .leftJoinAndSelect('task.task_master', 'task_master')
+            .where('task.is_deleted = false')
+            .andWhere('task.is_active = true')
+            .andWhere('task.due_date < :today', { today })
+            .andWhere('LOWER(status.name) != :completed', { completed: 'completed' })
+            .getMany();
+      
+          return tasks;
+        } catch (err) {
+          throw new CustomError({ code: 11004, error: err?.message });
+        }
+      }
       
 
     

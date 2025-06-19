@@ -13,6 +13,8 @@ import { ElasticSearchModule } from './api/elastic-search/elasticsearch.module';
 import { MongodbDataModule } from './api/mongodb-data/mongodb-data.module';
 import { SocketModule } from './api/socket/socket.module';
 import { LoggerService } from './api/logger/logger.service';
+import { ScheduleModule } from '@nestjs/schedule';
+import { CronService } from './api/cron/cron.service';
 @Module({
   imports: [
     
@@ -47,6 +49,7 @@ import { LoggerService } from './api/logger/logger.service';
       ],
 
     }),
+    ScheduleModule.forRoot(),
     ApiModule,
     I18nIdmsModule,
     EventEmitterModule.forRoot(),

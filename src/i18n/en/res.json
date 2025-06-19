@@ -105,6 +105,14 @@
     "task_note_edited_assigned" : {
       "subject" : "Task Note: Edited for {task_id}-{task_name}",
       "message" : "A note is edited for the task {task_id}-{task_name} which is assigned to you"
+    },
+    "task_overdue_assignee" : {
+      "subject" : "Task Overdue: {task_id}-{task_name}",
+      "message" : "Task {task_id}-{task_name} assigned to you is overdue"
+    },
+    "task_overdue_watcher" : {
+      "subject" : "Task Overdue: {task_id}-{task_name}",
+      "message" : "Task {task_id}-{task_name} assigned is overdue"
     }
   }
 }
