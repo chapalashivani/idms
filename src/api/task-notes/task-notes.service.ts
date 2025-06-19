@@ -33,6 +33,7 @@ export class TaskNotesService {
   async createTaskNotes(req, res,body:TaskNotesDTO): Promise<any> {
     try {
       const task = await this.taskDbService.findOne({where:{id:body?.task},relations:["folder", "task_master"]})
+      
       if(!task){
         throw new CustomError({ code: 11002, source: "Task" });
       }
@@ -46,7 +47,7 @@ export class TaskNotesService {
       if (body?.mentioned_users?.length) {
         const notify_message = await this.i18n.handleNotify(
           {
-            actions: "task_note_mention", // Define this key in your i18n files
+            actions: "task_note_mentioned",
             task_id: task?.task_id,
             task_name: task?.task_master?.task_name,
             mentioned_by: req?.user?.account_name
