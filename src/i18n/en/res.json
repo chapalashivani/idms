@@ -89,6 +89,22 @@
     "task_note_mentioned" : {
       "subject" : "Task Mentioned: {task_id}-{task_name}",
       "message" : "You've been mentioned in a note of {task_id}-{task_name} by {mentioned_by}"
+    },
+    "task_note_created_watcher" : {
+      "subject" : "Task Note: Created for {task_id}-{task_name}",
+      "message" : "A note is created for the task {task_id}-{task_name} where you are involved as watcher"
+    },
+    "task_note_created_assigned" : {
+      "subject" : "Task Note: Created for {task_id}-{task_name}",
+      "message" : "A note is created for the task {task_id}-{task_name} which is assigned to you"
+    },
+    "task_note_edited_watcher" : {
+      "subject" : "Task Note: Edited for {task_id}-{task_name}",
+      "message" : "A note is edited for the task {task_id}-{task_name} where you are involved as watcher"
+    },
+    "task_note_edited_assigned" : {
+      "subject" : "Task Note: Edited for {task_id}-{task_name}",
+      "message" : "A note is edited for the task {task_id}-{task_name} which is assigned to you"
     }
   }
 }

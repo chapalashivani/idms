@@ -72,6 +72,58 @@ export class TaskNotesService {
         await this.notificationsService.createNotificationTrigger(notifications);
       }
 
+      if (task?.assigned_to) {
+        const notify_message = await this.i18n.handleNotify(
+          {
+            actions: "task_note_created_assigned",
+            task_id: task?.task_id,
+            task_name: task?.task_master?.task_name,
+          },
+          "en"
+        );
+  
+        const notification = new Notifications().bind({
+          type: notificationType.TASK,
+          title: notify_message["subject"],
+          content: notify_message["message"],
+          data: {
+            task_id: task.id,
+            note_id: createTaskNotes?.id,
+          },
+          user: task.assigned_to.id,
+          created_by: req?.user?.id,
+        });
+  
+        await this.notificationsService.createNotificationTrigger([notification]);
+      }
+
+      if (task?.watchers?.length) {
+        const notify_message = await this.i18n.handleNotify(
+          {
+            actions: "task_note_created_watcher",
+            task_id: task?.task_id,
+            task_name: task?.task_master?.task_name,
+          },
+          "en"
+        );
+  
+        const watcherNotifications = task.watchers.map((watcher) =>
+          new Notifications().bind({
+            type: notificationType.TASK,
+            title: notify_message["subject"],
+            content: notify_message["message"],
+            data: {
+              task_id: task.id,
+              note_id: createTaskNotes?.id,
+            },
+            user: watcher.id,
+            created_by: req?.user?.id,
+          })
+        );
+  
+        await this.notificationsService.createNotificationTrigger(watcherNotifications);
+      }
+
       const action = `<b>Task note created</b> for <b>${task?.folder?.folder_name}</b>`;
       this.eventEmitter.emit("event.data.audit", {
         action: action,
@@ -180,6 +232,58 @@ export class TaskNotesService {
       );
 
       await this.notificationsService.createNotificationTrigger(notifications);
+    }
+
+    if (task?.assigned_to) {
+      const notify_message = await this.i18n.handleNotify(
+        {
+          actions: "task_note_edited_assigned",
+          task_id: task?.task_id,
+          task_name: task?.task_master?.task_name,
+        },
+        "en"
+      );
+
+      const notification = new Notifications().bind({
+        type: notificationType.TASK,
+        title: notify_message["subject"],
+        content: notify_message["message"],
+        data: {
+          task_id: task.id,
+          note_id: updateTaskNote?.id,
+        },
+        user: task.assigned_to.id,
+        created_by: req?.user?.id,
+      });
+
+      await this.notificationsService.createNotificationTrigger([notification]);
+    }
+
+    if (task?.watchers?.length) {
+      const notify_message = await this.i18n.handleNotify(
+        {
+          actions: "task_note_edited_watcher",
+          task_id: task?.task_id,
+          task_name: task?.task_master?.task_name,
+        },
+        "en"
+      );
+
+      const watcherNotifications = task.watchers.map((watcher) =>
+        new Notifications().bind({
+          type: notificationType.TASK,
+          title: notify_message["subject"],
+          content: notify_message["message"],
+          data: {
+            task_id: task.id,
+            note_id: updateTaskNote?.id,
+          },
+          user: watcher.id,
+          created_by: req?.user?.id,
+        })
+      );
+
+      await this.notificationsService.createNotificationTrigger(watcherNotifications);
     }
 
     const action = `<b>Task note is edited</b> in ${task?.folder?.folder_name}`;
