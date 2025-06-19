@@ -40,6 +40,7 @@ import { LossTypeModule } from "./loss-type/loss-type.module";
 import { PdfTimerModule } from "./pdf-timer/pdf-timer.module";
 import { DeleteFolderModule } from "./deleted-folder/deleted-folder.module";
 import { TaskAuditModule } from "./task-audit/task-audit.module";
+import { NotificationsModule } from "./notifications/notifications.module";
 
 
 @Module({
@@ -86,7 +87,8 @@ import { TaskAuditModule } from "./task-audit/task-audit.module";
     LossTypeModule,
     PdfTimerModule,
     DeleteFolderModule,
-    TaskAuditModule
+    TaskAuditModule,
+    NotificationsModule
   ],
 })
 export class ApiModule {}

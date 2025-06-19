@@ -22,6 +22,7 @@ import { Account } from 'src/common/entities/account.entity';
 import { In, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { SocketSession } from 'src/common/entities/socket-session.entity';
+import { NotificationsDbService } from 'src/common/db-services/notifications.db-service';
 // import { SocketAuthGuard } from 'src/guard/socket.guard';
 
 @WebSocketGateway({
@@ -35,7 +36,8 @@ export class SocketGateway
 {
   constructor(
     private readonly socketService: SocketService,
-    private readonly accountDbService: AccountDbService
+    private readonly accountDbService: AccountDbService,
+    private readonly notificationsDbService: NotificationsDbService
   ) {}
 
   @WebSocketServer()
@@ -87,9 +89,34 @@ export class SocketGateway
     if (socketSession && socketSession.length) {
       socketSession.map(async (session) => {
         let cons = await this.server.to(session.socket).emit(message, payload);
-        console.log(cons)
       });
     }
+    // this.server.emit('chatMessage', payload); // Broadcast the message to all connected clients
+  }
+
+  async handleNotification(payload: any[]) {
+    console.log("user:", payload);
+    // console.log("sessions:", sessions);
+    payload.map(async (data) => {
+      const socketSession = await this.socketService.getSessions({
+        user: { id:data?.user },
+      });
+      if (socketSession && socketSession.length) {
+        socketSession.map(async (session) => {
+          const unreadCount = await this.notificationsDbService.count({
+            where: {
+              user: { id: data?.user },
+              is_read: false,
+              is_deleted: false,
+            },
+          });
+          console.log(unreadCount,"unreadCount")
+          await this.server.to(session.socket).emit("notification-count", { unreadCount });
+          await this.server.to(session.socket).emit(data?.type, payload);
+        });
+      }
+    })
+    
     // this.server.emit('chatMessage', payload); // Broadcast the message to all connected clients
   }
 

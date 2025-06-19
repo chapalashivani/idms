@@ -1,4 +1,4 @@
-import { IsOptional, IsString } from "class-validator";
+import { IsBoolean, IsOptional, IsString } from "class-validator";
 import { ObjectId } from "typeorm";
 
 export class SearchInputDto {
@@ -30,5 +30,9 @@ export class SearchInputDto {
   @IsOptional()
   @IsString()
   sort_order: string;
+
+  @IsOptional()
+  @IsString()
+  is_read: string;
   
 }

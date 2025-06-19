@@ -76,6 +76,8 @@ import { DeletedFolderDbService } from "./deleted-folder.db-service";
 import { DeletedFolder } from "../entities/deleted-folder.entity";
 import { TaskAuditDbService } from "./task-audit.db-service";
 import { TaskAudit } from "../entities/task-audit.entity";
+import { Notifications } from "../entities/notifications.entity";
+import { NotificationsDbService } from "./notifications.db-service";
 
 @Module({
     imports: [
@@ -116,7 +118,8 @@ import { TaskAudit } from "../entities/task-audit.entity";
           LossType,
           PdfTimer,
           DeletedFolder,
-          TaskAudit
+          TaskAudit,
+          Notifications
         ])],
     providers: [
         I18nIdmsService,
@@ -157,7 +160,8 @@ import { TaskAudit } from "../entities/task-audit.entity";
         LossDbService,
         PdfTimerDbService,
         DeletedFolderDbService,
-        TaskAuditDbService
+        TaskAuditDbService,
+        NotificationsDbService
     ],
     exports: [
         I18nIdmsService,
@@ -197,7 +201,8 @@ import { TaskAudit } from "../entities/task-audit.entity";
         LossDbService,
         PdfTimerDbService,
         DeletedFolderDbService,
-        TaskAuditDbService
+        TaskAuditDbService,
+        NotificationsDbService
     ],
 })
 export class DbServicesModule { }

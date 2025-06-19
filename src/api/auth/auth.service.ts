@@ -33,6 +33,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { SocketGateway } from "../socket/socket.gateway";
 import { SocketService } from "../socket/socket.service";
 import { Groups } from "src/common/entities/group.entity";
+import { NotificationsDbService } from "src/common/db-services/notifications.db-service";
 const execPromise = promisify(exec);
 @Injectable()
 export class AuthService {
@@ -46,6 +47,7 @@ export class AuthService {
     private eventEmitter: EventEmitter2,
     private readonly groupDbService: GroupDbService,
     private readonly clientDbService: ClientDbService,
+    private readonly notificationsDbService: NotificationsDbService
   ) {}
 
   async sendOtp(
@@ -380,11 +382,18 @@ export class AuthService {
         },
         relations: ["roles","roles.permissions"]
       });
+      const unreadCount = await this.notificationsDbService.count({
+        where: {
+          user: { id: account.id },
+          is_read: false,
+          is_deleted: false,
+        },
+      });
       const roles_list = [];
       if (!account.is_active) {
        throw new CustomError({code:11008})
       }
-      const final_data = {...account,roles_list,groups_list}
+      const final_data = {...account,roles_list,groups_list,unread_notification_count: unreadCount}
       return res
       .status(200)
       .send(
