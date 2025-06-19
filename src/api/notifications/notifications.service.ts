@@ -131,7 +131,7 @@ export class NotificationsService {
 
       const updated_notification = await this.notificationsDbService.save({
         ...notification,
-        is_read: true,
+        is_read: !notification?.is_read,
         updated_by: user
       });
 
