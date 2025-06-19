@@ -15,6 +15,8 @@ import { AuditType } from "src/common/entities/audit.entity";
 import { TaskTableDbService } from "src/common/db-services/task.db-service";
 import { TaskNotesResponseDto } from "./types/task-notesResponse.type";
 import { Account } from "src/common/entities/account.entity";
+import { Notifications, notificationType } from "src/common/entities/notifications.entity";
+import { NotificationsService } from "../notifications/notifications.service";
 
 
 @Injectable()
@@ -25,11 +27,12 @@ export class TaskNotesService {
     private readonly departmentsDbService: DepartmentDbService,
     private readonly taskDbService:TaskTableDbService,
     private eventEmitter: EventEmitter2,
+    private readonly notificationsService: NotificationsService
   ) {}
 
   async createTaskNotes(req, res,body:TaskNotesDTO): Promise<any> {
     try {
-      const task = await this.taskDbService.findOne({where:{id:body?.task},relations:["folder"]})
+      const task = await this.taskDbService.findOne({where:{id:body?.task},relations:["folder", "task_master"]})
       if(!task){
         throw new CustomError({ code: 11002, source: "Task" });
       }
@@ -39,6 +42,35 @@ export class TaskNotesService {
         mentioned_users: (body?.mentioned_users ?? []).map(id => new Account().bind({ id })),
       });
       const createTaskNotes = await this.taskNotesDbService.save(taskNotesBind);
+
+      if (body?.mentioned_users?.length) {
+        const notify_message = await this.i18n.handleNotify(
+          {
+            actions: "task_note_mention", // Define this key in your i18n files
+            task_id: task?.task_id,
+            task_name: task?.task_master?.task_name,
+            mentioned_by: req?.user?.account_name
+          },
+          "en"
+        );
+  
+        const notifications = body.mentioned_users.map(userId =>
+          new Notifications().bind({
+            type: notificationType.TASK,
+            title: notify_message["subject"],
+            content: notify_message["message"],
+            data: {
+              task_id: task.id,
+              note_id: createTaskNotes?.id
+            },
+            user: userId,
+            created_by: req?.user?.id,
+          })
+        );
+  
+        await this.notificationsService.createNotificationTrigger(notifications);
+      }
+
       const action = `<b>Task note created</b> for <b>${task?.folder?.folder_name}</b>`;
       this.eventEmitter.emit("event.data.audit", {
         action: action,
@@ -58,7 +90,7 @@ export class TaskNotesService {
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
   }
-}
+  }
 
  async listTaskNotes(req, res,param: SearchInputDto,body:any): Promise<any> {
   try {

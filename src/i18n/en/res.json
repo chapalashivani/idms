@@ -85,6 +85,10 @@
     "task_assigned":{
       "subject":"Task Assigned: {task_id}-{task_name}",
       "message": "You've been assigned a new task by {user}."
+    },
+    "task_note_mentioned" : {
+      "subject" : "Task Mentioned: {task_id}-{task_name}",
+      "message" : "You've been mentioned in a note of {task_id}-{task_name} by {mentioned_by}"
     }
   }
 }
