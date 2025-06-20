@@ -116,11 +116,11 @@
     },
     "task_duedate_assigned" : {
       "subject" : "Task Deadline: {task_id}-{task_name}",
-      "message" : "Task {task_id}-{task_name} assigned to you is approaching its deadline tomorrow"
+      "message" : "Task {task_id}-{task_name} assigned to you is approaching its deadline tomorrow ({due_date})"
     },
     "task_duedate_watcher" : {
       "subject" : "Task Deadline: {task_id}-{task_name}",
-      "message" : "Task {task_id}-{task_name} assigned to {assigned_to} is approaching its deadline tomorrow"
+      "message" : "Task {task_id}-{task_name} assigned to {assigned_to} is approaching its deadline tomorrow ({due_date})"
     }
   }
 }

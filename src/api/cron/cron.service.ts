@@ -4,8 +4,9 @@ import { I18nService } from "nestjs-i18n";
 import { Cron } from "@nestjs/schedule";
 import { TaskTableDbService } from "src/common/db-services/task.db-service";
 import { LessThan, Not } from "typeorm";
-import { I18nIdmsService } from "../i18n/i18nIdms.service";
+import { CustomError, I18nIdmsService } from "../i18n/i18nIdms.service";
 import { Notifications, notificationType } from "src/common/entities/notifications.entity";
+import { AccountDbService } from "src/common/db-services/account.db-service";
 
 
 @Injectable()
@@ -15,7 +16,16 @@ export class CronService {
     private readonly taskDbService: TaskTableDbService,
     private readonly notificationsService: NotificationsService,
     private readonly i18n: I18nIdmsService,
+    private readonly accountDbService: AccountDbService
   ) {}
+
+  async getAdminAccount(){
+
+    const superAdminAccount = await this.accountDbService.findOne({ where: { account_name: 'superadmin'} });
+
+    return superAdminAccount;
+
+  }
 
   @Cron('0 0 * * *')
   async checkOverdueTasks(){
@@ -24,6 +34,8 @@ export class CronService {
     today.setHours(0, 0, 0, 0);
 
     const overdueTasks = await this.taskDbService.getOverDueTasks();
+
+    const superAdminAccount = await this.getAdminAccount();
 
     for (const task of overdueTasks) {
       if (task.assigned_to) {
@@ -44,7 +56,7 @@ export class CronService {
             task_id: task.id,
           },
           user: task.assigned_to.id,
-          created_by: 'd6c4f3a9-6bd5-442b-808c-cb559350b4fc', // system user
+          created_by: superAdminAccount.id, // system user
         });
 
         await this.notificationsService.createNotificationTrigger([notification]);
@@ -70,7 +82,7 @@ export class CronService {
               task_id: task.id,
             },
             user: watcher.id,
-            created_by: 'd6c4f3a9-6bd5-442b-808c-cb559350b4fc',
+            created_by: superAdminAccount.id,
           }),
         );
 
@@ -78,6 +90,78 @@ export class CronService {
       }
     }
 
+
+  }
+
+  @Cron('0 0 * * *')
+  async checkDueSoonTasks(){
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const dueSoonTasks = await this.taskDbService.getDueSoonTasks();
+
+    const superAdminAccount = await this.getAdminAccount();
+
+    for (const task of dueSoonTasks){
+      const due_date = task.due_date.toISOString().slice(0,10);
+      if(task.assigned_to){
+
+        const notify_message = await this.i18n.handleNotify(
+          {
+            actions: 'task_duedate_assigned',
+            task_id: task.task_id,
+            task_name: task.task_master?.task_name,
+            due_date: due_date
+          },
+          'en',
+        );
+
+        const notification = new Notifications().bind({
+          type: notificationType.TASK,
+          title: notify_message["subject"],
+          content: notify_message["message"],
+          data: {
+            task_id: task.id,
+          },
+          user: task.assigned_to.id,
+          created_by: superAdminAccount.id, // system user
+        });
+
+        await this.notificationsService.createNotificationTrigger([notification]);
+
+      }
+
+      if(task.watchers?.length){
+
+        const notify_message = await this.i18n.handleNotify(
+          {
+            actions: 'task_duedate_watcher',
+            task_id: task.task_id,
+            task_name: task.task_master?.task_name,
+            assigned_to: task.assigned_to.account_name,
+            due_date: due_date
+          },
+          'en',
+        );
+
+        const notifications = task.watchers.map((watcher) =>
+          new Notifications().bind({
+            type: notificationType.TASK,
+            title: notify_message["subject"],
+            content: notify_message["message"],
+            data: {
+              task_id: task.id,
+            },
+            user: watcher.id,
+            created_by: superAdminAccount.id,
+          }),
+        );
+
+        await this.notificationsService.createNotificationTrigger(notifications);
+
+      }
+    }
 
   }
 
