@@ -85,6 +85,11 @@ export class FolderService {
         where: {
           name: body?.file_type,
           entity_type: EntityType?.DOCUMENT,
+          structure:{
+              folder_type:{
+                name:body?.folder_type
+              }
+          },
           is_active: true,
         },
         relations: ["structure.department"],
@@ -2511,7 +2516,8 @@ export class FolderService {
           annotations_document_path: annotations_document_path || null,
           file_number: parent_id ? findFolder?.file_number : folderData?.file_number,
           file_name: parent_id ? findFolder?.file_name : folderData?.file_name,
-          sub_claim_number: folderData?.sub_claim_number
+          sub_claim_number: folderData?.sub_claim_number,
+          temp_id: folderData?.temp_id || null,
         });
         const folder = await this.folderDbService.save(folderBinded);
 
@@ -4321,6 +4327,7 @@ export class FolderService {
                   sub_claim_number: body?.sub_claim_number,
                   parent: new Folder().bind({ id: savedFolder ? savedFolder?.id : claimFolder?.id }),
                   created_by: created_by,
+                  temp_id: file?.temp_id,
                   structure: new FolderStructure().bind({id:findEntity?.structure?.id}),
                   is_duplicate: findDocumentByTempId && findDocumentByTempId.length ? true : false,
                   annotations_document_path: file.annotations_document_path ? path.join(`${addBasePath}`, path.basename(file.annotations_document_path)) : null,
