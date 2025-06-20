@@ -11,4 +11,11 @@ export class CronController {
     await this.cronService.checkOverdueTasks();
     return { message: 'Overdue task notification cron triggered manually.' };
   }
+
+  @Post('test-duesoon')
+  async testDueSoon() {
+    await this.cronService.checkDueSoonTasks();
+    return { message: 'DueSoon task notification cron triggered manually.' };
+  }
+
 }
