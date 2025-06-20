@@ -51,7 +51,7 @@ export class SocketGateway
     // console.log(`Client connected: ${client.handshake.auth.authorization} ===== ${client.id}`);
     try {
       const browser_id = client.handshake.auth.browser_id;
-      console.log('browser_d:', browser_id);
+      // console.log('browser_d:', browser_id);
       // if (client.handshake.auth.type != "Node") {
         const validUser = await this.socketService.verifyUser(
           client.handshake.auth.authorization
@@ -95,7 +95,7 @@ export class SocketGateway
   }
 
   async handleNotification(payload: any[]) {
-    console.log("user:", payload);
+    // console.log("user:", payload);
     // console.log("sessions:", sessions);
     payload.map(async (data) => {
       const socketSession = await this.socketService.getSessions({
@@ -110,7 +110,7 @@ export class SocketGateway
               is_deleted: false,
             },
           });
-          console.log(unreadCount,"unreadCount")
+          // console.log(unreadCount,"unreadCount")
           await this.server.to(session.socket).emit("notification-count", { unreadCount });
           await this.server.to(session.socket).emit(data?.type, payload);
         });

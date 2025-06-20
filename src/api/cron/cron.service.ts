@@ -29,7 +29,7 @@ export class CronService {
       if (task.assigned_to) {
         const notify_message = await this.i18n.handleNotify(
           {
-            actions: 'task_overdue_assignee',
+            actions: 'task_overdue_assigned',
             task_id: task.task_id,
             task_name: task.task_master?.task_name,
           },
@@ -44,7 +44,7 @@ export class CronService {
             task_id: task.id,
           },
           user: task.assigned_to.id,
-          created_by: -1, // system user
+          created_by: 'd6c4f3a9-6bd5-442b-808c-cb559350b4fc', // system user
         });
 
         await this.notificationsService.createNotificationTrigger([notification]);
@@ -56,6 +56,7 @@ export class CronService {
             actions: 'task_overdue_watcher',
             task_id: task.task_id,
             task_name: task.task_master?.task_name,
+            assigned_to: task.assigned_to.account_name
           },
           'en',
         );
@@ -69,7 +70,7 @@ export class CronService {
               task_id: task.id,
             },
             user: watcher.id,
-            created_by: -1,
+            created_by: 'd6c4f3a9-6bd5-442b-808c-cb559350b4fc',
           }),
         );
 
