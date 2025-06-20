@@ -1118,7 +1118,7 @@ export class TaskService {
 
       const fullTask = await this.taskTableDbService.findOne({
         where: { id: updateTask?.id },
-        relations: ["assigned_to", "watchers", "step", "folder", "created_by", "task_master"]
+        relations: ["assigned_to", "watchers", "step", "folder", "created_by", "task_master", "updated_by"]
       });
 
       // Notify watchers and assigned_to about the task edit
@@ -1128,7 +1128,7 @@ export class TaskService {
             actions: "task_edited", 
             task_id: fullTask?.task_id, 
             task_name: fullTask?.task_master?.task_name,
-            updated_by: fullTask?.updated_by
+            updated_by: fullTask?.updated_by?.account_name
           }, "en"
         )
         const baseNotificationData = {
