@@ -105,6 +105,10 @@
     "task_note_edited_assigned" : {
       "subject" : "Task Note: Edited for {task_id}-{task_name}",
       "message" : "A note is edited for the task {task_id}-{task_name} which is assigned to you"
+    },
+    "task_edited" : {
+      "subject" : "Task Edited: {task_id}-{task_name}",
+      "message" : "Task {task_id}-{task_name} has been edited by {updated_by}"
     }
   }
 }

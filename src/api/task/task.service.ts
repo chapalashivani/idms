@@ -1116,6 +1116,57 @@ export class TaskService {
       });
       const updateTask = await this.taskTableDbService.save(taskBind);
 
+      const fullTask = await this.taskTableDbService.findOne({
+        where: { id: updateTask?.id },
+        relations: ["assigned_to", "watchers", "step", "folder", "created_by", "task_master", "updated_by"]
+      });
+
+      // Notify watchers and assigned_to about the task edit
+      if (fullTask) {
+        let notify_message = await this.i18n.handleNotify(
+          {
+            actions: "task_edited", 
+            task_id: fullTask?.task_id, 
+            task_name: fullTask?.task_master?.task_name,
+            updated_by: fullTask?.updated_by?.account_name
+          }, "en"
+        )
+        const baseNotificationData = {
+          type: notificationType.TASK,
+          title: notify_message["subject"],
+          content: notify_message["message"],
+          data: { task_id: fullTask.id },
+          created_by: req?.user?.id,
+        };
+
+        const notifications: Notifications[] = [];
+
+        if (fullTask?.assigned_to) {
+          notifications.push(
+            new Notifications().bind({
+              ...baseNotificationData,
+              user: fullTask.assigned_to.id,
+            })
+          );
+        }
+
+        if (fullTask?.watchers?.length) {
+          notifications.push(
+            ...fullTask.watchers.map((watcher) =>
+              new Notifications().bind({
+                ...baseNotificationData,
+                user: watcher.id,
+              })
+            )
+          );
+        }
+
+        if (notifications.length) {
+          await this.notificationsService.createNotificationTrigger(notifications);
+        }
+      }
+
+
       if (body?.linked_task_ids && body?.linked_task_ids.length) {
         const reverseTaskBind = await Promise.all(body?.linked_task_ids.map(async i => {
           const find_reverse_task = await this.taskTableDbService.findOne({
