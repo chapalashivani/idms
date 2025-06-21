@@ -1358,7 +1358,15 @@ export class TaskService {
   async getTaskDetail(req, res, id): Promise<any> {
     try {
       const findTask = await this.taskTableDbService.findOne({
-        where: { id, is_active: true, is_deleted: false },
+        where: { 
+          id, 
+          is_active: true, 
+          is_deleted: false,
+          task_notes:{
+            is_active: true, 
+            is_deleted: false,
+          }
+        },
         relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "task_notes.created_by", "task_notes.mentioned_users", "department", "division", "file_type", "status", "team", "task_master", "watchers", "linked_task"],
       });
       return res

@@ -37,7 +37,7 @@ export class TaskNotes {
   @Column({ type: "timestamp", nullable: true })
   deleted_at?: Date;
 
-  @Column({ type: "varchar", nullable: true })
+  @Column({type:'text'})
   notes: string;
 
   @ManyToMany(() => Account)
