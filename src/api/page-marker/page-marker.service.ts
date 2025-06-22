@@ -79,9 +79,9 @@ export class PageMarkerService {
           const { skip, take } = pagination;
           const filter_input = body?.filter ? { ...body.filter } : {};
           filter_input.search_by = "marker_label";
+          filter_input.is_active = true;
+          filter_input.is_deleted = false;
           const filters = FilterMapper(filter_input, param);
-          filters.is_active = true;
-          filters.is_deleted = false;
           const order = OrderMapper(param);
           const searchFilter: any = {
             where:filters,
