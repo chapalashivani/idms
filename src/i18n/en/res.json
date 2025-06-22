@@ -121,6 +121,10 @@
     "task_duedate_watcher" : {
       "subject" : "Task Deadline: {task_id}-{task_name}",
       "message" : "Task {task_id}-{task_name} assigned to {assigned_to} is approaching its deadline tomorrow ({due_date})"
+    },
+    "task_edited" : {
+      "subject" : "Task Edited: {task_id}-{task_name}",
+      "message" : "Task {task_id}-{task_name} has been edited by {updated_by}"
     }
   }
 }
