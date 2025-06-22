@@ -106,22 +106,6 @@
       "subject" : "Task Note: Edited for {task_id}-{task_name}",
       "message" : "A note is edited for the task {task_id}-{task_name} which is assigned to you"
     },
-    "task_overdue_assigned" : {
-      "subject" : "Task Overdue: {task_id}-{task_name}",
-      "message" : "Task {task_id}-{task_name} assigned to you is overdue"
-    },
-    "task_overdue_watcher" : {
-      "subject" : "Task Overdue: {task_id}-{task_name}",
-      "message" : "Task {task_id}-{task_name} assigned to {assigned_to} is overdue"
-    },
-    "task_duedate_assigned" : {
-      "subject" : "Task Deadline: {task_id}-{task_name}",
-      "message" : "Task {task_id}-{task_name} assigned to you is approaching its deadline tomorrow ({due_date})"
-    },
-    "task_duedate_watcher" : {
-      "subject" : "Task Deadline: {task_id}-{task_name}",
-      "message" : "Task {task_id}-{task_name} assigned to {assigned_to} is approaching its deadline tomorrow ({due_date})"
-    },
     "task_edited" : {
       "subject" : "Task Edited: {task_id}-{task_name}",
       "message" : "Task {task_id}-{task_name} has been edited by {updated_by}"
