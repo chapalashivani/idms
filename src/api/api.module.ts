@@ -41,6 +41,7 @@ import { PdfTimerModule } from "./pdf-timer/pdf-timer.module";
 import { DeleteFolderModule } from "./deleted-folder/deleted-folder.module";
 import { TaskAuditModule } from "./task-audit/task-audit.module";
 import { NotificationsModule } from "./notifications/notifications.module";
+import { CronModule } from "./cron/cron.module";
 
 
 @Module({
@@ -88,7 +89,8 @@ import { NotificationsModule } from "./notifications/notifications.module";
     PdfTimerModule,
     DeleteFolderModule,
     TaskAuditModule,
-    NotificationsModule
+    NotificationsModule,
+    CronModule
   ],
 })
 export class ApiModule {}
