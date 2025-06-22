@@ -2044,6 +2044,13 @@ export class FolderService {
         savedFolder = await this.folderDbService.find({ where: { id: In(folderIds) }, relations: ["structure","default_entity_setting","parent"] })
         const folderPath = parent_id ? `${parentFolder?.folder_path}/${folder_name}` : folder_name
         fs.mkdirSync(path.join(this.basePath,folderPath), { recursive: true });
+
+        let root_id = await this.folderDbService.findOne({ where: { file_number: parentFolder.file_number, is_root: true } })
+        let rootFolderBind = new Folder().bind({
+          id: root_id?.id,
+          updated_by: created_by,
+        });
+        await this.folderDbService.save(rootFolderBind);
         // const isExist = await this.sambaService.folderExists(folderPath);
         // if (!isExist) {
           // fs.mkdirSync(root_path, { recursive: true });
