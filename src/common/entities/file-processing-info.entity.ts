@@ -78,6 +78,12 @@ export class FileProcessingInfo {
   @Column({ type: "boolean", default: false })
   is_deleted: boolean;
 
+  @Column({ type: "boolean", default: false })
+  is_exception: boolean;
+
+  @Column({ type: "text", nullable: true })
+  exception_message: string;
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.file_name !== undefined) this.file_name = obj.file_name;
@@ -93,6 +99,8 @@ export class FileProcessingInfo {
     if(obj.temp_id !== undefined) this.temp_id = obj.temp_id;
     if(obj.is_completed !== undefined) this.is_completed = obj.is_completed;
     if(obj.file_number !== undefined) this.file_number = obj.file_number;
+    if(obj.is_exception !== undefined) this.is_exception = obj.is_exception;
+    if(obj.exception_message !== undefined) this.exception_message = obj.exception_message;
     return this;
   }
 }
