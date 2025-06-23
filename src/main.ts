@@ -10,6 +10,8 @@ import { join } from 'path';
 import { LoggerService } from './api/logger/logger.service';
 import { LoggingInterceptor } from './api/logger/logging.interceptor';
 import * as bodyParser from 'body-parser';
+import * as crypto from 'crypto';
+(global as any).crypto = crypto;
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
