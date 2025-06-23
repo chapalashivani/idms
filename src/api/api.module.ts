@@ -42,6 +42,7 @@ import { DeleteFolderModule } from "./deleted-folder/deleted-folder.module";
 import { TaskAuditModule } from "./task-audit/task-audit.module";
 import { NotificationsModule } from "./notifications/notifications.module";
 import { DashboardModule } from "./dashboard/dashboard.module";
+import { CronModule } from "./cron/cron.module";
 
 
 @Module({
@@ -90,7 +91,8 @@ import { DashboardModule } from "./dashboard/dashboard.module";
     DeleteFolderModule,
     TaskAuditModule,
     NotificationsModule,
-    DashboardModule
+    DashboardModule,
+    CronModule
   ],
 })
 export class ApiModule {}

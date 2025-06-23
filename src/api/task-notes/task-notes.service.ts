@@ -154,6 +154,13 @@ export class TaskNotesService {
       const order = OrderMapper(query);
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.is_deleted = false;
+      filter_input.is_active = true;
+
+      if(filter_input.task) {
+        filter_input.task = {
+          id:filter_input.task
+        }
+      }
       // filter_input.search_by = "step_name";
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
@@ -162,7 +169,7 @@ export class TaskNotesService {
         skip,
         take,
         order,
-        relations: ["created_by","task"],
+        relations: ["created_by","task", "created_by", "mentioned_users",],
       }
       const [data, total] =
         await this.taskNotesDbService.findAndCount(searchFilter);

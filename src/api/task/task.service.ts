@@ -1413,12 +1413,8 @@ export class TaskService {
           id, 
           is_active: true, 
           is_deleted: false,
-          task_notes:{
-            is_active: true, 
-            is_deleted: false,
-          }
         },
-        relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "task_notes.created_by", "task_notes.mentioned_users", "department", "division", "file_type", "status", "team", "task_master", "watchers", "linked_task"],
+        relations: ["folder", "step", "user", "assigned_to", "task_history", "department", "division", "file_type", "status", "team", "task_master", "watchers", "linked_task"],
       });
       return res
         .status(200)
