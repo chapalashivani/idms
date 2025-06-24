@@ -1713,47 +1713,31 @@ export class TaskService {
     }
   }
 
-  async activeTaskCount(req, res): Promise<any>{
-    try{
-
+  async taskUserDashboardCount(req, res, body): Promise<any> {
+    try {
       const userId = req?.user?.id;
-
-      const active_task_count = await this.taskTableDbService.getActiveTasksCountByUser(userId);
-      return res
-        .status(200)
-        .send(
-          this.i18n.handleSuccess(
-            { actions: "retrived", source: 'Active Tasks count' },
-            "en",
-            { count: active_task_count }
-          )
-        );
-
-    }catch(e){
-      return res.status(400).send(this.i18n.handleError(e?.message,"en"));
+      const { start_date, end_date } = body || {};
+  
+      const active_task_count = await this.taskTableDbService.getActiveTasksCountByUser(userId, start_date, end_date);
+      const critical_overdue_count = await this.taskTableDbService.getCriticalOverdueCount(userId, start_date, end_date);
+      const pending_review_count = await this.taskTableDbService.getPendingReviewCount(userId, start_date, end_date);
+  
+      return res.status(200).send(
+        this.i18n.handleSuccess(
+          { actions: 'retrived', source: 'Tasks user dashboard counts' },
+          'en',
+          {
+            active_count: active_task_count,
+            critical_overdue_count: critical_overdue_count,
+            pending_review_count: pending_review_count
+          }
+        )
+      );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, 'en'));
     }
   }
+  
 
-  async criticalOverDueCount(req, res): Promise<any>{
-    try{
-
-      const userId = req?.user?.id;
-
-      const critical_overdue_count = await this.taskTableDbService.getCriticalOverdueCount(userId);
-
-      return res
-        .status(200)
-        .send(
-          this.i18n.handleSuccess(
-            { actions: "retrived", source: 'Critical Overdue Tasks count' },
-            "en",
-            { count: critical_overdue_count }
-          )
-        );
-
-    }catch(e){
-      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
-    }
-  }
 
 }

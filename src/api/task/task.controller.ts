@@ -30,20 +30,13 @@ export class TaskController {
     return this.taskService.createManualTask(req, res, body);
   }
 
-  @Get('active-count')
-  async activeTask(
+  @Post('user-counts')
+  async taskSummary(
     @Req() req: Request,
-    @Res() res: Response
-  ){
-    return await this.taskService.activeTaskCount(req, res);
-  }
-
-  @Get('critical-overdue-count')
-  async criticalOverdueCount(
-    @Req() req: Request,
-    @Res() res: Response
-  ){
-    return await this.taskService.criticalOverDueCount(req, res);
+    @Res() res: Response,
+    @Body() body: { start_date?: string; end_date?: string }
+  ) {
+    return await this.taskService.taskUserDashboardCount(req, res, body);
   }
 
   @Post("export-all-task/all")
