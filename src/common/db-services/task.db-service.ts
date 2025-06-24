@@ -201,6 +201,103 @@ export class TaskTableDbService {
     }
 
       
+    async getActiveTasksCount(): Promise<number> {
+      try {
+        const result = await this.taskRepository.query(`
+          SELECT COUNT(*) as count
+          FROM tbl_task task
+          LEFT JOIN tbl_status status ON task.statusId = status.id
+          WHERE task.is_deleted = false
+            AND task.is_active = true
+            AND status.name IN ('Todo', 'Inprogress', 'Inreview')
+        `);
 
+        // MySQL returns count as string; convert to number
+        return parseInt(result[0]?.count || '0', 10);
+      } catch (err) {
+        throw new CustomError({ code: 11004, error: err?.message });
+      }
+    }
+
+    async getActiveTasksCountByUser(userId: string, startDate?: string, endDate?: string): Promise<number> {
+      try {
+        let query = `
+          SELECT COUNT(*) as count
+          FROM tbl_task task
+          LEFT JOIN tbl_status status ON task.statusId = status.id
+          WHERE task.is_deleted = false
+            AND task.is_active = true
+            AND status.name IN ('Todo', 'Inprogress', 'Inreview')
+            AND task.assignedToId = ?
+        `;
     
+        const params = [userId];
+    
+        if (startDate && endDate) {
+          query += ` AND task.created_at BETWEEN ? AND ?`;
+          params.push(startDate, endDate);
+        }
+    
+        const result = await this.taskRepository.query(query, params);
+        return parseInt(result[0]?.count || '0', 10);
+      } catch (err) {
+        throw new CustomError({ code: 11004, error: err?.message });
+      }
+    }
+    
+    async getCriticalOverdueCount(userId: string, startDate?: string, endDate?: string): Promise<number> {
+      try {
+        let query = `
+          SELECT COUNT(*) AS count
+          FROM tbl_task task
+          LEFT JOIN tbl_status status ON task.statusId = status.id
+          WHERE task.is_deleted = false
+            AND task.is_active = true
+            AND task.assignedToId = ?
+            AND task.priority = 1
+            AND task.due_date < CURRENT_DATE
+            AND (status.name IS NULL OR status.name NOT IN ('Completed', 'Cancelled'))
+        `;
+    
+        const params = [userId];
+    
+        if (startDate && endDate) {
+          query += ` AND task.created_at BETWEEN ? AND ?`;
+          params.push(startDate, endDate);
+        }
+    
+        const result = await this.taskRepository.query(query, params);
+        return parseInt(result[0]?.count || '0', 10);
+      } catch (err) {
+        throw new CustomError({ code: 11004, error: err?.message });
+      }
+    }
+    
+    async getPendingReviewCount(userId: string, startDate?: string, endDate?: string): Promise<number> {
+      try {
+        let query = `
+          SELECT COUNT(*) AS count
+          FROM tbl_task task
+          LEFT JOIN tbl_status status ON task.statusId = status.id
+          WHERE task.is_deleted = false
+            AND task.is_active = true
+            AND task.assignedToId = ?
+            AND status.name = 'Inreview'
+        `;
+    
+        const params = [userId];
+    
+        if (startDate && endDate) {
+          query += ` AND task.created_at BETWEEN ? AND ?`;
+          params.push(startDate, endDate);
+        }
+    
+        const result = await this.taskRepository.query(query, params);
+        return parseInt(result[0]?.count || '0', 10);
+      } catch (err) {
+        throw new CustomError({ code: 11004, error: err?.message });
+      }
+    }
+    
+
 }

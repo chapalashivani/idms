@@ -30,6 +30,14 @@ export class TaskController {
     return this.taskService.createManualTask(req, res, body);
   }
 
+  @Post('user-counts')
+  async taskSummary(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: { start_date?: string; end_date?: string }
+  ) {
+    return await this.taskService.taskUserDashboardCount(req, res, body);
+  }
 
   @Post("export-all-task/all")
   async exportTask(
@@ -210,4 +218,6 @@ export class TaskController {
   ): Promise<any> {
     return await this.taskService.getDocumentTaskList(req, res, param, body);
   }
+
+ 
 }
