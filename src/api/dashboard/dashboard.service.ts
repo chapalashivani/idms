@@ -3,7 +3,7 @@ import { EventEmitter2 } from "@nestjs/event-emitter";
 import { I18nIdmsService } from "../i18n/i18nIdms.service";
 import { DashboardDbService } from "src/common/db-services/dashboard.db-service";
 import { DashboardDTO } from "./dto/dashboard.dto";
-import { startOfDay, endOfDay, sub } from 'date-fns';
+import { startOfDay, endOfDay } from 'date-fns';
 @Injectable()
 export class DashboardService {
   constructor(
@@ -31,4 +31,35 @@ export class DashboardService {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
+
+ 
+  async documentStats(req, res, body: DashboardDTO): Promise<any> {
+    try {
+      const startDate = startOfDay(new Date(body.start_date));
+      const endDate = endOfDay(new Date(body.end_date));
+      const documentsProcessed = await this.dashboardDbService.getGroupedReport(
+        startDate,
+        endDate,
+        true 
+      );
+      const documentsUploaded = await this.dashboardDbService.getGroupedReport(
+        startDate,
+        endDate,
+        false 
+      );
+  
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Document Stats" },
+            "en",
+           {documentsProcessed,documentsUploaded}
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+  
 }
