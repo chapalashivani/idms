@@ -190,4 +190,27 @@ export class TaskTableDbService {
       }
     }
     
+    async getCriticalOverdueCount(userId: string): Promise<number> {
+      try {
+        const result = await this.taskRepository.query(
+          `
+          SELECT COUNT(*) AS count
+          FROM tbl_task task
+          LEFT JOIN tbl_status status ON task.statusId = status.id
+          WHERE task.is_deleted = false
+            AND task.assignedToId = ?
+            AND task.priority = 1
+            AND task.due_date < CURRENT_DATE
+            AND (status.name IS NULL OR status.name NOT IN ('Completed', 'Cancelled'))
+          `,
+          [userId]
+        );
+    
+        return parseInt(result[0]?.count || '0', 10);
+      } catch (err) {
+        throw new CustomError({ code: 11004, error: err?.message });
+      }
+    }
+    
+
 }

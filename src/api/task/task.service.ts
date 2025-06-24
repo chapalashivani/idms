@@ -1713,7 +1713,7 @@ export class TaskService {
     }
   }
 
-  async activeTask(req, res): Promise<any>{
+  async activeTaskCount(req, res): Promise<any>{
     try{
 
       const userId = req?.user?.id;
@@ -1723,14 +1723,36 @@ export class TaskService {
         .status(200)
         .send(
           this.i18n.handleSuccess(
-            { actions: "retrived", source: 'Task' },
+            { actions: "retrived", source: 'Active Tasks count' },
             "en",
-            { active_task_count: active_task_count }
+            { count: active_task_count }
           )
         );
 
     }catch(e){
       return res.status(400).send(this.i18n.handleError(e?.message,"en"));
+    }
+  }
+
+  async criticalOverDueCount(req, res): Promise<any>{
+    try{
+
+      const userId = req?.user?.id;
+
+      const critical_overdue_count = await this.taskTableDbService.getCriticalOverdueCount(userId);
+
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: 'Critical Overdue Tasks count' },
+            "en",
+            { count: critical_overdue_count }
+          )
+        );
+
+    }catch(e){
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
 
