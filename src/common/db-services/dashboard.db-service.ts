@@ -16,7 +16,7 @@ export class DashboardDbService {
     private readonly fileProcessingInfoRepository: Repository<FileProcessingInfo>
   ) {}
 
-  async documentStatus(startDate: string, endDate: string): Promise<any> {
+  async documentStatus(startDate: Date, endDate: Date): Promise<any> {
     const result = await this.dataSource.query(
       `
 				SELECT 'document_under_process' AS type, COUNT(*) AS count
@@ -36,7 +36,7 @@ export class DashboardDbService {
 				SELECT 'pending_tasks' AS type, COUNT(*) AS count
 				FROM tbl_task t
 				JOIN tbl_status s ON t.statusID = s.id
-				WHERE s.name NOT IN ('Unassigned', 'Todo', 'Completed')
+				WHERE s.name IN ('Todo', 'Inprogress')
 					AND t.created_at BETWEEN ? AND ?
 
 				UNION ALL

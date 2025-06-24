@@ -3,7 +3,7 @@ import { EventEmitter2 } from "@nestjs/event-emitter";
 import { I18nIdmsService } from "../i18n/i18nIdms.service";
 import { DashboardDbService } from "src/common/db-services/dashboard.db-service";
 import { DashboardDTO } from "./dto/dashboard.dto";
-
+import { startOfDay, endOfDay, sub } from 'date-fns';
 @Injectable()
 export class DashboardService {
   constructor(
@@ -15,8 +15,8 @@ export class DashboardService {
   async documentStatus(req, res, body: DashboardDTO): Promise<any> {
     try {
       const data = await this.dashboardDbService.documentStatus(
-        body.start_date,
-        body.end_date
+        startOfDay(new Date(body.start_date)),
+        endOfDay(new Date(body.end_date))
       );
       return res
         .status(200)
