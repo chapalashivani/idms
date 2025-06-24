@@ -30,6 +30,13 @@ export class TaskController {
     return this.taskService.createManualTask(req, res, body);
   }
 
+  @Get('active-task')
+  async activeTask(
+    @Req() req: Request,
+    @Res() res: Response
+  ){
+    return await this.taskService.activeTask(req, res);
+  }
 
   @Post("export-all-task/all")
   async exportTask(
@@ -210,4 +217,6 @@ export class TaskController {
   ): Promise<any> {
     return await this.taskService.getDocumentTaskList(req, res, param, body);
   }
+
+ 
 }

@@ -1713,4 +1713,25 @@ export class TaskService {
     }
   }
 
+  async activeTask(req, res): Promise<any>{
+    try{
+
+      const userId = req?.user?.id;
+
+      const active_task_count = await this.taskTableDbService.getActiveTasksCountByUser(userId);
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: 'Task' },
+            "en",
+            { active_task_count: active_task_count }
+          )
+        );
+
+    }catch(e){
+      return res.status(400).send(this.i18n.handleError(e?.message,"en"));
+    }
+  }
+
 }

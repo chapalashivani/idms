@@ -153,6 +153,41 @@ export class TaskTableDbService {
         }
       }
       
+    async getActiveTasksCount(): Promise<number> {
+      try {
+        const result = await this.taskRepository.query(`
+          SELECT COUNT(*) as count
+          FROM tbl_task task
+          LEFT JOIN tbl_status status ON task.statusId = status.id
+          WHERE task.is_deleted = false
+            AND status.name IN ('Todo', 'Inprogress', 'Inreview')
+        `);
 
+        // MySQL returns count as string; convert to number
+        return parseInt(result[0]?.count || '0', 10);
+      } catch (err) {
+        throw new CustomError({ code: 11004, error: err?.message });
+      }
+    }
+
+    async getActiveTasksCountByUser(userId: string): Promise<number> {
+      try {
+        const result = await this.taskRepository.query(
+          `
+          SELECT COUNT(*) as count
+          FROM tbl_task task
+          LEFT JOIN tbl_status status ON task.statusId = status.id
+          WHERE task.is_deleted = false
+            AND status.name IN ('Todo', 'Inprogress', 'Inreview')
+            AND task.assignedToId = ?
+          `,
+          [userId] // Parameterized to avoid SQL injection
+        );
+    
+        return parseInt(result[0]?.count || '0', 10);
+      } catch (err) {
+        throw new CustomError({ code: 11004, error: err?.message });
+      }
+    }
     
 }
