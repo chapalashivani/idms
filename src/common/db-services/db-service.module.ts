@@ -78,6 +78,7 @@ import { TaskAuditDbService } from "./task-audit.db-service";
 import { TaskAudit } from "../entities/task-audit.entity";
 import { Notifications } from "../entities/notifications.entity";
 import { NotificationsDbService } from "./notifications.db-service";
+import { DashboardDbService } from "./dashboard.db-service";
 
 @Module({
     imports: [
@@ -161,7 +162,8 @@ import { NotificationsDbService } from "./notifications.db-service";
         PdfTimerDbService,
         DeletedFolderDbService,
         TaskAuditDbService,
-        NotificationsDbService
+        NotificationsDbService,
+        DashboardDbService
     ],
     exports: [
         I18nIdmsService,
@@ -202,7 +204,8 @@ import { NotificationsDbService } from "./notifications.db-service";
         PdfTimerDbService,
         DeletedFolderDbService,
         TaskAuditDbService,
-        NotificationsDbService
+        NotificationsDbService,
+        DashboardDbService
     ],
 })
 export class DbServicesModule { }

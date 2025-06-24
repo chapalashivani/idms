@@ -14,29 +14,24 @@ END
 DELIMITER ;
 
 
-
 DELIMITER //
-CREATE DEFINER=`root`@`localhost` TRIGGER `task_code`
-BEFORE INSERT ON `tbl_task`
-FOR EACH ROW
-BEGIN
-  DECLARE last_code INT DEFAULT 0;
-  DECLARE new_code VARCHAR(10);
-
-  -- Get the numeric part of the highest task_id
-  SELECT CAST(SUBSTRING(task_id, 2) AS UNSIGNED)
-  INTO last_code
-  FROM tbl_task
-  WHERE task_id IS NOT NULL
-  ORDER BY last_code DESC
-  LIMIT 1;
-
-  -- Generate new task_id with 'T' prefix and padded number
-  SET new_code = CONCAT('T', LPAD(last_code + 1, 7, '0'));
-  SET NEW.task_id = new_code;
-END
+CREATE DEFINER=`root`@`localhost` TRIGGER `task_id` BEFORE INSERT ON `tbl_task` FOR EACH ROW BEGIN
+    DECLARE last_code VARCHAR(10);
+    DECLARE code_prefix VARCHAR(3);
+    SET code_prefix = 'T';
+    SELECT MAX(task_id) INTO last_code FROM tbl_task WHERE task_id LIKE CONCAT(code_prefix, '%');
+    IF last_code IS NULL THEN
+        SET NEW.task_id = CONCAT(code_prefix, '0000001');
+    ELSE
+        SET NEW.task_id = CONCAT(code_prefix, LPAD(SUBSTRING(last_code, LENGTH(code_prefix) + 1) + 1, 7, '0'));
+    END IF;
+END;
 //
 DELIMITER ;
+
+
+
+
 
 
 

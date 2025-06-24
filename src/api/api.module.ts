@@ -41,6 +41,7 @@ import { PdfTimerModule } from "./pdf-timer/pdf-timer.module";
 import { DeleteFolderModule } from "./deleted-folder/deleted-folder.module";
 import { TaskAuditModule } from "./task-audit/task-audit.module";
 import { NotificationsModule } from "./notifications/notifications.module";
+import { DashboardModule } from "./dashboard/dashboard.module";
 import { CronModule } from "./cron/cron.module";
 
 
@@ -90,6 +91,7 @@ import { CronModule } from "./cron/cron.module";
     DeleteFolderModule,
     TaskAuditModule,
     NotificationsModule,
+    DashboardModule,
     CronModule
   ],
 })
