@@ -16,4 +16,13 @@ export class DashboardController {
   ): Promise<any> {
     return this.dashboardService.documentStatus(req, res, body);
   }
+
+  @Post("document-stats")
+  async documentStats(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: DashboardDTO
+  ): Promise<any> {
+    return this.dashboardService.documentStats(req, res, body);
+  }
 }
