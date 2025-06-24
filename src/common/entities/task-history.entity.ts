@@ -3,6 +3,8 @@ import { Account } from "./account.entity";
 import { Folder } from "./folder.entity";
 import { TaskTable } from "./task.entity";
 import { StepsTable } from "./steps.entity";
+import { Status } from "./status.entity";
+import { TaskMasterTable } from "./task-master.entity";
 
 export enum StatusType {
     UNASSIGNED = "unassigned",
@@ -13,10 +15,11 @@ export enum StatusType {
   }
 
   export enum PriorityType {
-    HIGH = "high",
-    MEDIUM = "medium",
-    LOW = "low",
-    LEAST = "least",
+    HIGHEST = 1,
+    HIGH = 2,
+    MEDIUM = 3,
+    LOW = 4,
+    LEAST = 5,
   }
 
   export enum Operation {
@@ -35,8 +38,9 @@ export class TaskHistory{
     @ManyToOne(() => Account, { onDelete: "SET NULL" })
     assigned_to:Account
 
-    @Column({nullable:true})
-    task_description:string
+    @ManyToOne(() => TaskMasterTable, { nullable: true })
+    @JoinColumn()
+    task_master: TaskMasterTable;
 
     @Column({nullable:true})
     date_initiated:Date
@@ -84,8 +88,8 @@ export class TaskHistory{
     @ManyToOne(() => StepsTable, { onDelete: "SET NULL" })
     step: StepsTable;
 
-    @Column({type: "enum", enum: StatusType })
-    status: StatusType;
+    @ManyToOne(()=>Status,{onDelete:"SET NULL"})
+    status?: Status;
 
     @Column({ type: "enum",enum: PriorityType})
     priority: PriorityType;
@@ -126,7 +130,6 @@ export class TaskHistory{
 
     public bind(obj){
         if (obj.id !== undefined) this.id = obj.id;
-        if (obj.task_description!== undefined) this.task_description = obj.task_description;
         if (obj.assigned_to !== undefined) this.assigned_to = obj.assigned_to;
         if (obj.date_initiated !== undefined) this.date_initiated = obj.date_initiated;
         if (obj.document_name !== undefined) this.document_name = obj.document_name;
@@ -154,8 +157,8 @@ export class TaskHistory{
         if (obj.due_date !== undefined) this.due_date = obj.due_date;
         if (obj.is_latest !== undefined) this.is_latest = obj.is_latest;
         if (obj.operation !== undefined) this.operation = obj.operation;
-        if(obj.file_type!==undefined) this.operation=obj.Operation;
-    
+        if(obj.file_type!==undefined) this.file_type=obj.file_type;
+        if(obj.task_master!==undefined) this.task_master=obj.task_master;
         return this; 
     }
 

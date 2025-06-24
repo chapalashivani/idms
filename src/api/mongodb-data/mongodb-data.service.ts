@@ -20,7 +20,7 @@ export class MongodbDataService {
 
   private async getDocumentNameFromCollectionType(req,res){
     try {
-      const { claim_number, temp_id } = req.query
+      const { file_number, temp_id } = req.query
       const db = this.connection.db; // Get the database connection
       const collectionDocumentType = db.collection('collection_document_type');
       if (!collectionDocumentType) {
@@ -55,9 +55,9 @@ export class MongodbDataService {
   async getExtractedData(req,res) {
     try {
       // Validate inputs
-      const { claim_number,temp_id } = req?.query;
+      const { file_number,temp_id } = req?.query;
 
-      if (!temp_id && !claim_number) {
+      if (!temp_id && !file_number) {
         throw new CustomError({ code: 110016 });
       }
       const db = this.connection.db;
@@ -110,10 +110,17 @@ export class MongodbDataService {
 
   async updateExtractedData(req,res,body) {
     try {
-      const { claim_number,temp_id } = req?.query;
+      const { file_number,temp_id } = req?.query;
 
-      if (!temp_id && !claim_number) {
+      if (!temp_id && !file_number) {
         throw new CustomError({ code: 110016 });
+      }
+      const file = await this.folderDbService.findOne({ where: { temp_id } });
+      if (!file) {
+        throw new CustomError({ code: 11002, source: "Document" });
+      }
+      if (file.is_freezed) {
+        throw new CustomError({code:110047,source:"Folder"})
       }
       const db = this.connection.db;
       // Fetch the document_name
@@ -149,14 +156,12 @@ export class MongodbDataService {
         throw new CustomError({ code: 110019, source: File });
       }
 
-      const file = await this.folderDbService.findOne({ where: { temp_id } });
-
       this.eventEmitter.emit("event.data.audit", {
         action:`<b>Meta data updated</b>`,
         created_by: req?.user,
         audit_type: AuditType.DOCUMENT,
         folder: file.id,
-        claim_number: file?.claim_number,
+        file_number: file?.file_number,
         folder_name: file?.display_folder_name,
       });
 

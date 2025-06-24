@@ -14,7 +14,7 @@ export class BasicInformation {
     filename: string;
 
     @Column({ nullable: true })
-    claim_number: string;
+    file_number: string;
 
     @Column({ nullable: true })
     department_name: string;

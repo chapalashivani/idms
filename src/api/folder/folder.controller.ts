@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Patch,
   Post,
@@ -29,7 +30,8 @@ import {
   removeLinkedFolderDto,
   DupFileUploadDTO,
   MoveFileDTO,
-  SubClaimantListDto
+  SubClaimantListDto,
+  FullTreeListDto
 } from "./dto/folder.dto";
 import { UpdateFolderPropertiesDTO } from "./dto/folder.dto";
 import { ConfigService } from "@nestjs/config";
@@ -58,6 +60,15 @@ export class FolderController {
     @Body() body: FindFieldDto
   ): Promise<any> {
     return this.folderService.findFieldNames(req, res);
+  }
+
+  @Post("division-list")
+  async findDivision(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: any
+  ): Promise<any> {
+    return this.folderService.findDivisionNames(req, res);
   }
 
   @Get("marked-page/:id")
@@ -148,10 +159,21 @@ export class FolderController {
     return this.folderService.getFolderInfo(req, res);
   }
 
+  @Get("/pdf-viewer/:id")
+  async getFolder(@Req() req: Request, @Res() res: Response) {
+    return this.folderService.getFolderInfo(req, res);
+  }
+
   @Get("/:id/full-tree")
   @UseGuards(AuthGuard)
   async getFullFolderInfo(@Req() req: Request, @Res() res: Response) {
     return this.folderService.getFullFolderInfo(req, res);
+  }
+
+  @Post("/full-tree")
+  @UseGuards(AuthGuard)
+  async getFullTreeInfo(@Req() req: Request, @Res() res: Response, @Body() body: FullTreeListDto) {
+    return this.folderService.getFullTreeInfo(req, res, body);
   }
 
   @Post("list")
@@ -242,6 +264,15 @@ export class FolderController {
     @UploadedFiles() files?: Array<Express.Multer.File>
   ): Promise<any> {
     return this.folderService.createManualFolder(req, res);
+  }
+
+  @Delete("/manual-folder/:id")
+  @UseGuards(AuthGuard)
+  async deleteManualFolder(
+    @Req() req: Request,
+    @Res() res: Response,
+  ): Promise<any> {
+    return this.folderService.deleteManualFolder(req, res);
   }
 
   // update folder properties for folder and document
@@ -354,7 +385,14 @@ export class FolderController {
     return this.folderService.documentpath(req,res);
   }
 
-
+  @Patch("freeze/:id")
+  @UseGuards(AuthGuard)
+  async lockClaimFOlder(
+    @Req() req:Request,
+    @Res() res:Response
+  ){
+    return this.folderService.lockClaimFolder(req,res)
+  }
 }
 
 

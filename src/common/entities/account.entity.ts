@@ -10,11 +10,13 @@ import {
   ManyToMany,
   ManyToOne,
   OneToMany,
+  OneToOne,
   PrimaryGeneratedColumn,
   Unique,
   UpdateDateColumn,
 } from "typeorm";
 import { SocketSession } from "./socket-session.entity";
+import { TeamMemberTable } from "./team-members.entity";
 
 @Entity("tbl_account")
 @Unique(["email"])
@@ -80,7 +82,6 @@ export class Account {
   })
   departments: Department[];
 
-
   @ManyToOne(() => Account, { nullable: true })
   @JoinColumn()
   created_by: Account;
@@ -91,9 +92,12 @@ export class Account {
 
   @OneToMany(() => SocketSession, (session) => session.user)
   socket_session: SocketSession[];
-
+  
   @Column({ type: 'boolean', default: false  })
   is_first_login: boolean;
+
+  @Column({type: 'uuid', nullable: true})
+  browser_id: string;
 
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;

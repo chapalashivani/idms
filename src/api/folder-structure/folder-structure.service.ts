@@ -21,6 +21,7 @@ import { EntitySettingsTableDbService } from "src/common/db-services/entity-sett
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import { AuditType } from "src/common/entities/audit.entity";
 import { LOSS_TYPES } from "src/utility/constants.utils";
+import { FolderType } from "src/common/entities/folder-type.entity";
 
 @Injectable()
 export class FolderStructureService {
@@ -36,7 +37,7 @@ export class FolderStructureService {
     try {
       const { body } = req;
       const created_by = req?.user?.id;
-      const { department, folderTreeData, version } = body;
+      const { department, folderTreeData, version, folder_type } = body;
       let setActive = false;
 
       if (!folderTreeData || typeof folderTreeData !== "object") {
@@ -57,6 +58,7 @@ export class FolderStructureService {
             is_root: true,
             is_deleted: false,
             department: { id: department },
+            folder_type: { id: folder_type },
           },
         });
       if (existingFolderStructureSameVersion) {
@@ -71,6 +73,7 @@ export class FolderStructureService {
             is_root: true,
             is_active: true,
             department: { id: department },
+            folder_type: { id: folder_type },
           },
         });
       if (!existingActiveFolderStructure) {
@@ -98,6 +101,7 @@ export class FolderStructureService {
             parent: parent, // Parent entity
             is_root: parent === null, // Root folder if no parent
             department: new Department().bind({id:department}),
+            folder_type: new FolderType().bind({id:folder_type}),
             sub_folder_count: folderData.sub_folder && folderData.sub_folder.length ? folderData.sub_folder.length : null,
             created_by: created_by,
             is_active: setActive,
@@ -155,7 +159,7 @@ export class FolderStructureService {
     try {
       const findFolderStructure = await this.folderStructureDbService.findOne({
         where: { id: req?.params.id, is_deleted: false },
-        relations: ["created_by", "department"],
+        relations: ["created_by", "department", "folder_type"],
         depth: 2,
       });
       if (!findFolderStructure) {
@@ -188,7 +192,7 @@ export class FolderStructureService {
         order:{
           created_at:'asc'
         },
-        relations: ["created_by", "department","entity_settings","entity_settings.permissions"],
+        relations: ["created_by", "department","entity_settings","entity_settings.permissions", "folder_type"],
         // depth: 2,
         
       });
@@ -213,14 +217,15 @@ export class FolderStructureService {
     try {
       const findFolderStructure = await this.folderStructureDbService.findOne({
         where: {
-          department: { id: req?.params.id },
+          department: { id: req?.body?.department },
+          folder_type: { id: req?.body?.folder_type },
           is_active: true,
           is_root: true,
         },
         order:{
           created_at:'asc'
         },
-        relations: ["created_by", "department","entity_settings","entity_settings.permissions"],
+        relations: ["created_by", "department","entity_settings","entity_settings.permissions","folder_type"],
         // depth: 2,
         
       });
@@ -264,7 +269,7 @@ export class FolderStructureService {
       const pagination = PaginationMapper(query);
       const order = OrderMapper(query);
       const filter_input = body?.filter ? { ...body.filter } : {};
-      filter_input.search_by = "version,department.department_name";
+      filter_input.search_by = "version,department.department_name,folder_type.name";
       filter_input.is_root = true;
       filter_input.is_deleted = false;
       if (filter_input?.department) {
@@ -281,7 +286,7 @@ export class FolderStructureService {
         skip,
         take,
         order,
-        relations: ["created_by", "department"],
+        relations: ["created_by", "department", "folder_type"],
       };
       const [data, total] =
         await this.folderStructureDbService.findAndCount(searchFilter);
@@ -376,7 +381,7 @@ export class FolderStructureService {
         // Fetch the folder to be activated
         const findFolder = await this.folderStructureDbService.findOne({
             where: { id: body.id, is_deleted: false, is_root: true },
-            relations: ["created_by", "department", "sub_folder"]
+            relations: ["created_by", "department", "sub_folder","folder_type"],
         });
 
         if (!findFolder) {
@@ -391,6 +396,7 @@ export class FolderStructureService {
         const activeExistingFolder = await this.folderStructureDbService.findOne({
             where: {
                 department: { id: findFolder.department.id },
+                folder_type: { id: findFolder.folder_type.id },
                 is_root: true,
                 is_active: true,
             },

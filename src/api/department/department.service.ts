@@ -152,4 +152,31 @@ export class DepartmentService {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
+
+  async deleteDepartment(req,res):Promise<any>{
+    try{
+      const department=await this.departmentDbService.findOne({where:{id:req?.params.id,is_active:true,is_deleted:false}})
+      if(!department){
+        throw new CustomError({ code: 11002, source: "Department" });
+      }
+      const departmentBind= new Department().bind({
+        id:req.params.id,
+        is_active:false,
+        is_deleted:true,
+        deleted_by: req?.user?.id,
+        deleted_at: new Date()
+      })
+    const savedDepartment=  await this.departmentDbService.save(departmentBind)
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess({actions:"deleted",source:'Department'}, "en", {
+            id: savedDepartment?.id,
+          })
+        );
+    }
+    catch(e){
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
 }

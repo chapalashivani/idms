@@ -67,7 +67,6 @@ export class TaskMasterService {
 
   async deleteTaskMaster(req, res, id: string) {
     try {
-      // const deleteId = req?.param.id;
       const validate = await this.taskMasterTableDbService.findOne({
         where: {
           id,
@@ -120,15 +119,20 @@ export class TaskMasterService {
         };
       }
 
+      if (filter_input.division) {
+        filter_input["division"] = {
+          id: filter_input.division,
+        };
+      }
+
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
-      console.log("filters", filters);
       const searchFilter: any = {
         where: filters,
         skip,
         take,
         order,
-        relations: ["created_by"],
+        relations: ["created_by","division"],
       };
       const [data, total] =
         await this.taskMasterTableDbService.findAndCount(searchFilter);
@@ -202,8 +206,8 @@ export class TaskMasterService {
     try {
       const findTaskMaster = await this.taskMasterTableDbService.findOne({
         where: { id, is_active: true, is_deleted: false },
+        relations: ["created_by", "division"],
       });
-      console.log("findTaskMaster", findTaskMaster);
       return res
         .status(200)
         .send(

@@ -2,6 +2,7 @@ import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, Pri
 import { Account } from "./account.entity";
 import { Department } from "./department.entity";
 import { EntitySettingsTable } from "./entity-settings.entity";
+import { FolderType } from "./folder-type.entity";
 
 @Entity("tbl_folder_structure")
 @Tree("closure-table")
@@ -67,6 +68,11 @@ export class FolderStructure {
     @OneToMany(() => EntitySettingsTable, (entity) => entity.structure)
     entity_settings: EntitySettingsTable[];
 
+    @ManyToOne(() => FolderType, (folder_type) => folder_type.folder_structure)
+    folder_type: FolderType;
+
+    @Column({ type: 'boolean', default: false })
+    is_temp: boolean;
 
 
     public bind(obj) {
@@ -90,6 +96,8 @@ export class FolderStructure {
         if (obj.is_multiple !== undefined) this.is_multiple = obj.is_multiple;
         if (obj.folder_path !== undefined) this.folder_path = obj.folder_path;
         if (obj.entity_settings !== undefined) this.entity_settings = obj.entity_settings;
+        if (obj.folder_type !== undefined) this.folder_type = obj.folder_type;
+        if (obj.is_temp !== undefined) this.is_temp = obj.is_temp;
         return this;
     }
 }

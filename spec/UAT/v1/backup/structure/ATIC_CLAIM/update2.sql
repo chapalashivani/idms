@@ -1,0 +1,712 @@
+--  Auto-generated SQL script #202505091616
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='c619827f-c143-413e-a151-9ef1939c19f3';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='8856ad89-acfb-4f12-b65e-f742a9687a7b';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='163cd38e-a4b6-489e-9e17-f8ac124919f0';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='44f2199a-5b7c-4c82-a9ef-3e0a86dba419';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='04dd891c-60ad-4806-8727-14251e4d5ee6';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='28e54c5e-297b-4c7f-99f7-bb8b97bd973a';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='ceb171f7-d037-4ab1-bc1c-b29aac423233';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='e1066061-a753-41cc-a7b6-8bb3aa39a8c2';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='1ccfeb4e-aee2-436d-8dcb-72c188447eed';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='3c83b714-3bba-424b-afd1-d8d68a2e2f1b';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='3325d5e4-0fe1-457e-b93f-c1c43339c6a8';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='856e4ca4-81cd-439f-bd6c-75513efba68d';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='d7d8490c-46c6-4667-9202-b791ae8b25ad';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='f1fe578c-4316-4b6f-b88d-96ecd56a8af2';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='453fb42d-1c6e-4585-b1c5-004eb239357c';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='2f42d249-047c-4e60-957a-c7a54f1a8091';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='66f1d825-9df4-4a6a-8639-584db19b8fd0';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='e738643a-ecbe-4e92-8fe9-2712aa48626a';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='ad7754d2-c5bc-4e91-89d2-a32cb0834810';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='555f78fd-8605-4cb8-b5e8-dd33eaeb3855';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='38f28c55-d258-459c-b6f2-fbc65014fecd';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='8e29fcfe-378b-4c24-b223-c68939f03e7c';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='5fe30c80-d68e-4767-b9b3-c273287cc665';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='6236a0cd-5bf0-46c5-93c9-6f1ed329abc4';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='68fa7a49-e225-403d-9d26-a90443a578c2';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='4d6d4187-244f-45f3-aae7-49e526abe1c2';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='f81cb578-74aa-44e2-862f-9873e4826baa';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='4511de00-20d9-47cb-9571-e5490ff8ab1f';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='bbbc104c-4096-4803-8eb0-0b2017a7eabb';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='e8a1ebd4-45a6-4482-8ac0-0fb7af5dde1e';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='639fe4ae-b064-4196-a5d4-8f20efec2508';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='45fdb1e3-2a58-4519-aaaa-48bbe2b50217';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='89897638-a377-4613-850e-dd45a4897cff';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='fb46330e-55e0-4044-8f4e-3e377f3a106e';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='b9e298ba-92a6-4a69-a9ed-66a9a18fb501';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='dc9da5df-1d7a-4e1e-a496-600f2b403ac7';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='faa0f6c8-3660-451c-8b30-33b213aab4e6';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='15f15eba-a0e2-488d-a849-079729441e69';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='57b55b06-9e21-4cf7-a0f8-5ba625c028ce';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='e207fbf9-8130-4af4-86d0-698553b76bce';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='82f948f8-c0be-4d6e-9a38-e06971a74a79';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='c256fd32-8966-4b6d-90b5-64a7a80ee57f';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='269813d3-3601-4ad1-a781-11325ac33d66';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='f42a8447-f0e5-4ac4-8f56-cbe4d3c74d15';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='83f1faa0-8f80-4321-b1fe-3898103e0c50';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='a3fa4871-20a4-4a87-bc9c-48329092229c';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='38f99c48-3dcd-404c-a992-9cd06aa5da32';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='3296efb9-2c1f-49b8-9901-794f16ccb759';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='47e62aaf-c51e-4321-90e0-5c3ffffbff39';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='ed33df2c-fcbf-4224-8fcb-ac0d4873de07';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='54a7387a-9829-437d-b3ba-d5ffe8511c92';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='edd4ee0a-2569-4ee9-bd9d-21c588d90104';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='c1700f5c-e9b2-4b1b-8f95-255e9ca9c206';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='7920c5cc-3b5f-4b5d-b207-a9ccc4f46019';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='cb95e9c1-72d8-4aff-a214-15a3087258c4';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='bd1849c7-7112-4eaa-926c-952deb0f3def';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='9ca8764a-9b61-4451-93a0-6b69c6a49b0d';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='00cfe3e6-6066-49a6-a3ca-b941a52afcfc';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='429ec288-5220-4a1b-afd8-32cc5c4ccc72';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='b32e8730-ad59-408b-9d42-5d68c92e8d78';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='2118f30b-c8ab-4d15-948a-07e4cf157332';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='1b86483f-aefb-472c-badd-553b68685c19';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='8d3ff8a9-e881-4ca4-817b-6ff79be38b14';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='792b8c51-83c1-4da7-8600-3c8d766fe425';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='8d149c7d-471c-4adb-bca2-8db53cbc2ead';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='0ad7ff2d-17e3-4e1e-9a2c-ed06316293d3';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='4ad87526-72db-4861-86c1-cc0850421fb4';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='6c9f024d-47fd-4010-bd40-0e07e3dc05d2';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='fb56b8f4-8f38-46d7-8208-9554fd487237';
+--  Auto-generated SQL script #202505091617
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='1950d565-75e4-436d-914f-2589ef0e491e';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='56c9323e-3ee6-46d4-a94e-6fe68089235f';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='7e0c9893-4db3-48ac-adfc-187f9fc6ce16';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='5312a4bf-1515-41a6-adad-0a5aece18cd1';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='2221f69e-b660-4ee7-bd49-23702723c82c';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='9bf7ec1d-bc62-43d6-8250-2f3a50902d67';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='7865c3d5-f940-4e18-b3bd-5e1713d7ef5c';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='c1c0a312-27b6-41f4-8838-586fb9892362';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='ab9d0a30-6388-433c-8f17-f95edb4f3531';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='bc201f5a-490e-40b5-b545-91a49dab6339';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='628d04a2-8dcb-425f-bc02-30aa4a152d73';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='22dbafcf-c178-4a05-a5b1-ee3465f1ab7b';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='e42695e0-0f5d-4dc5-bf30-a0be57cd4a30';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='14df6894-0d6d-4fb8-95e4-e122024cfb04';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='8ac08de7-b87f-4945-868d-e3ee35b47984';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='d4219642-6b22-4d1d-acd9-deb7badb25fe';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='b240bb8c-297d-4d83-94ef-b9f6389d6041';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='65a493cd-4122-4d14-b2d9-fa29f34eabeb';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='cdc038b9-54cc-49c7-9c25-749fbe8b57a3';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='69ca5838-87f4-4ebb-b337-a9ef0fc2f3e6';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='5ed0ba06-e228-448d-89b1-068ecbd807d7';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='538c861f-093b-4e12-9c69-4a5309099a5e';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='08576042-5e3b-4944-a7b6-f545a2c8a427';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='df2d3d37-b2b3-4918-a0b1-18a1244f946e';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='c0567af1-c9ed-4141-8039-6986adf1261d';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='2da0ec21-4fc0-4597-8ef3-1ffa1070a4e1';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='2d1dc5a0-0b95-4e89-a8b1-346a6d2de79b';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='7230df20-24b7-47e0-b736-e291833d0729';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='e2b695d0-258a-4452-8641-38a5f961829c';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='7d372b21-074e-403a-a5dc-ff5abadc48c5';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='a1df65ad-a4a0-4841-8c3a-b9db5eccca70';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='cffef965-8af9-4a31-8bfc-88e72e86c681';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='0ec6916c-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='5b591a5f-931a-4bfa-92fa-543f7d5160c5';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1d26a50d-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='03d0c4a3-6623-469f-b7fc-c9c30e91d7c7';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1d26a50d-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='50bf1c17-2525-4484-91e5-2f1ffa6a40a4';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1d26a50d-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='5c67369f-e8af-4cf1-921f-e5e0f7fc8f18';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1d26a50d-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='0a9c419b-6c4f-41a5-910b-a774d12e8a69';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1d26a50d-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='37a4bb62-70c7-4dcb-a761-915874838eda';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1d26a50d-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='bcca50f0-7011-492a-9077-160534b6aa67';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1d26a50d-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='54e089ba-292e-4043-9d87-16ce50e81783';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1d26a50d-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='fa2202d8-0c58-4002-a9f0-43971e11d5b0';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1d26a50d-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='ea88cca6-6c60-4c02-a43d-14d918844b1e';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1d26a50d-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='cdf2b5a0-0337-4a8a-9eb0-9fed59d0acd4';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1d26a50d-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='53b55f72-ea08-4a68-9af7-9aeaf6f3279a';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1d26a50d-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='41c0bbe1-51c7-4a42-871b-128052a066b1';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1d26a50d-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='7dccd986-897f-4403-a0e1-c1c21e9ab31c';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1d26a50d-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='4384bcff-8985-4a8a-8d85-92b1ff3ee044';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1d26a50d-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='76450083-2523-4b5b-967e-86ecbd61e5e0';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1d26a50d-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='85f6af48-c93f-47ed-adcb-914121d8b3e2';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1d26a50d-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='668b4359-0649-42ab-bdb3-f7b3f7a740ed';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1d26a50d-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='2a2712ae-cbac-47ba-bffb-255db28dea0f';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1d26a50d-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='4040da0d-93d7-40ea-8c0b-f18acdc866fc';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1d26a50d-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='09f90b62-f210-447e-8c7a-6df35204c4b1';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1d26a50d-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='e7fa830e-2e16-49b8-975e-45ef4829f711';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1d26a50d-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='898416ce-b57e-418b-a5a8-dce50a74d498';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1d26a50d-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='dd6e0650-8657-4dbb-b656-be03b9079d12';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1d26a50d-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='c7148c2a-37a8-410f-922a-d95cb9dac591';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1d26a50d-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='7aa4eb95-1e4f-4132-b82b-929a8b458b99';
+--  Auto-generated SQL script #202505091622
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='c10e8635-de9f-4bfc-add4-81195bad44c3';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='efb086c2-7645-402d-86eb-24e9b814699d';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='3fd9782b-a73c-4eeb-b047-e139687859d3';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='3115206b-ec11-4490-a4cf-18ea4cb01ec7';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='ce847137-8d46-40c4-b80e-92b2a3a3da1a';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='474520fc-5220-4d3a-89fc-1325ac50ac21';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='c026da53-a4fe-4d3b-8858-c042089a3781';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='9fb76edd-40f0-4bfc-a9b4-70a8601d01b9';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='7d096af5-f416-40c2-a4c0-afcc94da563d';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='49c339f3-eec6-461a-a8c5-b1ea6ad843eb';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='13ac9364-b717-4247-a0d7-1928fb866ccb';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='b2048554-dfe0-4209-ae12-c635bd5677c7';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='85e44d1e-e2da-4692-8af5-15b46004f6a6';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='fdc00478-7d97-4743-bd07-93f157cd2842';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='6ccf269d-cd99-47b3-9b91-ffd77ee1f8a6';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='782bec0b-acde-4f57-b2fa-6c29690fe388';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='19b1a87c-78d2-478a-9933-e84aced68a65';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='9ab8886d-d0fc-4632-b839-a98a9742789b';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='12c74dd9-ec88-4dc7-a3a6-a5d2e2a058c2';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='0cab0a7a-e372-4d14-b89e-e97e7f9004c2';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='88cff85d-ccc5-4542-b630-816a7c9f4530';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='067bf408-3e8e-4f8a-82e2-8d93f766a9d1';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='3ce817da-3ff5-4073-ad11-f22d618d1159';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='491fc843-fdab-463a-9d7f-c5f0a1ecdd22';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='fbf34ef2-3cb9-4b89-9534-14b52f32b88b';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='d492020c-170c-4ce8-8c28-98107a0a78fc';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='a456f279-5f0f-417e-bb76-b01aea942bb6';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='75ddf794-b492-4c93-8a64-ea31743e4211';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='4a6788c6-eea3-486b-a539-06bcc228a003';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='b1ea55de-a267-4813-9268-b270af68bd5d';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='6a41622d-37bb-495c-bd71-446c3cf19e9a';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='4d28cd76-8f3c-4ad0-942e-bc5be933cc69';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='412830f2-cf02-4cfd-b847-79f6aa253cc8';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='884b7169-1d4f-4d5c-87e2-a50895e951a4';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='0c10f2d2-17b5-4602-8916-e04b55e520c8';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='43847827-5449-41ca-b936-8a66508ac1a6';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='2f9b4aab-cd7c-4526-b2c2-1d55c63d50da';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='7a77bdb7-459d-4810-9703-9a1d53fa86c9';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='d784a371-ce19-4afe-b894-8f32bc9f7a47';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='2065ec8f-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='a8549a5d-456b-4356-8f5e-12a702d5c0be';
+--  Auto-generated SQL script #202505091623
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='f4829d05-e46c-4417-9d55-4ddd5a1c942a';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='018edcc1-f65e-4af2-ba21-d9ed86813872';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='61eca3e3-035a-472a-af62-022670b04b5e';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='ae65195b-c2aa-4563-a2c6-f4ce35dc5bc8';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='94c4e674-decd-465f-9e12-bcb1875c0f77';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='1bd14a1a-068c-4f60-96aa-03d72b14eb8f';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='1bf2ce3f-4dbe-491e-bf31-199b99513648';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='3ab51e2e-1355-4fa5-a978-79969fd2793f';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='3a391f30-23d6-457c-8e50-09ba061bc361';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='76eba099-288c-4780-9401-1aea40397ce5';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='f161c430-2534-4332-b09f-5089ab6c613c';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='6f2fdf5a-533c-4eb0-98c3-6c3dd5a89a56';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='17b5d50f-2cad-4cd2-aa9a-e4715da694e5';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='9766ec1b-ae4e-4f68-9757-a125eba19c9d';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='1d6b720e-3056-48a6-b4ed-44a12e8bfdce';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='81a01678-6c2b-4dbe-bd72-2ac61a9fa79a';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='ecfa3e9f-c731-4a3a-8b40-18026a0c5718';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='63dfe0dc-103e-4584-b5f5-fbe51bdbda61';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='9d8d3654-37c5-4c67-8bed-4f92e3c8f7bf';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='65695507-be82-4af9-9ad9-68687e646037';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='d1b2c54a-51e5-4aed-af55-65e881ff3776';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='13ac966d-f00a-4ffb-a49f-c3232a5fdd24';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='14584812-139c-4314-97aa-003c30add091';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='dc5286c9-2ebf-4640-9b43-835f6a86734d';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='2baa58ec-a4f9-4371-ad7a-3c92ec841c2a';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='3b6fc2b9-a533-4736-b2be-83b21c88218a';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='617d680c-dd63-4415-8c6d-83321c8f2272';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='577167f4-906b-48a7-83ad-3590d98501f6';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='ba20ae08-1911-489e-b5de-d987bbe65bad';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='8b10d0e9-9430-4f9e-b498-d0d08d503751';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='d2ad7b51-9acd-4b26-830c-fa0ef4019699';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='10381379-232c-42df-8037-db8e8e332f54';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='a387fef3-724b-4f52-83b5-d072a8bf65ba';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='66c2efd1-1211-476c-bc4a-3aa3de563b01';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='b8bfb823-3d88-4f4c-a523-d637db9b4683';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='964bd8b4-4ea8-4a8c-baa2-d9b9d84aaadc';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='6ec4768c-86b4-4272-978a-f69736d76aab';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='90ff2220-1408-4727-9023-0158237fad3e';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='7f09c43b-f1d3-42c1-b803-1978902234fe';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='dfa9df34-1e6d-496e-84dc-9850d053d282';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='1d69b6a2-5b83-4248-8bad-8f5800fe6dc9';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='a9491e2e-a201-446b-8f87-db2588e5a737';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='22999713-fb96-4e07-8e9d-f94e95ade6bb';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='22224b9a-b946-4bc4-979c-03e2458ee61f';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='ef2e85c3-6d33-4257-87ad-7f61f1a6c6fb';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='bf352865-e236-414b-9f0c-2193b0086eec';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='30c02b23-289a-45b5-84ed-5e3e4e30579f';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='b7ad354f-bff6-4ff4-b4d2-42f701961138';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='ae413555-a2d3-49c3-b56c-a604bf420ee5';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='f43c1f25-71ec-4284-af66-7464dfa81d0e';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='90d52172-e82a-410f-8ba9-1de49102e407';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='55da30ca-869b-4b9b-befd-35b4c630aa33';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='f2e35843-3d35-47ad-8435-d6edb997c04b';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='1285c4fd-4b3c-4fe5-a2e9-d1d26d7f2fd4';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='5d1c5ed7-9890-44d8-94bd-2bc221d6fbc8';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='c945686a-0b8e-4bc9-af5d-855dcf3219ce';
+UPDATE idms_backend.tbl_entity
+	SET lossTypeId='1702dba3-2cc2-11f0-8673-70cd0d7eaa27'
+	WHERE id='e7483153-7460-492d-9692-4fe8020b9dac';
+
+
+UPDATE idms_backend.tbl_entity SET name='AAA Documentation', structure_path='File / Claimant / Subrogation / Statement of Loss', description='AAA Documentation', entity_type='document', created_at='2025-05-09 15:13:15.927234', updated_at='2025-05-09 16:19:08.614191', deleted_at=NULL, is_active=1, is_deleted=0, structureId='e89bbf4a-2c94-11f0-8673-70cd0d7eaa27', createdById='d6c4f3a9-6bd5-442b-808c-cb559350b4fc', updatedById=NULL, deletedById=NULL, lossTypeId='1a0a4446-2cc2-11f0-8673-70cd0d7eaa27' WHERE id='e4d67743-8d42-466b-b879-a2c43662260c';
+UPDATE idms_backend.tbl_entity SET name='EOB/Bills', structure_path='File / Claimant / Subrogation / Statement of Loss', description='EOB/Bills', entity_type='document', created_at='2025-05-09 15:14:47.421143', updated_at='2025-05-09 16:19:08.618656', deleted_at=NULL, is_active=1, is_deleted=0, structureId='e89bbf4a-2c94-11f0-8673-70cd0d7eaa27', createdById='d6c4f3a9-6bd5-442b-808c-cb559350b4fc', updatedById=NULL, deletedById=NULL, lossTypeId='1a0a4446-2cc2-11f0-8673-70cd0d7eaa27' WHERE id='c71ef1ef-0ddb-44e2-a12e-e20d85cdfc9d';
+UPDATE idms_backend.tbl_entity SET name='IRN Package (applicant/Respond', structure_path='File / Claimant / Subrogation / Statement of Loss', description='IRN Package (applicant/Respondent)', entity_type='document', created_at='2025-05-09 15:15:46.663222', updated_at='2025-05-09 16:19:08.622756', deleted_at=NULL, is_active=1, is_deleted=0, structureId='e89bbf4a-2c94-11f0-8673-70cd0d7eaa27', createdById='d6c4f3a9-6bd5-442b-808c-cb559350b4fc', updatedById=NULL, deletedById=NULL, lossTypeId='1a0a4446-2cc2-11f0-8673-70cd0d7eaa27' WHERE id='8c56235c-2588-4045-9685-53641f546da1';
+UPDATE idms_backend.tbl_entity SET name='Payment Ledger', structure_path='File / Claimant / Subrogation / Statement of Loss', description='Payment Ledger', entity_type='document', created_at='2025-05-09 15:17:36.420638', updated_at='2025-05-09 16:19:08.627329', deleted_at=NULL, is_active=1, is_deleted=0, structureId='e89bbf4a-2c94-11f0-8673-70cd0d7eaa27', createdById='d6c4f3a9-6bd5-442b-808c-cb559350b4fc', updatedById=NULL, deletedById=NULL, lossTypeId='1a0a4446-2cc2-11f0-8673-70cd0d7eaa27' WHERE id='beb6c76b-5a1a-4ff7-89bc-bfed8c9bddf9';
+UPDATE idms_backend.tbl_entity SET name='Received Checks', structure_path='File / Claimant / Subrogation / Statement of Loss', description='Received Checks', entity_type='document', created_at='2025-05-09 15:18:48.947994', updated_at='2025-05-09 16:19:08.632219', deleted_at=NULL, is_active=1, is_deleted=0, structureId='e89bbf4a-2c94-11f0-8673-70cd0d7eaa27', createdById='d6c4f3a9-6bd5-442b-808c-cb559350b4fc', updatedById=NULL, deletedById=NULL, lossTypeId='1a0a4446-2cc2-11f0-8673-70cd0d7eaa27' WHERE id='94648aac-1dd9-48c5-926b-f45607e9ea6a';
+UPDATE idms_backend.tbl_entity SET name='Correspondence from and to counsel', structure_path='File / Claimant / Subrogation / Representative', description='Correspondence from and to counsel', entity_type='document', created_at='2025-05-09 15:22:41.771930', updated_at='2025-05-09 16:19:08.636348', deleted_at=NULL, is_active=1, is_deleted=0, structureId='188c45cb-2c9f-11f0-8673-70cd0d7eaa27', createdById='d6c4f3a9-6bd5-442b-808c-cb559350b4fc', updatedById=NULL, deletedById=NULL, lossTypeId='1a0a4446-2cc2-11f0-8673-70cd0d7eaa27' WHERE id='05fba9a4-1419-4147-80ac-2a3ff4180ba2';
+UPDATE idms_backend.tbl_entity SET name='Referral to counsel or representative', structure_path='File / Claimant / Subrogation / Representative', description='Referral to counsel or representative', entity_type='document', created_at='2025-05-09 15:24:57.714328', updated_at='2025-05-09 16:19:08.641437', deleted_at=NULL, is_active=1, is_deleted=0, structureId='188c45cb-2c9f-11f0-8673-70cd0d7eaa27', createdById='d6c4f3a9-6bd5-442b-808c-cb559350b4fc', updatedById=NULL, deletedById=NULL, lossTypeId='1a0a4446-2cc2-11f0-8673-70cd0d7eaa27' WHERE id='191212e4-5a8b-4fea-bf0a-c311341d097d';
+UPDATE idms_backend.tbl_entity SET name='Affidavits', structure_path='File / Claimant / Subrogation / Verification', description='Affidavits', entity_type='document', created_at='2025-05-09 15:28:54.947225', updated_at='2025-05-09 16:19:08.646153', deleted_at=NULL, is_active=1, is_deleted=0, structureId='f0bec42e-2c94-11f0-8673-70cd0d7eaa27', createdById='d6c4f3a9-6bd5-442b-808c-cb559350b4fc', updatedById=NULL, deletedById=NULL, lossTypeId='1a0a4446-2cc2-11f0-8673-70cd0d7eaa27' WHERE id='a63b8cc8-0c0e-4724-a635-9c9b88d96f64';
+UPDATE idms_backend.tbl_entity SET name='EUO/EBT', structure_path='File / Claimant / Subrogation / Verification', description='EUO/EBT', entity_type='document', created_at='2025-05-09 15:30:06.507750', updated_at='2025-05-09 16:19:08.651701', deleted_at=NULL, is_active=1, is_deleted=0, structureId='f0bec42e-2c94-11f0-8673-70cd0d7eaa27', createdById='d6c4f3a9-6bd5-442b-808c-cb559350b4fc', updatedById=NULL, deletedById=NULL, lossTypeId='1a0a4446-2cc2-11f0-8673-70cd0d7eaa27' WHERE id='2845f510-7007-493d-b258-908daa984d97';
+UPDATE idms_backend.tbl_entity SET name='Request to carrier', structure_path='File / Claimant / Subrogation / Verification', description='Request to carrier', entity_type='document', created_at='2025-05-09 15:30:59.423030', updated_at='2025-05-09 16:19:08.656280', deleted_at=NULL, is_active=1, is_deleted=0, structureId='f0bec42e-2c94-11f0-8673-70cd0d7eaa27', createdById='d6c4f3a9-6bd5-442b-808c-cb559350b4fc', updatedById=NULL, deletedById=NULL, lossTypeId='1a0a4446-2cc2-11f0-8673-70cd0d7eaa27' WHERE id='30ce4ef0-ab50-4060-abd6-489511468c4b';
+UPDATE idms_backend.tbl_entity SET name='Response to other carrier', structure_path='File / Claimant / Subrogation / Verification', description='Response to other carrier', entity_type='document', created_at='2025-05-09 15:32:43.829447', updated_at='2025-05-09 16:19:08.660434', deleted_at=NULL, is_active=1, is_deleted=0, structureId='f0bec42e-2c94-11f0-8673-70cd0d7eaa27', createdById='d6c4f3a9-6bd5-442b-808c-cb559350b4fc', updatedById=NULL, deletedById=NULL, lossTypeId='1a0a4446-2cc2-11f0-8673-70cd0d7eaa27' WHERE id='75f6dd0e-2cff-4694-8401-2323e520ff05';
+UPDATE idms_backend.tbl_entity SET name='SIU', structure_path='File / Claimant / Subrogation / Verification', description='SIU', entity_type='document', created_at='2025-05-09 15:33:26.433556', updated_at='2025-05-09 16:19:08.668649', deleted_at=NULL, is_active=1, is_deleted=0, structureId='f0bec42e-2c94-11f0-8673-70cd0d7eaa27', createdById='d6c4f3a9-6bd5-442b-808c-cb559350b4fc', updatedById=NULL, deletedById=NULL, lossTypeId='1a0a4446-2cc2-11f0-8673-70cd0d7eaa27' WHERE id='e5017774-31e9-4fb5-b14e-7591bc2c6c2e';
+UPDATE idms_backend.tbl_entity SET name='Correspondence from and to Adverse', structure_path='File / Claimant / Subrogation / Correspondence', description='Correspondence from and to Adverse', entity_type='document', created_at='2025-05-09 15:35:15.572639', updated_at='2025-05-09 16:19:08.672500', deleted_at=NULL, is_active=1, is_deleted=0, structureId='f47fc9c2-2c94-11f0-8673-70cd0d7eaa27', createdById='d6c4f3a9-6bd5-442b-808c-cb559350b4fc', updatedById=NULL, deletedById=NULL, lossTypeId='1a0a4446-2cc2-11f0-8673-70cd0d7eaa27' WHERE id='547be125-8929-4aef-9727-97dcd3d005cd';
+UPDATE idms_backend.tbl_entity SET name='Denials', structure_path='File / Claimant / Subrogation / Correspondence', description='Denials', entity_type='document', created_at='2025-05-09 15:37:23.048701', updated_at='2025-05-09 16:19:08.676686', deleted_at=NULL, is_active=1, is_deleted=0, structureId='f47fc9c2-2c94-11f0-8673-70cd0d7eaa27', createdById='d6c4f3a9-6bd5-442b-808c-cb559350b4fc', updatedById=NULL, deletedById=NULL, lossTypeId='1a0a4446-2cc2-11f0-8673-70cd0d7eaa27' WHERE id='60361d0d-ae71-447c-b8e5-5cece4b5e5a6';
+UPDATE idms_backend.tbl_entity SET name='Forms', structure_path='File / Claimant / Subrogation / Correspondence', description='Forms', entity_type='document', created_at='2025-05-09 15:38:06.108888', updated_at='2025-05-09 16:19:08.680145', deleted_at=NULL, is_active=1, is_deleted=0, structureId='f47fc9c2-2c94-11f0-8673-70cd0d7eaa27', createdById='d6c4f3a9-6bd5-442b-808c-cb559350b4fc', updatedById=NULL, deletedById=NULL, lossTypeId='1a0a4446-2cc2-11f0-8673-70cd0d7eaa27' WHERE id='dabd8829-6218-4957-b4f5-158e0d85f8e6';
+UPDATE idms_backend.tbl_entity SET name='Settlement Letter/ Agreements', structure_path='File / Claimant / Subrogation / Correspondence', description='Settlement Letter/ Agreements', entity_type='document', created_at='2025-05-09 15:38:46.091351', updated_at='2025-05-09 16:19:08.683573', deleted_at=NULL, is_active=1, is_deleted=0, structureId='f47fc9c2-2c94-11f0-8673-70cd0d7eaa27', createdById='d6c4f3a9-6bd5-442b-808c-cb559350b4fc', updatedById=NULL, deletedById=NULL, lossTypeId='1a0a4446-2cc2-11f0-8673-70cd0d7eaa27' WHERE id='1e82e328-47da-4c12-898b-48613caa58bb';
+UPDATE idms_backend.tbl_entity SET name='Mail', structure_path='File / Claimant / Subrogation / Returned Mails', description='Mail', entity_type='document', created_at='2025-05-09 15:39:38.125325', updated_at='2025-05-09 16:19:08.687761', deleted_at=NULL, is_active=1, is_deleted=0, structureId='169e9123-2c99-11f0-8673-70cd0d7eaa27', createdById='d6c4f3a9-6bd5-442b-808c-cb559350b4fc', updatedById=NULL, deletedById=NULL, lossTypeId='1a0a4446-2cc2-11f0-8673-70cd0d7eaa27' WHERE id='758cecae-9912-4750-9d3f-c9a1dabc19d0';
+UPDATE idms_backend.tbl_entity SET name='Drafts', structure_path='File / Claimant / Subrogation / Payments', description='Drafts', entity_type='document', created_at='2025-05-09 15:41:23.396586', updated_at='2025-05-09 16:19:08.691215', deleted_at=NULL, is_active=1, is_deleted=0, structureId='1a94f8cd-2c99-11f0-8673-70cd0d7eaa27', createdById='d6c4f3a9-6bd5-442b-808c-cb559350b4fc', updatedById=NULL, deletedById=NULL, lossTypeId='1a0a4446-2cc2-11f0-8673-70cd0d7eaa27' WHERE id='e4a03fae-4bdc-4b25-94b7-4312afacafe7';
+UPDATE idms_backend.tbl_entity SET name='Expense', structure_path='File / Claimant / Subrogation / Payments', description='Expense', entity_type='document', created_at='2025-05-09 15:42:06.547168', updated_at='2025-05-09 16:19:08.695347', deleted_at=NULL, is_active=1, is_deleted=0, structureId='1a94f8cd-2c99-11f0-8673-70cd0d7eaa27', createdById='d6c4f3a9-6bd5-442b-808c-cb559350b4fc', updatedById=NULL, deletedById=NULL, lossTypeId='1a0a4446-2cc2-11f0-8673-70cd0d7eaa27' WHERE id='2df6303a-1397-4f57-9880-977bcc0f3b40';
+UPDATE idms_backend.tbl_entity SET name='Checks', structure_path='File / Claimant / Subrogation / Payments', description='Checks', entity_type='document', created_at='2025-05-09 15:42:56.888207', updated_at='2025-05-09 16:19:08.698372', deleted_at=NULL, is_active=1, is_deleted=0, structureId='1a94f8cd-2c99-11f0-8673-70cd0d7eaa27', createdById='d6c4f3a9-6bd5-442b-808c-cb559350b4fc', updatedById=NULL, deletedById=NULL, lossTypeId='1a0a4446-2cc2-11f0-8673-70cd0d7eaa27' WHERE id='f9da8692-6789-4047-89b7-fd757b31d64c';
+UPDATE idms_backend.tbl_entity SET name='DFS – Complaint', structure_path='File / Claimant / Subrogation / Regulation and Case Law', description='DFS – Complaint', entity_type='document', created_at='2025-05-09 15:45:35.869225', updated_at='2025-05-09 16:19:08.701274', deleted_at=NULL, is_active=1, is_deleted=0, structureId='1e9c2be6-2c99-11f0-8673-70cd0d7eaa27', createdById='d6c4f3a9-6bd5-442b-808c-cb559350b4fc', updatedById=NULL, deletedById=NULL, lossTypeId='1a0a4446-2cc2-11f0-8673-70cd0d7eaa27' WHERE id='d2920100-7c50-4524-bebf-82326aecf06b';
+UPDATE idms_backend.tbl_entity SET name='DFS – Response', structure_path='File / Claimant / Subrogation / Regulation and Case Law', description='DFS – Response', entity_type='document', created_at='2025-05-09 15:46:47.811473', updated_at='2025-05-09 16:19:08.704819', deleted_at=NULL, is_active=1, is_deleted=0, structureId='1e9c2be6-2c99-11f0-8673-70cd0d7eaa27', createdById='d6c4f3a9-6bd5-442b-808c-cb559350b4fc', updatedById=NULL, deletedById=NULL, lossTypeId='1a0a4446-2cc2-11f0-8673-70cd0d7eaa27' WHERE id='99e8393f-f770-439c-860d-b1b425fbdf84';
+UPDATE idms_backend.tbl_entity SET name='Health Care Reform Act', structure_path='File / Claimant / Subrogation / Regulation and Case Law', description='Health Care Reform Act', entity_type='document', created_at='2025-05-09 15:47:50.221897', updated_at='2025-05-09 16:19:08.708767', deleted_at=NULL, is_active=1, is_deleted=0, structureId='1e9c2be6-2c99-11f0-8673-70cd0d7eaa27', createdById='d6c4f3a9-6bd5-442b-808c-cb559350b4fc', updatedById=NULL, deletedById=NULL, lossTypeId='1a0a4446-2cc2-11f0-8673-70cd0d7eaa27' WHERE id='927a66fd-02f0-4284-9e5a-9796a7f82808';
+UPDATE idms_backend.tbl_entity SET name='Worker’s Compensation', structure_path='File / Claimant / Subrogation / Regulation and Case Law', description='Worker’s Compensation', entity_type='document', created_at='2025-05-09 15:48:38.000695', updated_at='2025-05-09 16:19:08.714025', deleted_at=NULL, is_active=1, is_deleted=0, structureId='1e9c2be6-2c99-11f0-8673-70cd0d7eaa27', createdById='d6c4f3a9-6bd5-442b-808c-cb559350b4fc', updatedById=NULL, deletedById=NULL, lossTypeId='1a0a4446-2cc2-11f0-8673-70cd0d7eaa27' WHERE id='9600cefe-0e42-4af9-bee6-96630daeb0fd';
+UPDATE idms_backend.tbl_entity SET name='AFI Award/Decision (attribute docket#)', structure_path='File / Claimant / Subrogation / Dispute and Resolution', description='AFI Award/Decision (attribute docket#)', entity_type='document', created_at='2025-05-09 15:50:50.859079', updated_at='2025-05-09 16:19:08.717721', deleted_at=NULL, is_active=1, is_deleted=0, structureId='230d0cfc-2c99-11f0-8673-70cd0d7eaa27', createdById='d6c4f3a9-6bd5-442b-808c-cb559350b4fc', updatedById=NULL, deletedById=NULL, lossTypeId='1a0a4446-2cc2-11f0-8673-70cd0d7eaa27' WHERE id='58464a3c-240f-4abb-9c33-6fe8ab0c056d';
+UPDATE idms_backend.tbl_entity SET name='AFI Hearing Notice (attribute docket#)', structure_path='File / Claimant / Subrogation / Dispute and Resolution', description='AFI Hearing Notice (attribute docket#)', entity_type='document', created_at='2025-05-09 15:53:13.646421', updated_at='2025-05-09 16:19:08.721603', deleted_at=NULL, is_active=1, is_deleted=0, structureId='230d0cfc-2c99-11f0-8673-70cd0d7eaa27', createdById='d6c4f3a9-6bd5-442b-808c-cb559350b4fc', updatedById=NULL, deletedById=NULL, lossTypeId='1a0a4446-2cc2-11f0-8673-70cd0d7eaa27' WHERE id='8c0ce3f4-43fb-4e79-9562-741ca01336fd';
+UPDATE idms_backend.tbl_entity SET name='Contention and Proofs (attribute docket#)', structure_path='File / Claimant / Subrogation / Dispute and Resolution', description='Contention and Proofs (attribute docket#)', entity_type='document', created_at='2025-05-09 15:54:17.783875', updated_at='2025-05-09 16:19:08.726707', deleted_at=NULL, is_active=1, is_deleted=0, structureId='230d0cfc-2c99-11f0-8673-70cd0d7eaa27', createdById='d6c4f3a9-6bd5-442b-808c-cb559350b4fc', updatedById=NULL, deletedById=NULL, lossTypeId='1a0a4446-2cc2-11f0-8673-70cd0d7eaa27' WHERE id='5fa47f46-b0f0-45bf-940a-2fb786ce30d9';
+UPDATE idms_backend.tbl_entity SET name='Property & Physical Damage Arbitration Package (attribute docket#)', structure_path='File / Claimant / Subrogation / Dispute and Resolution', description='Property & Physical Damage Arbitration Package (attribute docket#)', entity_type='document', created_at='2025-05-09 15:55:05.964584', updated_at='2025-05-09 16:19:08.730107', deleted_at=NULL, is_active=1, is_deleted=0, structureId='230d0cfc-2c99-11f0-8673-70cd0d7eaa27', createdById='d6c4f3a9-6bd5-442b-808c-cb559350b4fc', updatedById=NULL, deletedById=NULL, lossTypeId='1a0a4446-2cc2-11f0-8673-70cd0d7eaa27' WHERE id='424bd033-d9c6-4c03-836a-24587f4d0304';
+UPDATE idms_backend.tbl_entity SET name='Property & Physical Damage Litigation Documentation (attribute index #)', structure_path='File / Claimant / Subrogation / Dispute and Resolution', description='Property & Physical Damage Litigation Documentation (attribute index #)', entity_type='document', created_at='2025-05-09 15:55:47.132271', updated_at='2025-05-09 16:19:08.736344', deleted_at=NULL, is_active=1, is_deleted=0, structureId='230d0cfc-2c99-11f0-8673-70cd0d7eaa27', createdById='d6c4f3a9-6bd5-442b-808c-cb559350b4fc', updatedById=NULL, deletedById=NULL, lossTypeId='1a0a4446-2cc2-11f0-8673-70cd0d7eaa27' WHERE id='8141cc50-9e7c-4671-b714-55bbb1f9ffd2';
+UPDATE idms_backend.tbl_entity SET name='Respondent’s Answer to ATIC Contentions (attribute docket#)', structure_path='File / Claimant / Subrogation / Dispute and Resolution', description='Respondent’s Answer to ATIC Contentions (attribute docket#)', entity_type='document', created_at='2025-05-09 15:59:40.403041', updated_at='2025-05-09 16:19:08.740408', deleted_at=NULL, is_active=1, is_deleted=0, structureId='230d0cfc-2c99-11f0-8673-70cd0d7eaa27', createdById='d6c4f3a9-6bd5-442b-808c-cb559350b4fc', updatedById=NULL, deletedById=NULL, lossTypeId='1a0a4446-2cc2-11f0-8673-70cd0d7eaa27' WHERE id='d9b2a931-e7ab-472d-a6ef-eb40cc17f558';
+UPDATE idms_backend.tbl_entity SET name='Subrogation Litigation Documentation (attribute index #)', structure_path='File / Claimant / Subrogation / Dispute and Resolution', description='Subrogation Litigation Documentation (attribute index #)', entity_type='document', created_at='2025-05-09 16:00:35.513075', updated_at='2025-05-09 16:19:08.744343', deleted_at=NULL, is_active=1, is_deleted=0, structureId='230d0cfc-2c99-11f0-8673-70cd0d7eaa27', createdById='d6c4f3a9-6bd5-442b-808c-cb559350b4fc', updatedById=NULL, deletedById=NULL, lossTypeId='1a0a4446-2cc2-11f0-8673-70cd0d7eaa27' WHERE id='b3617dde-c439-430d-acce-5237ba16e235';
+UPDATE idms_backend.tbl_entity SET name='Miscellaneous', structure_path='File / Claimant / Subrogation / Miscellaneous', description='Miscellaneous', entity_type='document', created_at='2025-05-09 16:01:21.514919', updated_at='2025-05-09 16:19:08.749017', deleted_at=NULL, is_active=1, is_deleted=0, structureId='273591a0-2c99-11f0-8673-70cd0d7eaa27', createdById='d6c4f3a9-6bd5-442b-808c-cb559350b4fc', updatedById=NULL, deletedById=NULL, lossTypeId='1a0a4446-2cc2-11f0-8673-70cd0d7eaa27' WHERE id='820f6e92-6faa-488a-938f-fb4f1082586b';
+UPDATE idms_backend.tbl_entity SET name='File', structure_path='File / Claimant / Subrogation / Archive', description='File', entity_type='document', created_at='2025-05-09 16:02:00.066401', updated_at='2025-05-09 16:19:08.753590', deleted_at=NULL, is_active=1, is_deleted=0, structureId='3aa168a9-2c99-11f0-8673-70cd0d7eaa27', createdById='d6c4f3a9-6bd5-442b-808c-cb559350b4fc', updatedById=NULL, deletedById=NULL, lossTypeId='1a0a4446-2cc2-11f0-8673-70cd0d7eaa27' WHERE id='2ba65aa4-f6a0-4e11-aae9-c10a8a97253a';
+--  Auto-generated SQL script #202505091620

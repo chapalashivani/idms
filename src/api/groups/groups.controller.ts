@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Patch,
@@ -58,4 +59,13 @@ export class GroupsController {
   ) {
     return this.groupService.listGroup(req,res,param, body);
   }
+
+  @Delete('/:id')
+  async deleteGroup(
+    @Req() req: Request,
+    @Res() res: Response    
+  ){
+    return this.groupService.deleteGroup(req, res);
+  }
+
 }

@@ -216,7 +216,7 @@ export class EntitySettingService {
     try {
       const findEntitySetting = await this.entitySettingsTableDbService.findOne({
         where: { id: req?.params.id },
-        relations: ['created_by', 'folder_properties', 'structure', 'permissions'],
+        relations: ['created_by', 'folder_properties', 'structure', 'permissions','division'],
         order: { folder_properties: { created_at: "ASC" } }
       });
       if (!findEntitySetting) {
@@ -248,7 +248,7 @@ export class EntitySettingService {
         skip,
         take,
         order,
-        relations: ["created_by", "folder_properties", 'structure', 'permissions'],
+        relations: ["created_by", "folder_properties", 'structure', 'permissions',"division"],
       };
       const [data, total] =
         await this.entitySettingsTableDbService.findAndCount(searchFilter);
@@ -335,16 +335,16 @@ export class EntitySettingService {
 
   async getEntityNameByDrawer(req, res, body): Promise<any> {
     try {
-      if (!body.department) {
-        throw new CustomError({ code: 110032, source: "Department" })
-      }
+      // if (!body.department) {
+      //   throw new CustomError({ code: 110032, source: "Department" })
+      // }
       const getAllEntityName = await this.entitySettingsTableDbService.find({
         where: {
           entity_type: EntityType.DOCUMENT,
           structure: { 
-            department : {id : body?.department },
-            folder_path: Like(`%${body?.loss_type}%`)
+            id: body?.structure
           },
+          // division: { id:body?.division },
           is_active:true
         },
         relations:['structure.entity_settings']

@@ -34,6 +34,7 @@ import { PdfTimerService } from "../pdf-timer/pdf-timer.service";
   providers: [
     UploadsService,
     I18nIdmsService,
+    PdfTimerService,
     AuthService,
     MailService,
     JwtService,

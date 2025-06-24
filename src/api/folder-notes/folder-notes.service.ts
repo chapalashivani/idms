@@ -48,7 +48,7 @@ export class FolderNotesService {
         created_by: req?.user?.id,
         audit_type: AuditType.FOLDER,
         folder: createFolderNotesDto.folder,
-        claim_number: folder?.claim_number,
+        file_number:folder?.file_number,
         folder_name: folder?.folder_name
       });
 
@@ -88,7 +88,7 @@ export class FolderNotesService {
         created_by: req?.user?.id,
         audit_type: AuditType.FOLDER,
         folder: editFolderNotesDto.folder,
-        claim_name: folder?.claim_number,
+        file_number:folder?.file_number,
         folder_name: folder?.folder_name,
       });
       return res.status(200).send(
@@ -197,7 +197,7 @@ export class FolderNotesService {
         created_by: req?.user?.id,
         audit_type: AuditType.FOLDER,
         folder: req?.params.id,
-        claim_name: findFolderNotes?.folder?.claim_number,
+        file_number:findFolderNotes?.folder?.file_number,
         folder_name: findFolderNotes?.folder?.folder_name,
       });
       return res.status(200).send(

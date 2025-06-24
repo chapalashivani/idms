@@ -3,9 +3,17 @@ import { IsBoolean, IsEnum, IsNotEmpty, IsOptional, IsString, IsArray, ArrayNotE
 import { PriorityType, StatusType } from "src/common/entities/task.entity";
 
 export class CreateTaskDto {
+  // @IsNotEmpty()
+  // @IsString()
+  // task_name: string;
+
   @IsNotEmpty()
   @IsString()
-  task_name: string;
+  file_type: string;
+
+  @IsNotEmpty()
+  @IsString()
+  division: string;
 
   @IsNotEmpty()
   @IsString()
@@ -15,9 +23,9 @@ export class CreateTaskDto {
   @IsString()
   root_id: string;
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsString()
-  claim_number: string;
+  file_number: string;
 
   @IsOptional()
   @IsString()
@@ -31,13 +39,13 @@ export class CreateTaskDto {
   @IsEnum(PriorityType)
   priority: PriorityType;
 
-  @IsNotEmpty()
-  @IsString()
-  task_description: string
+  // @IsNotEmpty()
+  // @IsString()
+  // task_description: string
 
   @IsNotEmpty()
-  @IsEnum(StatusType)
-  status: StatusType;
+  @IsString()
+  status: string;
 
   @IsNotEmpty()
   @IsString()
@@ -55,17 +63,32 @@ export class CreateTaskDto {
   @IsString()
   assigned_to: string;
 
+  @IsOptional()
+  @IsString()
+  team:string
+
   @IsNotEmpty()
   @IsString()
   department: string;
 
+  @IsNotEmpty()
+  @IsString()
+  task_master: string
+
+  @IsOptional()
+  @IsArray()
+  watchersId: string[];
+
+  @IsOptional()
+  @IsArray()
+  linked_task_ids: string[];
 
 }
 
 export class UpdateTaskDto {
-  @IsOptional()
-  @IsString()
-  task_name: string;
+  // @IsOptional()
+  // @IsString()
+  // task_name: string;
 
   @IsOptional()
   @IsString()
@@ -77,7 +100,7 @@ export class UpdateTaskDto {
 
   @IsOptional()
   @IsString()
-  claim_number: string;
+  file_number: string;
 
   @IsOptional()
   @IsString()
@@ -91,13 +114,12 @@ export class UpdateTaskDto {
   @IsEnum(PriorityType)
   priority: PriorityType;
 
-  @IsOptional()
-  @IsString()
-  task_description: string
+  // @IsOptional()
+  // @IsString()
+  // task_description: string
 
   @IsOptional()
-  @IsEnum(StatusType)
-  status: StatusType;
+  status: string;
 
   @IsOptional()
   @IsString()
@@ -122,6 +144,22 @@ export class UpdateTaskDto {
   @IsOptional()
   @IsBoolean()
   is_locked: boolean;
+
+  @IsOptional()
+  @IsString()
+  team:string
+
+  @IsOptional()
+  @IsString()
+  task_master: string
+
+  @IsOptional()
+  @IsArray()
+  watchersId: string[];
+
+  @IsOptional()
+  @IsArray()
+  linked_task_ids: string[];
 }
 
 export class BulkUpdateTaskDto {
@@ -145,5 +183,21 @@ export class BulkUpdateTaskDto {
   @IsOptional()
   @IsString()
   assigned_to: string;
+
+  @IsOptional()
+  @IsString()
+  team: string;
+
+  @IsOptional()
+  @IsString()
+  task_master: string;
+
+  @IsOptional()
+  @IsArray()
+  watchersId: string[];
+
+  @IsOptional()
+  @IsArray()
+  linked_task_ids: string[];
 }
 

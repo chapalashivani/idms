@@ -5,28 +5,47 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
 
   export class CreateFolderDto {
     @IsString()
-    @IsNotEmpty()
-    claim_number: string;
+    @IsOptional()
+    BBB_file_number: string;
+
+    @IsString()
+    @IsOptional()
+    DFS_file_number: string;
+
+    @IsString()
+    @IsOptional()
+    @MaxLength(100, { message: 'Complainant name must not exceed 100 characters' })
+    complainant_name: string;
+
+
+    @IsString()
+    @IsOptional()
+    file_number: string;
 
     @IsString()
     @IsOptional()
     sub_claim_number: string;
   
     @IsString()
-    @IsNotEmpty()
+    @IsOptional()
     @MaxLength(100, { message: 'Claimant name must not exceed 100 characters' })
-    claimant_name: string;
+    file_name: string;
 
-    @IsNotEmpty()
+    @IsOptional()
     value: object;
 
     @IsString()
     @IsNotEmpty()
+    folder_type: string;
+    
+
+    @IsString()
+    @IsOptional()
     file_type: string;
 
     @IsString()
     @IsOptional()
-    loss_type: string;
+    division: string;
   
   }
 
@@ -34,17 +53,20 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsString()
     @IsNotEmpty()
     file_type: string;
+
+    @IsString()
+    @IsNotEmpty()
+    folder_type: string;
   }
 
 
   export class FileUploadDTO {
-    @IsString()
-    @IsOptional()
-    claim_number: string;
 
+
+  
     @IsString()
     @IsOptional()
-    claimant_name: string;
+    file_name: string;
 
     @IsString()
     @IsOptional()
@@ -63,6 +85,10 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     file_type: string;
 
     @IsString()
+    @IsNotEmpty()
+    folder_type: string;
+
+    @IsString()
     @IsOptional()
     temp_id: string;
 
@@ -76,18 +102,24 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
 
     @IsString()
     @IsOptional()
-    loss_type: string;
+    division: string;
+
+    @IsString()
+    @IsOptional()
+    file_number: string;
 
   }
 
   export class MoveFileDTO {
-    @IsString()
-    @IsOptional()
-    claim_number: string;
 
     @IsString()
     @IsOptional()
-    claimant_name: string;
+    file_number: string;
+
+    @IsString()
+    @IsOptional()
+    file_name: string;
+
 
     @IsString()
     @IsOptional()
@@ -97,6 +129,13 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsOptional()
     value: object;
 
+    @IsString()
+    @IsOptional()
+    division: string;
+
+    @IsString()
+    @IsNotEmpty()
+    folder_type: string;
 
     @IsString()
     @IsNotEmpty()
@@ -104,11 +143,7 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
 
     @IsString()
     @IsNotEmpty()
-    id: string;
-
-    @IsString()
-    @IsOptional()
-    loss_type: string;
+    id: string; //Folder ID from folder table
   }
 
   export class DupFileUploadDTO {
@@ -143,6 +178,11 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsNotEmpty()
     @IsString()
     structure: string;
+
+    @ValidateIf((o) => o.entity_type === EntityType.DOCUMENT)
+    @IsNotEmpty()
+    @IsString()
+    entity_setting: string;
 }
   
   export class FolderRenameDto{
@@ -249,7 +289,13 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsOptional()
     search: string;
   }
-  
+
+  export class FullTreeListDto {
+    @IsNotEmpty()
+    @IsString()
+    file_number: string;
+  }
+
   // export class SubClaimantListDto {
   //   @IsNotEmptyObject()
   //   @ValidateNested()

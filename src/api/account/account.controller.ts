@@ -55,5 +55,24 @@ export class AccountController {
     return this.accountService.listAccounts(req,res,param, body);
   }
 
+  @Post('export')
+  @UseGuards(AuthGuard)
+  async exportAccounts(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Query() param: SearchInputDto,
+    @Body() body: any
+  ): Promise<void> {
+    try {
+      const { stream, filename } = await this.accountService.exportAccounts(req, res,param);
+      res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+      res.setHeader("Content-Type", "text/csv");
+      res.send(stream);
+     
+    } catch (error) {
+      res.status(400).send({ message: error.message });
+    }
 
+
+}
 }

@@ -49,6 +49,9 @@ export class TaskNotesResponseDto {
   notes: string;
 
   @Expose()
+  is_active: boolean;
+
+  @Expose()
   @Type(() => AccountResponseDto)
   created_by: AccountResponseDto;
 

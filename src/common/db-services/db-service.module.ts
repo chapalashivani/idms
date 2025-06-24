@@ -57,13 +57,27 @@ import { TaskHistoryDbService } from "./task-history.db-service";
 import { TaskHistory } from "../entities/task-history.entity";
 import { TaskNotes } from "../entities/task-notes.entity";
 import { TaskNotesDbService } from "./task-notes.db-service";
-import { Division } from "../entities/division.entity";
+import { TeamDbService } from "./team.db-service";
+import { TeamTable } from "../entities/team.entity";
 import { DivisionDbService } from "./division.db-service";
+import { Division } from "../entities/division.entity";
+import { TeamMemberDbService } from "./team-member.db-service";
+import { TeamMemberTable } from "../entities/team-members.entity";
 import { FileProcessingInfo } from "../entities/file-processing-info.entity";
 import { FileProcessingInfoDbService } from "./file-processing-info.db-service";
 import { LoggerService } from "src/api/logger/logger.service";
-import { PdfTimer } from "../entities/pdf-timer.entity";
+import { StatusDbService } from "./status.db-service";
+import { Status } from "../entities/status.entity";
+import { LossDbService } from "./loss-type.db-service";
+import { LossType } from "../entities/loss-type.entity";
 import { PdfTimerDbService } from "./pdf-timer.db-service";
+import { PdfTimer } from "../entities/pdf-timer.entity";
+import { DeletedFolderDbService } from "./deleted-folder.db-service";
+import { DeletedFolder } from "../entities/deleted-folder.entity";
+import { TaskAuditDbService } from "./task-audit.db-service";
+import { TaskAudit } from "../entities/task-audit.entity";
+import { Notifications } from "../entities/notifications.entity";
+import { NotificationsDbService } from "./notifications.db-service";
 
 @Module({
     imports: [
@@ -96,9 +110,17 @@ import { PdfTimerDbService } from "./pdf-timer.db-service";
           TaskTable,
           TaskMasterTable,
           TaskHistory,
+          TeamTable,
+          TeamMemberTable,
           Division,
           FileProcessingInfo,
-          PdfTimer
+          PdfTimer,
+          Status,
+          LossType,
+          PdfTimer,
+          DeletedFolder,
+          TaskAudit,
+          Notifications
         ])],
     providers: [
         I18nIdmsService,
@@ -130,10 +152,18 @@ import { PdfTimerDbService } from "./pdf-timer.db-service";
         TaskTableDbService,
         TaskMasterTableDbService,
         TaskHistoryDbService,
+        TeamDbService,
+        TeamMemberDbService,
         DivisionDbService,
         FileProcessingInfoDbService,
         LoggerService,
-        PdfTimerDbService
+        PdfTimerDbService,
+        StatusDbService,
+        LossDbService,
+        PdfTimerDbService,
+        DeletedFolderDbService,
+        TaskAuditDbService,
+        NotificationsDbService
     ],
     exports: [
         I18nIdmsService,
@@ -165,9 +195,17 @@ import { PdfTimerDbService } from "./pdf-timer.db-service";
         TaskTableDbService,
         TaskMasterTableDbService,
         TaskHistoryDbService,
+        TeamDbService,
+        TeamMemberDbService,
         DivisionDbService,
         FileProcessingInfoDbService,
-        PdfTimerDbService
+        PdfTimerDbService,
+        StatusDbService,
+        LossDbService,
+        PdfTimerDbService,
+        DeletedFolderDbService,
+        TaskAuditDbService,
+        NotificationsDbService
     ],
 })
 export class DbServicesModule { }

@@ -1,8 +1,9 @@
 import { BadGatewayException, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { FindManyOptions, FindOneOptions, Repository } from "typeorm";
+import { Brackets, FindManyOptions, FindOneOptions, Repository } from "typeorm";
 import { CustomError, I18nIdmsService } from "src/api/i18n/i18nIdms.service";
 import { TaskTable } from "../entities/task.entity";
+import { endOfDay, startOfDay } from "date-fns";
 
 
 @Injectable()
@@ -69,5 +70,137 @@ export class TaskTableDbService {
           throw new CustomError({ code: 11004, error: err?.message });
       }
     }
-  
+
+    async getFilteredStatusCounts(filter_input: any): Promise<any> {
+        try {
+          const query = this.taskRepository
+            .createQueryBuilder("task")
+            .leftJoin("task.status", "status")
+            .leftJoin("task.watchers", "watcher")
+            .leftJoin("task.folder", "folder")
+            .select("status.id", "id")
+            .addSelect("status.name", "status")
+            .addSelect("COUNT(DISTINCT task.id)", "count")
+            .where("task.is_deleted = false")
+            .andWhere("task.is_active = true");
+      
+            // console.log(filter_input);
+            
+          // Dynamically apply filters
+          if (filter_input?.department) {
+            query.andWhere("task.department = :department", { department: filter_input.department.id });
+          }
+      
+          if (filter_input?.step) {
+            query.andWhere("task.step = :step", { step: filter_input.step.id });
+          }
+      
+          if (filter_input?.assigned_to) {
+            query.andWhere("task.assigned_to = :assigned_to", { assigned_to: filter_input.assigned_to.id });
+          }
+      
+          if (filter_input?.file_number) {
+            query.andWhere("task.file_number = :file_number", { file_number: filter_input.file_number });
+          }
+
+          if (filter_input?.priority) {
+            query.andWhere("task.priority = :priority", { priority: filter_input.priority });
+          }
+
+          if (filter_input?.watchers) {
+            query.andWhere("watcher.id = :watcherId", { watcherId: filter_input.watchers.id });
+          }
+      
+          if (filter_input?.due_date) {
+            query.andWhere("task.due_date BETWEEN :startDue AND :endDue", {
+              startDue: startOfDay(new Date(filter_input.due_date)),
+              endDue: endOfDay(new Date(filter_input.due_date)),
+            });
+          }
+      
+          if (filter_input?.start_date && filter_input?.end_date) {
+            query.andWhere("task.created_at BETWEEN :startCreated AND :endCreated", {
+              startCreated: startOfDay(new Date(filter_input.start_date)),
+              endCreated: endOfDay(new Date(filter_input.end_date)),
+            });
+          }
+
+          if (filter_input?.document_start_date && filter_input?.document_end_date) {
+            query.andWhere("folder.created_at BETWEEN :startCreated AND :endCreated", {
+              startCreated: startOfDay(new Date(filter_input.document_start_date)),
+              endCreated: endOfDay(new Date(filter_input.document_end_date)),
+            });
+          }
+          
+          if (filter_input?.search && filter_input?.search_by) {
+            const searchValue = `%${filter_input.search}%`;
+            const searchFields = filter_input.search_by.split(",");
+          
+            query.andWhere(
+              new Brackets(qb => {
+                for (const field of searchFields) {
+                  qb.orWhere(`LOWER(task.${field}) LIKE :search`, {
+                    search: searchValue.toLowerCase(),
+                  });
+                }
+              }) 
+            );
+          }
+          const result = await query.groupBy("status.id").addGroupBy("status.name").getRawMany();
+          return result;
+        } catch (err) {
+          throw new CustomError({ code: 11004, error: err?.message });
+        }
+      }
+
+    async getOverDueTasks(): Promise<TaskTable[]> {
+      try {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0); // start of the day
+    
+        const tasks = await this.taskRepository
+          .createQueryBuilder('task')
+          .leftJoinAndSelect('task.status', 'status')
+          .leftJoinAndSelect('task.watchers', 'watchers')
+          .leftJoinAndSelect('task.assigned_to', 'assigned_to')
+          .leftJoinAndSelect('task.task_master', 'task_master')
+          .where('task.is_deleted = false')
+          .andWhere('task.is_active = true')
+          .andWhere('task.due_date < :today', { today })
+          .andWhere('LOWER(status.name) != :completed', { completed: 'completed' })
+          .getMany();
+    
+        return tasks;
+      } catch (err) {
+        throw new CustomError({ code: 11004, error: err?.message });
+      }
+    }
+
+    async getDueSoonTasks(): Promise<TaskTable[]> {
+      try {
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        tomorrow.setHours(0, 0, 0, 0); // only date part
+    
+        const tasks = await this.taskRepository
+          .createQueryBuilder('task')
+          .leftJoinAndSelect('task.status', 'status')
+          .leftJoinAndSelect('task.watchers', 'watchers')
+          .leftJoinAndSelect('task.assigned_to', 'assigned_to')
+          .leftJoinAndSelect('task.task_master', 'task_master')
+          .where('task.is_deleted = false')
+          .andWhere('task.is_active = true')
+          .andWhere('task.due_date = :tomorrow', { tomorrow })
+          .andWhere('LOWER(status.name) != :completed', { completed: 'completed' })
+          .getMany();
+    
+        return tasks;
+      } catch (err) {
+        throw new CustomError({ code: 11004, error: err?.message });
+      }
+    }
+
+      
+
+    
 }

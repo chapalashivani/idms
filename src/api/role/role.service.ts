@@ -22,6 +22,7 @@ import { In, Not } from "typeorm";
 import { Groups } from "src/common/entities/group.entity";
 import { ROLES } from "src/utility/constants.utils";
 import { AuditType } from "src/common/entities/audit.entity";
+import { GroupDbService } from "src/common/db-services/group.db-service";
 
 @Injectable()
 export class RoleService {
@@ -30,6 +31,7 @@ export class RoleService {
     private readonly permissionDbService: PermissionDbService,
     private eventEmitter: EventEmitter2,
     private readonly i18n: I18nIdmsService,
+    private readonly groupDbService: GroupDbService,
   ) { }
   async createRole(req, res, body: RoleCreateDTO): Promise<any> {
     try {
@@ -174,14 +176,36 @@ export class RoleService {
         throw new CustomError({ code: 11002, source: "Role" });
       }
 
-      if (findRole?.permissions.length > 0) {
-        throw new CustomError({ code: 110026, source: "Role" });
+      const group = await this.groupDbService.find({ where: {roles:{id:req.params.id}}});
+
+      if (!req.body.is_confirm && group.length > 0) {
+        throw new CustomError({ code: 110025, source: "Role" });
       }
-      await this.roleDbService.delete(req?.params?.id);
+
+      const groupsWithRole = await this.groupDbService.find({
+        where: { roles: { id: req?.params.id } },
+        relations: ['roles'],
+      });
+
+      for (const group of groupsWithRole) {
+        group.roles = group.roles.filter(role => role.id !== req?.params.id);
+        await this.groupDbService.save(group);
+      }
+
+      const roleBind = await new Role().bind({
+        id: req?.params.id,
+        updated_by: req?.user?.id,
+        is_deleted: true,
+        is_active: false,
+        deleted_by: req?.user?.id,
+        deleted_at: new Date(),
+        permissions: [],
+      })
+      await this.roleDbService.save(roleBind);
       return res
         .status(200)
         .send(
-          this.i18n.handleSuccess({ actions: "deleted", source: 'Role' }, "en", plainToInstance(RoleResponseDto, findRole))
+          this.i18n.handleSuccess({ actions: "deleted", source: 'Role' }, "en", req?.params.id)
         );
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));

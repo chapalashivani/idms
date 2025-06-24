@@ -14,6 +14,9 @@ import { EventEmitter2 } from "@nestjs/event-emitter";
 import { AuditType } from "src/common/entities/audit.entity";
 import { TaskTableDbService } from "src/common/db-services/task.db-service";
 import { TaskNotesResponseDto } from "./types/task-notesResponse.type";
+import { Account } from "src/common/entities/account.entity";
+import { Notifications, notificationType } from "src/common/entities/notifications.entity";
+import { NotificationsService } from "../notifications/notifications.service";
 
 
 @Injectable()
@@ -24,26 +27,112 @@ export class TaskNotesService {
     private readonly departmentsDbService: DepartmentDbService,
     private readonly taskDbService:TaskTableDbService,
     private eventEmitter: EventEmitter2,
+    private readonly notificationsService: NotificationsService
   ) {}
 
   async createTaskNotes(req, res,body:TaskNotesDTO): Promise<any> {
     try {
-      const task = await this.taskDbService.findOne({where:{id:body?.task},relations:["folder"]})
+      const task = await this.taskDbService.findOne({where:{id:body?.task},relations:["folder", "task_master", "assigned_to", "watchers"]})
+      
       if(!task){
         throw new CustomError({ code: 11002, source: "Task" });
       }
       const taskNotesBind = new TaskNotes().bind({
         ...body,
         created_by: req?.user?.id,
+        mentioned_users: (body?.mentioned_users ?? []).map(id => new Account().bind({ id })),
       });
       const createTaskNotes = await this.taskNotesDbService.save(taskNotesBind);
+
+      if (body?.mentioned_users?.length) {
+        const notify_message = await this.i18n.handleNotify(
+          {
+            actions: "task_note_mentioned",
+            task_id: task?.task_id,
+            task_name: task?.task_master?.task_name,
+            mentioned_by: req?.user?.account_name
+          },
+          "en"
+        );
+  
+        const notifications = body.mentioned_users.map(userId =>
+          new Notifications().bind({
+            type: notificationType.TASK,
+            title: notify_message["subject"],
+            content: notify_message["message"],
+            data: {
+              task_id: task.id,
+              note_id: createTaskNotes?.id
+            },
+            user: userId,
+            created_by: req?.user?.id,
+          })
+        );
+  
+        await this.notificationsService.createNotificationTrigger(notifications);
+      }
+
+
+
+      if (task?.assigned_to) {
+        const notify_message = await this.i18n.handleNotify(
+          {
+            actions: "task_note_created_assigned",
+            task_id: task?.task_id,
+            task_name: task?.task_master?.task_name,
+          },
+          "en"
+        );
+  
+        const notification = new Notifications().bind({
+          type: notificationType.TASK,
+          title: notify_message["subject"],
+          content: notify_message["message"],
+          data: {
+            task_id: task.id,
+            note_id: createTaskNotes?.id,
+          },
+          user: task.assigned_to.id,
+          created_by: req?.user?.id,
+        });
+  
+        await this.notificationsService.createNotificationTrigger([notification]);
+      }
+
+      if (task?.watchers?.length) {
+        const notify_message = await this.i18n.handleNotify(
+          {
+            actions: "task_note_created_watcher",
+            task_id: task?.task_id,
+            task_name: task?.task_master?.task_name,
+          },
+          "en"
+        );
+  
+        const watcherNotifications = task.watchers.map((watcher) =>
+          new Notifications().bind({
+            type: notificationType.TASK,
+            title: notify_message["subject"],
+            content: notify_message["message"],
+            data: {
+              task_id: task.id,
+              note_id: createTaskNotes?.id,
+            },
+            user: watcher.id,
+            created_by: req?.user?.id,
+          })
+        );
+  
+        await this.notificationsService.createNotificationTrigger(watcherNotifications);
+      }
+
       const action = `<b>Task note created</b> for <b>${task?.folder?.folder_name}</b>`;
       this.eventEmitter.emit("event.data.audit", {
         action: action,
         created_by: req?.user?.id,
         audit_type: AuditType.TASK,
         folder: task?.folder,
-        claim_number:  task?.folder?.claim_number,
+        file_number:task?.folder?.file_number,
         folder_name:  task?.folder?.folder_name
       });
       return res
@@ -56,7 +145,7 @@ export class TaskNotesService {
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
   }
-}
+  }
 
  async listTaskNotes(req, res,param: SearchInputDto,body:any): Promise<any> {
   try {
@@ -65,6 +154,13 @@ export class TaskNotesService {
       const order = OrderMapper(query);
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.is_deleted = false;
+      filter_input.is_active = true;
+
+      if(filter_input.task) {
+        filter_input.task = {
+          id:filter_input.task
+        }
+      }
       // filter_input.search_by = "step_name";
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
@@ -73,7 +169,7 @@ export class TaskNotesService {
         skip,
         take,
         order,
-        relations: ["created_by","task"],
+        relations: ["created_by","task", "created_by", "mentioned_users",],
       }
       const [data, total] =
         await this.taskNotesDbService.findAndCount(searchFilter);
@@ -96,7 +192,7 @@ export class TaskNotesService {
 
  async edit(req, res,body:EditTaskNotesDto): Promise<any> {
   try {
-    const task = await this.taskDbService.findOne({ where: {id: body.task},relations:["folder","created_by"] });
+    const task = await this.taskDbService.findOne({ where: {id: body.task},relations:["folder","created_by", "assigned_to", "watchers"] });
     const findTaskNotes = await this.taskNotesDbService.findOne({
       where: { id: req?.params.id, is_active: true },relations:["created_by"]
     });
@@ -108,21 +204,104 @@ export class TaskNotesService {
       throw new CustomError({ code: 110038,source:"Task note" });
     }
 
+    const previousMentionedIds = findTaskNotes.mentioned_users?.map(u => u.id) || [];
+    const currentMentionedIds = (body?.mentioned_users ?? []);
+    const newlyMentionedIds = currentMentionedIds.filter(id => !previousMentionedIds.includes(id));
 
     let TaskNotesBind = await new TaskNotes().bind({
       ...body,
       id: req?.params.id,
       created_by: req?.user?.id,
+      mentioned_users: (body?.mentioned_users ?? []).map(id => new Account().bind({ id })),
     });
-    const updateTaskNote =
-      await this.taskNotesDbService.save(TaskNotesBind);
+    const updateTaskNote = await this.taskNotesDbService.save(TaskNotesBind);
+
+    if (newlyMentionedIds.length) {
+      const notify_message = await this.i18n.handleNotify(
+        {
+          actions: "task_note_mentioned",
+          task_id: task?.task_id,
+          task_name: task?.task_master?.task_name,
+        },
+        "en"
+      );
+
+      const notifications = newlyMentionedIds.map(userId =>
+        new Notifications().bind({
+          type: notificationType.TASK,
+          title: notify_message["subject"],
+          content: notify_message["message"],
+          data: {
+            task_id: task?.id,
+            note_id: updateTaskNote?.id,
+          },
+          user: userId,
+          created_by: req?.user?.id,
+        })
+      );
+
+      await this.notificationsService.createNotificationTrigger(notifications);
+    }
+
+    if (task?.assigned_to) {
+      const notify_message = await this.i18n.handleNotify(
+        {
+          actions: "task_note_edited_assigned",
+          task_id: task?.task_id,
+          task_name: task?.task_master?.task_name,
+        },
+        "en"
+      );
+
+      const notification = new Notifications().bind({
+        type: notificationType.TASK,
+        title: notify_message["subject"],
+        content: notify_message["message"],
+        data: {
+          task_id: task.id,
+          note_id: updateTaskNote?.id,
+        },
+        user: task.assigned_to.id,
+        created_by: req?.user?.id,
+      });
+
+      await this.notificationsService.createNotificationTrigger([notification]);
+    }
+
+    if (task?.watchers?.length) {
+      const notify_message = await this.i18n.handleNotify(
+        {
+          actions: "task_note_edited_watcher",
+          task_id: task?.task_id,
+          task_name: task?.task_master?.task_name,
+        },
+        "en"
+      );
+
+      const watcherNotifications = task.watchers.map((watcher) =>
+        new Notifications().bind({
+          type: notificationType.TASK,
+          title: notify_message["subject"],
+          content: notify_message["message"],
+          data: {
+            task_id: task.id,
+            note_id: updateTaskNote?.id,
+          },
+          user: watcher.id,
+          created_by: req?.user?.id,
+        })
+      );
+
+      await this.notificationsService.createNotificationTrigger(watcherNotifications);
+    }
+
     const action = `<b>Task note is edited</b> in ${task?.folder?.folder_name}`;
     this.eventEmitter.emit("event.data.audit", {
       action: action,
       created_by: req?.user?.id,
       audit_type: AuditType.TASK,
       folder: task?.folder,
-      claim_name: task?.folder?.claim_number,
+      file_number:task?.folder?.file_number,
       folder_name: task?.folder?.folder_name,
     });
     return res.status(200).send(
@@ -192,7 +371,7 @@ async deleteTaskNotes(req, res): Promise<any> {
       created_by: req?.user?.id,
       audit_type: AuditType.TASK,
       folder: findTaskNotes?.task.folder,
-      claim_name: findTaskNotes?.task?.folder?.claim_number,
+      file_number:findTaskNotes?.task?.folder?.file_number,
       folder_name: findTaskNotes?.task?.folder?.folder_name,
     });
     return res.status(200).send(

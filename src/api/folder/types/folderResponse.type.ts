@@ -20,8 +20,6 @@ class SubFolderDto {
     @Expose()
     sub_folder_count: number;
   
-    @Expose()
-    claim_number: string;
   
     @Expose()
     sub_claim_number: string | null;
@@ -59,6 +57,12 @@ class SubFolderDto {
     @Expose()
     @Type(() => SubFolderDto)
     sub_folder: SubFolderDto[];
+
+    @Expose()
+    file_number: string;
+
+    @Expose()
+    file_name: string
   }
   
   export class FolderResponseDto {
@@ -79,9 +83,6 @@ class SubFolderDto {
   
     @Expose()
     sub_folder_count: number;
-  
-    @Expose()
-    claim_number: string;
   
     @Expose()
     sub_claim_number: string | null;
@@ -132,6 +133,12 @@ class SubFolderDto {
   
     @Expose()
     department: string | null;
+
+    @Expose()
+    file_number: string;
+
+    @Expose()
+    file_name: string;
   }
 
   export class FolderPathResponseDto {

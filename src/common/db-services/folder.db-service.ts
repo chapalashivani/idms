@@ -117,6 +117,20 @@ export class FolderDbService {
         );
     }
 
+    async sortTreeByUpdatedAtASC(folder: any[]): Promise<any[]> {
+        if (!Array.isArray(folder)) return [];
+
+        return await Promise.all(
+            folder.map(async (node) => ({
+                ...node,
+                sub_folder: node.sub_folder?.length
+                    ? (await this.sortTreeByCreatedAtASC(node.sub_folder))
+                        .sort((a, b) => new Date(a.updated_at).getTime() - new Date(b.updated_at).getTime())
+                    : [],
+            }))
+        );
+    }
+
     async findAndCountTree(query: FindManyOptions<Folder>,filter?:boolean): Promise<any> {
         try {
            
@@ -144,7 +158,7 @@ export class FolderDbService {
             let query = `SELECT tf.sub_claimant_name 
                 FROM tbl_folder tf 
                 WHERE tf.sub_claimant_name IS NOT NULL
-                AND tf.claim_number=${body?.claimant_number}`
+                AND tf.file_number=${body?.claimant_number}`
             const queryParams: any[] = [];
             if (body?.search) {
                 query += ` AND tf.sub_claimant_name LIKE ?`;
@@ -165,7 +179,7 @@ export class FolderDbService {
             let query = `SELECT tf.service_provider 
                 FROM tbl_folder tf 
                 WHERE tf.service_provider IS NOT NULL
-                AND tf.claim_number=${body?.claimant_number}`
+                AND tf.file_number=${body?.claimant_number}`
             const queryParams: any[] = [];
             if (body?.search) {
                 query += ` AND tf.service_provider LIKE ?`;
@@ -189,4 +203,21 @@ export class FolderDbService {
             throw new CustomError({code:11004,error:err?.message})
         }
     }
+
+    async update(condition: any, updateData: Partial<Folder>): Promise<any> {
+        try {
+          return await this.FolderRepository.update(condition, updateData);
+        } catch (err) {
+          throw new CustomError({ code: 11004, error: err?.message });
+        }
+      }
+
+    async delete(payload: any): Promise<any> {
+        try {
+            return await this.FolderRepository.delete(payload)
+        } catch (err) {
+            throw new CustomError({ code: 11004, error: err?.message })
+        }
+    }
+ 
 }

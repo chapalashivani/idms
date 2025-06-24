@@ -1,14 +1,13 @@
 import { Injectable } from "@nestjs/common";
-import { CustomError, I18nIdmsService } from "../i18n/i18nIdms.service";
-import { PdfEditorDetails } from "src/common/entities/pdf-editer-details.entity";
-
-import { start } from "repl";
-import { Folder } from "src/common/entities/folder.entity";
-import { PdfTimerDbService } from "src/common/db-services/pdf-timer.db-service";
-import { PdfTimer } from "src/common/entities/pdf-timer.entity";
 import { SocketGateway } from "../socket/socket.gateway";
 import { SocketService } from "../socket/socket.service";
 import { SOCKET_MESSAGE } from "src/utility/constants.utils";
+import { PdfTimerDbService } from "src/common/db-services/pdf-timer.db-service";
+import { CustomError, I18nIdmsService } from "../i18n/i18nIdms.service";
+import { PdfEditorDetails } from "src/common/entities/pdf-editer-details.entity";
+import { PdfTimer } from "src/common/entities/pdf-timer.entity";
+import { start } from "repl";
+import { Folder } from "src/common/entities/folder.entity";
 
 @Injectable()
 export class PdfTimerService {
@@ -16,7 +15,7 @@ export class PdfTimerService {
     private readonly pdfTimerDbService: PdfTimerDbService,
     private readonly i18n: I18nIdmsService,
     private socketGateway: SocketGateway,
-    private readonly socketService: SocketService,
+    private readonly socketService: SocketService
   ) {}
 
   async createPdfEditorDetails(req, res, body) {

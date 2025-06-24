@@ -9,11 +9,15 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import { join } from 'path';
 import { LoggerService } from './api/logger/logger.service';
 import { LoggingInterceptor } from './api/logger/logging.interceptor';
-
+import * as bodyParser from 'body-parser';
+import * as crypto from 'crypto';
+(global as any).crypto = crypto;
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const logger = app.get(LoggerService);
+  app.use(bodyParser.json({ limit: '50mb' }));
+  app.use(bodyParser.urlencoded({ limit: '50mb', extended: true }));
 
   app.useGlobalInterceptors(new LoggingInterceptor(logger));
   

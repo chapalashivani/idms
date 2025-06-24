@@ -7,10 +7,13 @@ import { JwtService } from "@nestjs/jwt";
 import { TaskNotesDbService } from "src/common/db-services/task-notes.db-service";
 import { TaskNotesController } from "./task-notes.controller";
 import { TaskNotesService } from "./task-notes.service";
+import { NotificationsService } from "../notifications/notifications.service";
+import { SocketService } from "../socket/socket.service";
+import { SocketGateway } from "../socket/socket.gateway";
 
 @Module({
   imports: [DbServicesModule, I18nIdmsModule],
   controllers: [TaskNotesController],
-  providers: [TaskNotesService, AuthService, MailService, JwtService],
+  providers: [TaskNotesService, AuthService, MailService, JwtService, NotificationsService, SocketService, SocketGateway],
 })
 export class TaskNotesModule {}

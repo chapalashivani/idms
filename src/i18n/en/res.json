@@ -25,7 +25,7 @@
     "110022":"Document does not contain {documentName} property.",
     "110023":"File markers already added for {source}",
     "110024":"No Page marked",
-    "110025":"Role is Associated with Groups,So cant able to delete",
+    "110025":"Are you sure you want to delete this role? All associated users and their permissions will be revoked. This action cannot be undone.",
     "110026":"Role is Associated with Permissions,So cant able to delete",
     "110027": "Entity for this structure already exit",
     "110028": "No Annotations found for the file",
@@ -41,10 +41,16 @@
     "110038":"{source} can be deleted only by the user who created it",
     "110039":"{source} is already locked",
     "110040":"{source} is already un locked",
-    "110041":"{source} is not activated. Please check with Admin",
+    "110041":"{source} is already in the other team",
     "110042":"Can't cut paste {source} in the same folder",
     "110043": "Existing OTP not expired",
-    "110044":"File with this claim number already exists"
+    "110044":"File with this claim number already exists",
+    "110045":"Team mapped with this Division. So you can't able to delete",
+    "110046":"{source} already exists in this division",
+    "110047":"{source} frozen, action cannot be executed.",
+    "110048":"You cannot delete an active version. Please activate another version with same department, file type and use it.",
+    "110049":"Failed to delete {source}"
+
   },
   "success": {
     "create":"{source} created successfully",
@@ -67,6 +73,58 @@
     "removeLinked":"linked file removed successfully",
     "activated": "{source} Activated successfully",
     "deActivated": "{source} Deactivated successfully",
-    "TaskRetrieved":"{source} for the  Task Retrieved successfully"
+    "TaskRetrieved":"{source} for the  Task Retrieved successfully",
+    "frozen":"{source} frozen successfully",
+    "unfrozen":"{source} unfrozen successfully"
+  },
+  "notify": {
+    "task_created_with_watcher":{
+      "subject": "New Task Created: {task_id}-{task_name}",
+      "message": "You're added as a watcher. Stay updated on task progress."
+    },
+    "task_assigned":{
+      "subject":"Task Assigned: {task_id}-{task_name}",
+      "message": "You've been assigned a new task by {user}."
+    },
+    "task_note_mentioned" : {
+      "subject" : "Task Mentioned: {task_id}-{task_name}",
+      "message" : "You've been mentioned in a note of {task_id}-{task_name} by {mentioned_by}"
+    },
+    "task_note_created_watcher" : {
+      "subject" : "Task Note: Created for {task_id}-{task_name}",
+      "message" : "A note is created for the task {task_id}-{task_name} where you are involved as watcher"
+    },
+    "task_note_created_assigned" : {
+      "subject" : "Task Note: Created for {task_id}-{task_name}",
+      "message" : "A note is created for the task {task_id}-{task_name} which is assigned to you"
+    },
+    "task_note_edited_watcher" : {
+      "subject" : "Task Note: Edited for {task_id}-{task_name}",
+      "message" : "A note is edited for the task {task_id}-{task_name} where you are involved as watcher"
+    },
+    "task_note_edited_assigned" : {
+      "subject" : "Task Note: Edited for {task_id}-{task_name}",
+      "message" : "A note is edited for the task {task_id}-{task_name} which is assigned to you"
+    },
+    "task_overdue_assigned" : {
+      "subject" : "Task Overdue: {task_id}-{task_name}",
+      "message" : "Task {task_id}-{task_name} assigned to you is overdue"
+    },
+    "task_overdue_watcher" : {
+      "subject" : "Task Overdue: {task_id}-{task_name}",
+      "message" : "Task {task_id}-{task_name} assigned to {assigned_to} is overdue"
+    },
+    "task_duedate_assigned" : {
+      "subject" : "Task Deadline: {task_id}-{task_name}",
+      "message" : "Task {task_id}-{task_name} assigned to you is approaching its deadline tomorrow ({due_date})"
+    },
+    "task_duedate_watcher" : {
+      "subject" : "Task Deadline: {task_id}-{task_name}",
+      "message" : "Task {task_id}-{task_name} assigned to {assigned_to} is approaching its deadline tomorrow ({due_date})"
+    },
+    "task_edited" : {
+      "subject" : "Task Edited: {task_id}-{task_name}",
+      "message" : "Task {task_id}-{task_name} has been edited by {updated_by}"
+    }
   }
 }
