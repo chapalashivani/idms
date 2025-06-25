@@ -1331,8 +1331,9 @@ export class FolderService {
         ],
       };
       const [data, total] =await this.folderDbService.findAndCount(searchFilter);
+      const updatedData = await Promise.all(
         data.map(async element => {
-          let findMarkedPages = await this.markedPageDbService.find({
+          const findMarkedPages = await this.markedPageDbService.find({
             where: {
               root_folder: {
                 id: element.id
@@ -1343,27 +1344,25 @@ export class FolderService {
             order: {
               page_number: "asc"
             }
-          })
-          if(findMarkedPages.length > 0 ) {
-            element["marked_page"] = findMarkedPages.length
-          } else {
-            element["marked_page"] = 0
-          }
+          });
+      
+          element["marked_page"] = findMarkedPages.length || 0;
           return element;
-        });
+        })
+      );
      
         let tempFolder;
         let send_data;
    
-      if (!query?.search && query?.search?.toLowerCase() != "temp" && !filter_input.id) {
+        if (!query?.search && query?.search?.toLowerCase() != "temp" && !filter_input.id) {
           tempFolder = await this.folderDbService.findOneSortDesc({
             where: { folder_name: "Temp",is_root:1,is_manual:false },
             relations:["folder_type", "department","sub_folder","entity_setting","structure","sub_folder.duplicate_files","duplicate_files"],
             depth:2
           });
-          send_data = { data: [tempFolder, ...data], total, pagination };
+          send_data = { data: [tempFolder, ...updatedData], total, pagination };
         } else {
-          send_data = { data: data, total, pagination };
+          send_data = { data: updatedData, total, pagination };
         }
         
       return res
