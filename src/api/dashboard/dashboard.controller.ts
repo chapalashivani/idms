@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Req, Res, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Post, Req, Res, UseGuards } from "@nestjs/common";
 import { AuthGuard } from "src/guard/auth.guard";
 import { DashboardService } from "./dashboard.service";
 import { DashboardDTO } from "./dto/dashboard.dto";
@@ -25,4 +25,15 @@ export class DashboardController {
   ): Promise<any> {
     return this.dashboardService.documentStats(req, res, body);
   }
+
+  // for pie chart in dashboard user page
+  @Get("task-status-breakdown")
+  async taskStatusBreakdown(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: { start_date?: string, end_date?: string }
+  ):Promise<any>{
+    return this.dashboardService.taskStatusBreakdown(req, res, body);
+  }
+
 }

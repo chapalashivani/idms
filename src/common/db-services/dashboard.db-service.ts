@@ -148,21 +148,77 @@ export class DashboardDbService {
     return result;
   }
 
-
-
-
-
-
+  async getTaskStatusBreakdown( userId: string, start_date?: string, end_date?: string ): Promise<any>{
+    await this.dataSource.query(`SET @user_id = ?`, [userId]);
+    await this.dataSource.query(`SET @start_date = ?`, [start_date ?? null]);
+    await this.dataSource.query(`SET @end_date = ?`, [end_date ?? null]);
   
+    const query = `
+      SELECT 'open_tasks' AS type, COUNT(*) AS count
+      FROM tbl_task task
+      LEFT JOIN tbl_status status ON task.statusId = status.id
+      WHERE task.is_deleted = false
+        AND task.is_active = true
+        AND status.name IN ('Todo', 'Inprogress', 'Inreview')
+        AND task.assignedToId = CONVERT(@user_id USING utf8mb4)
+        AND (
+          @start_date IS NULL OR @end_date IS NULL OR
+          task.created_at BETWEEN DATE(@start_date) AND DATE(@end_date)
+        )
   
-
+      UNION ALL
   
-
+      SELECT 'due_today' AS type, COUNT(*) AS count
+      FROM tbl_task task
+      LEFT JOIN tbl_status status ON task.statusId = status.id
+      WHERE task.is_deleted = false
+        AND task.is_active = true
+        AND DATE(task.due_date) = CURRENT_DATE
+        AND (status.name IS NULL OR status.name != 'Completed')
+        AND task.assignedToId = CONVERT(@user_id USING utf8mb4)
+        AND (
+          @start_date IS NULL OR @end_date IS NULL OR
+          task.created_at BETWEEN DATE(@start_date) AND DATE(@end_date)
+        )
   
+      UNION ALL
   
+      SELECT 'completed_tasks' AS type, COUNT(*) AS count
+      FROM tbl_task task
+      LEFT JOIN tbl_status status ON task.statusId = status.id
+      WHERE task.is_deleted = false
+        AND task.is_active = true
+        AND status.name = 'Completed'
+        AND task.assignedToId = CONVERT(@user_id USING utf8mb4)
+        AND (
+          @start_date IS NULL OR @end_date IS NULL OR
+          task.created_at BETWEEN DATE(@start_date) AND DATE(@end_date)
+        )
   
+      UNION ALL
   
-
+      SELECT 'overdue_tasks' AS type, COUNT(*) AS count
+      FROM tbl_task task
+      LEFT JOIN tbl_status status ON task.statusId = status.id
+      WHERE task.is_deleted = false
+        AND task.is_active = true
+        AND task.due_date < CURRENT_DATE
+        AND (status.name IS NULL OR status.name != 'Completed')
+        AND task.assignedToId = CONVERT(@user_id USING utf8mb4)
+        AND (
+          @start_date IS NULL OR @end_date IS NULL OR
+          task.created_at BETWEEN DATE(@start_date) AND DATE(@end_date)
+        )
+    `;
   
+    const result = await this.dataSource.query(query);
+  
+    return {
+      open_tasks: parseInt(result.find(r => r.type === 'open_tasks')?.count || '0', 10),
+      due_today: parseInt(result.find(r => r.type === 'due_today')?.count || '0', 10),
+      completed_tasks: parseInt(result.find(r => r.type === 'completed_tasks')?.count || '0', 10),
+      overdue_tasks: parseInt(result.find(r => r.type === 'overdue_tasks')?.count || '0', 10),
+    };
+  }
   
 }
