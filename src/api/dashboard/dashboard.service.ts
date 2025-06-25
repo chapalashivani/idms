@@ -3,13 +3,23 @@ import { EventEmitter2 } from "@nestjs/event-emitter";
 import { I18nIdmsService } from "../i18n/i18nIdms.service";
 import { DashboardDbService } from "src/common/db-services/dashboard.db-service";
 import { DashboardDTO } from "./dto/dashboard.dto";
-import { startOfDay, endOfDay } from 'date-fns';
+import { startOfDay, endOfDay } from "date-fns";
+import { FileProcessingInfoDbService } from "src/common/db-services/file-processing-info.db-service";
+import { SearchInputDto } from "src/utility/search/search.input.dto";
+import { ExceptionDbService } from "src/common/db-services/exception.db-service";
+import { PaginationResponse } from "src/utility/search/pagination.response";
+import { PaginationMapper } from "src/utility/search/pagination.mapper";
+import { OrderMapper } from "src/utility/search/order.mapper";
+import { FilterMapper } from "src/utility/filter.mapper";
+import { Between } from "typeorm";
+
 @Injectable()
 export class DashboardService {
   constructor(
     private eventEmitter: EventEmitter2,
     private readonly i18n: I18nIdmsService,
-    private readonly dashboardDbService: DashboardDbService
+    private readonly dashboardDbService: DashboardDbService,
+    private readonly exceptionDbService: ExceptionDbService
   ) {}
 
   async documentStatus(req, res, body: DashboardDTO): Promise<any> {
@@ -32,7 +42,6 @@ export class DashboardService {
     }
   }
 
- 
   async documentStats(req, res, body: DashboardDTO): Promise<any> {
     try {
       const startDate = startOfDay(new Date(body.start_date));
@@ -40,26 +49,68 @@ export class DashboardService {
       const documentsProcessed = await this.dashboardDbService.getGroupedReport(
         startDate,
         endDate,
-        true 
+        true
       );
       const documentsUploaded = await this.dashboardDbService.getGroupedReport(
         startDate,
         endDate,
-        false 
+        false
       );
-  
+
       return res
         .status(200)
         .send(
           this.i18n.handleSuccess(
             { actions: "retrived", source: "Document Stats" },
             "en",
-           {documentsProcessed,documentsUploaded}
+            { documentsProcessed, documentsUploaded }
           )
         );
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
-  
+
+  async exceptionList(req, res, param: SearchInputDto, body): Promise<any> {
+    try {
+      const pagination = PaginationMapper(param);
+      const order = OrderMapper(param);
+      const filter_input = body?.filter ? { ...body.filter } : {};
+      filter_input.search_by = "document_name,task_id,issue_type";
+      if (filter_input?.task) {
+        filter_input.task = {
+          id: filter_input?.task,
+        };
+      }
+      if (filter_input?.start_date && filter_input?.end_date) {
+        filter_input.created_at = Between(startOfDay(new Date(filter_input?.due_date)), endOfDay(new Date(filter_input?.due_date)))
+      }
+      filter_input.is_active = true;
+      filter_input.is_deleted = false;
+      const filters = FilterMapper(filter_input, param);
+      const { skip, take } = pagination;
+      const searchFilter: any = {
+        where: filters,
+        skip,
+        take,
+        order,
+        relations: ["task"],
+      };
+      const [data, total] =
+        await this.exceptionDbService.findAndCount(searchFilter);
+      const transformedData = data;
+      const send_data = { data: transformedData, total, pagination };
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Exception" },
+            "en",
+            PaginationResponse(send_data)
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
 }

@@ -18,6 +18,7 @@ import { FileProcessingInfoDbService } from "src/common/db-services/file-process
 import { FileProcessingInfo } from "src/common/entities/file-processing-info.entity";
 import { generatePDF } from "src/utility/pdfGenerator";
 import { endOfDay, startOfDay } from "date-fns";
+import { StatusDbService } from "src/common/db-services/status.db-service";
 
 @Injectable()
 export class AuditService implements OnModuleInit {
@@ -25,7 +26,8 @@ export class AuditService implements OnModuleInit {
     private readonly auditDbService: AuditDbService,
     private readonly fileProcessingInfoDbService: FileProcessingInfoDbService,
     private eventEmitter: EventEmitter2,
-    private readonly i18n: I18nIdmsService
+    private readonly i18n: I18nIdmsService,
+    private statusDbService: StatusDbService
   ) {}
   onModuleInit(): any {
     this.eventEmitter.on("event.data.audit", this.create.bind(this));
@@ -229,6 +231,20 @@ export class AuditService implements OnModuleInit {
             is_completed: body?.is_completed || false,
           });
           await this.fileProcessingInfoDbService.save(updateFileInfo);
+          if (body?.is_exception) {
+            const status = await this.statusDbService.findOne({
+              where: { name: "Unassigned", is_active: true, is_deleted: false },
+            });
+            this.eventEmitter.emit('event.data.exception', {
+              action: body?.action,
+              issue_type: "Processing Error",
+              assigned_to: null,
+              is_deadline_missed: false,
+              document_name: findFile?.file_name,
+              status: status?.id,
+              task_id: findFile?.file_processing_code
+            });
+          }
         } else {
           const audit = await new FileProcessingInfo().bind({
             action:body?.action,

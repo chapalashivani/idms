@@ -49,6 +49,7 @@ import { Division } from 'src/common/entities/division.entity';
 import { DeletedFolderDbService } from 'src/common/db-services/deleted-folder.db-service';
 import { DeletedFolder } from 'src/common/entities/deleted-folder.entity';
 import { FolderType } from 'src/common/entities/folder-type.entity';
+import { StatusDbService } from 'src/common/db-services/status.db-service';
 const archiver = require('archiver');
 
 
@@ -74,6 +75,7 @@ export class FolderService {
     private readonly fileProcessingInfoDbService: FileProcessingInfoDbService,
     private readonly divisionDbService:DivisionDbService,
     private readonly deletedFolderDbService: DeletedFolderDbService,
+    private statusDbService: StatusDbService
   ) {
     this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");
   }
@@ -1122,6 +1124,18 @@ export class FolderService {
                     file_number: body?.file_number || null
                   }));
                 }
+                const status = await this.statusDbService.findOne({
+                  where: { name: "Unassigned", is_active: true, is_deleted: false },
+                });
+                this.eventEmitter.emit('event.data.exception', {
+                  action: body?.action,
+                  issue_type: "Missing File Number",
+                  assigned_to: null,
+                  is_deadline_missed: false,
+                  document_name: findFile?.file_name,
+                  status: status?.id,
+                  task_id: findFile?.file_processing_code
+                });
               }
             }
             return {

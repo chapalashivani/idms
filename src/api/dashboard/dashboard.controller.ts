@@ -1,7 +1,16 @@
-import { Body, Controller, Post, Req, Res, UseGuards } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Param,
+  Post,
+  Req,
+  Res,
+  UseGuards,
+} from "@nestjs/common";
 import { AuthGuard } from "src/guard/auth.guard";
 import { DashboardService } from "./dashboard.service";
 import { DashboardDTO } from "./dto/dashboard.dto";
+import { SearchInputDto } from "src/utility/search/search.input.dto";
 
 @Controller("dashboard")
 @UseGuards(AuthGuard)
@@ -24,5 +33,15 @@ export class DashboardController {
     @Body() body: DashboardDTO
   ): Promise<any> {
     return this.dashboardService.documentStats(req, res, body);
+  }
+
+  @Post("exception-list")
+  async exceptionList(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: any,
+    @Param() param: SearchInputDto
+  ): Promise<any> {
+    return this.dashboardService.exceptionList(req, res, param, body);
   }
 }
