@@ -25,4 +25,16 @@ export class DashboardController {
   ): Promise<any> {
     return this.dashboardService.documentStats(req, res, body);
   }
+
+  @Post('user-counts')
+  async taskSummary(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: { start_date?: string; end_date?: string }
+  ) {
+    return await this.dashboardService.taskUserDashboardCount(req, res, body);
+  }
+
+
+
 }

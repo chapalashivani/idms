@@ -4011,7 +4011,9 @@ export class FolderService {
         });
       }
       
-      const root_path = `${body?.file_number}-${body?.file_name}`;
+      // const root_path = `${body?.file_number}-${body?.file_name}`;
+      const root_path = body?.file_number && body?.file_name ? `${body?.file_number}-${body?.file_name}` : `${body?.file_number}`;
+
       const value = body?.value
       if (!findEntity) {
         throw new CustomError({ code: 11002, source: "Entity" });
