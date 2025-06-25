@@ -102,7 +102,10 @@ export class DashboardService {
         this.i18n.handleSuccess(
           { actions: 'retrieved', source: 'User Task status breakdown' },
           'en',
-          stats
+          {
+            ...stats,
+            reassigned_tasks: 0
+          }
         )
       )
 

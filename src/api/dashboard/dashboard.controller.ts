@@ -27,7 +27,7 @@ export class DashboardController {
   }
 
   // for pie chart in dashboard user page
-  @Get("task-status-breakdown")
+  @Post("task-status-breakdown")
   async taskStatusBreakdown(
     @Req() req: Request,
     @Res() res: Response,
