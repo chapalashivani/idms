@@ -279,7 +279,7 @@ export class DashboardDbService {
         page: offset+1,
         per_page: limit,
         found: result.length,
-        tottal:Number(total),
+        total:Number(total),
       }
     };
   }
