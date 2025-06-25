@@ -62,6 +62,7 @@ export class SambaController {
     @Body() body: any
   ) {
     try {
+      console.log('close-file')
       let socketsesssion = await this.socketService.getSessions({
         user:{
           id:body?.account_id

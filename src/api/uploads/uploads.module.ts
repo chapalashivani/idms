@@ -39,7 +39,8 @@ import { PdfTimerService } from "../pdf-timer/pdf-timer.service";
     MailService,
     JwtService,
     SambaService,
-    LoggerService
+    LoggerService,
+    PdfTimerService
   ],
 })
 export class UploadsModule {}

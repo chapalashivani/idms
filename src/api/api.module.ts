@@ -34,10 +34,10 @@ import { TaskMasterModule } from './task-master/task-master.module';
 import { TaskNotesModule } from "./task-notes/task-notes.module";
 import { TaskHistoryModule } from "./task-history/task-hostory.module";
 import { DivisionModule } from './division/division.module';
+import { PdfTimerModule } from "./pdf-timer/pdf-timer.module";
 import { TeamModule } from "./teams/team.module";
 import { StatusModule } from "./status/status.module";
 import { LossTypeModule } from "./loss-type/loss-type.module";
-import { PdfTimerModule } from "./pdf-timer/pdf-timer.module";
 import { DeleteFolderModule } from "./deleted-folder/deleted-folder.module";
 import { TaskAuditModule } from "./task-audit/task-audit.module";
 import { NotificationsModule } from "./notifications/notifications.module";
@@ -84,6 +84,7 @@ import { CronModule } from "./cron/cron.module";
     TaskNotesModule,
     TaskHistoryModule,
     DivisionModule,
+    PdfTimerModule,
     TeamModule,
     StatusModule,
     LossTypeModule,
