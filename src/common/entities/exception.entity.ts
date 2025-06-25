@@ -11,6 +11,14 @@ import { Account } from "./account.entity";
 import { Status } from "./status.entity";
 import { TaskTable } from "./task.entity";
 
+export enum IssueType {
+  DELAYED = "delayed",
+  PROCESSING_ERROR = "processing_error",
+  MISSING_FILE_NUMBER = "missing_file_number",
+  OVER_DUE = "over_due",
+  CORRUPTED_FILE = "corrupted_file",
+}
+
 @Entity("tbl_exception")
 export class ExceptionTable {
   @PrimaryGeneratedColumn("uuid")
@@ -25,8 +33,8 @@ export class ExceptionTable {
   @ManyToOne(() => Account, { onDelete: "SET NULL" })
   assigned_to: Account;
 
-  @Column({ nullable: true })
-  issue_type: string;
+  @Column({ type: "enum", enum: IssueType, nullable: false })
+  issue_type: IssueType;
 
   @Column({ type: "boolean", default: true })
   is_deadline_missed: boolean;

@@ -20,7 +20,6 @@ export class ExceptionService {
       let exception = await new ExceptionTable().bind({
         ...data,
       });
-      console.log("Creating exception with data:", exception);
       await this.exceptionDbService.save(exception);
     } catch (error) {
       console.log("can not create exception", error);

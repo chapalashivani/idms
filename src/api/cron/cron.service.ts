@@ -12,6 +12,7 @@ import {
 import { AccountDbService } from "src/common/db-services/account.db-service";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import { ExceptionDbService } from "src/common/db-services/exception.db-service";
+import { IssueType } from "src/common/entities/exception.entity";
 
 @Injectable()
 export class CronService {
@@ -97,17 +98,16 @@ export class CronService {
       const existingException = await this.exceptionDbService.findOne({
         where: {
           task_id: task.task_id,
-          issue_type: "OverDue",
+          issue_type: IssueType.OVER_DUE,
           is_deadline_missed: true,
           status: {id: task?.status?.id}
         },
       });
-      console.log("existingException", existingException);
       if (!existingException) {
         const action = "Task is overdue";
         this.eventEmitter.emit("event.data.exception", {
           action: action,
-          issue_type: "OverDue",
+          issue_type: IssueType.OVER_DUE,
           assigned_to: task.assigned_to?.id,
           is_deadline_missed: true,
           document_name: task?.folder?.folder_name,
@@ -123,7 +123,6 @@ export class CronService {
   async checkDelayedTasks() {
     const eightHoursAgo = new Date(Date.now() - 8 * 60 * 60 * 1000);
 
-    console.log("eightHoursAgo",eightHoursAgo);
     const delayedTasks = await this.taskDbService.find({
       where: {
         updated_at: LessThan(eightHoursAgo),
@@ -139,17 +138,16 @@ export class CronService {
         const existingException = await this.exceptionDbService.findOne({
           where: {
             task_id: task.task_id,
-            issue_type: "Delayed",
+            issue_type: IssueType.DELAYED,
             is_deadline_missed: true,
             status: { id: task?.status?.id }
           },
         });
-        console.log("task", task)
         if (!existingException) {
           const action = "Task is delayed";
           this.eventEmitter.emit("event.data.exception", {
             action: action,
-            issue_type: "Delayed",
+            issue_type: IssueType.DELAYED,
             assigned_to: task.assigned_to?.id,
             is_deadline_missed: true,
             document_name: task?.folder?.folder_name,

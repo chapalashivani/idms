@@ -50,6 +50,7 @@ import { DeletedFolderDbService } from 'src/common/db-services/deleted-folder.db
 import { DeletedFolder } from 'src/common/entities/deleted-folder.entity';
 import { FolderType } from 'src/common/entities/folder-type.entity';
 import { StatusDbService } from 'src/common/db-services/status.db-service';
+import { IssueType } from 'src/common/entities/exception.entity';
 const archiver = require('archiver');
 
 
@@ -1129,7 +1130,7 @@ export class FolderService {
                 });
                 this.eventEmitter.emit('event.data.exception', {
                   action: body?.action,
-                  issue_type: "Missing File Number",
+                  issue_type: IssueType?.MISSING_FILE_NUMBER,
                   assigned_to: null,
                   is_deadline_missed: false,
                   document_name: findFile?.file_name,
