@@ -138,14 +138,15 @@ export class AuditService implements OnModuleInit {
       const data = await this.auditDbService.find(searchFilter);
 
       if (!data || data.length === 0) {
-        return res
-          .status(404)
-          .send(
-            this.i18n.handleError(
-              { actions: "retrieved", source: "Audit" },
-              "en"
-            )
-          );
+        throw new Error("No Audit found");
+        // return res
+        //   .status(404)
+        //   .send(
+        //     this.i18n.handleError(
+        //       { actions: "retrieved", source: "Audit" },
+        //       "en"
+        //     )
+        //   );
       }
 
       const convertDataFormat = (data: any) => {
