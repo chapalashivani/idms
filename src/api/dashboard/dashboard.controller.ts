@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Req, Res, UseGuards } from "@nestjs/common";
+import { Body, Controller, Post, Query, Req, Res, UseGuards } from "@nestjs/common";
 import { AuthGuard } from "src/guard/auth.guard";
 import { DashboardService } from "./dashboard.service";
 import { DashboardDTO } from "./dto/dashboard.dto";
@@ -36,5 +36,13 @@ export class DashboardController {
   }
 
 
-
+  @Post("department-wise-task-status")
+  async departmentWiseTaskCount(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: any,
+    @Query() param:any
+  ): Promise<any> {
+    return this.dashboardService.divisionWiseSummary(req, res, body,param);
+  }
 }

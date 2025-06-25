@@ -36,7 +36,7 @@ export class DashboardService {
   async documentStats(req, res, body: DashboardDTO): Promise<any> {
     try {
       const startDate = startOfDay(new Date(body.start_date));
-      const endDate = endOfDay(new Date(body.end_date));
+      const endDate = endOfDay(new Date(body.end_date));    
       const documentsProcessed = await this.dashboardDbService.getGroupedReport(
         startDate,
         endDate,
@@ -87,6 +87,32 @@ export class DashboardService {
       return res.status(400).send(this.i18n.handleError(e?.message || 'Failed to fetch counts', 'en'));
     }
 
+  }
+
+  async divisionWiseSummary(req, res, body: any,param): Promise<any> {
+    const filter_input = body?.filter ? { ...body.filter } : {};
+    const page = parseInt(param?.page) || 1;
+    const limit = parseInt(param?.limit) || 10;
+    const offset = (page - 1) * limit;
+    
+    try {
+      const data = await this.dashboardDbService.divisionWiseSummary(
+        filter_input,limit,
+        offset
+      );
+  
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Division wise task status" },
+            "en",
+            data
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
   }
 
 }
