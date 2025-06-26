@@ -980,6 +980,7 @@ export class FolderService {
           insured_name: body?.file_name,
           is_root: false,
           is_manual:true,
+          temp_id: body?.temp_id,
           parent: new Folder().bind({ id: existingTempFolder?.id }),
           sub_folder_count: 0,
           created_by: created_by,
