@@ -89,4 +89,31 @@ export class DashboardService {
 
   }
 
+  async taskAnalysisCounts(
+    req,
+    res,
+    body: { start_date?: string, end_date?: string, priority?: string }
+  ): Promise<any>{
+    
+    const userId = req?.user?.id;
+    const { start_date, end_date, priority } = body;
+
+    try{
+
+      const stats = await this.dashboardDbService.getTaskAnalysisReport(userId, start_date, end_date, priority);
+
+      return res.status(200).send(
+        this.i18n.handleSuccess(
+          { actions: 'retrieved', source: 'User Task Stats' },
+          'en',
+          stats
+        )
+      );
+
+    }catch(e){
+      return res.status(400).send(this.i18n.handleError(e?.message || 'Failed to fetch counts', 'en'));
+    }
+
+  }
+
 }

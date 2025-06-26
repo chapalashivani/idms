@@ -205,6 +205,77 @@ export class DashboardDbService {
       pending_review: parseInt(result.find(r => r.type === 'pending_review')?.count || '0', 10),
     };
   }
-    
+
+  async getTaskAnalysisReport(
+    userId: string,
+    start_date?: string,
+    end_date?: string,
+    priority?: string
+  ): Promise<any> {
+    await this.dataSource.query(`SET @user_id = ?`, [userId]);
+    await this.dataSource.query(`SET @start_date = ?`, [start_date ?? null]);
+    await this.dataSource.query(`SET @end_date = ?`, [end_date ?? null]);
+    await this.dataSource.query(`SET @priority = ?`, [priority ?? null]);
+  
+    const query = `
+  SELECT 'tasks_not_started' AS type, COUNT(*) AS count
+  FROM tbl_task task
+  LEFT JOIN tbl_status status ON task.statusId = status.id
+  WHERE task.is_deleted = false
+    AND task.is_active = true
+    AND status.name = 'Todo'
+    AND task.due_date > CURRENT_DATE
+    AND DATEDIFF(CURRENT_DATE, task.created_at) > 1
+    AND task.assignedToId = CONVERT(@user_id USING utf8mb4)
+    AND (@priority IS NULL OR task.priority = CAST(@priority AS SIGNED))
+    AND (
+      @start_date IS NULL OR @end_date IS NULL OR
+      task.created_at BETWEEN DATE(@start_date) AND DATE(@end_date)
+    )
+
+  UNION ALL
+
+  SELECT 'tasks_pending' AS type, COUNT(*) AS count
+  FROM tbl_task task
+  LEFT JOIN tbl_status status ON task.statusId = status.id
+  WHERE task.is_deleted = false
+    AND task.is_active = true
+    AND status.name IN ('Inprogress', 'Inreview')
+    AND DATEDIFF(CURRENT_DATE, task.created_at) > 7
+    AND task.assignedToId = CONVERT(@user_id USING utf8mb4)
+    AND (@priority IS NULL OR task.priority = CAST(@priority AS SIGNED))
+    AND (
+      @start_date IS NULL OR @end_date IS NULL OR
+      task.created_at BETWEEN DATE(@start_date) AND DATE(@end_date)
+    )
+
+  UNION ALL
+
+  SELECT 'high_priority_open_count' AS type, COUNT(*) AS count
+  FROM tbl_task task
+  LEFT JOIN tbl_status status ON task.statusId = status.id
+  WHERE task.is_deleted = false
+    AND task.is_active = true
+    AND task.priority = 1
+    AND (status.name IS NULL OR status.name != 'Completed')
+    AND task.due_date < CURRENT_DATE
+    AND task.assignedToId = CONVERT(@user_id USING utf8mb4)
+    AND (
+      @start_date IS NULL OR @end_date IS NULL OR
+      task.created_at BETWEEN DATE(@start_date) AND DATE(@end_date)
+    )
+`;
+
+  
+    const result = await this.dataSource.query(query);
+  
+    return {
+      tasks_not_started: parseInt(result.find(r => r.type === 'tasks_not_started')?.count || '0', 10),
+      tasks_pending: parseInt(result.find(r => r.type === 'tasks_pending')?.count || '0', 10),
+      tasks_reassigned: 0,
+      high_priority_open_count: parseInt(result.find(r => r.type === 'high_priority_open_count')?.count || '0', 10),
+    };
+  }
+  
   
 }
