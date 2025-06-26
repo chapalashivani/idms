@@ -236,7 +236,8 @@ export class AuditService implements OnModuleInit {
             file_type:body?.audit_type,
             page_count: body?.page_count,
             temp_id: body?.temp_id,
-            file_name:body?.folder_name
+            file_name:body?.folder_name,
+            file_number:body?.file_number
           });
           await this.fileProcessingInfoDbService.save(audit);
         }
