@@ -43,6 +43,8 @@ export class FolderTypeService {
       const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.search_by = "name";
+      filter_input.is_active = true;
+      filter_input.is_deleted = false;
 
       if (filter_input.department) {
         filter_input.department = {
@@ -80,7 +82,12 @@ export class FolderTypeService {
 
   async listAllFolderType(req, res): Promise<any> {
     try {
-      const result = await this.folderTypeDbService.findAll();
+      const result = await this.folderTypeDbService.findAll({
+        where:{
+          is_active: true,
+          is_deleted:false
+        }
+      });
       return res
         .status(200)
         .send(
