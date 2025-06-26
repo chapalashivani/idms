@@ -32,6 +32,6 @@ import { PdfTimerService } from '../pdf-timer/pdf-timer.service';
     SocketModule
 ],
   controllers: [FolderController],
-  providers: [FolderService,AuthService,PdfTimerService,MailService,JwtService,MarkedPageService,SambaService],
+  providers: [FolderService,AuthService,MailService,JwtService,MarkedPageService,SambaService,PdfTimerService],
 })
 export class FolderModule {}

@@ -1,0 +1,4 @@
+DROP TABLE idms_backend_25_JUNE_2025.tbl_division_department CASCADE;
+DROP TABLE idms_api_uat_23_06_2025.tbl_account_department CASCADE;
+DROP TABLE idms_backend_25_JUNE_2025.tbl_drawer_options CASCADE;
+DROP TABLE idms_backend_25_JUNE_2025.tbl_drawer_settings CASCADE;

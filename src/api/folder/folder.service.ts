@@ -998,6 +998,7 @@ export class FolderService {
           file_name: body?.file_name,
           insured_name: body?.file_name,
           is_root: false,
+          is_manual:true,
           parent: new Folder().bind({ id: existingTempFolder?.id }),
           sub_folder_count: 0,
           created_by: created_by,
@@ -1392,8 +1393,9 @@ export class FolderService {
         ],
       };
       const [data, total] =await this.folderDbService.findAndCount(searchFilter);
+      const updatedData = await Promise.all(
         data.map(async element => {
-          let findMarkedPages = await this.markedPageDbService.find({
+          const findMarkedPages = await this.markedPageDbService.find({
             where: {
               root_folder: {
                 id: element.id
@@ -1404,27 +1406,25 @@ export class FolderService {
             order: {
               page_number: "asc"
             }
-          })
-          if(findMarkedPages.length > 0 ) {
-            element["marked_page"] = findMarkedPages.length
-          } else {
-            element["marked_page"] = 0
-          }
+          });
+      
+          element["marked_page"] = findMarkedPages.length || 0;
           return element;
-        });
+        })
+      );
      
         let tempFolder;
         let send_data;
    
-      if (!query?.search && query?.search?.toLowerCase() != "temp" && !filter_input.id) {
+        if (!query?.search && query?.search?.toLowerCase() != "temp" && !filter_input.id) {
           tempFolder = await this.folderDbService.findOneSortDesc({
             where: { folder_name: "Temp",is_root:1,is_manual:false },
             relations:["folder_type", "department","sub_folder","entity_setting","structure","sub_folder.duplicate_files","duplicate_files"],
             depth:2
           });
-          send_data = { data: [tempFolder, ...data], total, pagination };
+          send_data = { data: [tempFolder, ...updatedData], total, pagination };
         } else {
-          send_data = { data: data, total, pagination };
+          send_data = { data: updatedData, total, pagination };
         }
         
       return res
@@ -4072,7 +4072,9 @@ export class FolderService {
         });
       }
       
-      const root_path = `${body?.file_number}-${body?.file_name}`;
+      // const root_path = `${body?.file_number}-${body?.file_name}`;
+      const root_path = body?.file_number && body?.file_name ? `${body?.file_number}-${body?.file_name}` : `${body?.file_number}`;
+
       const value = body?.value
       if (!findEntity) {
         throw new CustomError({ code: 11002, source: "Entity" });
@@ -4416,7 +4418,7 @@ export class FolderService {
                   filePath.originalname = file?.display_folder_name;
                   await this.markedPageService.uploadFileToSplit(filePath,createDocument?.id,existingClaimFolder ? existingClaimFolder?.id : rootFolder?.id);
                 }
-                const action = `<b>${file?.display_folder_name}</b> document is moved to <b>${savedFolder ? savedFolder?.folder_name : existingClaimFolder?.folder_name}</b>`
+                const action = `<b>${file?.display_folder_name}</b> document is moved to <b>${savedFolder ? savedFolder?.folder_name : claimFolder?.folder_name}</b>`
                 this.eventEmitter.emit('event.data.audit', {
                   action: action,
                   created_by: created_by,

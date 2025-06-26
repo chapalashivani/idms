@@ -62,6 +62,10 @@ export const LOSS_TYPES= [
       value: "CC - Comp and Collision"
     },
     {
+      key: "Legal",
+      value: "No fault Legal"
+    },
+    {
       key: "BI",
       value: "Bodily Injury"
     },

@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { I18nIdmsService } from "src/api/i18n/i18nIdms.service";
+import { CustomError, I18nIdmsService } from "src/api/i18n/i18nIdms.service";
 import { TaskTable } from "../entities/task.entity";
 import { Repository, DataSource } from "typeorm";
 import { FileProcessingInfo } from "../entities/file-processing-info.entity";
@@ -148,21 +148,63 @@ export class DashboardDbService {
     return result;
   }
 
-
-
-
-
-
+  async getUserTaskStats(userId: string, startDate?: string, endDate?: string): Promise<any> {
+    await this.dataSource.query(`SET @user_id = ?`, [userId]);
+    await this.dataSource.query(`SET @start_date = ?`, [startDate ?? null]);
+    await this.dataSource.query(`SET @end_date = ?`, [endDate ?? null]);
   
+    const query = `
+      SELECT 'active_tasks' AS type, COUNT(*) AS count
+      FROM tbl_task task
+      LEFT JOIN tbl_status status ON task.statusId = status.id
+      WHERE task.is_deleted = false
+        AND task.is_active = true
+        AND status.name IN ('Todo', 'Inprogress', 'Inreview')
+        AND task.assignedToId = CONVERT(@user_id USING utf8mb4)
+        AND (
+          @start_date IS NULL OR @end_date IS NULL OR
+          task.created_at BETWEEN DATE(@start_date) AND DATE(@end_date)
+        )
   
-
+      UNION ALL
   
-
+      SELECT 'critical_overdue' AS type, COUNT(*) AS count
+      FROM tbl_task task
+      LEFT JOIN tbl_status status ON task.statusId = status.id
+      WHERE task.is_deleted = false
+        AND task.is_active = true
+        AND task.priority = 1
+        AND task.due_date < CURRENT_DATE
+        AND (status.name IS NULL OR status.name NOT IN ('Completed', 'Cancelled'))
+        AND task.assignedToId = CONVERT(@user_id USING utf8mb4)
+        AND (
+          @start_date IS NULL OR @end_date IS NULL OR
+          task.created_at BETWEEN DATE(@start_date) AND DATE(@end_date)
+        )
   
+      UNION ALL
   
+      SELECT 'pending_review' AS type, COUNT(*) AS count
+      FROM tbl_task task
+      LEFT JOIN tbl_status status ON task.statusId = status.id
+      WHERE task.is_deleted = false
+        AND task.is_active = true
+        AND status.name = 'Inreview'
+        AND task.assignedToId = CONVERT(@user_id USING utf8mb4)
+        AND (
+          @start_date IS NULL OR @end_date IS NULL OR
+          task.created_at BETWEEN DATE(@start_date) AND DATE(@end_date)
+        )
+    `;
   
+    const result = await this.dataSource.query(query);
   
-
-  
+    return {
+      active_tasks: parseInt(result.find(r => r.type === 'active_tasks')?.count || '0', 10),
+      critical_overdue: parseInt(result.find(r => r.type === 'critical_overdue')?.count || '0', 10),
+      pending_review: parseInt(result.find(r => r.type === 'pending_review')?.count || '0', 10),
+    };
+  }
+    
   
 }

@@ -231,7 +231,7 @@ export class RoleService {
         skip,
         take,
         order,
-        relations: ["created_by", "permissions"],
+        relations: ["created_by"],
       };
       const [data, total] =
         await this.roleDbService.findAndCount(searchFilter);
