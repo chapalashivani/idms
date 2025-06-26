@@ -114,8 +114,6 @@ export class DashboardService {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
-<<<<<<< exception
-=======
 
   async taskUserDashboardCount(
     req,
@@ -144,5 +142,4 @@ export class DashboardService {
 
   }
 
->>>>>>> development
 }

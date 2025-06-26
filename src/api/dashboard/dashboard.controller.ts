@@ -35,7 +35,6 @@ export class DashboardController {
     return this.dashboardService.documentStats(req, res, body);
   }
 
-<<<<<<< exception
   @Post("exception-list")
   async exceptionList(
     @Req() req: Request,
@@ -45,7 +44,7 @@ export class DashboardController {
   ): Promise<any> {
     return this.dashboardService.exceptionList(req, res, param, body);
   }
-=======
+
   @Post('user-counts')
   async taskSummary(
     @Req() req: Request,
@@ -57,5 +56,4 @@ export class DashboardController {
 
 
 
->>>>>>> development
 }
