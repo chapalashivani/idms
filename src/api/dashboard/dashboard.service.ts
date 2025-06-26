@@ -142,4 +142,83 @@ export class DashboardService {
 
   }
 
+  async exceptionReport(res, req, param, body): Promise<any> {
+    try {
+      const user = req?.user;
+      const order = OrderMapper(param);
+      const filter_input = body?.filter ? { ...body.filter } : {};
+      filter_input.search_by = "document_name,task_id,issue_type";
+      if (filter_input?.task) {
+        filter_input.task = {
+          id: filter_input?.task,
+        };
+      }
+      if (filter_input?.start_date && filter_input?.end_date) {
+        filter_input.created_at = Between(
+          startOfDay(new Date(filter_input?.due_date)),
+          endOfDay(new Date(filter_input?.due_date))
+        );
+      }
+      filter_input.is_active = true;
+      filter_input.is_deleted = false;
+      const filters = FilterMapper(filter_input, param);
+      const searchFilter: any = {
+        where: filters,
+        order,
+      };
+ 
+      const data = await this.exceptionDbService.findWithOutPagination(searchFilter);
+      if (!data || data.length === 0) {
+        throw new Error("No tasks found");
+      }
+ 
+      const formatType = body.format?.toLowerCase() || "csv";
+      const currentDate = new Date().toISOString().split("T")[0];
+      const headerRow = [
+        "Task Id",
+        "Document Name",
+        "Assigned To",
+        "Issue Type",
+        "Deadline Missed",
+        "Current Status",
+        "Time Delayed",
+      ];
+
+      const exceptionData = data.map((record) => [
+        record.doc_id || "",
+        record.document_name || "",
+        record.assigned_to || "",
+        record.issue_type || "",
+        record.is_deadline_missed ? "Yes" : "No",
+        record.status || "",
+        record.duration || "",
+      ]);
+      const unixTime = Math.floor(new Date().getTime() / 1000);
+      if (body.format === "csv") {
+        const filename = `exception_list_${currentDate}_${unixTime}.xlsx`;
+ 
+        const csvBuffer = await xlsxExport(
+          exceptionData,
+          headerRow,
+          "Exception Report"
+        );
+        return { stream: Buffer.from(csvBuffer), filename };
+      } else if (body.format === "pdf") {
+        const pdfResult = await generatePDF(
+          "task-report",
+          "Exception Report",
+          headerRow,
+          exceptionData,
+          "A4"
+        );
+        return {
+          stream: Buffer.from(pdfResult),
+          filename: `exception_list_${currentDate}_${unixTime}.pdf`,
+        };
+      }
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
 }
