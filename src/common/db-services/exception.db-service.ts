@@ -100,7 +100,6 @@ export class ExceptionDbService {
     const whereSQL = whereClauses.length
       ? `WHERE ${whereClauses.join(" AND ")}`
       : "";
-    console.log(whereSQL);
     const orderClause = Object.entries(order)
       .map(
         ([col, dir]) =>
