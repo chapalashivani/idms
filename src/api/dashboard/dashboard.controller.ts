@@ -1,8 +1,8 @@
 import {
   Body,
   Controller,
-  Param,
   Post,
+  Query,
   Req,
   Res,
   UseGuards,
@@ -40,7 +40,7 @@ export class DashboardController {
     @Req() req: Request,
     @Res() res: Response,
     @Body() body: any,
-    @Param() param: SearchInputDto
+    @Query() param: SearchInputDto
   ): Promise<any> {
     return this.dashboardService.exceptionList(req, res, param, body);
   }

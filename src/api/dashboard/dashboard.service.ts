@@ -12,6 +12,9 @@ import { PaginationMapper } from "src/utility/search/pagination.mapper";
 import { OrderMapper } from "src/utility/search/order.mapper";
 import { FilterMapper } from "src/utility/filter.mapper";
 import { Between } from "typeorm";
+import { formatDate } from "src/utility/constants.utils";
+import { xlsxExport } from "src/utility/xlsx.report";
+import { generatePDF } from "src/utility/pdfGenerator";
 
 @Injectable()
 export class DashboardService {
@@ -78,28 +81,26 @@ export class DashboardService {
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.search_by = "document_name,task_id,issue_type";
       if (filter_input?.task) {
-        filter_input.task = {
-          id: filter_input?.task,
-        };
+        filter_input.task = { id: filter_input.task };
       }
       if (filter_input?.start_date && filter_input?.end_date) {
-        filter_input.created_at = Between(startOfDay(new Date(filter_input?.due_date)), endOfDay(new Date(filter_input?.due_date)))
+        filter_input.created_at = Between(
+          startOfDay(new Date(filter_input.start_date)),
+          endOfDay(new Date(filter_input.end_date))
+        );
+        delete filter_input.start_date;
+        delete filter_input.end_date;
       }
-      filter_input.is_active = true;
-      filter_input.is_deleted = false;
       const filters = FilterMapper(filter_input, param);
-      const { skip, take } = pagination;
-      const searchFilter: any = {
-        where: filters,
-        skip,
-        take,
+
+      const [data, total] = await this.exceptionDbService.findAndCount({
+        pagination,
+        filters,
         order,
-        relations: ["task"],
-      };
-      const [data, total] =
-        await this.exceptionDbService.findAndCount(searchFilter);
-      const transformedData = data;
-      const send_data = { data: transformedData, total, pagination };
+        search: param.search,
+      });
+
+      const send_data = { data, total, pagination };
       return res
         .status(200)
         .send(

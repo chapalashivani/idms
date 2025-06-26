@@ -1,13 +1,23 @@
 import { BadGatewayException, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { FindManyOptions, FindOneOptions, Repository } from "typeorm";
+import {
+  createQueryBuilder,
+  DataSource,
+  FindManyOptions,
+  FindOneOptions,
+  Repository,
+} from "typeorm";
 import { CustomError, I18nIdmsService } from "src/api/i18n/i18nIdms.service";
 import { Groups } from "../entities/group.entity";
 import { ExceptionTable } from "../entities/exception.entity";
+import { FindOperator } from 'typeorm';
 
 @Injectable()
 export class ExceptionDbService {
-  constructor(private readonly i18n: I18nIdmsService) {}
+  constructor(
+    private readonly i18n: I18nIdmsService,
+    private readonly dataSource: DataSource
+  ) {}
   @InjectRepository(ExceptionTable)
   private readonly exceptionRepository: Repository<ExceptionTable>;
 
@@ -43,11 +53,109 @@ export class ExceptionDbService {
     }
   }
 
-  async findAndCount(query: FindManyOptions<ExceptionTable>): Promise<any> {
-    try {
-      return await this.exceptionRepository.findAndCount(query);
-    } catch (err) {
-      throw new CustomError({ code: 11004, error: err?.message });
+  async findAndCount(options: {
+    pagination: { skip: number; take: number };
+    filters?: any;
+    order?: { [key: string]: "ASC" | "DESC" };
+    search?: string;
+  }) {
+    const { pagination, filters = {}, order = {}, search = "" } = options;
+    const { skip, take } = pagination;
+
+    const whereClauses: string[] = [
+      "exception.is_active = true",
+      "exception.is_deleted = false",
+    ];
+    const params: any[] = [];
+
+    for (const [key, value] of Object.entries(filters)) {
+      if (typeof value === 'string' || typeof value === 'number') {
+        whereClauses.push(`exception.${key} = ?`);
+        params.push(value);
+      } else if (
+        typeof value === 'object' &&
+        (value as FindOperator<any>)?.constructor?.name === 'FindOperator' &&
+        (value as FindOperator<any>)['_type'] === 'between'
+      ) {
+        const betweenValue = (value as FindOperator<any>)['_value'];
+        whereClauses.push(`exception.${key} BETWEEN ? AND ?`);
+        params.push(betweenValue[0], betweenValue[1]);
+      }
     }
+
+
+    if (search) {
+      const searchFields = [
+        "exception.document_name",
+        "exception.task_id",
+        "exception.issue_type",
+      ];
+      const likeClause = searchFields
+        .map((field) => `${field} LIKE ?`)
+        .join(" OR ");
+      whereClauses.push(`(${likeClause})`);
+      searchFields.forEach(() => params.push(`%${search}%`));
+    }
+
+    const whereSQL = whereClauses.length
+      ? `WHERE ${whereClauses.join(" AND ")}`
+      : "";
+    console.log(whereSQL);
+    const orderClause = Object.entries(order)
+      .map(
+        ([col, dir]) =>
+          `${col} ${dir.toUpperCase() === "DESC" ? "DESC" : "ASC"}`
+      )
+      .join(", ");
+    const orderSQL = orderClause ? `ORDER BY ${orderClause}` : "";
+
+    const sql = `
+      SELECT
+        exception.id AS id,
+        exception.created_at,
+        exception.document_name,
+        assigned_to.account_name AS assigned_to,
+        exception.issue_type,
+        exception.is_deadline_missed,
+        exception.task_id AS doc_id,
+        IF(
+          DATEDIFF(COALESCE(exception.resolved_at, NOW()), exception.created_at) = 0,
+          CONCAT(
+            TIMESTAMPDIFF(HOUR, exception.created_at, COALESCE(exception.resolved_at, NOW())),
+            'h ',
+            MOD(TIMESTAMPDIFF(MINUTE, exception.created_at, COALESCE(exception.resolved_at, NOW())), 60),
+            'm'
+          ),
+          CONCAT(
+            DATEDIFF(COALESCE(exception.resolved_at, NOW()), exception.created_at),
+            'd'
+          )
+        ) AS duration,
+        status.name AS status,
+        task.id AS task_id
+      FROM
+        tbl_exception AS exception
+        LEFT JOIN tbl_status AS status ON status.id = exception.statusId
+        LEFT JOIN tbl_account AS assigned_to ON assigned_to.id = exception.assignedToId
+        LEFT JOIN tbl_task AS task ON task.id = exception.taskId
+      ${whereSQL}
+      ${orderSQL}
+      LIMIT ? OFFSET ?
+    `;
+
+    params.push(take, skip);
+
+    const data = await this.dataSource.query(sql, params);
+
+    const countSql = `
+      SELECT COUNT(*) as total
+      FROM tbl_exception AS exception
+      ${whereSQL}
+    `;
+    const countParams = params.slice(0, -2);
+    const countResult = await this.dataSource.query(countSql, countParams);
+    const total = Number(countResult[0]?.total || 0);
+
+    return [data, total];
   }
 }

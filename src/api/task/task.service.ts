@@ -30,6 +30,8 @@ import { TaskMasterTableDbService } from "src/common/db-services/task-master.db-
 import { formatDate } from "src/utility/constants.utils";
 import { NotificationsService } from "../notifications/notifications.service";
 import { Notifications, notificationType } from "src/common/entities/notifications.entity";
+import { ExceptionDbService } from "src/common/db-services/exception.db-service";
+import { ExceptionTable, IssueType } from "src/common/entities/exception.entity";
 
 @Injectable()
 export class TaskService {
@@ -45,7 +47,8 @@ export class TaskService {
     private readonly taskHistoryDbService: TaskHistoryDbService,
     private readonly statusDbService: StatusDbService,
     private readonly taskMasterTableDbService: TaskMasterTableDbService,
-    private readonly notificationsService: NotificationsService
+    private readonly notificationsService: NotificationsService,
+    private readonly exceptionDbService: ExceptionDbService
 
   ) { }
 
@@ -1116,6 +1119,17 @@ export class TaskService {
       });
       const updateTask = await this.taskTableDbService.save(taskBind);
 
+      const taskException = await this.exceptionDbService.findOne({
+        where: { task: { id: updateTask?.id}, issue_type: IssueType.DELAYED, status: { id: existingData?.status?.id }, resolved_at: null }
+      })
+      if (taskException) {
+        const exceptionBind = new ExceptionTable().bind({
+          id: taskException.id,
+          resolved_at: new Date()
+        });
+        await this.exceptionDbService.save(exceptionBind);
+      }
+
       const fullTask = await this.taskTableDbService.findOne({
         where: { id: updateTask?.id },
         relations: ["assigned_to", "watchers", "step", "folder", "created_by", "task_master", "updated_by"]
@@ -1237,6 +1251,16 @@ export class TaskService {
         const status = await this.statusDbService.findOne({
           where: { id: body?.status, is_active: true, is_deleted: false },
         })
+        const taskException = await this.exceptionDbService.findOne({
+          where: { task: { id: updateTask?.id }, issue_type: IssueType.OVER_DUE, status: { id: existingData?.status?.id }, resolved_at: null }
+        })
+        if (taskException) {
+          const exceptionBind = new ExceptionTable().bind({
+            id: taskException.id,
+            resolved_at: new Date()
+          });
+          await this.exceptionDbService.save(exceptionBind);
+        }
         this.eventEmitter.emit("event.data.task_audit", {
           action: `Task status updated to <b>${status.name}</b>`,
           created_by: req?.user?.id,
@@ -1502,6 +1526,17 @@ export class TaskService {
           }),
           linked_task: (body?.linked_task_ids ?? []).map(id => new TaskTable().bind({ id })),
         }));
+
+        const taskException = await this.exceptionDbService.findOne({
+          where: { task: { id: task?.id}, issue_type: IssueType.DELAYED, status: { id: task?.status?.id }, resolved_at: null }
+        })
+        if (taskException) {
+          const exceptionBind = new ExceptionTable().bind({
+            id: taskException.id,
+            resolved_at: new Date()
+          });
+          await this.exceptionDbService.save(exceptionBind);
+        }
         function formatToLocalDateString(utcDate: string, timeZone: string): string {
           const options: Intl.DateTimeFormatOptions = {
             timeZone,
@@ -1533,6 +1568,16 @@ export class TaskService {
           const status = await this.statusDbService.findOne({
             where: { id: body?.status, is_active: true, is_deleted: false },
           })
+          const taskException = await this.exceptionDbService.findOne({
+            where: { task: { id: task?.id }, issue_type: IssueType.OVER_DUE, status: { id: task?.status?.id }, resolved_at: null }
+          })
+        if (taskException) {
+          const exceptionBind = new ExceptionTable().bind({
+            id: taskException.id,
+            resolved_at: new Date()
+          });
+          await this.exceptionDbService.save(exceptionBind);
+        }
           this.eventEmitter.emit("event.data.task_audit", {
             action: `Task status updated to <b>${status.name}</b>`,
             created_by: req?.user?.id,

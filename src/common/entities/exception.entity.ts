@@ -78,6 +78,9 @@ export class ExceptionTable {
   @ManyToOne(() => TaskTable, { nullable: true })
   @JoinColumn()
   task: TaskTable;
+
+  @Column({ type: "timestamp", nullable: true })
+  resolved_at?: Date;
   
 
   public bind(obj) {
@@ -100,6 +103,7 @@ export class ExceptionTable {
     if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
     if (obj.task_id !== undefined) this.task_id = obj.task_id;
     if (obj.task !== undefined) this.task = obj.task;
+    if (obj.resolved_at !== undefined) this.resolved_at = obj.resolved_at;
 
     return this;
   }

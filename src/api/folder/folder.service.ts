@@ -50,7 +50,8 @@ import { DeletedFolderDbService } from 'src/common/db-services/deleted-folder.db
 import { DeletedFolder } from 'src/common/entities/deleted-folder.entity';
 import { FolderType } from 'src/common/entities/folder-type.entity';
 import { StatusDbService } from 'src/common/db-services/status.db-service';
-import { IssueType } from 'src/common/entities/exception.entity';
+import { ExceptionTable, IssueType } from 'src/common/entities/exception.entity';
+import { ExceptionDbService } from 'src/common/db-services/exception.db-service';
 const archiver = require('archiver');
 
 
@@ -76,7 +77,8 @@ export class FolderService {
     private readonly fileProcessingInfoDbService: FileProcessingInfoDbService,
     private readonly divisionDbService:DivisionDbService,
     private readonly deletedFolderDbService: DeletedFolderDbService,
-    private statusDbService: StatusDbService
+    private statusDbService: StatusDbService,
+    private readonly exceptionDbService: ExceptionDbService
   ) {
     this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");
   }
@@ -736,6 +738,20 @@ export class FolderService {
                   if (body.temp_id) {
                     let findFile = await this.fileProcessingInfoDbService.findOne({where:{temp_id:body?.temp_id}});
                     if (findFile) {
+                      const exsitingException = await this.exceptionDbService.findOne({
+                        where: {
+                          task_id: findFile.file_processing_code,
+                          issue_type: IssueType.PROCESSING_ERROR,
+                          resolved_at: null
+                        }
+                      })
+                      if (exsitingException) {
+                        const exceptionBind = new ExceptionTable().bind({
+                          id: exsitingException.id,
+                          resolved_at: new Date()
+                        });
+                        await this.exceptionDbService.save(exceptionBind);
+                      }
                       await this.fileProcessingInfoDbService.save(new FileProcessingInfo().bind({
                         id: findFile?.id,
                         action: `<b>${createDocument?.display_folder_name}</b> file is uploaded in the <b>${savedFolder ? savedFolder?.folder_name : existingClaimFolder?.folder_name}</b>`,
@@ -993,6 +1009,20 @@ export class FolderService {
         if (body.temp_id) {
           let findFile = await this.fileProcessingInfoDbService.findOne({where:{temp_id:body?.temp_id}});
           if (findFile) {
+            const exsitingException = await this.exceptionDbService.findOne({
+              where: {
+                task_id: findFile.file_processing_code,
+                issue_type: IssueType.PROCESSING_ERROR,
+                resolved_at: null
+              }
+            })
+            if (exsitingException) {
+              const exceptionBind = new ExceptionTable().bind({
+                id: exsitingException.id,
+                resolved_at: new Date()
+              });
+              await this.exceptionDbService.save(exceptionBind);
+            }
             await this.fileProcessingInfoDbService.save(new FileProcessingInfo().bind({
               id: findFile?.id,
               action: `<b>${saveFolder?.display_folder_name}</b> file is uploaded in the <b>${existingTempFolder?.folder_name}</b>`,
@@ -1128,15 +1158,31 @@ export class FolderService {
                 const status = await this.statusDbService.findOne({
                   where: { name: "Unassigned", is_active: true, is_deleted: false },
                 });
-                this.eventEmitter.emit('event.data.exception', {
-                  action: body?.action,
-                  issue_type: IssueType?.MISSING_FILE_NUMBER,
-                  assigned_to: null,
-                  is_deadline_missed: false,
-                  document_name: findFile?.file_name,
-                  status: status?.id,
-                  task_id: findFile?.file_processing_code
-                });
+                const exsitingException = await this.exceptionDbService.findOne({
+                  where: {
+                    task_id: findFile.file_processing_code,
+                    issue_type: IssueType.PROCESSING_ERROR,
+                    resolved_at: null
+                  }
+                })
+                if (exsitingException) {
+                  const exceptionBind = new ExceptionTable().bind({
+                    id: exsitingException.id,
+                    resolved_at: new Date()
+                  });
+                  await this.exceptionDbService.save(exceptionBind);
+                }
+                if (!body?.file_number) {
+                  this.eventEmitter.emit('event.data.exception', {
+                    action: body?.action,
+                    issue_type: IssueType?.MISSING_FILE_NUMBER,
+                    assigned_to: null,
+                    is_deadline_missed: false,
+                    document_name: findFile?.file_name,
+                    status: status?.id,
+                    task_id: findFile?.file_processing_code
+                  });
+                }
               }
             }
             return {
@@ -4379,6 +4425,20 @@ export class FolderService {
                   file_number:createDocument?.file_number,
                   folder_name: file?.display_folder_name,
                 });
+                const findFile = await this.fileProcessingInfoDbService.findOne({where:{temp_id:file?.temp_id}});
+
+                const existingException = await this.exceptionDbService.findOne({
+                  where: { task_id: findFile.file_processing_code, issue_type: IssueType.MISSING_FILE_NUMBER, resolved_at: null }
+                }) 
+                if (existingException) {
+                  const exceptionBind = new ExceptionTable().bind({
+                    id: existingException.id,
+                    resolved_at: new Date()
+                  });
+                  await this.exceptionDbService.save(exceptionBind);
+                }
+                
+
               }
               if (savedFolder) {
                 const updateParentCount = new Folder().bind({
