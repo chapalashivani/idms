@@ -90,11 +90,11 @@ export class DashboardService {
   }
 
 
-  async taskStatusBreakdown(req, res, body: { start_date?: string, end_date?: string }): Promise<any>{
+  async taskStatusBreakdown(req, res): Promise<any>{
     try{
 
       const userId = req?.user?.id;
-      const { start_date, end_date } = body;
+      const { start_date, end_date } = req?.body;
 
       const stats = await this.dashboardDbService.getTaskStatusBreakdown(userId, start_date, end_date);
 

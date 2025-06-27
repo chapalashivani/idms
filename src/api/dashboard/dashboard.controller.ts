@@ -31,9 +31,9 @@ export class DashboardController {
   async taskStatusBreakdown(
     @Req() req: Request,
     @Res() res: Response,
-    @Body() body: { start_date?: string, end_date?: string }
+    @Body() body: DashboardDTO
   ):Promise<any>{
-    return this.dashboardService.taskStatusBreakdown(req, res, body);
+    return this.dashboardService.taskStatusBreakdown(req, res);
   }
 
 
