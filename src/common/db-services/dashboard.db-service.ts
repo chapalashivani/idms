@@ -27,8 +27,8 @@ export class DashboardDbService {
 				UNION ALL
 
 				SELECT 'total_exceptions' AS type, COUNT(*) AS count
-				FROM tbl_file_processing_info
-				WHERE is_exception = true
+				FROM tbl_exception
+				WHERE is_active = true
 					AND created_at BETWEEN ? AND ?
 
 				UNION ALL
