@@ -605,13 +605,6 @@ export class TaskService {
         };
       }
 
-      if (filter_input?.due_date) {
-        filter_input.due_date = Between(
-          startOfDay(new Date(filter_input?.due_date)),
-          endOfDay(new Date(filter_input?.due_date))
-        );
-      }
-
       if (filter_input.department) {
         filter_input["department"] = {
           id: filter_input.department,
