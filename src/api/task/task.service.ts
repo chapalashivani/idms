@@ -409,6 +409,13 @@ export class TaskService {
         filter_input.due_date = Between(startOfDay(new Date(filter_input?.due_date)), endOfDay(new Date(filter_input?.due_date)))
       }
 
+      if (filter_input?.overdue) {
+        const today = new Date();
+        filter_input.due_date = LessThan(startOfDay(today));
+        delete filter_input.overdue;
+      }
+
+
       //Department
       if (filter_input.department) {
         filter_input["department"] = {
@@ -874,6 +881,12 @@ export class TaskService {
           startOfDay(new Date(filter_input?.due_date)),
           endOfDay(new Date(filter_input?.due_date))
         );
+      }
+
+      if (filter_input?.overdue) {
+        const today = new Date();
+        filter_input.due_date = LessThan(startOfDay(today));
+        delete filter_input.overdue;
       }
 
       if (filter_input.department) {
