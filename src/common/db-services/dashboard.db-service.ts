@@ -219,6 +219,7 @@ export class DashboardDbService {
         AND task.is_active = true
         AND status.name IN ('Todo', 'Inprogress', 'Inreview')
         AND task.assignedToId = CONVERT(@user_id USING utf8mb4)
+        AND DATE(task.due_date) > CURRENT_DATE
         AND (
           @start_date IS NULL OR @end_date IS NULL OR
           task.created_at BETWEEN DATE(@start_date) AND DATE(@end_date)
