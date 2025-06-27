@@ -10,6 +10,7 @@ import {
 import { Account } from "./account.entity";
 import { Status } from "./status.entity";
 import { TaskTable } from "./task.entity";
+import { Folder } from "./folder.entity";
 
 export enum IssueType {
   DELAYED = "delayed",
@@ -17,6 +18,11 @@ export enum IssueType {
   MISSING_FILE_NUMBER = "missing_file_number",
   OVER_DUE = "over_due",
   CORRUPTED_FILE = "corrupted_file",
+}
+
+export enum ExceptionType {
+  TASK = "task",
+  DOCUMENT = "document"
 }
 
 @Entity("tbl_exception")
@@ -81,6 +87,19 @@ export class ExceptionTable {
 
   @Column({ type: "timestamp", nullable: true })
   resolved_at?: Date;
+
+  @ManyToOne(() => Folder, { nullable: true })
+  @JoinColumn()
+  folder: Folder;
+
+  @Column({nullable: true})
+  doc_id: string;
+
+  @Column({nullable:true})
+  doc_temp_id: string;
+
+  @Column({ type: "enum", enum: ExceptionType, nullable: false })
+  type: ExceptionType;
   
 
   public bind(obj) {
@@ -104,6 +123,10 @@ export class ExceptionTable {
     if (obj.task_id !== undefined) this.task_id = obj.task_id;
     if (obj.task !== undefined) this.task = obj.task;
     if (obj.resolved_at !== undefined) this.resolved_at = obj.resolved_at;
+    if (obj.folder !== undefined) this.folder = obj.folder;
+    if (obj.doc_id !== undefined) this.doc_id = obj.doc_id;
+    if (obj.doc_temp_id !== undefined) this.doc_temp_id = obj.doc_temp_id;
+    if (obj.type !== undefined) this.type = obj.type;
 
     return this;
   }

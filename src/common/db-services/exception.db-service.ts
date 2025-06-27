@@ -73,12 +73,31 @@ export class ExceptionDbService {
           params.push(value);
         } else if (
           typeof value === "object" &&
-          (value as FindOperator<any>)?.constructor?.name === "FindOperator" &&
-          (value as FindOperator<any>)["_type"] === "between"
+          value !== null &&
+          "id" in value
         ) {
-          const betweenValue = (value as FindOperator<any>)["_value"];
-          whereClauses.push(`exception.${key} BETWEEN ? AND ?`);
-          params.push(betweenValue[0], betweenValue[1]);
+          whereClauses.push(`exception.${key} = ?`);
+          params.push(value.id);
+        } else if (
+          typeof value === "object" &&
+          (value as any)["@instanceof"] === Symbol.for("FindOperator")
+        ) {
+          const operator = value as any;
+
+          if (operator._type === "in") {
+            const values = operator._value;
+            if (Array.isArray(values) && values.length > 0) {
+              const placeholders = values.map(() => "?").join(", ");
+              whereClauses.push(`exception.${key} IN (${placeholders})`);
+              params.push(...values);
+            } else {
+              whereClauses.push("1 = 0");
+            }
+          } else if (operator._type === "between") {
+            const [start, end] = operator._value;
+            whereClauses.push(`exception.${key} BETWEEN ? AND ?`);
+            params.push(start, end);
+          }
         }
       }
 
@@ -98,6 +117,7 @@ export class ExceptionDbService {
       const whereSQL = whereClauses.length
         ? `WHERE ${whereClauses.join(" AND ")}`
         : "";
+
       const orderClause = Object.entries(order)
         .map(
           ([col, dir]) =>
@@ -112,9 +132,14 @@ export class ExceptionDbService {
         exception.created_at,
         exception.document_name,
         assigned_to.account_name AS assigned_to,
+        assigned_to.id AS assigned_to_id,
         exception.issue_type,
         exception.is_deadline_missed,
-        exception.task_id AS doc_id,
+        exception.task_id AS task_id,
+        exception.doc_id AS doc_id,
+        exception.doc_temp_id AS temp_id,
+        exception.type,
+        exception.description,
         IF(
           DATEDIFF(COALESCE(exception.resolved_at, NOW()), exception.created_at) = 0,
           CONCAT(
@@ -129,12 +154,16 @@ export class ExceptionDbService {
           )
         ) AS duration,
         status.name AS status,
-        task.id AS task_id
+        task.id AS task,
+        task_master.task_name AS task_name,
+        folder.id AS folder
       FROM
         tbl_exception AS exception
         LEFT JOIN tbl_status AS status ON status.id = exception.statusId
         LEFT JOIN tbl_account AS assigned_to ON assigned_to.id = exception.assignedToId
         LEFT JOIN tbl_task AS task ON task.id = exception.taskId
+        LEFT JOIN tbl_folder AS folder ON folder.id = exception.folderId
+        LEFT JOIN tbl_task_master AS task_master ON task_master.id = task.taskMasterId
       ${whereSQL}
       ${orderSQL}
     `;
@@ -169,12 +198,31 @@ export class ExceptionDbService {
           params.push(value);
         } else if (
           typeof value === "object" &&
-          (value as FindOperator<any>)?.constructor?.name === "FindOperator" &&
-          (value as FindOperator<any>)["_type"] === "between"
+          value !== null &&
+          "id" in value
         ) {
-          const betweenValue = (value as FindOperator<any>)["_value"];
-          whereClauses.push(`exception.${key} BETWEEN ? AND ?`);
-          params.push(betweenValue[0], betweenValue[1]);
+          whereClauses.push(`exception.${key} = ?`);
+          params.push(value.id);
+        } else if (
+          typeof value === "object" &&
+          (value as any)["@instanceof"] === Symbol.for("FindOperator")
+        ) {
+          const operator = value as any;
+
+          if (operator._type === "in") {
+            const values = operator._value;
+            if (Array.isArray(values) && values.length > 0) {
+              const placeholders = values.map(() => "?").join(", ");
+              whereClauses.push(`exception.${key} IN (${placeholders})`);
+              params.push(...values);
+            } else {
+              whereClauses.push("1 = 0");
+            }
+          } else if (operator._type === "between") {
+            const [start, end] = operator._value;
+            whereClauses.push(`exception.${key} BETWEEN ? AND ?`);
+            params.push(start, end);
+          }
         }
       }
 
@@ -194,6 +242,7 @@ export class ExceptionDbService {
       const whereSQL = whereClauses.length
         ? `WHERE ${whereClauses.join(" AND ")}`
         : "";
+
       const orderClause = Object.entries(order)
         .map(
           ([col, dir]) =>
@@ -208,9 +257,14 @@ export class ExceptionDbService {
         exception.created_at,
         exception.document_name,
         assigned_to.account_name AS assigned_to,
+        assigned_to.id AS assigned_to_id,
         exception.issue_type,
         exception.is_deadline_missed,
-        exception.task_id AS doc_id,
+        exception.task_id AS task_id,
+        exception.doc_id AS doc_id,
+        exception.doc_temp_id AS temp_id,
+        exception.type,
+        exception.description,
         IF(
           DATEDIFF(COALESCE(exception.resolved_at, NOW()), exception.created_at) = 0,
           CONCAT(
@@ -225,12 +279,16 @@ export class ExceptionDbService {
           )
         ) AS duration,
         status.name AS status,
-        task.id AS task_id
+        task.id AS task,
+        task_master.task_name AS task_name,
+        folder.id AS folder
       FROM
         tbl_exception AS exception
         LEFT JOIN tbl_status AS status ON status.id = exception.statusId
         LEFT JOIN tbl_account AS assigned_to ON assigned_to.id = exception.assignedToId
         LEFT JOIN tbl_task AS task ON task.id = exception.taskId
+        LEFT JOIN tbl_folder AS folder ON folder.id = exception.folderId
+        LEFT JOIN tbl_task_master AS task_master ON task_master.id = task.taskMasterId
       ${whereSQL}
       ${orderSQL}
       LIMIT ? OFFSET ?
@@ -243,6 +301,8 @@ export class ExceptionDbService {
       const countSql = `
       SELECT COUNT(*) as total
       FROM tbl_exception AS exception
+      LEFT JOIN tbl_account AS assigned_to ON assigned_to.id = exception.assignedToId
+      LEFT JOIN tbl_task AS task ON task.id = exception.taskId
       ${whereSQL}
     `;
       const countParams = params.slice(0, -2);

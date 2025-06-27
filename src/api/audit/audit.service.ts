@@ -19,6 +19,7 @@ import { FileProcessingInfo } from "src/common/entities/file-processing-info.ent
 import { generatePDF } from "src/utility/pdfGenerator";
 import { endOfDay, startOfDay } from "date-fns";
 import { StatusDbService } from "src/common/db-services/status.db-service";
+import { ExceptionType, IssueType } from "src/common/entities/exception.entity";
 
 @Injectable()
 export class AuditService implements OnModuleInit {
@@ -237,13 +238,15 @@ export class AuditService implements OnModuleInit {
               where: { name: "Unassigned", is_active: true, is_deleted: false },
             });
             this.eventEmitter.emit('event.data.exception', {
-              action: body?.action,
-              issue_type: "Processing Error",
+              description: body?.action,
+              issue_type: IssueType.PROCESSING_ERROR,
               assigned_to: null,
               is_deadline_missed: false,
               document_name: findFile?.file_name,
               status: status?.id,
-              task_id: findFile?.file_processing_code
+              doc_id: findFile?.file_processing_code,
+              type: ExceptionType.DOCUMENT,
+              doc_temp_id: body?.temp_id,
             });
           }
         } else {

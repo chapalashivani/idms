@@ -12,7 +12,8 @@ import {
 import { AccountDbService } from "src/common/db-services/account.db-service";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import { ExceptionDbService } from "src/common/db-services/exception.db-service";
-import { IssueType } from "src/common/entities/exception.entity";
+import { ExceptionType, IssueType } from "src/common/entities/exception.entity";
+import { AuditType } from "src/common/entities/audit.entity";
 
 @Injectable()
 export class CronService {
@@ -106,7 +107,7 @@ export class CronService {
       if (!existingException) {
         const action = "Task is overdue";
         this.eventEmitter.emit("event.data.exception", {
-          action: action,
+          description: action,
           issue_type: IssueType.OVER_DUE,
           assigned_to: task.assigned_to?.id,
           is_deadline_missed: true,
@@ -114,12 +115,20 @@ export class CronService {
           status: task?.status?.id,
           task_id: task?.task_id,
           task: task?.id,
+          folder: task?.folder?.id,
+          type: ExceptionType.TASK
+        });
+        this.eventEmitter.emit('event.data.audit', {
+          action: action,
+          audit_type: AuditType.TASK,
+          folder: task?.folder?.id,
+          folder_name: task?.folder?.display_folder_name
         });
       }
     }
   }
 
-  @Cron("0 * * * *")
+  @Cron("0 0 * * *")
   async checkDelayedTasks() {
     const eightHoursAgo = new Date(Date.now() - 8 * 60 * 60 * 1000);
 
@@ -146,7 +155,7 @@ export class CronService {
         if (!existingException) {
           const action = "Task is delayed";
           this.eventEmitter.emit("event.data.exception", {
-            action: action,
+            description: action,
             issue_type: IssueType.DELAYED,
             assigned_to: task.assigned_to?.id,
             is_deadline_missed: true,
@@ -154,6 +163,14 @@ export class CronService {
             status: task?.status?.id,
             task_id: task?.task_id,
             task: task?.id,
+            folder: task?.folder?.id,
+            type: ExceptionType.TASK
+          });
+          this.eventEmitter.emit('event.data.audit', {
+            action: action,
+            audit_type: AuditType.TASK,
+            folder: task?.folder?.id,
+            folder_name: task?.folder?.display_folder_name
           });
         }
       }

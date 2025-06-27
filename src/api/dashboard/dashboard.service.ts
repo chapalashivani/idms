@@ -11,7 +11,7 @@ import { PaginationResponse } from "src/utility/search/pagination.response";
 import { PaginationMapper } from "src/utility/search/pagination.mapper";
 import { OrderMapper } from "src/utility/search/order.mapper";
 import { FilterMapper } from "src/utility/filter.mapper";
-import { Between } from "typeorm";
+import { Between, In } from "typeorm";
 import { formatDate } from "src/utility/constants.utils";
 import { xlsxExport } from "src/utility/xlsx.report";
 import { generatePDF } from "src/utility/pdfGenerator";
@@ -91,6 +91,13 @@ export class DashboardService {
         delete filter_input.start_date;
         delete filter_input.end_date;
       }
+      if (filter_input?.assigned_to) {
+        filter_input.assignedToId = filter_input.assigned_to;
+        delete filter_input.assigned_to;
+      }
+      if (filter_input?.issue_type) {
+        filter_input.issue_type = In(filter_input.issue_type)
+      }
       const filters = FilterMapper(filter_input, param);
 
       const [data, total] = await this.exceptionDbService.findAndCount({
@@ -119,27 +126,33 @@ export class DashboardService {
     req,
     res,
     body: { start_date?: string; end_date?: string }
-  ): Promise<any>{
-
+  ): Promise<any> {
     const userId = req?.user?.id;
     const { start_date, end_date } = body;
 
-    try{
-
-      const stats = await this.dashboardDbService.getUserTaskStats(userId, start_date, end_date);
-
-      return res.status(200).send(
-        this.i18n.handleSuccess(
-          { actions: 'retrieved', source: 'User Task Stats' },
-          'en',
-          stats
-        )
+    try {
+      const stats = await this.dashboardDbService.getUserTaskStats(
+        userId,
+        start_date,
+        end_date
       );
 
-    }catch(e){
-      return res.status(400).send(this.i18n.handleError(e?.message || 'Failed to fetch counts', 'en'));
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrieved", source: "User Task Stats" },
+            "en",
+            stats
+          )
+        );
+    } catch (e) {
+      return res
+        .status(400)
+        .send(
+          this.i18n.handleError(e?.message || "Failed to fetch counts", "en")
+        );
     }
-
   }
 
   async exceptionReport(res, req, param, body): Promise<any> {
@@ -166,12 +179,13 @@ export class DashboardService {
         where: filters,
         order,
       };
- 
-      const data = await this.exceptionDbService.findWithOutPagination(searchFilter);
+
+      const data =
+        await this.exceptionDbService.findWithOutPagination(searchFilter);
       if (!data || data.length === 0) {
         throw new Error("No tasks found");
       }
- 
+
       const formatType = body.format?.toLowerCase() || "csv";
       const currentDate = new Date().toISOString().split("T")[0];
       const headerRow = [
@@ -196,7 +210,7 @@ export class DashboardService {
       const unixTime = Math.floor(new Date().getTime() / 1000);
       if (body.format === "csv") {
         const filename = `exception_list_${currentDate}_${unixTime}.xlsx`;
- 
+
         const csvBuffer = await xlsxExport(
           exceptionData,
           headerRow,
@@ -220,5 +234,4 @@ export class DashboardService {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
-
 }

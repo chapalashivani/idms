@@ -50,7 +50,7 @@ import { DeletedFolderDbService } from 'src/common/db-services/deleted-folder.db
 import { DeletedFolder } from 'src/common/entities/deleted-folder.entity';
 import { FolderType } from 'src/common/entities/folder-type.entity';
 import { StatusDbService } from 'src/common/db-services/status.db-service';
-import { ExceptionTable, IssueType } from 'src/common/entities/exception.entity';
+import { ExceptionTable, ExceptionType, IssueType } from 'src/common/entities/exception.entity';
 import { ExceptionDbService } from 'src/common/db-services/exception.db-service';
 const archiver = require('archiver');
 
@@ -1012,7 +1012,7 @@ export class FolderService {
           if (findFile) {
             const exsitingException = await this.exceptionDbService.findOne({
               where: {
-                task_id: findFile.file_processing_code,
+                doc_id: findFile.file_processing_code,
                 issue_type: IssueType.PROCESSING_ERROR,
                 resolved_at: null
               }
@@ -1175,13 +1175,23 @@ export class FolderService {
                 }
                 if (!body?.file_number) {
                   this.eventEmitter.emit('event.data.exception', {
-                    action: body?.action,
+                    description: 'File number missing',
                     issue_type: IssueType?.MISSING_FILE_NUMBER,
                     assigned_to: null,
                     is_deadline_missed: false,
                     document_name: findFile?.file_name,
                     status: status?.id,
-                    task_id: findFile?.file_processing_code
+                    doc_id: findFile?.file_processing_code,
+                    folder: createDocument.id,
+                    type: ExceptionType.DOCUMENT,
+                    doc_temp_id: body.temp_id
+                  });
+                  this.eventEmitter.emit('event.data.audit', {
+                    action: '<b>File number missing</b>',
+                    created_by: created_by,
+                    audit_type: AuditType.DOCUMENT,
+                    folder: createDocument.id,
+                    folder_name: createDocument.display_folder_name
                   });
                 }
               }
