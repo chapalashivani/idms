@@ -1,4 +1,7 @@
 import { Injectable } from "@nestjs/common";
+import { SocketGateway } from "../socket/socket.gateway";
+import { SocketService } from "../socket/socket.service";
+import { SOCKET_MESSAGE } from "src/utility/constants.utils";
 import { PdfTimerDbService } from "src/common/db-services/pdf-timer.db-service";
 import { CustomError, I18nIdmsService } from "../i18n/i18nIdms.service";
 import { PdfEditorDetails } from "src/common/entities/pdf-editer-details.entity";
@@ -10,7 +13,9 @@ import { Folder } from "src/common/entities/folder.entity";
 export class PdfTimerService {
   constructor(
     private readonly pdfTimerDbService: PdfTimerDbService,
-    private readonly i18n: I18nIdmsService
+    private readonly i18n: I18nIdmsService,
+    private socketGateway: SocketGateway,
+    private readonly socketService: SocketService
   ) {}
 
   async createPdfEditorDetails(req, res, body) {
@@ -51,7 +56,11 @@ export class PdfTimerService {
     try {
       const pdfEditorDetails = await this.pdfTimerDbService.findOne({
         where: { id: id },
+        relations:['created_by']
       });
+      console.log(pdfEditorDetails,"pdfEditorDetails")
+      console.log(body?.loading_close_time,"body?.loading_close_time")
+      console.log(body?.protocal_hit_time,"body?.protocal_hit_time")
       if (!pdfEditorDetails) {
         throw new CustomError({ code: 11002, source: "Pdf timer" });
       }
@@ -94,6 +103,16 @@ export class PdfTimerService {
       });
       const updatePdfEditorDetails =
         await this.pdfTimerDbService.update(pdfEditorDetailsBind);
+
+      if(body?.protocal_hit_time) {
+        let socketsesssion = await this.socketService.getSessions({
+          user:{
+            id:pdfEditorDetails?.created_by?.id
+          }
+        });
+        console.log('close-file')
+        await this.socketGateway.handleMessage({user_id: pdfEditorDetails?.created_by?.id},socketsesssion.map(i=>i.id),SOCKET_MESSAGE?.CLOSE_PDF_VIEWER_LOADER);
+      }
       return res.status(200).send(
         this.i18n.handleSuccess(
           { actions: "update", source: "Pdf timer" },

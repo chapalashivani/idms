@@ -138,14 +138,15 @@ export class AuditService implements OnModuleInit {
       const data = await this.auditDbService.find(searchFilter);
 
       if (!data || data.length === 0) {
-        return res
-          .status(404)
-          .send(
-            this.i18n.handleError(
-              { actions: "retrieved", source: "Audit" },
-              "en"
-            )
-          );
+        throw new Error("No Audit found");
+        // return res
+        //   .status(404)
+        //   .send(
+        //     this.i18n.handleError(
+        //       { actions: "retrieved", source: "Audit" },
+        //       "en"
+        //     )
+        //   );
       }
 
       const convertDataFormat = (data: any) => {
@@ -235,7 +236,8 @@ export class AuditService implements OnModuleInit {
             file_type:body?.audit_type,
             page_count: body?.page_count,
             temp_id: body?.temp_id,
-            file_name:body?.folder_name
+            file_name:body?.folder_name,
+            file_number:body?.file_number
           });
           await this.fileProcessingInfoDbService.save(audit);
         }

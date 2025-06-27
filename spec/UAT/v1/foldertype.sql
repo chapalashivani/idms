@@ -14,7 +14,7 @@ INSERT INTO idms_backend.tbl_folder_type (id,name,departmentId)
 INSERT INTO idms_backend.tbl_folder_type (id,name,departmentId)
 	VALUES ('3225cded-2a59-11f0-ab32-70cd0d7eaa27','Better Business Bureaus','344debed-15fc-43a4-bbd6-27e0cbbfcdd7');
 INSERT INTO idms_backend.tbl_folder_type (id,name,departmentId)
-	VALUES ('396bf863-2a59-11f0-ab32-70cd0d7eaa27','Department of Financial Services (DFS)','344debed-15fc-43a4-bbd6-27e0cbbfcdd7');
+	VALUES ('396bf863-2a59-11f0-ab32-70cd0d7eaa27','Department of Financial Services','344debed-15fc-43a4-bbd6-27e0cbbfcdd7');
 INSERT INTO idms_backend.tbl_folder_type (id,name,departmentId)
 	VALUES ('42011a4f-2a59-11f0-ab32-70cd0d7eaa27','No Coverage Claim','344debed-15fc-43a4-bbd6-27e0cbbfcdd7');
 INSERT INTO idms_backend.tbl_folder_type (id,name,departmentId)
