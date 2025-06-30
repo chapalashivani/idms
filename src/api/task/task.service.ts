@@ -1734,6 +1734,54 @@ export class TaskService {
     }
   }
   
+  async taskLockAndUnlock(req, res, body):Promise<any>{
+    try{
+
+      const userId = req?.user?.id;
+      const task_id = body?.task_id;
+
+      const fetchedTask = await this.taskTableDbService.findOne({
+        where: { task_id: task_id },
+        relations: [ "folder", "assigned_to", "locked_by" ]
+      });
+
+      if (!fetchedTask) {
+        throw new CustomError({ code: 110002, message: 'Task not found' });
+      }
+
+      if(fetchedTask.assigned_to.id !== userId){
+        throw new CustomError({ code: 110050 });
+      }
+
+      const isCurrentlyLocked = fetchedTask.is_locked;
+
+      if(!isCurrentlyLocked){
+        // lock the task and its document
+        fetchedTask.is_locked = true;
+        fetchedTask.locked_by = req.user;
+
+        if (fetchedTask.folder) {
+          fetchedTask.folder.is_locked = true;
+          fetchedTask.folder.locked_by = req.user;
+          await this.folderDbService.save(fetchedTask.folder);
+        }
+      } else {
+        // unlock the task and requested user
+        fetchedTask.is_locked = false;
+        fetchedTask.locked_by = null;
+
+        if (fetchedTask.folder) {
+          fetchedTask.folder.is_locked = false;
+          fetchedTask.folder.locked_by = null;
+          await this.folderDbService.save(fetchedTask.folder);
+        }
+      }
+
+
+    }catch(e){
+      return res.status(400).send(this.i18n.handleError(e?.message,"en"));
+    }
+  }
 
 
 }

@@ -219,5 +219,12 @@ export class TaskController {
     return await this.taskService.getDocumentTaskList(req, res, param, body);
   }
 
- 
+  @Post("lock-unlock")
+  async taskLockUnlock(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: { task_id: string }
+  ): Promise<any>{
+    return await this.taskService.taskLockAndUnlock(req, res, body);
+  }
 }
