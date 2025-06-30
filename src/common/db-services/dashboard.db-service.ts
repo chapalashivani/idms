@@ -205,6 +205,162 @@ export class DashboardDbService {
       pending_review: parseInt(result.find(r => r.type === 'pending_review')?.count || '0', 10),
     };
   }
-    
+
+  //Tasks completed with in due dates vs breached date based on division
+  async completedVsBreachedTasksByDivision(startDate?: any, endDate?: any, priority?: any): Promise<any> {
+
+    const filters: string[] = [];
+    const params: any[] = [];
+
+    // Date range filter
+    if (startDate && endDate) {
+      filters.push(`t.created_at BETWEEN ? AND ?`);
+      params.push(startDate, endDate);
+     
+    }
   
+    if (priority) {
+      filters.push(`t.priority = ?`);
+      params.push(priority);
+    }
+  
+    const whereClause = filters.length ? ' AND ' + filters.join(' AND ') : '';
+    const result = await this.dataSource.query(
+      `
+      SELECT 
+          d.division_name,
+          
+          SUM(
+              CASE 
+                  WHEN completed_history.completed_at IS NOT NULL 
+                    AND completed_history.completed_at <= t.due_date 
+                  THEN 1 ELSE 0 
+              END
+          ) AS completed_within_due_date,
+  
+          SUM(
+              CASE 
+                  WHEN (
+                      (completed_history.completed_at IS NULL AND t.due_date < CURRENT_TIMESTAMP)
+                      OR (completed_history.completed_at > t.due_date)
+                      OR (completed_history.completed_at IS NULL AND status_history.latest_status_time > t.due_date)
+                  ) 
+                  THEN 1 ELSE 0 
+              END
+          ) AS breached_due_date
+  
+      FROM tbl_task t
+      JOIN tbl_division d ON d.id = t.divisionId
+  
+      LEFT JOIN (
+          SELECT th.taskId AS task_id, MAX(th.created_at) AS latest_status_time
+          FROM tbl_task_history th
+          JOIN tbl_status s ON s.id = th.statusId
+          WHERE s.name IN ('unassigned', 'todo', 'in_progress', 'in_review', 'completed')
+            AND th.is_deleted = false
+            AND th.is_active = true
+          GROUP BY th.taskId
+      ) status_history ON status_history.task_id = t.id
+  
+      LEFT JOIN (
+          SELECT th.taskId AS task_id, MAX(th.created_at) AS completed_at
+          FROM tbl_task_history th
+          JOIN tbl_status s ON s.id = th.statusId
+          WHERE s.name = 'completed'
+            AND th.is_deleted = false
+            AND th.is_active = true
+          GROUP BY th.taskId
+      ) completed_history ON completed_history.task_id = t.id
+  
+      WHERE t.is_deleted = false
+        AND t.is_active = true
+        AND t.due_date IS NOT NULL
+        ${whereClause}
+  
+      GROUP BY d.id, d.division_name;
+      `,
+      params
+    );
+   
+     
+    return result;
+  }
+  
+  // Overall Task completed with due date and breached due date
+  async completedVsBreachedTasks(startDate?: any, endDate?: any, priority?: any): Promise<any> {
+
+    const filters: string[] = [];
+    const params: any[] = [];
+
+    // Date range filter
+    if (startDate && endDate) {
+      filters.push(`t.created_at BETWEEN ? AND ?`);
+      params.push(startDate, endDate);
+     
+    }
+  
+    if (priority) {
+      filters.push(`t.priority = ?`);
+      params.push(priority);
+    }
+  
+    const whereClause = filters.length ? ' AND ' + filters.join(' AND ') : '';
+   
+    const result = await this.dataSource.query(
+      `
+      SELECT 
+          SUM(
+              CASE 
+                  WHEN completed_history.completed_at IS NOT NULL 
+                    AND completed_history.completed_at <= t.due_date 
+                  THEN 1 ELSE 0 
+              END
+          ) AS completed_within_due_date,
+  
+          SUM(
+              CASE 
+                  WHEN (
+                      (completed_history.completed_at IS NULL AND t.due_date < CURRENT_TIMESTAMP)
+                      OR (completed_history.completed_at > t.due_date)
+                      OR (completed_history.completed_at IS NULL AND status_history.latest_status_time > t.due_date)
+                  ) 
+                  THEN 1 ELSE 0 
+              END
+          ) AS breached_due_date
+  
+      FROM tbl_task t
+   
+  
+      LEFT JOIN (
+          SELECT th.taskId AS task_id, MAX(th.created_at) AS latest_status_time
+          FROM tbl_task_history th
+          JOIN tbl_status s ON s.id = th.statusId
+          WHERE s.name IN ('unassigned', 'todo', 'in_progress', 'in_review', 'completed')
+            AND th.is_deleted = false
+            AND th.is_active = true
+          GROUP BY th.taskId
+      ) status_history ON status_history.task_id = t.id
+  
+      LEFT JOIN (
+          SELECT th.taskId AS task_id, MAX(th.created_at) AS completed_at
+          FROM tbl_task_history th
+          JOIN tbl_status s ON s.id = th.statusId
+          WHERE s.name = 'completed'
+            AND th.is_deleted = false
+            AND th.is_active = true
+          GROUP BY th.taskId
+      ) completed_history ON completed_history.task_id = t.id
+  
+      WHERE t.is_deleted = false
+        AND t.is_active = true
+        AND t.due_date IS NOT NULL
+        ${whereClause}
+  
+      `,
+      params
+    );
+     
+    return result;
+  }
+
 }

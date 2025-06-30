@@ -89,4 +89,56 @@ export class DashboardService {
 
   }
 
+  async completedVsBreachedTasksByDivision(
+    req,
+    res,
+    param
+  ): Promise<any>{
+
+    const { start_date, end_date,priority } = param;
+    const startDate = start_date ? startOfDay(new Date(start_date)) : undefined;
+    const endDate = end_date ? endOfDay(new Date(end_date)) : undefined;
+
+    try{
+      const stats = await this.dashboardDbService.completedVsBreachedTasksByDivision(startDate,endDate,priority);
+      return res.status(200).send(
+        this.i18n.handleSuccess(
+          { actions: 'retrived', source: 'Division wise tasks within due date vs breached due date'},
+          'en',
+          stats
+        )
+      );
+
+    }catch(e){
+      return res.status(400).send(this.i18n.handleError(e?.message, 'en'));
+    }
+
+  }
+
+  async completedVsBreachedTasks(
+    req,
+    res,
+    param
+  ): Promise<any>{
+
+    const { start_date, end_date,priority } = param;
+    const startDate = start_date ? startOfDay(new Date(start_date)) : undefined;
+    const endDate = end_date ? endOfDay(new Date(end_date)) : undefined;
+
+    try{
+      const stats = await this.dashboardDbService.completedVsBreachedTasks(startDate,endDate,priority);
+      return res.status(200).send(
+        this.i18n.handleSuccess(
+          { actions: 'retrived', source: 'Tasks within due date vs breached due date'},
+          'en',
+          stats
+        )
+      );
+
+    }catch(e){
+      return res.status(400).send(this.i18n.handleError(e?.message, 'en'));
+    }
+
+  }
+
 }
