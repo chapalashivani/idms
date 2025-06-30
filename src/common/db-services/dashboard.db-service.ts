@@ -4,6 +4,7 @@ import { CustomError, I18nIdmsService } from "src/api/i18n/i18nIdms.service";
 import { TaskTable } from "../entities/task.entity";
 import { Repository, DataSource } from "typeorm";
 import { FileProcessingInfo } from "../entities/file-processing-info.entity";
+import { Status } from "src/utility/constants.utils";
 
 @Injectable()
 export class DashboardDbService {
@@ -27,8 +28,8 @@ export class DashboardDbService {
 				UNION ALL
 
 				SELECT 'total_exceptions' AS type, COUNT(*) AS count
-				FROM tbl_file_processing_info
-				WHERE is_exception = true
+				FROM tbl_exception
+				WHERE is_active = true
 					AND created_at BETWEEN ? AND ?
 
 				UNION ALL
@@ -36,7 +37,7 @@ export class DashboardDbService {
 				SELECT 'pending_tasks' AS type, COUNT(*) AS count
 				FROM tbl_task t
 				JOIN tbl_status s ON t.statusID = s.id
-				WHERE s.name IN ('Todo', 'Inprogress')
+				WHERE s.name IN (${Status.TODO}, ${Status.IN_PROGRESS})
 					AND t.created_at BETWEEN ? AND ?
 
 				UNION ALL
@@ -44,7 +45,7 @@ export class DashboardDbService {
 				SELECT 'unassigned_tasks' AS type, COUNT(*) AS count
 				FROM tbl_task t
 				JOIN tbl_status s ON t.statusID = s.id
-				WHERE s.name = 'Unassigned'
+				WHERE s.name = ${Status.UNASSIGNED}
 					AND t.created_at BETWEEN ? AND ?
 			`,
       [
@@ -242,7 +243,7 @@ export class DashboardDbService {
           SELECT th.taskId AS task_id, MAX(th.created_at) AS latest_status_time
           FROM tbl_task_history th
           JOIN tbl_status s ON s.id = th.statusId
-          WHERE s.name IN ('unassigned', 'todo', 'in_progress', 'in_review', 'completed')
+          WHERE s.name IN ('${Status.UNASSIGNED}', '${Status.TODO}', '${Status.IN_PROGRESS}', '${Status.IN_REVIEW}', '${Status.COMPLETED}')
             AND th.is_deleted = false
             AND th.is_active = true
           GROUP BY th.taskId
@@ -252,7 +253,7 @@ export class DashboardDbService {
           SELECT th.taskId AS task_id, MAX(th.created_at) AS completed_at
           FROM tbl_task_history th
           JOIN tbl_status s ON s.id = th.statusId
-          WHERE s.name = 'completed'
+          WHERE s.name = '${Status.COMPLETED}'
             AND th.is_deleted = false
             AND th.is_active = true
           GROUP BY th.taskId
@@ -311,7 +312,7 @@ export class DashboardDbService {
           SELECT th.taskId AS task_id, MAX(th.created_at) AS latest_status_time
           FROM tbl_task_history th
           JOIN tbl_status s ON s.id = th.statusId
-          WHERE s.name IN ('unassigned', 'todo', 'in_progress', 'in_review', 'completed')
+          WHERE s.name IN ('${Status.UNASSIGNED}', '${Status.TODO}', '${Status.IN_PROGRESS}', '${Status.IN_REVIEW}', '${Status.COMPLETED}')
             AND th.is_deleted = false
             AND th.is_active = true
           GROUP BY th.taskId
@@ -321,7 +322,7 @@ export class DashboardDbService {
           SELECT th.taskId AS task_id, MAX(th.created_at) AS completed_at
           FROM tbl_task_history th
           JOIN tbl_status s ON s.id = th.statusId
-          WHERE s.name = 'completed'
+          WHERE s.name = '${Status.COMPLETED}'
             AND th.is_deleted = false
             AND th.is_active = true
           GROUP BY th.taskId
