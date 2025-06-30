@@ -1,9 +1,4 @@
 
-ALTER TABLE idms_api_uat.tbl_account ADD COLUMN browser_id varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL;
-ALTER TABLE idms_api_uat.tbl_audit  ADD COLUMN file_number varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL;
-ALTER TABLE idms_api_uat.tbl_audit DROP COLUMN claim_number;
-ALTER TABLE idms_api_uat.tbl_basic_information  ADD COLUMN file_number varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL;
-ALTER TABLE idms_api_uat.tbl_basic_information DROP COLUMN claim_number;
 UPDATE idms_api_uat.tbl_department SET department_name='ATIC', code='PD', department_description='To store the claimant informations in the share folders', created_at='2025-01-07 06:44:37.066944', updated_at='2025-01-23 13:26:26.316963', deleted_at=NULL, is_active=1, is_deleted=0, createdById=NULL, updatedById=NULL, deletedById=NULL WHERE id='344debed-15fc-43a4-bbd6-27e0cbbfcdd7';
 UPDATE idms_api_uat.tbl_department SET department_name='ATRMS', code='PD', department_description='To store the claimant informations in the share folders', created_at='2025-01-06 07:01:50.546206', updated_at='2025-01-23 13:26:26.322628', deleted_at=NULL, is_active=1, is_deleted=0, createdById=NULL, updatedById=NULL, deletedById=NULL WHERE id='38fda5d0-05e9-4f95-afd5-73a8a919bfb1';
 UPDATE idms_api_uat.tbl_department SET department_name='Legal', code='DC', department_description='Claimant', created_at='2025-01-02 10:04:45.595814', updated_at='2025-01-23 13:26:26.328972', deleted_at=NULL, is_active=1, is_deleted=0, createdById=NULL, updatedById=NULL, deletedById=NULL WHERE id='7b107ef1-bc34-4633-abfa-850d675d3e7f';
