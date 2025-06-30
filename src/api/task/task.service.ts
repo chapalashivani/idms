@@ -11,7 +11,7 @@ import { FolderDbService } from "src/common/db-services/folder.db-service";
 import { Folder } from "src/common/entities/folder.entity";
 import { AccountDbService } from "src/common/db-services/account.db-service";
 import { CreateTaskDto, UpdateTaskDto } from "./dto/task.dto";
-import { Between, In, Not } from "typeorm";
+import { Between, In, LessThan, Not } from "typeorm";
 import { Account } from "src/common/entities/account.entity";
 import { StepsTableDbService } from "src/common/db-services/steps.db-service";
 import { StepsTable } from "src/common/entities/steps.entity";
@@ -409,6 +409,13 @@ export class TaskService {
         filter_input.due_date = Between(startOfDay(new Date(filter_input?.due_date)), endOfDay(new Date(filter_input?.due_date)))
       }
 
+      if (filter_input?.overdue) {
+        const today = new Date();
+        filter_input.due_date = LessThan(startOfDay(today));
+        delete filter_input.overdue;
+      }
+
+
       //Department
       if (filter_input.department) {
         filter_input["department"] = {
@@ -468,6 +475,98 @@ export class TaskService {
     }
   }
 
+  async exportTaskReport(
+    res,
+    req,
+    param,
+    body
+  ): Promise<{ stream: any; filename: string }> {
+    try {
+      const user = req?.user;
+      const order = OrderMapper(param);
+      const filter_input = body?.filter ? { ...body.filter } : {};
+      filter_input.is_deleted = false;
+      filter_input.search_by = "task_master.task_name";
+      filter_input.assigned_to = { id: user?.id }
+
+       //Date Filter
+       if (filter_input?.start_date && filter_input?.end_date) {
+        filter_input.created_at = Between(startOfDay(new Date(filter_input?.start_date)), endOfDay(new Date(filter_input?.end_date)));
+        delete filter_input?.start_date;
+        delete filter_input?.end_date;
+      }
+
+      if (filter_input?.overdue) {
+        const today = new Date();
+        filter_input.due_date = LessThan(startOfDay(today));
+        delete filter_input.overdue;
+      }
+
+      
+      if (filter_input.status) {
+        filter_input["status"] = {
+          id: filter_input.status,
+        };
+      }
+     
+      const filters = FilterMapper(filter_input, param);
+      const searchFilter: any = {
+        where: filters,
+        order,
+        relations: ["folder", "step", "user", "assigned_to", "task_notes", "created_by", "department", "status", "task_master", "watchers"],
+      };
+
+
+      const data = await this.taskTableDbService.find(searchFilter);
+      if (!data || data.length === 0) {
+        throw new Error("No tasks found");
+      }
+
+      const formatType = body.format?.toLowerCase() || "csv";
+      const currentDate = new Date().toISOString().split("T")[0];
+      const headerRow = [
+        "Task Name",
+        "Step",
+        "Assignee",
+        "Status",
+        "Priority",
+        "Due Date",
+      ];
+
+      const taskData = data.map((record) => [
+        record?.task_master?.task_name || "-",
+        record?.step?.step_name || "-",
+        record?.assigned_to?.user_name || "-",
+        record?.status?.name || "-",
+        record?.priority || "-",
+        formatDate(record?.due_date, user),
+      ]);
+      
+      const unixTime = Math.floor(new Date().getTime() / 1000);
+      if (body.format === "csv") {
+        const filename = `task_analysis_report_${currentDate}_${unixTime}.xlsx`;
+
+        const csvBuffer = await xlsxExport(taskData, headerRow, "All Task List");
+        return { stream: Buffer.from(csvBuffer), filename };
+      } else if (body.format === "pdf") {
+        const pdfResult = await generatePDF(
+          "task-report",
+          "Task Analysis Report",
+          headerRow,
+          taskData,
+          "A4"
+        );
+        return {
+          stream: Buffer.from(pdfResult),
+          filename: `task_analysis_report_${currentDate}_${unixTime}.pdf`
+        };
+      }
+
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
   async exportAllTask(
     res,
     req,
@@ -504,13 +603,6 @@ export class TaskService {
         filter_input["assigned_to"] = {
           id: filter_input.assigned_to,
         };
-      }
-
-      if (filter_input?.due_date) {
-        filter_input.due_date = Between(
-          startOfDay(new Date(filter_input?.due_date)),
-          endOfDay(new Date(filter_input?.due_date))
-        );
       }
 
       if (filter_input.department) {
@@ -782,6 +874,12 @@ export class TaskService {
           startOfDay(new Date(filter_input?.due_date)),
           endOfDay(new Date(filter_input?.due_date))
         );
+      }
+
+      if (filter_input?.overdue) {
+        const today = new Date();
+        filter_input.due_date = LessThan(startOfDay(today));
+        delete filter_input.overdue;
       }
 
       if (filter_input.department) {
