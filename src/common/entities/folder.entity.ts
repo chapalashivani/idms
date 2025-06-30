@@ -131,6 +131,13 @@ export class Folder {
   @JoinColumn()
   deleted_by: Account;
 
+  @Column({ type: "boolean", default: false })
+  is_locked: boolean;
+
+  @ManyToOne(()=> Account, { nullable: true })
+  @JoinColumn()
+  locked_by: Account;
+
   @CreateDateColumn()
   created_at: Date;
 
