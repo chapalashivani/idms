@@ -79,6 +79,8 @@ import { TaskAudit } from "../entities/task-audit.entity";
 import { Notifications } from "../entities/notifications.entity";
 import { NotificationsDbService } from "./notifications.db-service";
 import { DashboardDbService } from "./dashboard.db-service";
+import { ExceptionDbService } from "./exception.db-service";
+import { ExceptionTable } from "../entities/exception.entity";
 
 @Module({
     imports: [
@@ -115,12 +117,14 @@ import { DashboardDbService } from "./dashboard.db-service";
           TeamMemberTable,
           Division,
           FileProcessingInfo,
+          PdfTimer,
           Status,
           LossType,
           PdfTimer,
           DeletedFolder,
           TaskAudit,
-          Notifications
+          Notifications,
+          ExceptionTable
         ])],
     providers: [
         I18nIdmsService,
@@ -157,13 +161,15 @@ import { DashboardDbService } from "./dashboard.db-service";
         DivisionDbService,
         FileProcessingInfoDbService,
         LoggerService,
+        PdfTimerDbService,
         StatusDbService,
         LossDbService,
         PdfTimerDbService,
         DeletedFolderDbService,
         TaskAuditDbService,
         NotificationsDbService,
-        DashboardDbService
+        DashboardDbService,
+        ExceptionDbService
     ],
     exports: [
         I18nIdmsService,
@@ -199,13 +205,15 @@ import { DashboardDbService } from "./dashboard.db-service";
         TeamMemberDbService,
         DivisionDbService,
         FileProcessingInfoDbService,
+        PdfTimerDbService,
         StatusDbService,
         LossDbService,
         PdfTimerDbService,
         DeletedFolderDbService,
         TaskAuditDbService,
         NotificationsDbService,
-        DashboardDbService
+        DashboardDbService,
+        ExceptionDbService
     ],
 })
 export class DbServicesModule { }

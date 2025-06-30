@@ -18,6 +18,9 @@ import { FileProcessingInfoDbService } from "src/common/db-services/file-process
 import { FileProcessingInfo } from "src/common/entities/file-processing-info.entity";
 import { generatePDF } from "src/utility/pdfGenerator";
 import { endOfDay, startOfDay } from "date-fns";
+import { StatusDbService } from "src/common/db-services/status.db-service";
+import { ExceptionType, IssueType } from "src/common/entities/exception.entity";
+import { Status } from "src/utility/constants.utils";
 
 @Injectable()
 export class AuditService implements OnModuleInit {
@@ -25,7 +28,8 @@ export class AuditService implements OnModuleInit {
     private readonly auditDbService: AuditDbService,
     private readonly fileProcessingInfoDbService: FileProcessingInfoDbService,
     private eventEmitter: EventEmitter2,
-    private readonly i18n: I18nIdmsService
+    private readonly i18n: I18nIdmsService,
+    private statusDbService: StatusDbService
   ) {}
   onModuleInit(): any {
     this.eventEmitter.on("event.data.audit", this.create.bind(this));
@@ -138,14 +142,15 @@ export class AuditService implements OnModuleInit {
       const data = await this.auditDbService.find(searchFilter);
 
       if (!data || data.length === 0) {
-        return res
-          .status(404)
-          .send(
-            this.i18n.handleError(
-              { actions: "retrieved", source: "Audit" },
-              "en"
-            )
-          );
+        throw new Error("No Audit found");
+        // return res
+        //   .status(404)
+        //   .send(
+        //     this.i18n.handleError(
+        //       { actions: "retrieved", source: "Audit" },
+        //       "en"
+        //     )
+        //   );
       }
 
       const convertDataFormat = (data: any) => {
@@ -229,13 +234,30 @@ export class AuditService implements OnModuleInit {
             is_completed: body?.is_completed || false,
           });
           await this.fileProcessingInfoDbService.save(updateFileInfo);
+          if (body?.is_exception) {
+            const status = await this.statusDbService.findOne({
+              where: { name: Status.UNASSIGNED, is_active: true, is_deleted: false },
+            });
+            this.eventEmitter.emit('event.data.exception', {
+              description: body?.action,
+              issue_type: IssueType.PROCESSING_ERROR,
+              assigned_to: null,
+              is_deadline_missed: false,
+              document_name: findFile?.file_name,
+              status: status?.id,
+              doc_id: findFile?.file_processing_code,
+              type: ExceptionType.DOCUMENT,
+              doc_temp_id: body?.temp_id,
+            });
+          }
         } else {
           const audit = await new FileProcessingInfo().bind({
             action:body?.action,
             file_type:body?.audit_type,
             page_count: body?.page_count,
             temp_id: body?.temp_id,
-            file_name:body?.folder_name
+            file_name:body?.folder_name,
+            file_number:body?.file_number
           });
           await this.fileProcessingInfoDbService.save(audit);
         }

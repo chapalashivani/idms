@@ -4,4 +4,4 @@ deleted_at=NULL, is_active=1, is_deleted=0, entitySettingId=NULL, createdById=NU
 updatedById=NULL, deletedById=NULL, entity_type='folder', sub_folder_count=0, 
 is_root=1, defaultEntitySettingId='6f571bf3-db01-11ef-9046-70cd0d7eaa27',
  parentId=NULL, is_manual=0, is_duplicate=0,folderTypeId=NULL, departmentId=NULL,
-  insured_name=NULL, annotations_document_path=NULL WHERE id='90e03241-edc0-408c-b2b5-260855ee4270';
+  insured_name=NULL, annotations_document_path=NULL WHERE id='38c33c1d-43ff-45ff-9a10-0f5495f641ea';

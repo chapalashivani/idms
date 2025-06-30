@@ -4,6 +4,7 @@ import { CustomError, I18nIdmsService } from "src/api/i18n/i18nIdms.service";
 import { TaskTable } from "../entities/task.entity";
 import { Repository, DataSource } from "typeorm";
 import { FileProcessingInfo } from "../entities/file-processing-info.entity";
+import { Status } from "src/utility/constants.utils";
 
 @Injectable()
 export class DashboardDbService {
@@ -27,8 +28,8 @@ export class DashboardDbService {
 				UNION ALL
 
 				SELECT 'total_exceptions' AS type, COUNT(*) AS count
-				FROM tbl_file_processing_info
-				WHERE is_exception = true
+				FROM tbl_exception
+				WHERE is_active = true
 					AND created_at BETWEEN ? AND ?
 
 				UNION ALL
@@ -36,7 +37,7 @@ export class DashboardDbService {
 				SELECT 'pending_tasks' AS type, COUNT(*) AS count
 				FROM tbl_task t
 				JOIN tbl_status s ON t.statusID = s.id
-				WHERE s.name IN ('Todo', 'Inprogress')
+				WHERE s.name IN ('${Status.TODO}', '${Status.IN_PROGRESS}')
 					AND t.created_at BETWEEN ? AND ?
 
 				UNION ALL
@@ -44,7 +45,7 @@ export class DashboardDbService {
 				SELECT 'unassigned_tasks' AS type, COUNT(*) AS count
 				FROM tbl_task t
 				JOIN tbl_status s ON t.statusID = s.id
-				WHERE s.name = 'Unassigned'
+				WHERE s.name = '${Status.UNASSIGNED}'
 					AND t.created_at BETWEEN ? AND ?
 			`,
       [
@@ -241,9 +242,9 @@ export class DashboardDbService {
       SELECT
         t1.division_name,
         SUM(CASE WHEN (? IS NULL OR (t.created_at BETWEEN ? AND ?)) THEN 1 ELSE 0 END) AS total_tasks,
-        SUM(CASE WHEN (? IS NULL OR (t.created_at BETWEEN ? AND ?)) AND t2.name = 'Completed' THEN 1 ELSE 0 END) AS completed_tasks,
-        SUM(CASE WHEN (? IS NULL OR (t.created_at BETWEEN ? AND ?)) AND t2.name NOT IN ('Completed') THEN 1 ELSE 0 END) AS in_progress_tasks,
-        SUM(CASE WHEN (? IS NULL AND t2.name != 'Completed' AND t.due_date < ?)
+        SUM(CASE WHEN (? IS NULL OR (t.created_at BETWEEN ? AND ?)) AND t2.name = '${Status.COMPLETED}' THEN 1 ELSE 0 END) AS completed_tasks,
+        SUM(CASE WHEN (? IS NULL OR (t.created_at BETWEEN ? AND ?)) AND t2.name NOT IN ( ${Status.COMPLETED}) THEN 1 ELSE 0 END) AS in_progress_tasks,
+        SUM(CASE WHEN (? IS NULL AND t2.name != ' ${Status.COMPLETED}' AND t.due_date < ?)
               OR (? IS NOT NULL AND t.created_at BETWEEN DATE_SUB(?, INTERVAL 1 DAY) AND ?
                   AND t2.name != 'Completed' AND t.due_date < ?) THEN 1 ELSE 0 END) AS overdue_tasks,
         MAX(CASE WHEN (? IS NULL OR t.updated_at <= ?) THEN t.updated_at ELSE NULL END) AS last_updated

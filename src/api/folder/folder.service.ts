@@ -32,7 +32,7 @@ import { MarkedPageDbService } from 'src/common/db-services/marked-page.db-servi
 import { MarkedPageListResponseDto } from '../marked-page/types/marked-page.type';
 import { DefaultEntitySettingsDbService } from 'src/common/db-services/default-entity-settings.db-service';
 import { DefaultEntitySettingsTable } from 'src/common/entities/default-entity-settings.entity';
-import { ENTITY_FIELD_LIST, getFormattedDate } from 'src/utility/constants.utils';
+import { ENTITY_FIELD_LIST, getFormattedDate, Status } from 'src/utility/constants.utils';
 import { FolderStructure } from 'src/common/entities/folder-structure.entity';
 import { SambaService } from '../samba/samba.service';
 import { FileOptionsTableDbService } from "src/common/db-services/file-options.db-service";
@@ -49,6 +49,9 @@ import { Division } from 'src/common/entities/division.entity';
 import { DeletedFolderDbService } from 'src/common/db-services/deleted-folder.db-service';
 import { DeletedFolder } from 'src/common/entities/deleted-folder.entity';
 import { FolderType } from 'src/common/entities/folder-type.entity';
+import { StatusDbService } from 'src/common/db-services/status.db-service';
+import { ExceptionTable, ExceptionType, IssueType } from 'src/common/entities/exception.entity';
+import { ExceptionDbService } from 'src/common/db-services/exception.db-service';
 const archiver = require('archiver');
 
 
@@ -74,6 +77,8 @@ export class FolderService {
     private readonly fileProcessingInfoDbService: FileProcessingInfoDbService,
     private readonly divisionDbService:DivisionDbService,
     private readonly deletedFolderDbService: DeletedFolderDbService,
+    private statusDbService: StatusDbService,
+    private readonly exceptionDbService: ExceptionDbService
   ) {
     this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");
   }
@@ -733,6 +738,20 @@ export class FolderService {
                   if (body.temp_id) {
                     let findFile = await this.fileProcessingInfoDbService.findOne({where:{temp_id:body?.temp_id}});
                     if (findFile) {
+                      const exsitingException = await this.exceptionDbService.findOne({
+                        where: {
+                          task_id: findFile.file_processing_code,
+                          issue_type: IssueType.PROCESSING_ERROR,
+                          resolved_at: null
+                        }
+                      })
+                      if (exsitingException) {
+                        const exceptionBind = new ExceptionTable().bind({
+                          id: exsitingException.id,
+                          resolved_at: new Date()
+                        });
+                        await this.exceptionDbService.save(exceptionBind);
+                      }
                       await this.fileProcessingInfoDbService.save(new FileProcessingInfo().bind({
                         id: findFile?.id,
                         action: `<b>${createDocument?.display_folder_name}</b> file is uploaded in the <b>${savedFolder ? savedFolder?.folder_name : existingClaimFolder?.folder_name}</b>`,
@@ -979,6 +998,8 @@ export class FolderService {
           file_name: body?.file_name,
           insured_name: body?.file_name,
           is_root: false,
+          is_manual:true,
+          temp_id: body?.temp_id,
           parent: new Folder().bind({ id: existingTempFolder?.id }),
           sub_folder_count: 0,
           created_by: created_by,
@@ -990,6 +1011,20 @@ export class FolderService {
         if (body.temp_id) {
           let findFile = await this.fileProcessingInfoDbService.findOne({where:{temp_id:body?.temp_id}});
           if (findFile) {
+            const exsitingException = await this.exceptionDbService.findOne({
+              where: {
+                doc_id: findFile.file_processing_code,
+                issue_type: IssueType.PROCESSING_ERROR,
+                resolved_at: null
+              }
+            })
+            if (exsitingException) {
+              const exceptionBind = new ExceptionTable().bind({
+                id: exsitingException.id,
+                resolved_at: new Date()
+              });
+              await this.exceptionDbService.save(exceptionBind);
+            }
             await this.fileProcessingInfoDbService.save(new FileProcessingInfo().bind({
               id: findFile?.id,
               action: `<b>${saveFolder?.display_folder_name}</b> file is uploaded in the <b>${existingTempFolder?.folder_name}</b>`,
@@ -1121,6 +1156,44 @@ export class FolderService {
                     is_completed: true,
                     file_number: body?.file_number || null
                   }));
+                }
+                const status = await this.statusDbService.findOne({
+                  where: { name: Status.UNASSIGNED, is_active: true, is_deleted: false },
+                });
+                const exsitingException = await this.exceptionDbService.findOne({
+                  where: {
+                    task_id: findFile.file_processing_code,
+                    issue_type: IssueType.PROCESSING_ERROR,
+                    resolved_at: null
+                  }
+                })
+                if (exsitingException) {
+                  const exceptionBind = new ExceptionTable().bind({
+                    id: exsitingException.id,
+                    resolved_at: new Date()
+                  });
+                  await this.exceptionDbService.save(exceptionBind);
+                }
+                if (!body?.file_number) {
+                  this.eventEmitter.emit('event.data.exception', {
+                    description: 'File number missing',
+                    issue_type: IssueType?.MISSING_FILE_NUMBER,
+                    assigned_to: null,
+                    is_deadline_missed: false,
+                    document_name: findFile?.file_name,
+                    status: status?.id,
+                    doc_id: findFile?.file_processing_code,
+                    folder: createDocument.id,
+                    type: ExceptionType.DOCUMENT,
+                    doc_temp_id: body.temp_id
+                  });
+                  this.eventEmitter.emit('event.data.audit', {
+                    action: '<b>File number missing</b>',
+                    created_by: created_by,
+                    audit_type: AuditType.DOCUMENT,
+                    folder: createDocument.id,
+                    folder_name: createDocument.display_folder_name
+                  });
                 }
               }
             }
@@ -1331,8 +1404,9 @@ export class FolderService {
         ],
       };
       const [data, total] =await this.folderDbService.findAndCount(searchFilter);
+      const updatedData = await Promise.all(
         data.map(async element => {
-          let findMarkedPages = await this.markedPageDbService.find({
+          const findMarkedPages = await this.markedPageDbService.find({
             where: {
               root_folder: {
                 id: element.id
@@ -1343,27 +1417,25 @@ export class FolderService {
             order: {
               page_number: "asc"
             }
-          })
-          if(findMarkedPages.length > 0 ) {
-            element["marked_page"] = findMarkedPages.length
-          } else {
-            element["marked_page"] = 0
-          }
+          });
+      
+          element["marked_page"] = findMarkedPages.length || 0;
           return element;
-        });
+        })
+      );
      
         let tempFolder;
         let send_data;
    
-      if (!query?.search && query?.search?.toLowerCase() != "temp" && !filter_input.id) {
+        if (!query?.search && query?.search?.toLowerCase() != "temp" && !filter_input.id) {
           tempFolder = await this.folderDbService.findOneSortDesc({
             where: { folder_name: "Temp",is_root:1,is_manual:false },
             relations:["folder_type", "department","sub_folder","entity_setting","structure","sub_folder.duplicate_files","duplicate_files"],
             depth:2
           });
-          send_data = { data: [tempFolder, ...data], total, pagination };
+          send_data = { data: [tempFolder, ...updatedData], total, pagination };
         } else {
-          send_data = { data: data, total, pagination };
+          send_data = { data: updatedData, total, pagination };
         }
         
       return res
@@ -4357,7 +4429,7 @@ export class FolderService {
                   filePath.originalname = file?.display_folder_name;
                   await this.markedPageService.uploadFileToSplit(filePath,createDocument?.id,existingClaimFolder ? existingClaimFolder?.id : rootFolder?.id);
                 }
-                const action = `<b>${file?.display_folder_name}</b> document is moved to <b>${savedFolder ? savedFolder?.folder_name : existingClaimFolder?.folder_name}</b>`
+                const action = `<b>${file?.display_folder_name}</b> document is moved to <b>${savedFolder ? savedFolder?.folder_name : claimFolder?.folder_name}</b>`
                 this.eventEmitter.emit('event.data.audit', {
                   action: action,
                   created_by: created_by,
@@ -4366,6 +4438,20 @@ export class FolderService {
                   file_number:createDocument?.file_number,
                   folder_name: file?.display_folder_name,
                 });
+                const findFile = await this.fileProcessingInfoDbService.findOne({where:{temp_id:file?.temp_id}});
+
+                const existingException = await this.exceptionDbService.findOne({
+                  where: { task_id: findFile.file_processing_code, issue_type: IssueType.MISSING_FILE_NUMBER, resolved_at: null }
+                }) 
+                if (existingException) {
+                  const exceptionBind = new ExceptionTable().bind({
+                    id: existingException.id,
+                    resolved_at: new Date()
+                  });
+                  await this.exceptionDbService.save(exceptionBind);
+                }
+                
+
               }
               if (savedFolder) {
                 const updateParentCount = new Folder().bind({

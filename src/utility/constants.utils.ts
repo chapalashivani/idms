@@ -62,6 +62,10 @@ export const LOSS_TYPES= [
       value: "CC - Comp and Collision"
     },
     {
+      key: "Legal",
+      value: "No fault Legal"
+    },
+    {
       key: "BI",
       value: "Bodily Injury"
     },
@@ -74,6 +78,15 @@ export const LOSS_TYPES= [
       value: "File Archive"
     }
 ]
+
+export const Status = {
+  UNASSIGNED: "Unassigned",
+  TODO: "Todo",
+  IN_PROGRESS: "Inprogress",
+  IN_REVIEW: "Inreview",
+  COMPLETED: "Completed",
+};
+
 
 
 export const formatDate = (date: any,user) => {

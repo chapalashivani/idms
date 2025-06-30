@@ -1,7 +1,17 @@
-import { Body, Controller, Post, Query, Req, Res, UseGuards } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Post,
+  Query,
+  Req,
+  Res,
+  UseGuards,
+} from "@nestjs/common";
 import { AuthGuard } from "src/guard/auth.guard";
 import { DashboardService } from "./dashboard.service";
 import { DashboardDTO } from "./dto/dashboard.dto";
+import { SearchInputDto } from "src/utility/search/search.input.dto";
+import { Response, Request } from 'express';
 
 @Controller("dashboard")
 @UseGuards(AuthGuard)
@@ -26,7 +36,17 @@ export class DashboardController {
     return this.dashboardService.documentStats(req, res, body);
   }
 
-  @Post('user-counts')
+  @Post("exception-list")
+  async exceptionList(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: any,
+    @Query() param: SearchInputDto
+  ): Promise<any> {
+    return this.dashboardService.exceptionList(req, res, param, body);
+  }
+
+  @Post("user-counts")
   async taskSummary(
     @Req() req: Request,
     @Res() res: Response,
@@ -35,7 +55,37 @@ export class DashboardController {
     return await this.dashboardService.taskUserDashboardCount(req, res, body);
   }
 
+  @Post("exception-report")
+  async exportMyTaskPageWise(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Query() param: SearchInputDto,
+    @Body() body: any
+  ): Promise<void> {
+    try {
+      const { stream, filename } = await this.dashboardService.exceptionReport(
+        res,
+        req,
+        param,
+        body
+      );
+      res.setHeader(
+        "Content-Disposition",
+        `attachment; filename="${filename}"`
+      );
 
+      if (body.format === "pdf") {
+        res.setHeader("Content-Type", "application/pdf");
+        res.send(stream);
+      } else {
+        res.setHeader("Content-Type", "text/csv");
+        res.send(stream);
+      }
+    } catch (error) {
+      res.status(400).send({ message: error.message });
+    }
+  }
+  
   @Post("department-wise-task-status")
   async departmentWiseTaskCount(
     @Req() req: Request,
@@ -45,4 +95,5 @@ export class DashboardController {
   ): Promise<any> {
     return this.dashboardService.divisionWiseSummary(req, res, body,param);
   }
+  
 }
