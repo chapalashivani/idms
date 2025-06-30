@@ -343,7 +343,7 @@ export class TaskService {
 
       if (filter_input.watchers) {
         filter_input["watchers"] = {
-          id: filter_input.watchers,
+          id: In(filter_input.watchers),
         };
       }
 
@@ -438,7 +438,7 @@ export class TaskService {
 
       if (filter_input.watchers) {
         filter_input["watchers"] = {
-          id: filter_input.watchers,
+          id: In(filter_input.watchers),
         };
       }
 
@@ -537,6 +537,12 @@ export class TaskService {
 
       if (filter_input.priority) {
         filter_input["priority"] = filter_input.priority;
+      }
+
+      if (filter_input.watchers) {
+        filter_input["watchers"] = {
+          id: In(filter_input.watchers),
+        };
       }
 
 
@@ -672,7 +678,7 @@ export class TaskService {
 
       if (filter_input.watchers) {
         filter_input["watchers"] = {
-          id: filter_input.watchers,
+          id: In(filter_input.watchers),
         };
       }
 
@@ -810,6 +816,12 @@ export class TaskService {
         filter_input["priority"] = filter_input.priority;
       }
 
+      if (filter_input.watchers) {
+        filter_input["watchers"] = {
+          id: In(filter_input.watchers),
+        };
+      }
+
 
 
       const filters = FilterMapper(filter_input, param);
@@ -944,6 +956,12 @@ export class TaskService {
         };
       }
 
+      if (filter_input.watchers) {
+        filter_input["watchers"] = {
+          id: In(filter_input.watchers),
+        };
+      }
+
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
       const searchFilter: any = {
@@ -1053,7 +1071,7 @@ export class TaskService {
 
       if (filter_input.watchers) {
         filter_input["watchers"] = {
-          id: filter_input.watchers,
+          id: In(filter_input.watchers),
         };
       }
 
@@ -1678,7 +1696,7 @@ export class TaskService {
 
       if (filter_input.watchers) {
         filter_input["watchers"] = {
-          id: filter_input.watchers,
+          id: In(filter_input.watchers),
         };
       }
 
