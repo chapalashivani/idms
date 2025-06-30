@@ -1777,6 +1777,12 @@ export class TaskService {
         }
       }
 
+      await this.taskTableDbService.save(fetchedTask);
+
+      return res.status(200).send({
+        success: true,
+        message: isCurrentlyLocked ? 'Task unlocked successfully' : 'Task locked successfully',
+      });
 
     }catch(e){
       return res.status(400).send(this.i18n.handleError(e?.message,"en"));
