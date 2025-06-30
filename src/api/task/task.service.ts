@@ -1741,7 +1741,7 @@ export class TaskService {
       const task_id = body?.task_id;
 
       const fetchedTask = await this.taskTableDbService.findOne({
-        where: { task_id: task_id },
+        where: { id: task_id },
         relations: [ "folder", "assigned_to", "locked_by" ]
       });
 
