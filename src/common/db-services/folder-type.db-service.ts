@@ -46,9 +46,9 @@ export class FolderTypeDbService {
         }
     }
 
-    async findAll(): Promise<any> {
+    async findAll(query: FindManyOptions<FolderType>): Promise<any> {
         try {
-            return await this.FolderTypeRepository.find()
+            return await this.FolderTypeRepository.find(query)
         } catch (err) {
             throw new CustomError({code:11004,error:err?.message})
         }

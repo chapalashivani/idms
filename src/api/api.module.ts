@@ -43,6 +43,8 @@ import { TaskAuditModule } from "./task-audit/task-audit.module";
 import { NotificationsModule } from "./notifications/notifications.module";
 import { DashboardModule } from "./dashboard/dashboard.module";
 import { CronModule } from "./cron/cron.module";
+import { TimelineModule } from "./timeline/timeline.module";
+import { ExceptionModule } from "./exception/exception.module";
 
 
 @Module({
@@ -93,7 +95,9 @@ import { CronModule } from "./cron/cron.module";
     TaskAuditModule,
     NotificationsModule,
     DashboardModule,
-    CronModule
+    CronModule,
+    TimelineModule,
+    ExceptionModule
   ],
 })
 export class ApiModule {}

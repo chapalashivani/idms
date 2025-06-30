@@ -3,11 +3,18 @@ import { NotificationsService } from "../notifications/notifications.service";
 import { I18nService } from "nestjs-i18n";
 import { Cron } from "@nestjs/schedule";
 import { TaskTableDbService } from "src/common/db-services/task.db-service";
-import { LessThan, Not } from "typeorm";
+import { In, LessThan, Not } from "typeorm";
 import { CustomError, I18nIdmsService } from "../i18n/i18nIdms.service";
-import { Notifications, notificationType } from "src/common/entities/notifications.entity";
+import {
+  Notifications,
+  notificationType,
+} from "src/common/entities/notifications.entity";
 import { AccountDbService } from "src/common/db-services/account.db-service";
-
+import { EventEmitter2 } from "@nestjs/event-emitter";
+import { ExceptionDbService } from "src/common/db-services/exception.db-service";
+import { ExceptionType, IssueType } from "src/common/entities/exception.entity";
+import { AuditType } from "src/common/entities/audit.entity";
+import { Status } from "src/utility/constants.utils";
 
 @Injectable()
 export class CronService {
@@ -16,7 +23,9 @@ export class CronService {
     private readonly taskDbService: TaskTableDbService,
     private readonly notificationsService: NotificationsService,
     private readonly i18n: I18nIdmsService,
-    private readonly accountDbService: AccountDbService
+    private readonly accountDbService: AccountDbService,
+    private readonly exceptionDbService: ExceptionDbService,
+    private eventEmitter: EventEmitter2
   ) {}
 
   async getAdminAccount(){
@@ -88,14 +97,89 @@ export class CronService {
 
         await this.notificationsService.createNotificationTrigger(notifications);
       }
+      const existingException = await this.exceptionDbService.findOne({
+        where: {
+          task_id: task.task_id,
+          issue_type: IssueType.OVER_DUE,
+          is_deadline_missed: true,
+          status: {id: task?.status?.id}
+        },
+      });
+      if (!existingException) {
+        const action = "Task is overdue";
+        this.eventEmitter.emit("event.data.exception", {
+          description: action,
+          issue_type: IssueType.OVER_DUE,
+          assigned_to: task.assigned_to?.id,
+          is_deadline_missed: true,
+          document_name: task?.folder?.folder_name,
+          status: task?.status?.id,
+          task_id: task?.task_id,
+          task: task?.id,
+          folder: task?.folder?.id,
+          type: ExceptionType.TASK
+        });
+        this.eventEmitter.emit('event.data.audit', {
+          action: action,
+          audit_type: AuditType.TASK,
+          folder: task?.folder?.id,
+          folder_name: task?.folder?.display_folder_name
+        });
+      }
     }
-
-
   }
 
-  @Cron('0 0 * * *')
-  async checkDueSoonTasks(){
+  @Cron("0 0 * * *")
+  async checkDelayedTasks() {
+    const eightHoursAgo = new Date(Date.now() - 8 * 60 * 60 * 1000);
 
+    const delayedTasks = await this.taskDbService.find({
+      where: {
+        updated_at: LessThan(eightHoursAgo),
+        status: {
+          name: In([Status.UNASSIGNED, Status.TODO, Status.IN_PROGRESS, Status.IN_REVIEW]),
+        },
+      },
+      relations: ["status", "folder", "assigned_to"],
+    });
+
+    if (delayedTasks.length > 0) {
+      for (const task of delayedTasks) {
+        const existingException = await this.exceptionDbService.findOne({
+          where: {
+            task_id: task.task_id,
+            issue_type: IssueType.DELAYED,
+            is_deadline_missed: true,
+            status: { id: task?.status?.id }
+          },
+        });
+        if (!existingException) {
+          const action = "Task is delayed";
+          this.eventEmitter.emit("event.data.exception", {
+            description: action,
+            issue_type: IssueType.DELAYED,
+            assigned_to: task.assigned_to?.id,
+            is_deadline_missed: true,
+            document_name: task?.folder?.folder_name,
+            status: task?.status?.id,
+            task_id: task?.task_id,
+            task: task?.id,
+            folder: task?.folder?.id,
+            type: ExceptionType.TASK
+          });
+          this.eventEmitter.emit('event.data.audit', {
+            action: action,
+            audit_type: AuditType.TASK,
+            folder: task?.folder?.id,
+            folder_name: task?.folder?.display_folder_name
+          });
+        }
+      }
+    }
+  }
+
+  @Cron("0 0 * * *")
+  async checkDueSoonTasks() {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
