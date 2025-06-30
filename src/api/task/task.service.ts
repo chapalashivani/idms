@@ -1179,7 +1179,7 @@ export class TaskService {
           is_deleted: false,
           is_active: true
         },
-        relations: ["watchers", "step", "team", "task_master", "status", "linked_task"]
+        relations: ["watchers", "step", "team", "task_master", "status", "linked_task","assigned_to"]
       });
       if (!existingData) {
         throw new CustomError({ code: 11002, source: "Task" });
@@ -1216,7 +1216,7 @@ export class TaskService {
 
       const fullTask = await this.taskTableDbService.findOne({
         where: { id: updateTask?.id },
-        relations: ["assigned_to", "watchers", "step", "folder", "created_by", "task_master", "updated_by"]
+        relations: ["assigned_to", "user", "folder", "step", "task_notes", "task_history", "department", "folder.parent", "team", "task_master", "watchers", "linked_task", "updated_by"]
       });
 
       // Notify watchers and assigned_to about the task edit
