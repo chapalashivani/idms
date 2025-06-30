@@ -160,7 +160,7 @@ export class DashboardDbService {
       LEFT JOIN tbl_status status ON task.statusId = status.id
       WHERE task.is_deleted = false
         AND task.is_active = true
-        AND status.name IN ('Todo', 'Inprogress', 'Inreview')
+        AND status.name IN ('${Status.TODO}', '${Status.IN_PROGRESS}', '${Status.IN_REVIEW}')
         AND task.assignedToId = CONVERT(@user_id USING utf8mb4)
         AND (
           @start_date IS NULL OR @end_date IS NULL OR
@@ -176,7 +176,7 @@ export class DashboardDbService {
         AND task.is_active = true
         AND task.priority = 1
         AND task.due_date < CURRENT_DATE
-        AND (status.name IS NULL OR status.name NOT IN ('Completed', 'Cancelled'))
+        AND (status.name IS NULL OR status.name NOT IN ('${Status.COMPLETED}'))
         AND task.assignedToId = CONVERT(@user_id USING utf8mb4)
         AND (
           @start_date IS NULL OR @end_date IS NULL OR
@@ -190,7 +190,7 @@ export class DashboardDbService {
       LEFT JOIN tbl_status status ON task.statusId = status.id
       WHERE task.is_deleted = false
         AND task.is_active = true
-        AND status.name = 'Inreview'
+        AND status.name = '${Status.IN_REVIEW}'
         AND task.assignedToId = CONVERT(@user_id USING utf8mb4)
         AND (
           @start_date IS NULL OR @end_date IS NULL OR
@@ -228,7 +228,7 @@ export class DashboardDbService {
       LEFT JOIN tbl_status status ON task.statusId = status.id
       WHERE task.is_deleted = false
         AND task.is_active = true
-        AND status.name = 'Todo'
+        AND status.name = '${Status.TODO}'
         AND task.due_date > CURRENT_DATE
         AND DATEDIFF(CURRENT_DATE, task.created_at) > 1
         AND task.assignedToId = CONVERT(@user_id USING utf8mb4)
@@ -245,7 +245,7 @@ export class DashboardDbService {
       LEFT JOIN tbl_status status ON task.statusId = status.id
       WHERE task.is_deleted = false
         AND task.is_active = true
-        AND status.name IN ('Inprogress', 'Inreview')
+        AND status.name IN ('${Status.IN_PROGRESS}', '${Status.IN_REVIEW}')
         AND DATEDIFF(CURRENT_DATE, task.created_at) > 7
         AND task.assignedToId = CONVERT(@user_id USING utf8mb4)
         AND (@priority IS NULL OR task.priority = CAST(@priority AS SIGNED))
@@ -262,7 +262,7 @@ export class DashboardDbService {
       WHERE task.is_deleted = false
         AND task.is_active = true
         AND task.priority = 1
-        AND (status.name IS NULL OR status.name != 'Completed')
+        AND (status.name IS NULL OR status.name != '${Status.COMPLETED}')
         AND task.due_date < CURRENT_DATE
         AND task.assignedToId = CONVERT(@user_id USING utf8mb4)
         AND (
