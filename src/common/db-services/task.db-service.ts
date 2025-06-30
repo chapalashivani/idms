@@ -164,6 +164,7 @@ export class TaskTableDbService {
           .leftJoinAndSelect('task.watchers', 'watchers')
           .leftJoinAndSelect('task.assigned_to', 'assigned_to')
           .leftJoinAndSelect('task.task_master', 'task_master')
+          .leftJoinAndSelect('task.folder', 'folder')
           .where('task.is_deleted = false')
           .andWhere('task.is_active = true')
           .andWhere('task.due_date < :today', { today })

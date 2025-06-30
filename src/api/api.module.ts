@@ -44,6 +44,7 @@ import { NotificationsModule } from "./notifications/notifications.module";
 import { DashboardModule } from "./dashboard/dashboard.module";
 import { CronModule } from "./cron/cron.module";
 import { TimelineModule } from "./timeline/timeline.module";
+import { ExceptionModule } from "./exception/exception.module";
 
 
 @Module({
@@ -95,7 +96,8 @@ import { TimelineModule } from "./timeline/timeline.module";
     NotificationsModule,
     DashboardModule,
     CronModule,
-    TimelineModule
+    TimelineModule,
+    ExceptionModule
   ],
 })
 export class ApiModule {}

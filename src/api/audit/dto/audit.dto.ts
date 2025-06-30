@@ -26,6 +26,10 @@ export class AuditCreationDTO {
   @IsOptional()
   is_completed: boolean;
 
+  @IsBoolean()
+  @IsOptional()
+  is_exception: boolean;
+
   @IsOptional()
   @IsString()
   file_number: string;

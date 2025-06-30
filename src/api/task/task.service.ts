@@ -11,7 +11,7 @@ import { FolderDbService } from "src/common/db-services/folder.db-service";
 import { Folder } from "src/common/entities/folder.entity";
 import { AccountDbService } from "src/common/db-services/account.db-service";
 import { CreateTaskDto, UpdateTaskDto } from "./dto/task.dto";
-import { Between, In, Not } from "typeorm";
+import { Between, In, LessThan, Not } from "typeorm";
 import { Account } from "src/common/entities/account.entity";
 import { StepsTableDbService } from "src/common/db-services/steps.db-service";
 import { StepsTable } from "src/common/entities/steps.entity";
@@ -30,6 +30,8 @@ import { TaskMasterTableDbService } from "src/common/db-services/task-master.db-
 import { formatDate } from "src/utility/constants.utils";
 import { NotificationsService } from "../notifications/notifications.service";
 import { Notifications, notificationType } from "src/common/entities/notifications.entity";
+import { ExceptionDbService } from "src/common/db-services/exception.db-service";
+import { ExceptionTable, IssueType } from "src/common/entities/exception.entity";
 
 @Injectable()
 export class TaskService {
@@ -45,7 +47,8 @@ export class TaskService {
     private readonly taskHistoryDbService: TaskHistoryDbService,
     private readonly statusDbService: StatusDbService,
     private readonly taskMasterTableDbService: TaskMasterTableDbService,
-    private readonly notificationsService: NotificationsService
+    private readonly notificationsService: NotificationsService,
+    private readonly exceptionDbService: ExceptionDbService
 
   ) { }
 
@@ -343,7 +346,7 @@ export class TaskService {
 
       if (filter_input.watchers) {
         filter_input["watchers"] = {
-          id: filter_input.watchers,
+          id: In(filter_input.watchers),
         };
       }
 
@@ -409,6 +412,13 @@ export class TaskService {
         filter_input.due_date = Between(startOfDay(new Date(filter_input?.due_date)), endOfDay(new Date(filter_input?.due_date)))
       }
 
+      if (filter_input?.overdue) {
+        const today = new Date();
+        filter_input.due_date = LessThan(startOfDay(today));
+        delete filter_input.overdue;
+      }
+
+
       //Department
       if (filter_input.department) {
         filter_input["department"] = {
@@ -438,7 +448,7 @@ export class TaskService {
 
       if (filter_input.watchers) {
         filter_input["watchers"] = {
-          id: filter_input.watchers,
+          id: In(filter_input.watchers),
         };
       }
 
@@ -463,6 +473,98 @@ export class TaskService {
             PaginationResponse(send_data)
           )
         );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async exportTaskReport(
+    res,
+    req,
+    param,
+    body
+  ): Promise<{ stream: any; filename: string }> {
+    try {
+      const user = req?.user;
+      const order = OrderMapper(param);
+      const filter_input = body?.filter ? { ...body.filter } : {};
+      filter_input.is_deleted = false;
+      filter_input.search_by = "task_master.task_name";
+      filter_input.assigned_to = { id: user?.id }
+
+       //Date Filter
+       if (filter_input?.start_date && filter_input?.end_date) {
+        filter_input.created_at = Between(startOfDay(new Date(filter_input?.start_date)), endOfDay(new Date(filter_input?.end_date)));
+        delete filter_input?.start_date;
+        delete filter_input?.end_date;
+      }
+
+      if (filter_input?.overdue) {
+        const today = new Date();
+        filter_input.due_date = LessThan(startOfDay(today));
+        delete filter_input.overdue;
+      }
+
+      
+      if (filter_input.status) {
+        filter_input["status"] = {
+          id: filter_input.status,
+        };
+      }
+     
+      const filters = FilterMapper(filter_input, param);
+      const searchFilter: any = {
+        where: filters,
+        order,
+        relations: ["folder", "step", "user", "assigned_to", "task_notes", "created_by", "department", "status", "task_master", "watchers"],
+      };
+
+
+      const data = await this.taskTableDbService.find(searchFilter);
+      if (!data || data.length === 0) {
+        throw new Error("No tasks found");
+      }
+
+      const formatType = body.format?.toLowerCase() || "csv";
+      const currentDate = new Date().toISOString().split("T")[0];
+      const headerRow = [
+        "Task Name",
+        "Step",
+        "Assignee",
+        "Status",
+        "Priority",
+        "Due Date",
+      ];
+
+      const taskData = data.map((record) => [
+        record?.task_master?.task_name || "-",
+        record?.step?.step_name || "-",
+        record?.assigned_to?.user_name || "-",
+        record?.status?.name || "-",
+        record?.priority || "-",
+        formatDate(record?.due_date, user),
+      ]);
+      
+      const unixTime = Math.floor(new Date().getTime() / 1000);
+      if (body.format === "csv") {
+        const filename = `task_analysis_report_${currentDate}_${unixTime}.xlsx`;
+
+        const csvBuffer = await xlsxExport(taskData, headerRow, "All Task List");
+        return { stream: Buffer.from(csvBuffer), filename };
+      } else if (body.format === "pdf") {
+        const pdfResult = await generatePDF(
+          "task-report",
+          "Task Analysis Report",
+          headerRow,
+          taskData,
+          "A4"
+        );
+        return {
+          stream: Buffer.from(pdfResult),
+          filename: `task_analysis_report_${currentDate}_${unixTime}.pdf`
+        };
+      }
+
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
@@ -506,13 +608,6 @@ export class TaskService {
         };
       }
 
-      if (filter_input?.due_date) {
-        filter_input.due_date = Between(
-          startOfDay(new Date(filter_input?.due_date)),
-          endOfDay(new Date(filter_input?.due_date))
-        );
-      }
-
       if (filter_input.department) {
         filter_input["department"] = {
           id: filter_input.department,
@@ -537,6 +632,12 @@ export class TaskService {
 
       if (filter_input.priority) {
         filter_input["priority"] = filter_input.priority;
+      }
+
+      if (filter_input.watchers) {
+        filter_input["watchers"] = {
+          id: In(filter_input.watchers),
+        };
       }
 
 
@@ -672,7 +773,7 @@ export class TaskService {
 
       if (filter_input.watchers) {
         filter_input["watchers"] = {
-          id: filter_input.watchers,
+          id: In(filter_input.watchers),
         };
       }
 
@@ -784,6 +885,12 @@ export class TaskService {
         );
       }
 
+      if (filter_input?.overdue) {
+        const today = new Date();
+        filter_input.due_date = LessThan(startOfDay(today));
+        delete filter_input.overdue;
+      }
+
       if (filter_input.department) {
         filter_input["department"] = {
           id: filter_input.department,
@@ -808,6 +915,12 @@ export class TaskService {
 
       if (filter_input.priority) {
         filter_input["priority"] = filter_input.priority;
+      }
+
+      if (filter_input.watchers) {
+        filter_input["watchers"] = {
+          id: In(filter_input.watchers),
+        };
       }
 
 
@@ -944,6 +1057,12 @@ export class TaskService {
         };
       }
 
+      if (filter_input.watchers) {
+        filter_input["watchers"] = {
+          id: In(filter_input.watchers),
+        };
+      }
+
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
       const searchFilter: any = {
@@ -1053,7 +1172,7 @@ export class TaskService {
 
       if (filter_input.watchers) {
         filter_input["watchers"] = {
-          id: filter_input.watchers,
+          id: In(filter_input.watchers),
         };
       }
 
@@ -1081,7 +1200,7 @@ export class TaskService {
           is_deleted: false,
           is_active: true
         },
-        relations: ["watchers", "step", "team", "task_master", "status", "linked_task"]
+        relations: ["watchers", "step", "team", "task_master", "status", "linked_task","assigned_to"]
       });
       if (!existingData) {
         throw new CustomError({ code: 11002, source: "Task" });
@@ -1116,9 +1235,20 @@ export class TaskService {
       });
       const updateTask = await this.taskTableDbService.save(taskBind);
 
+      const taskException = await this.exceptionDbService.findOne({
+        where: { task: { id: updateTask?.id}, issue_type: IssueType.DELAYED, status: { id: existingData?.status?.id }, resolved_at: null }
+      })
+      if (taskException) {
+        const exceptionBind = new ExceptionTable().bind({
+          id: taskException.id,
+          resolved_at: new Date()
+        });
+        await this.exceptionDbService.save(exceptionBind);
+      }
+
       const fullTask = await this.taskTableDbService.findOne({
         where: { id: updateTask?.id },
-        relations: ["assigned_to", "watchers", "step", "folder", "created_by", "task_master", "updated_by"]
+        relations: ["assigned_to", "user", "folder", "step", "task_notes", "task_history", "department", "folder.parent", "team", "task_master", "watchers", "linked_task", "updated_by"]
       });
 
       // Notify watchers and assigned_to about the task edit
@@ -1237,6 +1367,16 @@ export class TaskService {
         const status = await this.statusDbService.findOne({
           where: { id: body?.status, is_active: true, is_deleted: false },
         })
+        const taskException = await this.exceptionDbService.findOne({
+          where: { task: { id: updateTask?.id }, issue_type: IssueType.OVER_DUE, status: { id: existingData?.status?.id }, resolved_at: null }
+        })
+        if (taskException) {
+          const exceptionBind = new ExceptionTable().bind({
+            id: taskException.id,
+            resolved_at: new Date()
+          });
+          await this.exceptionDbService.save(exceptionBind);
+        }
         this.eventEmitter.emit("event.data.task_audit", {
           action: `Task status updated to <b>${status.name}</b>`,
           created_by: req?.user?.id,
@@ -1502,6 +1642,17 @@ export class TaskService {
           }),
           linked_task: (body?.linked_task_ids ?? []).map(id => new TaskTable().bind({ id })),
         }));
+
+        const taskException = await this.exceptionDbService.findOne({
+          where: { task: { id: task?.id}, issue_type: IssueType.DELAYED, status: { id: task?.status?.id }, resolved_at: null }
+        })
+        if (taskException) {
+          const exceptionBind = new ExceptionTable().bind({
+            id: taskException.id,
+            resolved_at: new Date()
+          });
+          await this.exceptionDbService.save(exceptionBind);
+        }
         function formatToLocalDateString(utcDate: string, timeZone: string): string {
           const options: Intl.DateTimeFormatOptions = {
             timeZone,
@@ -1533,6 +1684,16 @@ export class TaskService {
           const status = await this.statusDbService.findOne({
             where: { id: body?.status, is_active: true, is_deleted: false },
           })
+          const taskException = await this.exceptionDbService.findOne({
+            where: { task: { id: task?.id }, issue_type: IssueType.OVER_DUE, status: { id: task?.status?.id }, resolved_at: null }
+          })
+        if (taskException) {
+          const exceptionBind = new ExceptionTable().bind({
+            id: taskException.id,
+            resolved_at: new Date()
+          });
+          await this.exceptionDbService.save(exceptionBind);
+        }
           this.eventEmitter.emit("event.data.task_audit", {
             action: `Task status updated to <b>${status.name}</b>`,
             created_by: req?.user?.id,
@@ -1678,7 +1839,7 @@ export class TaskService {
 
       if (filter_input.watchers) {
         filter_input["watchers"] = {
-          id: filter_input.watchers,
+          id: In(filter_input.watchers),
         };
       }
 
