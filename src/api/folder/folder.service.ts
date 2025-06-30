@@ -32,7 +32,7 @@ import { MarkedPageDbService } from 'src/common/db-services/marked-page.db-servi
 import { MarkedPageListResponseDto } from '../marked-page/types/marked-page.type';
 import { DefaultEntitySettingsDbService } from 'src/common/db-services/default-entity-settings.db-service';
 import { DefaultEntitySettingsTable } from 'src/common/entities/default-entity-settings.entity';
-import { ENTITY_FIELD_LIST, getFormattedDate } from 'src/utility/constants.utils';
+import { ENTITY_FIELD_LIST, getFormattedDate, Status } from 'src/utility/constants.utils';
 import { FolderStructure } from 'src/common/entities/folder-structure.entity';
 import { SambaService } from '../samba/samba.service';
 import { FileOptionsTableDbService } from "src/common/db-services/file-options.db-service";
@@ -1157,7 +1157,7 @@ export class FolderService {
                   }));
                 }
                 const status = await this.statusDbService.findOne({
-                  where: { name: "Unassigned", is_active: true, is_deleted: false },
+                  where: { name: Status.UNASSIGNED, is_active: true, is_deleted: false },
                 });
                 const exsitingException = await this.exceptionDbService.findOne({
                   where: {

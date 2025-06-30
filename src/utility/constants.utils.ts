@@ -79,6 +79,15 @@ export const LOSS_TYPES= [
     }
 ]
 
+export const Status = {
+  UNASSIGNED: "Unassigned",
+  TODO: "Todo",
+  IN_PROGRESS: "Inprogress",
+  IN_REVIEW: "Inreview",
+  COMPLETED: "Completed",
+};
+
+
 
 export const formatDate = (date: any,user) => {
   if (!date) return "-";

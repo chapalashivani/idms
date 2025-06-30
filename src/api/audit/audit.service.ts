@@ -20,6 +20,7 @@ import { generatePDF } from "src/utility/pdfGenerator";
 import { endOfDay, startOfDay } from "date-fns";
 import { StatusDbService } from "src/common/db-services/status.db-service";
 import { ExceptionType, IssueType } from "src/common/entities/exception.entity";
+import { Status } from "src/utility/constants.utils";
 
 @Injectable()
 export class AuditService implements OnModuleInit {
@@ -235,7 +236,7 @@ export class AuditService implements OnModuleInit {
           await this.fileProcessingInfoDbService.save(updateFileInfo);
           if (body?.is_exception) {
             const status = await this.statusDbService.findOne({
-              where: { name: "Unassigned", is_active: true, is_deleted: false },
+              where: { name: Status.UNASSIGNED, is_active: true, is_deleted: false },
             });
             this.eventEmitter.emit('event.data.exception', {
               description: body?.action,

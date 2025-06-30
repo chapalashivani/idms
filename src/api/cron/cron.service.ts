@@ -14,6 +14,7 @@ import { EventEmitter2 } from "@nestjs/event-emitter";
 import { ExceptionDbService } from "src/common/db-services/exception.db-service";
 import { ExceptionType, IssueType } from "src/common/entities/exception.entity";
 import { AuditType } from "src/common/entities/audit.entity";
+import { Status } from "src/utility/constants.utils";
 
 @Injectable()
 export class CronService {
@@ -136,7 +137,7 @@ export class CronService {
       where: {
         updated_at: LessThan(eightHoursAgo),
         status: {
-          name: In(["Unassigned", "Todo", "Inprogress", "Inreview"]),
+          name: In([Status.UNASSIGNED, Status.TODO, Status.IN_PROGRESS, Status.IN_REVIEW]),
         },
       },
       relations: ["status", "folder", "assigned_to"],
