@@ -209,23 +209,9 @@ export class DashboardDbService {
   //Tasks completed with in due dates vs breached date based on division
   async completedVsBreachedTasksByDivision(startDate?: any, endDate?: any, priority?: any): Promise<any> {
 
-    const filters: string[] = [];
     const params: any[] = [];
-
-    // Date range filter
-    if (startDate && endDate) {
-      filters.push(`t.created_at BETWEEN ? AND ?`);
-      params.push(startDate, endDate);
-     
-    }
   
-    if (priority) {
-      filters.push(`t.priority = ?`);
-      params.push(priority);
-    }
-  
-    const whereClause = filters.length ? ' AND ' + filters.join(' AND ') : '';
-    const result = await this.dataSource.query(
+    let sql=
       `
       SELECT 
           d.division_name,
@@ -274,40 +260,30 @@ export class DashboardDbService {
   
       WHERE t.is_deleted = false
         AND t.is_active = true
-        AND t.due_date IS NOT NULL
-        ${whereClause}
-  
-      GROUP BY d.id, d.division_name;
-      `,
-      params
-    );
-   
-     
+        AND t.due_date IS NOT NULL`
+        
+      if (startDate && endDate) {
+        sql += ` AND t.created_at BETWEEN ? AND ?`;
+        params.push(startDate, endDate);
+      }
+
+    if (priority) {
+        sql += ` AND t.priority = ?`;
+        params.push(priority);
+    }
+
+    sql += ` GROUP BY d.id, d.division_name`;
+    const result = await this.dataSource.query(sql, params);
+      
     return result;
   }
   
   // Overall Task completed with due date and breached due date
   async completedVsBreachedTasks(startDate?: any, endDate?: any, priority?: any): Promise<any> {
 
-    const filters: string[] = [];
     const params: any[] = [];
 
-    // Date range filter
-    if (startDate && endDate) {
-      filters.push(`t.created_at BETWEEN ? AND ?`);
-      params.push(startDate, endDate);
-     
-    }
-  
-    if (priority) {
-      filters.push(`t.priority = ?`);
-      params.push(priority);
-    }
-  
-    const whereClause = filters.length ? ' AND ' + filters.join(' AND ') : '';
-   
-    const result = await this.dataSource.query(
-      `
+    let sql = `
       SELECT 
           SUM(
               CASE 
@@ -353,12 +329,21 @@ export class DashboardDbService {
   
       WHERE t.is_deleted = false
         AND t.is_active = true
-        AND t.due_date IS NOT NULL
-        ${whereClause}
-  
-      `,
-      params
-    );
+        AND t.due_date IS NOT NULL`
+   
+        if (startDate && endDate) {
+          sql+=` AND t.created_at BETWEEN ? AND ?`;
+          params.push(startDate, endDate);
+        }
+
+        if (priority) {
+          sql+= ` AND t.priority = ?`;
+          params.push(priority);
+        }
+      const result = await this.dataSource.query(
+        sql,
+        params
+      );
      
     return result;
   }

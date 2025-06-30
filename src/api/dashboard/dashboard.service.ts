@@ -96,8 +96,8 @@ export class DashboardService {
   ): Promise<any>{
 
     const { start_date, end_date,priority } = param;
-    const startDate = start_date ? startOfDay(new Date(start_date)) : undefined;
-    const endDate = end_date ? endOfDay(new Date(end_date)) : undefined;
+    const startDate = start_date ? startOfDay(new Date(start_date)) : null;
+    const endDate = end_date ? endOfDay(new Date(end_date)) : null;
 
     try{
       const stats = await this.dashboardDbService.completedVsBreachedTasksByDivision(startDate,endDate,priority);
@@ -122,8 +122,8 @@ export class DashboardService {
   ): Promise<any>{
 
     const { start_date, end_date,priority } = param;
-    const startDate = start_date ? startOfDay(new Date(start_date)) : undefined;
-    const endDate = end_date ? endOfDay(new Date(end_date)) : undefined;
+    const startDate = start_date ? startOfDay(new Date(start_date)) : null;
+    const endDate = end_date ? endOfDay(new Date(end_date)) : null;
 
     try{
       const stats = await this.dashboardDbService.completedVsBreachedTasks(startDate,endDate,priority);

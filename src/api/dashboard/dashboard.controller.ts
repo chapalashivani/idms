@@ -36,7 +36,7 @@ export class DashboardController {
     return await this.dashboardService.taskUserDashboardCount(req, res, body);
   }
  
-  @Get('division_wise_within_vs_breached_due_date')
+  @Get('division-wise-due-date-stats')
   async getDueDateStatusByDivision(
     @Req() req: Request,
     @Res() res: Response,
@@ -45,7 +45,7 @@ export class DashboardController {
     return await this.dashboardService.completedVsBreachedTasksByDivision(req,res,param );
   }
 
-  @Get('overall_tasks_within_vs_breached_due_date')
+  @Get('overall_due_date_stats')
   async getOverallDueDateStatus(
     @Req() req: Request,
     @Res() res: Response,
