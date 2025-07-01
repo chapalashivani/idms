@@ -34,5 +34,16 @@ export class SearchInputDto {
   @IsOptional()
   @IsString()
   is_read: string;
-  
+
+  @IsOptional()
+  @IsString()
+  priority: number;
+
+  @IsOptional()
+  @IsString()
+  start_date: string;
+
+  @IsOptional()
+  @IsString()
+  end_date: string;
 }

@@ -56,6 +56,24 @@ export class DashboardController {
   ) {
     return await this.dashboardService.taskUserDashboardCount(req, res, body);
   }
+ 
+  @Get('division-wise-due-date-stats')
+  async getDueDateStatusByDivision(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Query() param: SearchInputDto,
+  ) {
+    return await this.dashboardService.completedVsBreachedTasksByDivision(req,res,param );
+  }
+
+  @Get('overall_due_date_stats')
+  async getOverallDueDateStatus(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Query() param: SearchInputDto,
+  ) {
+    return await this.dashboardService.completedVsBreachedTasks(req,res,param );
+  }
 
   @Post('task-analysis-counts')
   async taskAnalysisCounts(
