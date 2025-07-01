@@ -141,7 +141,7 @@ export class DashboardService {
         .status(200)
         .send(
           this.i18n.handleSuccess(
-            { actions: "retrieved", source: "User Task Stats" },
+            { actions: "retrived", source: "User Task Stats" },
             "en",
             stats
           )
