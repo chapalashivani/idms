@@ -83,10 +83,10 @@ export class SocketGateway
   }
 
   async handleMessage(payload: any,sessions:string[],message:string) {
-    console.log("user:", payload);
-    console.log("sessions:", sessions);
+    // console.log("user:", payload);
+    // console.log("sessions:", sessions);
     const socketSession = await this.socketService.getSessions({ socket: In(sessions) });
-    console.log("socketSession:", socketSession);
+    // console.log("socketSession:", socketSession);
     if (socketSession && socketSession.length) {
       socketSession.map(async (session) => {
         let cons = await this.server.to(session.socket).emit(message, payload);
