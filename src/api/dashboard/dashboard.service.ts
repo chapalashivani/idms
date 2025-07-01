@@ -155,6 +155,33 @@ export class DashboardService {
     }
   }
 
+  async divisionWiseSummary(req, res, body: any, param): Promise<any> {
+    const filter_input = body?.filter ? { ...body.filter } : {};
+    const page = parseInt(param?.page) || 1;
+    const limit = parseInt(param?.limit) || 10;
+    const offset = (page - 1) * limit;
+
+    try {
+      const data = await this.dashboardDbService.divisionWiseSummary(
+        filter_input, limit,
+        offset
+      );
+
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Division wise task status" },
+            "en",
+            data
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  
 
   async taskAnalysisCounts(
     req,
@@ -259,6 +286,31 @@ export class DashboardService {
         };
       }
     } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async taskStatusBreakdown(req, res): Promise < any > {
+    try{
+
+      const userId = req?.user?.id;
+      const { start_date, end_date } = req?.body;
+
+      const stats = await this.dashboardDbService.getTaskStatusBreakdown(userId, start_date, end_date);
+
+      return res.status(200).send(
+        this.i18n.handleSuccess(
+          { actions: 'retrieved', source: 'User Task status breakdown' },
+          'en',
+          {
+            ...stats,
+            reassigned_tasks: 0
+          }
+        )
+      )
+
+
+    }catch(e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
