@@ -1749,9 +1749,9 @@ export class TaskService {
         throw new CustomError({ code: 110002, message: 'Task not found' });
       }
 
-      if(fetchedTask.assigned_to.id !== userId){
-        throw new CustomError({ code: 110050 });
-      }
+      // if(fetchedTask.assigned_to.id !== userId){
+      //   throw new CustomError({ code: 110050 });
+      // }
 
       const isCurrentlyLocked = fetchedTask.is_locked;
 
@@ -1766,6 +1766,10 @@ export class TaskService {
           await this.folderDbService.save(fetchedTask.folder);
         }
       } else {
+        if (fetchedTask.locked_by?.id !== userId) {
+          throw new CustomError({ code: 110050 });
+        }
+  
         // unlock the task and requested user
         fetchedTask.is_locked = false;
         fetchedTask.locked_by = null;

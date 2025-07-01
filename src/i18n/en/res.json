@@ -50,7 +50,7 @@
     "110047":"{source} frozen, action cannot be executed.",
     "110048":"You cannot delete an active version. Please activate another version with same department, file type and use it.",
     "110049":"Failed to delete {source}",
-    "110050":"Task not assigned to you. Cannot lock a task that is not assigned to you."
+    "110050":"Task cannot be unlocked as it is locked by someone else"
   },
   "success": {
     "create":"{source} created successfully",
