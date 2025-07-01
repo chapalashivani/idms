@@ -87,4 +87,15 @@ export class DashboardController {
       res.status(400).send({ message: error.message });
     }
   }
+  
+  @Post("department-wise-task-status")
+  async departmentWiseTaskCount(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: any,
+    @Query() param:any
+  ): Promise<any> {
+    return this.dashboardService.divisionWiseSummary(req, res, body,param);
+  }
+  
 }
