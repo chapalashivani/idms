@@ -191,7 +191,7 @@ export class DivisionService {
                 relations: [ 'department', 'file_type' ]
             });
 
-            console.log('currentlyActiveDivision:-', currentlyActiveDivision);  
+            // console.log('currentlyActiveDivision:-', currentlyActiveDivision);  
 
             if(currentlyActiveDivision && currentlyActiveDivision.id !== existingDivision.id){
                 const deactivationBind = await new Division().bind({

@@ -17,7 +17,7 @@ export class NotificationsDbService {
         try {
             return await this.notificationRepository.save(payload);
         } catch (err) {
-            console.log(err)
+            // console.log(err)
             throw new CustomError({code:11004})
         }
     }

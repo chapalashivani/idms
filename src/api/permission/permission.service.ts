@@ -100,7 +100,7 @@ export class PermissionService {
         relations:['created_by'],
       }
     )
-    console.log(findPermission.length)
+    // console.log(findPermission.length)
     return res
         .status(200)
         .send(

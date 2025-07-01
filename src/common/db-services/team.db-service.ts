@@ -30,7 +30,7 @@ export class TeamDbService {
 
     async delete(payload: any): Promise<any> {
         try {
-            console.log(payload)
+            // console.log(payload)
             return await this.teamRepository.delete(payload);
         } catch (err) {
             throw new CustomError({code:11004,error:err?.message})

@@ -77,7 +77,7 @@ export class AccountService {
       });
 
       const updatedAccount = await this.accountDbService.save(accountBind);
-      console.log(updatedAccount,"updatedAccount")
+      // console.log(updatedAccount,"updatedAccount")
       if (!updatedAccount.is_active) {
         let socketsesssion = await this.socketService.getSessions({
           user:{
@@ -323,7 +323,7 @@ export class AccountService {
 
   async logout(res,req) {
     try {
-      console.log(req?.user)
+      // console.log(req?.user)
       this.eventEmitter.emit('event.data.audit', {
         action: `<b>${req?.user.user_name}</b> logout`,
         created_by: req?.user?.id,
@@ -334,7 +334,7 @@ export class AccountService {
           id:req?.user?.id
         }
       });
-      console.log(socketsesssion,"socketsesssion")
+      // console.log(socketsesssion,"socketsesssion")
       if(socketsesssion && socketsesssion.length) {
         await this.socketGateway.handleMessage({user_id: req?.user?.id},socketsesssion.map(i=>i.id),SOCKET_MESSAGE.LOG_OUT);
         await this.socketService.deleteSession({

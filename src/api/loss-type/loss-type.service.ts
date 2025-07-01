@@ -101,7 +101,7 @@ export class LossTypeService {
         },
         relations: ["department", "folder_type", "created_by"],
       });
-      console.log(lossType);
+      // console.log(lossType);
       if (!lossType) {
         throw new CustomError({ code: 11015, source: "Loss type" });
       }
