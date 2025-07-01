@@ -176,12 +176,40 @@ export class DashboardService {
             data
           )
         );
-      } catch (e) {
-        return res.status(400).send(this.i18n.handleError(e?.message, "en"));
-      }
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
+  }
 
   
+
+  async taskAnalysisCounts(
+    req,
+    res,
+    body: { start_date?: string, end_date?: string, priority?: string }
+  ): Promise<any>{
+    
+    const userId = req?.user?.id;
+    const { start_date, end_date, priority } = body;
+
+    try{
+
+      const stats = await this.dashboardDbService.getTaskAnalysisReport(userId, start_date, end_date, priority);
+
+      return res.status(200).send(
+        this.i18n.handleSuccess(
+          { actions: 'retrieved', source: 'User Task Stats' },
+          'en',
+          stats
+        )
+      );
+
+    }catch(e){
+      return res.status(400).send(this.i18n.handleError(e?.message || 'Failed to fetch counts', 'en'));
+    }
+
+  }
+
   async exceptionReport(res, req, param, body): Promise<any> {
     try {
       const user = req?.user;
@@ -263,31 +291,31 @@ export class DashboardService {
   catch (e) {
     return res.status(400).send(this.i18n.handleError(e?.message, "en"));
   }
-  } 
+}
 
   async taskStatusBreakdown(req, res): Promise < any > {
-      try{
+    try{
 
-        const userId = req?.user?.id;
-        const { start_date, end_date } = req?.body;
+      const userId = req?.user?.id;
+      const { start_date, end_date } = req?.body;
 
-        const stats = await this.dashboardDbService.getTaskStatusBreakdown(userId, start_date, end_date);
+      const stats = await this.dashboardDbService.getTaskStatusBreakdown(userId, start_date, end_date);
 
-        return res.status(200).send(
-          this.i18n.handleSuccess(
-            { actions: 'retrieved', source: 'User Task status breakdown' },
-            'en',
-            {
-              ...stats,
-              reassigned_tasks: 0
-            }
-          )
+      return res.status(200).send(
+        this.i18n.handleSuccess(
+          { actions: 'retrieved', source: 'User Task status breakdown' },
+          'en',
+          {
+            ...stats,
+            reassigned_tasks: 0
+          }
         )
+      )
 
 
-      }catch(e) {
-        return res.status(400).send(this.i18n.handleError(e?.message, "en"));
-      }
+    }catch(e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
+  }
 
 }

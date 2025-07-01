@@ -57,6 +57,16 @@ export class DashboardController {
     return await this.dashboardService.taskUserDashboardCount(req, res, body);
   }
 
+  @Post('task-analysis-counts')
+  async taskAnalysisCounts(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: { start_date?: string, end_date?: string, priority?: string }
+  ){
+    return await this.dashboardService.taskAnalysisCounts(req, res, body);
+  }
+
+
   @Post("exception-report")
   async exportMyTaskPageWise(
     @Req() req: Request,
