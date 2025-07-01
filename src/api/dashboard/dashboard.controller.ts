@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Post,
-  Query,
-  Req,
-  Res,
-  Get,
-  UseGuards,
-} from "@nestjs/common";
+import { Body, Controller, Get, Post, Query, Req, Res, UseGuards } from "@nestjs/common";
 import { AuthGuard } from "src/guard/auth.guard";
 import { DashboardService } from "./dashboard.service";
 import { DashboardDTO } from "./dto/dashboard.dto";
@@ -35,6 +26,16 @@ export class DashboardController {
     @Body() body: DashboardDTO
   ): Promise<any> {
     return this.dashboardService.documentStats(req, res, body);
+  }
+
+  // for pie chart in dashboard user page
+  @Post("task-status-breakdown")
+  async taskStatusBreakdown(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: DashboardDTO
+  ):Promise<any>{
+    return this.dashboardService.taskStatusBreakdown(req, res);
   }
 
   @Post("exception-list")
@@ -74,6 +75,16 @@ export class DashboardController {
     return await this.dashboardService.completedVsBreachedTasks(req,res,param );
   }
 
+  @Post('task-analysis-counts')
+  async taskAnalysisCounts(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: { start_date?: string, end_date?: string, priority?: string }
+  ){
+    return await this.dashboardService.taskAnalysisCounts(req, res, body);
+  }
+
+
   @Post("exception-report")
   async exportMyTaskPageWise(
     @Req() req: Request,
@@ -104,4 +115,15 @@ export class DashboardController {
       res.status(400).send({ message: error.message });
     }
   }
+  
+  @Post("department-wise-task-status")
+  async departmentWiseTaskCount(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: any,
+    @Query() param:any
+  ): Promise<any> {
+    return this.dashboardService.divisionWiseSummary(req, res, body,param);
+  }
+  
 }

@@ -6,7 +6,7 @@ import { StepsTable } from "./steps.entity";
 import { Status } from "./status.entity";
 import { TaskMasterTable } from "./task-master.entity";
 
-export enum StatusType {
+  export enum StatusType {
     UNASSIGNED = "unassigned",
     TODO = "todo",
     IN_PROGRESS = "in_progress",

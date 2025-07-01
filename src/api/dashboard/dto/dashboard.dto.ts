@@ -1,11 +1,14 @@
-import { IsNotEmpty, IsString } from "class-validator";
+import { Type } from "class-transformer";
+import { IsDate, IsNotEmpty, IsString } from "class-validator";
 
 export class DashboardDTO {
+  @Type(() => Date)
   @IsNotEmpty()
-  @IsString()
-  start_date: string;
+  @IsDate()
+  start_date: Date;
 
+  @Type(() => Date)
   @IsNotEmpty()
-  @IsString()
-  end_date: string;
+  @IsDate()
+  end_date: Date;
 }

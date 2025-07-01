@@ -48,7 +48,7 @@ export class DashboardService {
   async documentStats(req, res, body: DashboardDTO): Promise<any> {
     try {
       const startDate = startOfDay(new Date(body.start_date));
-      const endDate = endOfDay(new Date(body.end_date));
+      const endDate = endOfDay(new Date(body.end_date));    
       const documentsProcessed = await this.dashboardDbService.getGroupedReport(
         startDate,
         endDate,
@@ -155,6 +155,7 @@ export class DashboardService {
     }
   }
 
+
   async completedVsBreachedTasksByDivision(
     req,
     res,
@@ -195,14 +196,64 @@ export class DashboardService {
       const stats = await this.dashboardDbService.completedVsBreachedTasks(startDate,endDate,priority);
       return res.status(200).send(
         this.i18n.handleSuccess(
-          { actions: 'retrived', source: 'Tasks within due date vs breached due date'},
+          { actions: 'retrived', source: 'Tasks within due date vs breached due date'}
+        )
+      )
+    }
+    catch(e){
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+   }
+
+  async divisionWiseSummary(req, res, body: any,param): Promise<any> {
+    const filter_input = body?.filter ? { ...body.filter } : {};
+    const page = parseInt(param?.page) || 1;
+    const limit = parseInt(param?.limit) || 10;
+    const offset = (page - 1) * limit;
+    
+    try {
+      const data = await this.dashboardDbService.divisionWiseSummary(
+        filter_input,limit,
+        offset
+      );
+  
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Division wise task status" },
+            "en",
+            data
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async taskAnalysisCounts(
+    req,
+    res,
+    body: { start_date?: string, end_date?: string, priority?: string }
+  ): Promise<any>{
+    
+    const userId = req?.user?.id;
+    const { start_date, end_date, priority } = body;
+
+    try{
+
+      const stats = await this.dashboardDbService.getTaskAnalysisReport(userId, start_date, end_date, priority);
+
+      return res.status(200).send(
+        this.i18n.handleSuccess(
+          { actions: 'retrieved', source: 'User Task Stats' },
           'en',
           stats
         )
       );
 
     }catch(e){
-      return res.status(400).send(this.i18n.handleError(e?.message, 'en'));
+      return res.status(400).send(this.i18n.handleError(e?.message || 'Failed to fetch counts', 'en'));
     }
 
   }
@@ -282,8 +333,37 @@ export class DashboardService {
           filename: `exception_list_${currentDate}_${unixTime}.pdf`,
         };
       }
-    } catch (e) {
+   
+
+  } 
+  catch (e) {
+    return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+  }
+}
+
+  async taskStatusBreakdown(req, res): Promise < any > {
+    try{
+
+      const userId = req?.user?.id;
+      const { start_date, end_date } = req?.body;
+
+      const stats = await this.dashboardDbService.getTaskStatusBreakdown(userId, start_date, end_date);
+
+      return res.status(200).send(
+        this.i18n.handleSuccess(
+          { actions: 'retrieved', source: 'User Task status breakdown' },
+          'en',
+          {
+            ...stats,
+            reassigned_tasks: 0
+          }
+        )
+      )
+
+
+    }catch(e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
+
 }
