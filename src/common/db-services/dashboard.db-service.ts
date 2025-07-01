@@ -243,7 +243,7 @@ export class DashboardDbService {
         t1.division_name,
         SUM(CASE WHEN (? IS NULL OR (t.created_at BETWEEN ? AND ?)) THEN 1 ELSE 0 END) AS total_tasks,
         SUM(CASE WHEN (? IS NULL OR (t.created_at BETWEEN ? AND ?)) AND t2.name = '${Status.COMPLETED}' THEN 1 ELSE 0 END) AS completed_tasks,
-        SUM(CASE WHEN (? IS NULL OR (t.created_at BETWEEN ? AND ?)) AND t2.name NOT IN ( ${Status.COMPLETED}) THEN 1 ELSE 0 END) AS in_progress_tasks,
+        SUM(CASE WHEN (? IS NULL OR (t.created_at BETWEEN ? AND ?)) AND t2.name NOT IN ( '${Status.COMPLETED}') THEN 1 ELSE 0 END) AS in_progress_tasks,
         SUM(CASE WHEN (? IS NULL AND t2.name != ' ${Status.COMPLETED}' AND t.due_date < ?)
               OR (? IS NOT NULL AND t.created_at BETWEEN DATE_SUB(?, INTERVAL 1 DAY) AND ?
                   AND t2.name != 'Completed' AND t.due_date < ?) THEN 1 ELSE 0 END) AS overdue_tasks,
