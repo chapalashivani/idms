@@ -369,7 +369,7 @@ export class TaskService {
         skip,
         take,
         order,
-        relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "department", "task_master", "watchers", "team", "linked_task","division"],
+        relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "department", "task_master", "watchers", "team", "linked_task","locked_by","division"],
       };
       const [data, total] =
         await this.taskTableDbService.findAndCount(searchFilter);
@@ -471,7 +471,7 @@ export class TaskService {
         skip,
         take,
         order,
-        relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', 'task_master','division'],
+        relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', 'task_master','locked_by',"division"],
       };
       const [data, total] =
         await this.taskTableDbService.findAndCount(searchFilter);
@@ -1862,7 +1862,7 @@ export class TaskService {
         skip,
         take,
         order,
-        relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', "team", "task_master", "watchers", "linked_task"],
+        relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', "team", "task_master", "watchers", "linked_task", "locked_by"],
       };
       const [data, total] =
         await this.taskTableDbService.findAndCount(searchFilter);
@@ -1907,6 +1907,64 @@ export class TaskService {
     }
   }
   
+  async taskLockAndUnlock(req, res, body):Promise<any>{
+    try{
+
+      const userId = req?.user?.id;
+      const task_id = body?.task_id;
+
+      const fetchedTask = await this.taskTableDbService.findOne({
+        where: { id: task_id, is_active: true, is_deleted: false },
+        relations: [ "folder", "assigned_to", "locked_by" ]
+      });
+
+      if (!fetchedTask) {
+        throw new CustomError({ code: 110002, message: 'Task not found' });
+      }
+
+      // if(fetchedTask.assigned_to.id !== userId){
+      //   throw new CustomError({ code: 110050 });
+      // }
+
+      const isCurrentlyLocked = fetchedTask.is_locked;
+
+      if(!isCurrentlyLocked){
+        // lock the task and its document
+        fetchedTask.is_locked = true;
+        fetchedTask.locked_by = req.user;
+
+        if (fetchedTask.folder) {
+          fetchedTask.folder.is_locked = true;
+          fetchedTask.folder.locked_by = req.user;
+          await this.folderDbService.save(fetchedTask.folder);
+        }
+      } else {
+        if (fetchedTask.locked_by?.id !== userId) {
+          throw new CustomError({ code: 110050 });
+        }
+  
+        // unlock the task and requested user
+        fetchedTask.is_locked = false;
+        fetchedTask.locked_by = null;
+
+        if (fetchedTask.folder) {
+          fetchedTask.folder.is_locked = false;
+          fetchedTask.folder.locked_by = null;
+          await this.folderDbService.save(fetchedTask.folder);
+        }
+      }
+
+      await this.taskTableDbService.save(fetchedTask);
+
+      return res.status(200).send({
+        success: true,
+        message: isCurrentlyLocked ? 'Task unlocked successfully' : 'Task locked successfully',
+      });
+
+    }catch(e){
+      return res.status(400).send(this.i18n.handleError(e?.message,"en"));
+    }
+  }
 
 
 }

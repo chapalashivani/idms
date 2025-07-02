@@ -287,14 +287,17 @@ export class DashboardDbService {
 
     let sql = `
       SELECT 
+      COALESCE(
           SUM(
               CASE 
                   WHEN completed_history.completed_at IS NOT NULL 
                     AND completed_history.completed_at <= t.due_date 
                   THEN 1 ELSE 0 
               END
-          ) AS completed_within_due_date,
-  
+          ),0
+    ) AS completed_within_due_date,
+
+     COALESCE(
           SUM(
               CASE 
                   WHEN (
@@ -304,7 +307,8 @@ export class DashboardDbService {
                   ) 
                   THEN 1 ELSE 0 
               END
-          ) AS breached_due_date
+          ),0
+   ) AS breached_due_date
   
       FROM tbl_task t
    
