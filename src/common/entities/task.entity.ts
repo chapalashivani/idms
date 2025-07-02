@@ -148,6 +148,9 @@ export class TaskTable {
     name: 'tbl_linked_task',
   })
   linked_task: TaskTable[];
+  
+  @Column({ type: "int", default: 0 })
+  task_reassign_count: number;
 
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
@@ -180,6 +183,7 @@ export class TaskTable {
     if (obj.task_master !== undefined) this.task_master = obj.task_master;
     if (obj.watchers !== undefined) this.watchers = obj.watchers;
     if (obj.linked_task !== undefined) this.linked_task = obj.linked_task;
+    if (obj.task_reassign_count !== undefined) this.task_reassign_count = obj.task_reassign_count;
     return this;
   }
 }
