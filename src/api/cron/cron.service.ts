@@ -36,8 +36,7 @@ export class CronService {
 
   }
 
-  // @Cron('0 0 * * *')
-  @Cron('*/15 * * * *')
+  @Cron('0 0 * * *')
   async checkOverdueTasks(){
 
     const today = new Date();
@@ -130,8 +129,7 @@ export class CronService {
     }
   }
 
-  // @Cron("0 0 * * *")
-  @Cron('*/15 * * * *')
+  @Cron("0 0 * * *")
   async checkDelayedTasks() {
     const eightHoursAgo = new Date(Date.now() - 8 * 60 * 60 * 1000);
 
@@ -180,8 +178,7 @@ export class CronService {
     }
   }
 
-  // @Cron("0 0 * * *")
-  @Cron('*/15 * * * *')
+  @Cron("0 0 * * *")
   async checkDueSoonTasks() {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
