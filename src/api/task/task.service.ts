@@ -332,6 +332,12 @@ export class TaskService {
         };
       }
 
+      if (filter_input.division) {
+        filter_input["division"] = {
+          id: filter_input.division,
+        };
+      }
+
       if (filter_input.step) {
         filter_input["step"] = {
           id: filter_input.step,
@@ -363,7 +369,7 @@ export class TaskService {
         skip,
         take,
         order,
-        relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "department", "task_master", "watchers", "team", "linked_task","locked_by"],
+        relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "department", "task_master", "watchers", "team", "linked_task","locked_by","division"],
       };
       const [data, total] =
         await this.taskTableDbService.findAndCount(searchFilter);
@@ -426,6 +432,12 @@ export class TaskService {
         };
       }
 
+      if (filter_input.division) {
+        filter_input["division"] = {
+          id: filter_input.division,
+        };
+      }
+
       if (filter_input.status) {
         filter_input["status"] = {
           id: filter_input.status,
@@ -459,7 +471,7 @@ export class TaskService {
         skip,
         take,
         order,
-        relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', 'task_master','locked_by'],
+        relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', 'task_master','locked_by',"division"],
       };
       const [data, total] =
         await this.taskTableDbService.findAndCount(searchFilter);
