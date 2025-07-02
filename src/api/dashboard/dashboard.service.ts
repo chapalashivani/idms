@@ -196,7 +196,9 @@ export class DashboardService {
       const stats = await this.dashboardDbService.completedVsBreachedTasks(startDate,endDate,priority);
       return res.status(200).send(
         this.i18n.handleSuccess(
-          { actions: 'retrived', source: 'Tasks within due date vs breached due date'}
+          { actions: 'retrived', source: 'Tasks within due date vs breached due date'},
+          'en',
+          stats
         )
       )
     }
