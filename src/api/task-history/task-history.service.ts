@@ -396,7 +396,7 @@ export class TaskHistoryService {
         // const csvBuffer = await xlsxExport(rows, columns, "Task History Report");
         // return { stream: Buffer.from(csvBuffer), filename };
           if (body.format === "csv") {
-            const filename = `task_list_${currentDate}_${unixTime}.xlsx`;
+            const filename = `task_history_${currentDate}_${unixTime}.xlsx`;
     
             const csvBuffer = await xlsxExport(rows, columns, "Task history");
             return { stream: Buffer.from(csvBuffer), filename};
@@ -410,7 +410,7 @@ export class TaskHistoryService {
             );
             return {
               stream: Buffer.from(pdfResult),
-              filename: `task_list_${currentDate}_${unixTime}.pdf`
+              filename: `task_history_${currentDate}_${unixTime}.pdf`
             };
           }
     } catch (e) {
