@@ -3845,7 +3845,7 @@ export class FolderService {
         this.eventEmitter.emit('event.data.audit', {
           action: action,
           created_by: user,
-          audit_type: savedFileMarker.entity_type,
+          audit_type: AuditType.FILE_MARKER,
           folder: savedFileMarker.id,
           file_number:savedFileMarker?.file_number,
           folder_name: savedFileMarker?.entity_type === EntityType.DOCUMENT ? savedFolder?.display_folder_name : savedFileMarker?.folder_name,
