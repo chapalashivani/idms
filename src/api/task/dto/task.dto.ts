@@ -201,3 +201,9 @@ export class BulkUpdateTaskDto {
   linked_task_ids: string[];
 }
 
+export class TaskReassignDto {
+  @IsNotEmpty()
+  @IsString()
+  assigned_to: string;
+
+}
