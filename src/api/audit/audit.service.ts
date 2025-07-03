@@ -232,6 +232,7 @@ export class AuditService implements OnModuleInit {
             id:findFile?.id,
             action:body?.action,
             is_completed: body?.is_completed || false,
+            is_exception: body?.is_exception || false
           });
           await this.fileProcessingInfoDbService.save(updateFileInfo);
           if (body?.is_exception) {
@@ -257,7 +258,8 @@ export class AuditService implements OnModuleInit {
             page_count: body?.page_count,
             temp_id: body?.temp_id,
             file_name:body?.folder_name,
-            file_number:body?.file_number
+            file_number:body?.file_number,
+            is_exception: body?.is_exception || false
           });
           await this.fileProcessingInfoDbService.save(audit);
         }
