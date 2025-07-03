@@ -796,7 +796,7 @@ export class TaskService {
         skip,
         take,
         order,
-        relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', "team", "task_master", "watchers", "linked_task"],
+        relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', "team", "task_master", "watchers", "linked_task","created_by","department","locked_by"],
       };
       const [data, total] =
         await this.taskTableDbService.findAndCount(searchFilter);
@@ -809,23 +809,33 @@ export class TaskService {
 
 
       const headerRow = [
+        "Task Id",
+        "File Number",
+        "Date Initiated",
+        "From User",
+        "Assigned To",
         "Task Name",
         "Description",
-        "Assigned To",
+        "Flow",
         "Step",
         "Due Date",
-        "Watchers",
-        "Status",
+        "Priority",
+        "Locked By",
       ];
 
       const taskData = data.map((record) => [
+        record?.task_id || "-",
+        record?.file_number || "-",
+        formatDate(record?.created_at,user) || "-",
+        record?.created_by?.user_name || "-",
+        record?.assigned_to?.user_name || "-",
         record?.task_master?.task_name || "-",
         record?.task_master?.task_description || "-",
-        record?.assigned_to?.user_name || "-",
+        record?.department?.department_name || "-",
         record?.step?.step_name || "-",
         formatDate(record?.due_date, user),
-        record?.watchers?.map((watcher) => watcher.user_name).join(", ") || "-",
-        record?.status?.name || "-",
+        record?.priority || "-",
+        record?.locked_by?.user_name || "-"
       ]);
 
       // const filename = `task_list_${currentDate}.xlsx`;
@@ -834,7 +844,7 @@ export class TaskService {
 
       const unixTime = Math.floor(new Date().getTime() / 1000);
       if (body.format === "csv") {
-        const filename = `task_list_${currentDate}_${unixTime}.xlsx`;
+        const filename = `all_task_list_${currentDate}_${unixTime}.xlsx`;
 
         const csvBuffer = await xlsxExport(taskData, headerRow, "All Task List");
         return { stream: Buffer.from(csvBuffer), filename };
@@ -848,7 +858,7 @@ export class TaskService {
         );
         return {
           stream: Buffer.from(pdfResult),
-          filename: `task_list_${currentDate}_${unixTime}.pdf`
+          filename: `all_task_list_${currentDate}_${unixTime}.pdf`
         };
       }
     } catch (e) {
@@ -1082,7 +1092,7 @@ export class TaskService {
         skip,
         take,
         order,
-        relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', 'task_master'],
+        relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', 'task_master',"created_by","locked_by","department"],
       };
       const [data, total] =
         await this.taskTableDbService.findAndCount(searchFilter);
@@ -1095,23 +1105,33 @@ export class TaskService {
 
 
       const headerRow = [
+        "Task Id",
+        "File Number",
+        "Date Initiated",
+        "From User",
+        "Assigned To",
         "Task Name",
         "Description",
-        "Assigned To",
+        "Flow",
         "Step",
         "Due Date",
-        "Watchers",
-        "Status",
+        "Priority",
+        "Locked By",
       ];
 
       const taskData = data.map((record) => [
+        record?.task_id || "-",
+        record?.file_number || "-",
+        formatDate(record?.created_at,user) || "-",
+        record?.created_by?.user_name || "-",
+        record?.assigned_to?.user_name || "-",
         record?.task_master?.task_name || "-",
         record?.task_master?.task_description || "-",
-        record?.assigned_to?.user_name || "-",
+        record?.department?.department_name || "-",
         record?.step?.step_name || "-",
         formatDate(record?.due_date, user),
-        record?.watchers?.map((watcher) => watcher.user_name).join(", ") || "-",
-        record?.status?.name || "-",
+        record?.priority || "-",
+        record?.locked_by?.user_name || "-"
       ]);
 
       // const filename = `task_list_${currentDate}.xlsx`;
@@ -1120,7 +1140,7 @@ export class TaskService {
 
       const unixTime = Math.floor(new Date().getTime() / 1000);
       if (body.format === "csv") {
-        const filename = `task_list_${currentDate}_${unixTime}.xlsx`;
+        const filename = `my_task_list_${currentDate}_${unixTime}.xlsx`;
 
         const csvBuffer = await xlsxExport(taskData, headerRow, "All Task List");
         return { stream: Buffer.from(csvBuffer), filename };
@@ -1134,7 +1154,7 @@ export class TaskService {
         );
         return {
           stream: Buffer.from(pdfResult),
-          filename: `task_list_${currentDate}_${unixTime}.pdf`
+          filename: `my_task_list_${currentDate}_${unixTime}.pdf`
         };
       }
     } catch (e) {
