@@ -30,6 +30,36 @@ export class TaskController {
     return this.taskService.createManualTask(req, res, body);
   }
 
+  @Post("my-task")
+  async getUserTaskList(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Query() param: SearchInputDto,
+    @Body() body: any
+  ) {
+    return this.taskService.getUserTaskList(req, res, param, body);
+  }
+
+  @Post("all-task")
+  async getAllTaskList(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Query() param: SearchInputDto,
+    @Body() body: any
+  ) {
+    return this.taskService.getAllTaskList(req, res,param)
+  }
+
+  @Post("count")
+  async getTaskCount(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Query() param: SearchInputDto,
+    @Body() body: any
+  ) {
+    return this.taskService.getTaskCount(req, res, param, body);
+  }
+
   @Post('user-counts')
   async taskSummary(
     @Req() req: Request,
@@ -64,9 +94,8 @@ export class TaskController {
     }
   }
 
-
-  @Post("export-all-task/all")
-  async exportTask(
+  @Post("export-all-task")
+  async exportPageTask(
     @Req() req: Request,
     @Res() res: Response,
     @Query() param: SearchInputDto,
@@ -77,31 +106,6 @@ export class TaskController {
       res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
       // res.setHeader("Content-Type", "text/csv");
       // res.send(stream);
-      if (body.format === "pdf") {
-        res.setHeader("Content-Type", "application/pdf");
-        res.send(stream);
-      } else {
-        res.setHeader("Content-Type", "text/csv");
-        res.send(stream);
-      }
-     
-    } catch (error) {
-      res.status(400).send({ message: error.message });
-    }
-  }
-
-  @Post("export-all-task")
-  async exportPageTask(
-    @Req() req: Request,
-    @Res() res: Response,
-    @Query() param: SearchInputDto,
-    @Body() body: any
-  ): Promise<void> {
-    try {
-      const { stream, filename } = await this.taskService.exportAllTaskPageWise(res, req, param, body);
-      res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
-      // res.setHeader("Content-Type", "text/csv");
-      // res.send(stream);
 
       if (body.format === "pdf") {
         res.setHeader("Content-Type", "application/pdf");
@@ -116,30 +120,6 @@ export class TaskController {
     }
   }
 
-  @Post("export-my-task/all")
-  async exportMyTask(
-    @Req() req: Request,
-    @Res() res: Response,
-    @Query() param: SearchInputDto,
-    @Body() body: any
-  ): Promise<void> {
-    try {
-      const { stream, filename } = await this.taskService.exportMyTask(res, req, param, body);
-      res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
-      // res.setHeader("Content-Type", "text/csv");
-      // res.send(stream);
-      if (body.format === "pdf") {
-        res.setHeader("Content-Type", "application/pdf");
-        res.send(stream);
-      } else {
-        res.setHeader("Content-Type", "text/csv");
-        res.send(stream);
-      }
-     
-    } catch (error) {
-      res.status(400).send({ message: error.message });
-    }
-  }
 
   @Post("export-my-task")
   async exportMyTaskPageWise(
@@ -149,7 +129,7 @@ export class TaskController {
     @Body() body: any
   ): Promise<void> {
     try {
-      const { stream, filename } = await this.taskService.exportMyTaskPageWise(res, req, param, body);
+      const { stream, filename } = await this.taskService.exportMyTask(res, req, param, body);
       res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
       // res.setHeader("Content-Type", "text/csv");
       // res.send(stream);
@@ -176,36 +156,6 @@ export class TaskController {
     return this.taskService.getTaskList(req, res, param, body);
   }
 
-  @Post("my-task")
-  async getUserTaskList(
-    @Req() req: Request,
-    @Res() res: Response,
-    @Query() param: SearchInputDto,
-    @Body() body: any
-  ) {
-    return this.taskService.getUserTaskList(req, res, param, body);
-  }
-
-  @Post("all-task")
-  async getAllTaskList(
-    @Req() req: Request,
-    @Res() res: Response,
-    @Query() param: SearchInputDto,
-    @Body() body: any
-  ) {
-    return this.taskService.getAllTaskList(req, res,param)
-  }
-
-
-  @Post("count")
-  async getTaskCount(
-    @Req() req: Request,
-    @Res() res: Response,
-    @Query() param: SearchInputDto,
-    @Body() body: any
-  ) {
-    return this.taskService.getTaskCount(req, res, param, body);
-  }
 
   @Patch("bulk-update")
   async bulkUpdateTask(

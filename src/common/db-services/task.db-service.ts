@@ -88,15 +88,15 @@ export class TaskTableDbService {
             
           // Dynamically apply filters
           if (filter_input?.department) {
-            query.andWhere("task.department = :department", { department: filter_input.department.id });
+            query.andWhere("task.department = :department", { department: filter_input.department });
           }
       
           if (filter_input?.step) {
-            query.andWhere("task.step = :step", { step: filter_input.step.id });
+            query.andWhere("task.step = :step", { step: filter_input.step });
           }
       
           if (filter_input?.assigned_to) {
-            query.andWhere("task.assigned_to = :assigned_to", { assigned_to: filter_input.assigned_to.id });
+            query.andWhere("task.assigned_to = :assigned_to", { assigned_to: filter_input.assigned_to});
           }
       
           if (filter_input?.file_number) {
@@ -108,13 +108,13 @@ export class TaskTableDbService {
           }
 
           if (filter_input?.watchers) {
-            query.andWhere("watcher.id = :watcherId", { watcherId: filter_input.watchers.id });
+            query.andWhere("watcher.id IN (:watcherId)", { watcherId: filter_input.watchers });
           }
       
-          if (filter_input?.due_date) {
+          if (filter_input?.due_start_date && filter_input?.due_end_date) {
             query.andWhere("task.due_date BETWEEN :startDue AND :endDue", {
-              startDue: startOfDay(new Date(filter_input.due_date)),
-              endDue: endOfDay(new Date(filter_input.due_date)),
+              startDue: startOfDay(new Date(filter_input.due_start_date)),
+              endDue: endOfDay(new Date(filter_input.due_end_date)),
             });
           }
       
