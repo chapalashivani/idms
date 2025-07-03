@@ -324,10 +324,24 @@ export class AccountService {
   async logout(res,req) {
     try {
       // console.log(req?.user)
+      let audit_message = await this.i18n.handleAudit(
+        {
+          actions: "user_logged_out",
+          user_name:req?.user.user_name
+        }, "en"
+      )
+  
+      const auditContent = {
+        message: audit_message["message"],
+        color_code: audit_message["color_code"],
+      };
+      
+      // const action=`<b>${req?.user.user_name}</b> logout`
       this.eventEmitter.emit('event.data.audit', {
-        action: `<b>${req?.user.user_name}</b> logout`,
+        action: auditContent.message,
         created_by: req?.user?.id,
-        audit_type: AuditType.LOGOUT
+        audit_type: AuditType.LOGOUT,
+        code:auditContent.color_code
       });
       let socketsesssion = await this.socketService.getSessions({
         user:{

@@ -301,14 +301,29 @@ export class MarkedPageService {
             })
 
             const saveMarkedPage = await this.markedPageDbService.save(markedPageBind);
-            const action = `Page <b>${findMarkedPage.page_number}</b> in the <b>${findMarkedPage.folder.entity_type === 'document' ? findMarkedPage.folder.display_folder_name : findMarkedPage.folder.folder_name}</b> document is marked as <b>${findPageMark.marker_label}</b>`
+            let audit_message = await this.i18n.handleAudit(
+                {
+                  actions: "page_marked",
+                  page_number:findMarkedPage.page_number, 
+                  folder_name:findMarkedPage.folder.entity_type === 'document' ? findMarkedPage.folder.display_folder_name : findMarkedPage.folder.folder_name,
+                  marker_label:findPageMark.marker_label
+                }, "en"
+              )
+        
+              const auditContent = {
+                message: audit_message["message"],
+                color_code: audit_message["code"],
+              };
+      
+            // const action = `Page <b>${findMarkedPage.page_number}</b> in the <b>${findMarkedPage.folder.entity_type === 'document' ? findMarkedPage.folder.display_folder_name : findMarkedPage.folder.folder_name}</b> document is marked as <b>${findPageMark.marker_label}</b>`
             this.eventEmitter.emit('event.data.audit', {
-                action: action,
+                action: auditContent.message,
                 created_by: req?.user.id,
                 audit_type: AuditType.MARKED_PAGE,
                 folder: findMarkedPage?.folder?.id,
                 folder_name: findMarkedPage?.folder?.display_folder_name || findMarkedPage?.folder?.folder_name,
                 file_number: findMarkedPage?.folder?.file_number,
+                code:auditContent.color_code
             });
             return res
                 .status(200)

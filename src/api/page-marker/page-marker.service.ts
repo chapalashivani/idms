@@ -38,11 +38,23 @@ export class PageMarkerService {
                 created_by: req?.user.id
             });
             const pageMarked = await this.PageMarkerDbService.save(pageMarksBind);
-            const action = `<b>Page Marker ${pageMarked?.marker_label} created</b>`
+            let audit_message = await this.i18n.handleAudit(
+              {
+                actions: "page_marker_created",
+                marker_label:pageMarked?.marker_label
+              }, "en"
+            )
+        
+            const auditContent = {
+              message: audit_message["message"],
+              color_code: audit_message["color_code"],
+            };
+            // const action = `<b>Page Marker ${pageMarked?.marker_label} created</b>`
             this.eventEmitter.emit('event.data.audit', {
-              action: action,
+              action: auditContent.message,
               created_by: req?.user.id,
-              audit_type: AuditType.PAGE_MARKER
+              audit_type: AuditType.PAGE_MARKER,
+              code:auditContent.color_code
             });
             return res
                 .status(200)
@@ -125,11 +137,23 @@ export class PageMarkerService {
             updated_by: req?.user?.id
           });
           const updatePageMark = await this.PageMarkerDbService.save(pageMarksBind);
-          const action = `<b>Page marker ${updatePageMark?.marker_label} updated</b>`
+          let audit_message = await this.i18n.handleAudit(
+            {
+              actions: "page_marker_updated",
+              marker_label:updatePageMark?.marker_label
+            }, "en"
+          )
+      
+          const auditContent = {
+            message: audit_message["message"],
+            color_code: audit_message["color_code"],
+          };
+          // const action = `<b>Page marker ${updatePageMark?.marker_label} updated</b>`
           this.eventEmitter.emit('event.data.audit', {
-            action: action,
+            action: auditContent.message,
             created_by: req?.user.id,
-            audit_type: AuditType.PAGE_MARKER
+            audit_type: AuditType.PAGE_MARKER,
+            code:auditContent.color_code
           });
   
           return res
@@ -162,11 +186,23 @@ export class PageMarkerService {
           });
           
         const deletedPageMarker = await this.PageMarkerDbService.save(pageMarksBind)
-        const action = `<b>Page Marker ${deletedPageMarker?.marker_label} deleted</b>`
+        let audit_message = await this.i18n.handleAudit(
+          {
+            actions: "page_marker_deleted",
+            marker_label:deletedPageMarker?.marker_label
+          }, "en"
+        )
+    
+        const auditContent = {
+          message: audit_message["message"],
+          color_code: audit_message["color_code"],
+        };
+        // const action = `<b>Page Marker ${deletedPageMarker?.marker_label} deleted</b>`
         this.eventEmitter.emit('event.data.audit', {
-          action: action,
+          action: auditContent.message,
           created_by: req?.user.id,
-          audit_type: AuditType.PAGE_MARKER
+          audit_type: AuditType.PAGE_MARKER,
+          code:auditContent.color_code
         });
 
         const markedPages = await this.markedPageDbService.find({

@@ -42,14 +42,26 @@ export class FolderNotesService {
       });
       const createFolderNotes =
         await this.folderNotesTableDbService.save(folderNotesBind);
-      const action = `<b>Folder note created</b> for <b>${folder?.folder_name}</b>`;
+        let audit_message = await this.i18n.handleAudit(
+          {
+            actions: "folder_note_created",
+            folder_name:folder?.folder_name
+          }, "en"
+        )
+  
+        const auditContent = {
+          message: audit_message["message"],
+          color_code: audit_message["code"],
+        };
+      // const action = `<b>Folder note created</b> for <b>${folder?.folder_name}</b>`;
       this.eventEmitter.emit("event.data.audit", {
-        action: action,
+        action: auditContent.message,
         created_by: req?.user?.id,
         audit_type: AuditType.FOLDER,
         folder: createFolderNotesDto.folder,
         file_number:folder?.file_number,
-        folder_name: folder?.folder_name
+        folder_name: folder?.folder_name,
+        code:auditContent.color_code
       });
 
       return res.status(200).send(
@@ -82,14 +94,26 @@ export class FolderNotesService {
       });
       const updateFolderNote =
         await this.folderNotesTableDbService.save(folderNotesBind);
-      const action = `<b>Folder note edited</b> in <b>${folder?.folder_name}</b>`;
+        let audit_message = await this.i18n.handleAudit(
+          {
+            actions: "folder_note_updated",
+            folder_name:folder?.folder_name
+          }, "en"
+        )
+  
+        const auditContent = {
+          message: audit_message["message"],
+          color_code: audit_message["code"],
+        };
+      // const action = `<b>Folder note edited</b> in <b>${folder?.folder_name}</b>`;
       this.eventEmitter.emit("event.data.audit", {
-        action: action,
+        action: auditContent.message,
         created_by: req?.user?.id,
         audit_type: AuditType.FOLDER,
         folder: editFolderNotesDto.folder,
         file_number:folder?.file_number,
         folder_name: folder?.folder_name,
+        code:auditContent.color_code
       });
       return res.status(200).send(
         this.i18n.handleSuccess(
@@ -191,14 +215,26 @@ export class FolderNotesService {
           deleted_by: req?.user?.id,
         })
       );
-      const action = `<b>Folder note deleted</b> in <b>${findFolderNotes?.folder.folder_name}</b>`;
+      let audit_message = await this.i18n.handleAudit(
+        {
+          actions: "folder_note_deleted",
+          folder_name:findFolderNotes?.folder.folder_name
+        }, "en"
+      )
+
+      const auditContent = {
+        message: audit_message["message"],
+        color_code: audit_message["code"],
+      };
+      // const action = `<b>Folder note deleted</b> in <b>${findFolderNotes?.folder.folder_name}</b>`;
       this.eventEmitter.emit("event.data.audit", {
-        action: action,
+        action: auditContent.message,
         created_by: req?.user?.id,
         audit_type: AuditType.FOLDER,
         folder: req?.params.id,
         file_number:findFolderNotes?.folder?.file_number,
         folder_name: findFolderNotes?.folder?.folder_name,
+        code:auditContent.color_code
       });
       return res.status(200).send(
         this.i18n.handleSuccess(

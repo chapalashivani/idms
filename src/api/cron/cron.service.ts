@@ -105,6 +105,16 @@ export class CronService {
           status: {id: task?.status?.id}
         },
       });
+      let audit_message = await this.i18n.handleAudit(
+        {
+          actions: "task_overdue",
+        }, "en"
+      )
+  
+      const auditContent = {
+        message: audit_message["message"],
+        color_code: audit_message["color_code"],
+      };
       if (!existingException) {
         const action = "Task is overdue";
         this.eventEmitter.emit("event.data.exception", {
@@ -120,10 +130,11 @@ export class CronService {
           type: ExceptionType.TASK
         });
         this.eventEmitter.emit('event.data.audit', {
-          action: action,
+          action: auditContent.message,
           audit_type: AuditType.TASK,
           folder: task?.folder?.id,
-          folder_name: task?.folder?.display_folder_name
+          folder_name: task?.folder?.display_folder_name,
+          code:auditContent.color_code
         });
       }
     }
@@ -153,6 +164,16 @@ export class CronService {
             status: { id: task?.status?.id }
           },
         });
+        let audit_message = await this.i18n.handleAudit(
+          {
+            actions: "task_delayed",
+          }, "en"
+        )
+    
+        const auditContent = {
+          message: audit_message["message"],
+          color_code: audit_message["color_code"],
+        };
         if (!existingException) {
           const action = "Task is delayed";
           this.eventEmitter.emit("event.data.exception", {
@@ -168,10 +189,11 @@ export class CronService {
             type: ExceptionType.TASK
           });
           this.eventEmitter.emit('event.data.audit', {
-            action: action,
+            action: auditContent.message,
             audit_type: AuditType.TASK,
             folder: task?.folder?.id,
-            folder_name: task?.folder?.display_folder_name
+            folder_name: task?.folder?.display_folder_name,
+            code:auditContent.color_code
           });
         }
       }
