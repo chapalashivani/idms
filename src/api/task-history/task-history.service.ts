@@ -364,12 +364,12 @@ export class TaskHistoryService {
       const searchFilter: any = {
         where: filters,
         order,
-        relations: ["assigned_to", "task","folder","folder.parent", "step","step.department", "task.file_type", "task.task_master"],
+        relations: ["assigned_to", "task","folder","folder.parent", "step","step.department", "task.file_type", "task.task_master","created_by"],
       };
 
       const data = await this.taskHistoryDbService.find(searchFilter);
       if (!data || data.length === 0) {
-        throw new Error("No tasks found");
+      throw new Error("No tasks found");
       }
 
     
