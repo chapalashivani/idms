@@ -312,7 +312,7 @@ export class TaskHistoryService {
       const filter_input = body?.filter ? { ...body.filter } : {};
       const headers = body?.headers
       filter_input.is_latest = true;
-      filter_input.search_by = "file_number"
+      filter_input.search_by = "file_number,task_master.task_name,step.step_name,task_master.task_description,assigned_to.account_name,created_by.account_name"
 
       if (filter_input?.date_initiated) {
         filter_input.date_initiated = Between(startOfDay(new Date(filter_input?.date_initiated)), endOfDay(new Date(filter_input?.date_initiated)))
@@ -396,7 +396,7 @@ export class TaskHistoryService {
         // const csvBuffer = await xlsxExport(rows, columns, "Task History Report");
         // return { stream: Buffer.from(csvBuffer), filename };
           if (body.format === "csv") {
-            const filename = `task_list_${currentDate}_${unixTime}.xlsx`;
+            const filename = `task_history_${currentDate}_${unixTime}.xlsx`;
     
             const csvBuffer = await xlsxExport(rows, columns, "Task history");
             return { stream: Buffer.from(csvBuffer), filename};
@@ -410,7 +410,7 @@ export class TaskHistoryService {
             );
             return {
               stream: Buffer.from(pdfResult),
-              filename: `task_list_${currentDate}_${unixTime}.pdf`
+              filename: `task_history_${currentDate}_${unixTime}.pdf`
             };
           }
     } catch (e) {

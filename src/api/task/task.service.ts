@@ -601,7 +601,7 @@ export class TaskService {
       const order = OrderMapper(param)
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.is_deleted = false;
-      filter_input.search_by = "file_number,task_master.task_name,task_master.task_description";
+      filter_input.search_by = "file_number,task_master.task_name,task_master.task_description,task_id";
 
       //Date Filter
       if (filter_input?.start_date && filter_input?.end_date) {
@@ -676,7 +676,7 @@ export class TaskService {
         skip,
         take,
         order,
-        relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', "team", "task_master", "watchers", "linked_task","created_by","department","locked_by"],
+        relations: [ "step", "assigned_to", "department", "status", "task_master","created_by","department","locked_by","watchers"],
       };
       const data=
         await this.taskTableDbService.find(searchFilter);
@@ -828,7 +828,7 @@ export class TaskService {
         skip,
         take,
         order,
-        relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', 'task_master',"created_by","locked_by","department"],
+        relations: ["step", "assigned_to", "department", "status", "task_master","created_by","department","locked_by","watchers"],
       };
       const data=
         await this.taskTableDbService.find(searchFilter);
