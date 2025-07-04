@@ -311,7 +311,7 @@ export class TaskHistoryService {
       const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
       const headers = body?.headers
-      filter_input.is_latest = true;
+      // filter_input.is_latest = true;
       filter_input.search_by = "file_number,task.task_master.task_name,step.step_name,task.task_master.task_description,task.assigned_to.account_name,task.created_by.account_name"
 
       if (filter_input?.date_initiated) {
@@ -357,7 +357,9 @@ export class TaskHistoryService {
         filter_input.task = {
           id: filter_input.task,
         };
-        filter_input.is_latest = false;
+        // filter_input.is_latest = false;
+      }else {
+        filter_input.is_latest = true;
       }
 
       const filters = FilterMapper(filter_input, param);
@@ -377,19 +379,55 @@ export class TaskHistoryService {
 
       const title = "Task History Report";
 
-      const columns = headers.map(header => header.name);
+      const allHeaders = body?.headers || [];
+      let exportHeaders = allHeaders;
+
+      const FIXED_PDF_HEADERS = [
+          { name: "Task ID", fieldname: "task.task_id" },
+          { name: "Task Name", fieldname: "task.task_master.task_name" },
+          { name: "Assigned To", fieldname: "assigned_to.account_name" },
+          { name: "Document Captured Date", fieldname: "document_date_captured" },
+          { name: "Document Type", fieldname: "folder.folder_properties.document_type" },
+          { name: "File Number", fieldname: "file_number" },
+          { name: "Task Description", fieldname: "task.task_master.task_description" },
+          { name: "Step", fieldname: "step.step_name" },
+          { name: "Created By", fieldname: "created_by.account_name" },
+      ];
+
+      const INDIVIDUAL_TH_HEADERS = [
+        { name: "Assigned To", fieldname: "assigned_to.account_name" },
+        { name: "Date Available", fieldname: "date_initiated" },
+        { name: "Date Captured", fieldname: "document_date_captured" },
+        { name: "Document Name", fieldname: "folder.display_folder_name" },
+        { name: "Operation", fieldname: "operation" },
+        { name: "Operation By User", fieldname: "created_by.account_name" },
+        { name: "Operation Time", fieldname: "modified_date" },
+        { name: "Priority", fieldname: "priority" },
+    ];
+
+      if (body.format === "pdf" && allHeaders.length > 9) {
+        if (body?.filter?.task) {
+          exportHeaders = INDIVIDUAL_TH_HEADERS;
+      } else if (allHeaders.length > 9) {
+          exportHeaders = FIXED_PDF_HEADERS;
+      }
+      }
+
+      const columns = exportHeaders.map(header => header.name);
+
       const getNestedValue = (obj: any, path: string): any => {
-        return path.split('.').reduce((acc, part) => acc?.[part], obj);
+          return path.split('.').reduce((acc, part) => acc?.[part], obj);
       };
+
       const rows = data.map(record =>
-        headers.map(header => {
-          const value = getNestedValue(record, header.fieldname);
-          return (
-            ['date_initiated', 'due_date', 'document_date_captured', 'modified_date', 'created_at', 'updated_at'].includes(header.fieldname)
-              ? formatDate(value,user)
-              : value ?? '-'
-          );
-        })
+          exportHeaders.map(header => {
+              const value = getNestedValue(record, header.fieldname);
+              return (
+                  ['date_initiated', 'due_date', 'document_date_captured', 'modified_date', 'created_at', 'updated_at'].includes(header.fieldname)
+                      ? formatDate(value,user)
+                      : value ?? '-'
+              );
+          })
       );
       const unixTime = Math.floor(new Date().getTime() / 1000);
         // const filename = `task_list_${currentDate}_${unixTime}.xlsx`;
