@@ -27,6 +27,7 @@ import { TaskMasterTable } from "./task-master.entity";
     UPDATE = "update",
     LOCK = "lock",
     UNLOCK = "un_lock",
+    REASSIGN="reassign"
   }
 
 
