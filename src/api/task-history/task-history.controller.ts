@@ -20,7 +20,7 @@ export class TaskHistoryController {
     return this.taskHistoryService.listTaskHistory(req, res, param, body);
   }
 
-   @Post("task/:id")
+   @Post("task")
     async getTaskHistory(
       @Req() req:Request,
       @Res() res:Response,
@@ -53,10 +53,7 @@ export class TaskHistoryController {
       @Query() param: SearchInputDto,
       @Body() body: any
     ): Promise<any> {
-        return this.taskHistoryService.exportTaskHistory(res, req, param, body);
+      return this.taskHistoryService.exportTaskHistory(res, req, param, body);
     }
-
-
-
 
 }

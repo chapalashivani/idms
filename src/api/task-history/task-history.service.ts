@@ -53,7 +53,7 @@ export class TaskHistoryService {
         const pagination = PaginationMapper(param);
         const order = OrderMapper(param);
         const filter_input = body?.filter ? { ...body.filter } : {};
-        filter_input.search_by = "file_number,task_master.task_name,step.step_name,task_master.task_description,assigned_to.account_name,created_by.account_name"
+        filter_input.search_by = "step.step_name,created_by.account_name,task.task_master.task_description"
 
         //Date Filter
         if (filter_input.captured_date_from && filter_input.captured_date_to) {
@@ -100,18 +100,21 @@ export class TaskHistoryService {
       if (filter_input.folder_name) {
         filter_input.folder_name = filter_input.folder_name;
       }
+
+      if (filter_input.task) {
+        filter_input.task = {
+          id: filter_input.task,
+        };
+      }
         
         const filters = FilterMapper(filter_input, param);
         const { skip, take } = pagination;
         const searchFilter: any = {
-          where: {
-            task: { id: req.params.id },
-            ...filters,
-          },
+          where:filters,
           skip,
           take,
           order,
-          relations: ["assigned_to","task","folder","folder.parent","step","created_by","task.task_master"],
+          relations: ["assigned_to","task","folder","folder.parent","step","created_by","task.task_master","status"],
         };
         const [data, total] =
           await this.taskHistoryDbService.findAndCount(searchFilter);
@@ -195,7 +198,7 @@ export class TaskHistoryService {
           skip,
           take,
           order,
-          relations: ["assigned_to", "task","folder","folder.parent", "step","created_by", "task.task_master"
+          relations: ["assigned_to", "task","folder","folder.parent", "step","created_by", "task.task_master","status"
           ],
         };
         const [data, total] =
@@ -366,7 +369,7 @@ export class TaskHistoryService {
       const searchFilter: any = {
         where: filters,
         order,
-        relations: ["assigned_to", "task","folder","folder.parent", "step","step.department", "task.file_type", "task.task_master","created_by"],
+        relations: ["assigned_to", "task","folder","folder.parent", "step","step.department", "task.file_type", "task.task_master","created_by","status"],
       };
 
       const data = await this.taskHistoryDbService.find(searchFilter);
