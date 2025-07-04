@@ -397,10 +397,13 @@ export class TaskHistoryService {
         // return { stream: Buffer.from(csvBuffer), filename };
           if (body.format === "csv") {
             const filename = `task_history_${currentDate}_${unixTime}.xlsx`;
-    
+
             const csvBuffer = await xlsxExport(rows, columns, "Task history");
-            return { stream: Buffer.from(csvBuffer), filename};
+            res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+            res.setHeader("Content-Type", "text/csv");
+            return res.send(Buffer.from(csvBuffer));
           } else if (body.format === "pdf") {
+            const filename = `task_history_${currentDate}_${unixTime}.pdf`;
             const pdfResult = await generatePDF(
               "task-history-report",
               "Task history",
@@ -408,10 +411,9 @@ export class TaskHistoryService {
               rows,
               "a1"
             );
-            return {
-              stream: Buffer.from(pdfResult),
-              filename: `task_history_${currentDate}_${unixTime}.pdf`
-            };
+            res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+            res.setHeader("Content-Type", "application/pdf");
+            return res.send(Buffer.from(pdfResult));
           }
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
