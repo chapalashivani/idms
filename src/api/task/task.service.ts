@@ -736,7 +736,7 @@ export class TaskService {
           "All Task List",
           headerRow,
           taskData,
-          "A3"
+           "A4"
         );
         res.setHeader("Content-Disposition", `attachment; filename="${filename}"`)
         res.setHeader("Content-Type", "application/pdf");
@@ -888,7 +888,7 @@ export class TaskService {
           "All Task List",
           headerRow,
           taskData,
-          "A3"
+          "A4"
         );
         const filename = `my_task_list_${currentDate}_${unixTime}.pdf`;
         res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
