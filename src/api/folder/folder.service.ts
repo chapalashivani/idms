@@ -3841,14 +3841,14 @@ export class FolderService {
       });
       const file_markers = savedFolder.file_marks
       for(const fileMarker of fileMarkers) {
-        const action = `<b>${fileMarker?.marker_label} file marker</b> is added to <b>${savedFileMarker?.entity_type === EntityType.DOCUMENT ? savedFolder?.display_folder_name : savedFileMarker?.folder_name} ${savedFileMarker?.entity_type === 'document' ? 'document' : 'folder'}</b>`
+        const action = `<b>${fileMarker?.marker_label} file marker</b> is added to <b>${savedFileMarker?.entity_type === EntityType.DOCUMENT ? folder?.display_folder_name : folder?.folder_name} ${savedFileMarker?.entity_type === 'document' ? 'document' : 'folder'}</b>`
         this.eventEmitter.emit('event.data.audit', {
           action: action,
           created_by: user,
-          audit_type: savedFileMarker.entity_type,
+          audit_type: AuditType.FILE_MARKER,
           folder: savedFileMarker.id,
           file_number:savedFileMarker?.file_number,
-          folder_name: savedFileMarker?.entity_type === EntityType.DOCUMENT ? savedFolder?.display_folder_name : savedFileMarker?.folder_name,
+          folder_name: savedFileMarker?.entity_type === EntityType.DOCUMENT ? folder?.display_folder_name : folder?.folder_name,
         });
       }
 
