@@ -725,10 +725,12 @@ export class TaskService {
       const unixTime = Math.floor(new Date().getTime() / 1000);
       if (body.format === "csv") {
         const filename = `all_task_list_${currentDate}_${unixTime}.xlsx`;
-
         const csvBuffer = await xlsxExport(taskData, headerRow, "All Task List");
-        return { stream: Buffer.from(csvBuffer), filename };
+        res.setHeader("Content-Disposition", `attachment; filename="${filename}"`)
+        res.setHeader("Content-Type", "text/csv");
+        return res.send(Buffer.from(csvBuffer));
       } else if (body.format === "pdf") {
+        const filename = `all_task_list_${currentDate}_${unixTime}.pdf`;
         const pdfResult = await generatePDF(
           "task-report",
           "All Task List",
@@ -736,10 +738,9 @@ export class TaskService {
           taskData,
           "A3"
         );
-        return {
-          stream: Buffer.from(pdfResult),
-          filename: `all_task_list_${currentDate}_${unixTime}.pdf`
-        };
+        res.setHeader("Content-Disposition", `attachment; filename="${filename}"`)
+        res.setHeader("Content-Type", "application/pdf");
+        return res.send(Buffer.from(pdfResult));
       }
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
@@ -877,9 +878,10 @@ export class TaskService {
       const unixTime = Math.floor(new Date().getTime() / 1000);
       if (body.format === "csv") {
         const filename = `my_task_list_${currentDate}_${unixTime}.xlsx`;
-
         const csvBuffer = await xlsxExport(taskData, headerRow, "All Task List");
-        return { stream: Buffer.from(csvBuffer), filename };
+        res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+        res.setHeader("Content-Type", "text/csv");
+        return res.send(Buffer.from(csvBuffer));
       } else if (body.format === "pdf") {
         const pdfResult = await generatePDF(
           "task-report",
@@ -888,10 +890,14 @@ export class TaskService {
           taskData,
           "A3"
         );
-        return {
-          stream: Buffer.from(pdfResult),
-          filename: `my_task_list_${currentDate}_${unixTime}.pdf`
-        };
+        const filename = `my_task_list_${currentDate}_${unixTime}.pdf`;
+        res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+        res.setHeader("Content-Type", "application/pdf");
+        return res.send(Buffer.from(pdfResult));
+        // return {
+        //   stream: Buffer.from(pdfResult),
+        //   filename: `my_task_list_${currentDate}_${unixTime}.pdf`
+        // };
       }
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
