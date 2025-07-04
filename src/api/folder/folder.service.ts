@@ -4026,23 +4026,28 @@ export class FolderService {
       });
       const file_markers = savedFolder.file_marks
       for(const fileMarker of fileMarkers) {
-        const action = `<b>${fileMarker?.marker_label} file marker</b> is added to <b>${savedFileMarker?.entity_type === EntityType.DOCUMENT ? savedFolder?.display_folder_name : savedFileMarker?.folder_name} ${savedFileMarker?.entity_type === 'document' ? 'document' : 'folder'}</b>`
         let audit_message = await this.i18n.handleAudit(
           {
-            actions: "file_marker_added",entity_type: savedFileMarker?.entity_type === 'document' ? 'document' : 'folder',folder_name: savedFileMarker?.entity_type === EntityType.DOCUMENT ? savedFolder?.display_folder_name : savedFileMarker?.folder_name}, "en"
+            actions: "file_marker_added",
+            entity_type: savedFileMarker?.entity_type === 'document' ? 'document' : 'folder',
+            folder_name: savedFileMarker?.entity_type === EntityType.DOCUMENT ? folder?.display_folder_name : folder?.folder_name}, "en"
         )     
         const auditContent = {
           message: audit_message["message"],
           color_code: audit_message["color_code"],
         };
+        const action = `<b>${fileMarker?.marker_label} file marker</b> is added to <b>${savedFileMarker?.entity_type === EntityType.DOCUMENT ? folder?.display_folder_name : folder?.folder_name} ${savedFileMarker?.entity_type === 'document' ? 'document' : 'folder'}</b>`
         this.eventEmitter.emit('event.data.audit', {
           action: auditContent.message,
           created_by: user,
-          audit_type: savedFileMarker.entity_type,
+          audit_type: AuditType.FILE_MARKER,
           folder: savedFileMarker.id,
           file_number:savedFileMarker?.file_number,
-          folder_name: savedFileMarker?.entity_type === EntityType.DOCUMENT ? savedFolder?.display_folder_name : savedFileMarker?.folder_name,
-          code:auditContent.color_code
+
+          code:auditContent.color_code,
+
+          folder_name: savedFileMarker?.entity_type === EntityType.DOCUMENT ? folder?.display_folder_name : folder?.folder_name,
+
         });
       }
 

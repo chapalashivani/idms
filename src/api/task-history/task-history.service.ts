@@ -312,7 +312,7 @@ export class TaskHistoryService {
       const filter_input = body?.filter ? { ...body.filter } : {};
       const headers = body?.headers
       filter_input.is_latest = true;
-      filter_input.search_by = "file_number,task_master.task_name,step.step_name,task_master.task_description,assigned_to.account_name,created_by.account_name"
+      filter_input.search_by = "file_number,task.task_master.task_name,step.step_name,task.task_master.task_description,task.assigned_to.account_name,task.created_by.account_name"
 
       if (filter_input?.date_initiated) {
         filter_input.date_initiated = Between(startOfDay(new Date(filter_input?.date_initiated)), endOfDay(new Date(filter_input?.date_initiated)))
@@ -364,12 +364,12 @@ export class TaskHistoryService {
       const searchFilter: any = {
         where: filters,
         order,
-        relations: ["assigned_to", "task","folder","folder.parent", "step","step.department", "task.file_type", "task.task_master"],
+        relations: ["assigned_to", "task","folder","folder.parent", "step","step.department", "task.file_type", "task.task_master","created_by"],
       };
 
       const data = await this.taskHistoryDbService.find(searchFilter);
       if (!data || data.length === 0) {
-        throw new Error("No tasks found");
+      throw new Error("No tasks found");
       }
 
     
