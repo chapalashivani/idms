@@ -91,7 +91,7 @@ export class TaskService {
           throw new CustomError({ code: 11002, source: "Assigned User" });
         }
       }
-      let team
+      let team;
       if (body.team) {
         team = await this.teamDbService.findOne({
           where: { id: body?.team, is_active: true, is_deleted: false },
@@ -593,7 +593,7 @@ export class TaskService {
     req,
     param,
     body
-  ): Promise<{ stream: any; filename: string; }> {
+  ): Promise<any> {
     try {
       const user = req?.user;
       const { body } = req
@@ -700,7 +700,7 @@ export class TaskService {
         "Step",
         "Due Date",
         "Priority",
-        "Locked By",
+        // "Locked By",
       ];
 
       const taskData = data.map((record) => [
@@ -715,7 +715,7 @@ export class TaskService {
         record?.step?.step_name || "-",
         formatDate(record?.due_date, user),
         record?.priority || "-",
-        record?.locked_by?.user_name || "-"
+        // record?.locked_by?.user_name || "-"
       ]);
 
       // const filename = `task_list_${currentDate}.xlsx`;
@@ -725,21 +725,22 @@ export class TaskService {
       const unixTime = Math.floor(new Date().getTime() / 1000);
       if (body.format === "csv") {
         const filename = `all_task_list_${currentDate}_${unixTime}.xlsx`;
-
         const csvBuffer = await xlsxExport(taskData, headerRow, "All Task List");
-        return { stream: Buffer.from(csvBuffer), filename };
+        res.setHeader("Content-Disposition", `attachment; filename="${filename}"`)
+        res.setHeader("Content-Type", "text/csv");
+        return res.send(Buffer.from(csvBuffer));
       } else if (body.format === "pdf") {
+        const filename = `all_task_list_${currentDate}_${unixTime}.pdf`;
         const pdfResult = await generatePDF(
           "task-report",
           "All Task List",
           headerRow,
           taskData,
-          "A3"
+           "a4"
         );
-        return {
-          stream: Buffer.from(pdfResult),
-          filename: `all_task_list_${currentDate}_${unixTime}.pdf`
-        };
+        res.setHeader("Content-Disposition", `attachment; filename="${filename}"`)
+        res.setHeader("Content-Type", "application/pdf");
+        return res.send(Buffer.from(pdfResult));
       }
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
@@ -852,7 +853,7 @@ export class TaskService {
         "Step",
         "Due Date",
         "Priority",
-        "Locked By",
+        // "Locked By",
       ];
 
       const taskData = data.map((record) => [
@@ -867,7 +868,7 @@ export class TaskService {
         record?.step?.step_name || "-",
         formatDate(record?.due_date, user),
         record?.priority || "-",
-        record?.locked_by?.user_name || "-"
+        // record?.locked_by?.user_name || "-"
       ]);
 
       // const filename = `task_list_${currentDate}.xlsx`;
@@ -877,21 +878,26 @@ export class TaskService {
       const unixTime = Math.floor(new Date().getTime() / 1000);
       if (body.format === "csv") {
         const filename = `my_task_list_${currentDate}_${unixTime}.xlsx`;
-
         const csvBuffer = await xlsxExport(taskData, headerRow, "All Task List");
-        return { stream: Buffer.from(csvBuffer), filename };
+        res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+        res.setHeader("Content-Type", "text/csv");
+        return res.send(Buffer.from(csvBuffer));
       } else if (body.format === "pdf") {
         const pdfResult = await generatePDF(
           "task-report",
-          "All Task List",
+          `Task List - ${user?.account_name}`,
           headerRow,
           taskData,
-          "A3"
+          "A4"
         );
-        return {
-          stream: Buffer.from(pdfResult),
-          filename: `my_task_list_${currentDate}_${unixTime}.pdf`
-        };
+        const filename = `my_task_list_${currentDate}_${unixTime}.pdf`;
+        res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+        res.setHeader("Content-Type", "application/pdf");
+        return res.send(Buffer.from(pdfResult));
+        // return {
+        //   stream: Buffer.from(pdfResult),
+        //   filename: `my_task_list_${currentDate}_${unixTime}.pdf`
+        // };
       }
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
@@ -999,6 +1005,45 @@ export class TaskService {
       if (body.is_locked !== undefined && body.is_locked === existingData.is_locked) {
         throw new CustomError({ code: body.is_locked ? 110039 : 110040, source: "Task" })
       }
+
+      let team;
+      let assigned_user;
+      if (body.team) {
+        team = await this.teamDbService.findOne({
+          where: { id: body?.team, is_active: true, is_deleted: false },
+          relations: ["team_member", "team_member.account"]
+        })
+        if (!team) {
+          throw new CustomError({ code: 11002, source: "Team" });
+        }
+        let assigned_users = team?.team_member?.map((d) => d.account?.id).filter((id) => id);
+        let userTaskCounts = {};
+        let minCount = Infinity;
+        let userWithMinCount = null;
+        for (const userId of assigned_users) {
+          const count = await this.taskTableDbService.count({
+            where: {
+              assigned_to: { id: userId },
+              is_active: true,
+              is_deleted: false
+            }
+          });
+
+          userTaskCounts[userId] = count;
+
+          if (count < minCount) {
+            minCount = count;
+            userWithMinCount = userId;
+          }
+        }
+        const minUsers = Object.keys(userTaskCounts).filter(
+          id => userTaskCounts[id] === minCount
+        );
+        const assigned_to = minUsers[Math.floor(Math.random() * minUsers.length)];
+        assigned_user = await this.accountDbService.findOne({
+          where: { id: assigned_to, is_active: true, is_deleted: false },
+        })
+      }
       const taskBind = new TaskTable().bind({
         ...existingData,
         ...body,
@@ -1007,6 +1052,7 @@ export class TaskService {
         watchers: (body.watchersId || []).map((d) => {
           return new Account().bind({ id: d })
         }),
+        assigned_to: assigned_user ? new Account().bind({ id: assigned_user.id }) : null,
         linked_task: prevLinkedTasks && prevLinkedTasks.length ? prevLinkedTasks.map(id => new TaskTable().bind({ id })) : [],
       });
       const updateTask = await this.taskTableDbService.save(taskBind);
