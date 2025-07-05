@@ -93,17 +93,12 @@ export class StepsService {
         }, "en"
       )
   
-      const auditContent = {
-        message: audit_message["message"],
-        color_code: audit_message["color_code"],
-      };
-
       // const action = `<b>New step ${createStep?.step_name} created</b> in <b>${department?.department_name}</b>`;
       this.eventEmitter.emit("event.data.audit", {
-        action: auditContent.message,
+        action: audit_message["message"],
         created_by: req?.user?.id,
         audit_type: AuditType.STEP,
-        code:auditContent.color_code
+        color_code:audit_message["color_code"]
       });
 
       return res.status(200).send(
@@ -213,16 +208,12 @@ export class StepsService {
         }, "en"
       )
   
-      const auditContent = {
-        message: audit_message["message"],
-        color_code: audit_message["color_code"],
-      };
       // const action = `<b>Step deleted: ${result?.step_name}</b>`;
       this.eventEmitter.emit("event.data.audit", {
-        action: auditContent.message,
+        action: audit_message["message"],
         created_by: req?.user?.id,
         audit_type: AuditType.STEP,
-        code:auditContent.color_code
+        color_code:audit_message["color_code"]
       });
       return res.status(200).send(
         this.i18n.handleSuccess({ actions: "deleted", source: "Step" }, "en", {
@@ -267,17 +258,12 @@ export class StepsService {
           step_names:deletedStepNames 
         }, "en"
       )
-  
-      const auditContent = {
-        message: audit_message["message"],
-        color_code: audit_message["color_code"],
-      };
-      // const action = `<b>${deletedStepNames} steps deleted</b>`;
+        // const action = `<b>${deletedStepNames} steps deleted</b>`;
       this.eventEmitter.emit("event.data.audit", {
-        action: auditContent.message,
+        action: audit_message["message"],
         created_by: req?.user?.id,
         audit_type: AuditType.STEP,
-        code:auditContent.color_code
+        color_code:audit_message["color_code"]
       });
       return res.status(200).send(
         this.i18n.handleSuccess({ actions: "deleted", source: "Steps" }, "en")

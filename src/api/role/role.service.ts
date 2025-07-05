@@ -64,17 +64,13 @@ export class RoleService {
         }, "en"
       )
   
-      const auditContent = {
-        message: audit_message["message"],
-        color_code: audit_message["color_code"],
-      };
       // const action=`<b>New role created: ${body.role_name}</b>`
       this.eventEmitter.emit("event.data.audit", {
-        action: auditContent.message,
+        action: audit_message["message"],
         created_by: req?.user,
         audit_type: AuditType.ROLE,
         add_data: permissionNames.join(", "),
-        code:auditContent.color_code
+        color_code:audit_message["color_code"]
       });
 
       return res
@@ -155,19 +151,15 @@ export class RoleService {
         }, "en"
       )
   
-      const auditContent = {
-        message: audit_message["message"],
-        color_code: audit_message["color_code"],
-      };
       // const action=`<b>Role updated: ${body.role_name}</b>`
 
       this.eventEmitter.emit("event.data.audit", {
-        action: auditContent.message,
+        action: audit_message["message"],
         created_by: req?.user,
         audit_type: AuditType.ROLE,
         add_data: addDataString,
         removed_data: removedDataString,
-        code:auditContent.color_code
+        color_code:audit_message["color_code"]
       });
 
       return res

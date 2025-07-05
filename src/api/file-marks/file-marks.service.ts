@@ -50,16 +50,12 @@ import { AuditType } from "src/common/entities/audit.entity";
           }, "en"
         )
   
-        const auditContent = {
-          message: audit_message["message"],
-          color_code: audit_message["color_code"],
-        };
         // const action = `<b>File Marker ${fileMarks.marker_label} created</b>`
         this.eventEmitter.emit('event.data.audit', {
-          action: auditContent.message,
+          action: audit_message["message"],
           created_by: req?.user.id,
           audit_type: AuditType.FILE_MARKER,
-          code:auditContent.color_code
+          color_code:audit_message["color_code"]
         });
         return res
           .status(200)
@@ -134,16 +130,12 @@ import { AuditType } from "src/common/entities/audit.entity";
           }, "en"
         )
   
-        const auditContent = {
-          message: audit_message["message"],
-          color_code: audit_message["color_code"],
-        };
         // const action = `<b>File marker updated</b>: ${updateFileMarks.marker_label}`
         this.eventEmitter.emit('event.data.audit', {
-          action: auditContent.message,
+          action: audit_message["message"],
           created_by: req?.user.id,
           audit_type: AuditType.FILE_MARKER,
-          code:auditContent.color_code
+          color_code:audit_message["color_code"]
         });
 
         return res
@@ -182,16 +174,12 @@ import { AuditType } from "src/common/entities/audit.entity";
         }, "en"
       )
 
-      const auditContent = {
-        message: audit_message["message"],
-        color_code: audit_message["color_code"],
-      };
       // const action = `<b>File marker deleted</b>: ${existingFileMark.marker_label}`
         this.eventEmitter.emit('event.data.audit', {
-          action: auditContent.message,
+          action: audit_message["message"],
           created_by: req?.user.id,
           audit_type: AuditType.FILE_MARKER,
-          code:auditContent.color_code
+          color_code:audit_message["color_code"]
         });
 
       const relatedFolders = await this.folderDbService.find({

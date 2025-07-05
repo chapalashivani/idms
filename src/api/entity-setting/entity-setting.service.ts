@@ -91,16 +91,12 @@ export class EntitySettingService {
         }, "en"
       )
   
-      const auditContent = {
-        message: audit_message["message"],
-        color_code: audit_message["color_code"],
-      };
       const action = `<b>Entity ${createEntitySetting.name} created</b>`
       this.eventEmitter.emit('event.data.audit', {
-        action: auditContent.message,
+        action: audit_message["message"],
         created_by: req?.user.id,
         audit_type: AuditType.ENTITY_SETTING,
-        code:auditContent.color_code
+        color_code:audit_message["color_code"]
       });
 
       let folderPropertiesBind = await Promise.all(body?.folder_properties.map(async (d,) => {
@@ -152,16 +148,12 @@ export class EntitySettingService {
         }, "en"
       )
   
-      const auditContent = {
-        message: audit_message["message"],
-        color_code: audit_message["color_code"],
-      };
       // const action = `<b>Entity ${updateEntitySetting?.name} updated</b>`
       this.eventEmitter.emit('event.data.audit', {
-        action: auditContent.message,
+        action: audit_message["message"],
         created_by: req?.user.id,
         audit_type: AuditType.ENTITY_SETTING,
-        code:auditContent.color_code
+        color_code:audit_message["color_code"]
       });
 
       let folderPropertiesBind = await Promise.all(body?.folder_properties.map(async (d,) => {
@@ -210,17 +202,13 @@ export class EntitySettingService {
         }, "en"
       )
   
-      const auditContent = {
-        message: audit_message["message"],
-        color_code: audit_message["color_code"],
-      };
 
       // const action = `<b>Entity ${findEntitySetting?.name} deleted</b>`
       this.eventEmitter.emit('event.data.audit', {
-        action: auditContent.message,
+        action: audit_message["message"],
         created_by: req?.user.id,
         audit_type: AuditType.ENTITY_SETTING,
-        code:auditContent.color_code
+        color_code:audit_message["color_code"]
       });
 
       const folderPropertiesBind = findEntitySetting.folder_properties.map((folderProperty) =>

@@ -46,18 +46,13 @@ export class AutomaskService {
           data:create?.data
         }, "en"
       )
-  
-      const auditContent = {
-        message: audit_message["message"],
-        color_code: audit_message["color_code"],
-      };
 
       // const action = `A new Auto mask <b>${create?.data}</b> is created`;
       this.eventEmitter.emit("event.data.audit", {
-        action: auditContent.message,
+        action: audit_message["message"],
         created_by: req?.user?.id,
         audit_type: AuditType.STEP,
-        code:auditContent.color_code
+        color_code:audit_message["color_code"]
       });
 
       return res
@@ -164,16 +159,12 @@ export class AutomaskService {
         }, "en"
       )
   
-      const auditContent = {
-        message: audit_message["message"],
-        color_code: audit_message["color_code"],
-      };
         // const action = `Auto mask <b>${record?.data}</b> is deleted`;
         this.eventEmitter.emit("event.data.audit", {
-          action: auditContent.message,
+          action: audit_message["message"],
           created_by: req?.user?.id,
           audit_type: AuditType.STEP,
-          code:auditContent.color_code
+          color_code:audit_message["color_code"]
         });
       });
       return res
@@ -222,16 +213,12 @@ export class AutomaskService {
           }, "en"
         )
     
-        const auditContent = {
-          message: audit_message["message"],
-          color_code: audit_message["color_code"],
-        };
         // const action = `Auto mask <b>${record?.data}</b> is updated`;
         this.eventEmitter.emit("event.data.audit", {
-          action: auditContent.message,
+          action: audit_message["message"],
           created_by: req?.user?.id,
           audit_type: AuditType.STEP,
-          code:auditContent.color_code
+          color_code:audit_message["color_code"]
         });
       });
       const action = is_active ? "activated" : "deActivated";

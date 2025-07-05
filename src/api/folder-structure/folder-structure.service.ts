@@ -115,17 +115,13 @@ export class FolderStructureService {
           }, "en"
         )
   
-        const auditContent = {
-          message: audit_message["message"],
-          color_code: audit_message["code"],
-        };
 
         // const action = `<b>Folder Structure</b> ${savedFolder.version} for <b>Drawer ${departmentEntity.department_name} created</b>`
         this.eventEmitter.emit('event.data.audit', {
-          action: auditContent.message,
+          action: audit_message["message"],
           created_by: req?.user.id,
           audit_type: AuditType.FOLDER_STRUCTURE,
-          code:auditContent.color_code
+          color_code:audit_message["color_code"]
         });
 
         if (folderData.sub_folder && folderData.sub_folder.length > 0) {
@@ -367,16 +363,12 @@ export class FolderStructureService {
           }, "en"
         )
   
-        const auditContent = {
-          message: audit_message["message"],
-          color_code: audit_message["code"],
-        };
         // const action = `<b>Folder Structure</b> ${findFolder.version} for <b>Drawer ${findFolder.department.department_name} deleted</b>`
         this.eventEmitter.emit('event.data.audit', {
-          action: auditContent.message,
+          action: audit_message["message"],
           created_by: req?.user.id,
           audit_type: AuditType.FOLDER_STRUCTURE,
-          code:auditContent.color_code
+          color_code:audit_message["color_code"]
         });
 
         await markAsDeleted(findFolder);

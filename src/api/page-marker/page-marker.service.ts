@@ -45,16 +45,12 @@ export class PageMarkerService {
               }, "en"
             )
         
-            const auditContent = {
-              message: audit_message["message"],
-              color_code: audit_message["color_code"],
-            };
             // const action = `<b>Page Marker ${pageMarked?.marker_label} created</b>`
             this.eventEmitter.emit('event.data.audit', {
-              action: auditContent.message,
+              action: audit_message["message"],
               created_by: req?.user.id,
               audit_type: AuditType.PAGE_MARKER,
-              code:auditContent.color_code
+              color_code:audit_message["color_code"]
             });
             return res
                 .status(200)
@@ -144,16 +140,12 @@ export class PageMarkerService {
             }, "en"
           )
       
-          const auditContent = {
-            message: audit_message["message"],
-            color_code: audit_message["color_code"],
-          };
           // const action = `<b>Page marker ${updatePageMark?.marker_label} updated</b>`
           this.eventEmitter.emit('event.data.audit', {
-            action: auditContent.message,
+            action: audit_message["message"],
             created_by: req?.user.id,
             audit_type: AuditType.PAGE_MARKER,
-            code:auditContent.color_code
+            color_code:audit_message["color_code"]
           });
   
           return res
@@ -193,16 +185,12 @@ export class PageMarkerService {
           }, "en"
         )
     
-        const auditContent = {
-          message: audit_message["message"],
-          color_code: audit_message["color_code"],
-        };
         // const action = `<b>Page Marker ${deletedPageMarker?.marker_label} deleted</b>`
         this.eventEmitter.emit('event.data.audit', {
-          action: auditContent.message,
+          action: audit_message["message"],
           created_by: req?.user.id,
           audit_type: AuditType.PAGE_MARKER,
-          code:auditContent.color_code
+          code:audit_message["color_code"]
         });
 
         const markedPages = await this.markedPageDbService.find({

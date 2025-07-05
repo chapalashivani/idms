@@ -132,20 +132,15 @@ export class TaskNotesService {
         }, "en"
       )
 
-      const auditContent = {
-        message: audit_message["message"],
-        color_code: audit_message["color_code"],
-      };
-
       // const action = `<b>Task note created</b> for <b>${task?.folder?.folder_name}</b>`;
       this.eventEmitter.emit("event.data.audit", {
-        action: auditContent.message,
+        action: audit_message["message"],
         created_by: req?.user?.id,
         audit_type: AuditType.TASK,
         folder: task?.folder,
         file_number:task?.folder?.file_number,
         folder_name:  task?.folder?.folder_name,
-        code:auditContent.color_code
+        color_code:audit_message["color_code"]
       });
       return res
         .status(200)
@@ -313,20 +308,16 @@ export class TaskNotesService {
       }, "en"
     )
 
-    const auditContent = {
-      message: audit_message["message"],
-      color_code: audit_message["color_code"],
-    };
 
     // const action = `<b>Task note is edited</b> in ${task?.folder?.folder_name}`;
     this.eventEmitter.emit("event.data.audit", {
-      action: auditContent.message,
+      action: audit_message["message"],
       created_by: req?.user?.id,
       audit_type: AuditType.TASK,
       folder: task?.folder,
       file_number:task?.folder?.file_number,
       folder_name: task?.folder?.folder_name,
-      code:auditContent.color_code
+      color_code:audit_message["color_code"]
     });
     return res.status(200).send(
       this.i18n.handleSuccess(
@@ -396,20 +387,15 @@ async deleteTaskNotes(req, res): Promise<any> {
       }, "en"
     )
 
-    const auditContent = {
-      message: audit_message["message"],
-      color_code: audit_message["color_code"],
-    };
-
     // const action = `<b>Task note deleted</b> in <b>${findTaskNotes?.task?.folder?.folder_name}</b>`;
     this.eventEmitter.emit("event.data.audit", {
-      action: auditContent.message,
+      action: audit_message["message"],
       created_by: req?.user?.id,
       audit_type: AuditType.TASK,
       folder: findTaskNotes?.task.folder,
       file_number:findTaskNotes?.task?.folder?.file_number,
       folder_name: findTaskNotes?.task?.folder?.folder_name,
-      code:auditContent.color_code
+      color_code:audit_message["color_code"]
     });
     return res.status(200).send(
       this.i18n.handleSuccess(

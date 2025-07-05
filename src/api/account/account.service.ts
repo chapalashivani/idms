@@ -330,18 +330,12 @@ export class AccountService {
           user_name:req?.user.user_name
         }, "en"
       )
-  
-      const auditContent = {
-        message: audit_message["message"],
-        color_code: audit_message["color_code"],
-      };
-      
       // const action=`<b>${req?.user.user_name}</b> logout`
       this.eventEmitter.emit('event.data.audit', {
-        action: auditContent.message,
+        action: audit_message["message"],
         created_by: req?.user?.id,
         audit_type: AuditType.LOGOUT,
-        code:auditContent.color_code
+        color_code:audit_message["color_code"]
       });
       let socketsesssion = await this.socketService.getSessions({
         user:{

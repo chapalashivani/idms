@@ -49,19 +49,15 @@ export class FolderNotesService {
           }, "en"
         )
   
-        const auditContent = {
-          message: audit_message["message"],
-          color_code: audit_message["code"],
-        };
       // const action = `<b>Folder note created</b> for <b>${folder?.folder_name}</b>`;
       this.eventEmitter.emit("event.data.audit", {
-        action: auditContent.message,
+        action: audit_message["message"],
         created_by: req?.user?.id,
         audit_type: AuditType.FOLDER,
         folder: createFolderNotesDto.folder,
         file_number:folder?.file_number,
         folder_name: folder?.folder_name,
-        code:auditContent.color_code
+        color_code:audit_message["color_code"]
       });
 
       return res.status(200).send(
@@ -100,20 +96,16 @@ export class FolderNotesService {
             folder_name:folder?.folder_name
           }, "en"
         )
-  
-        const auditContent = {
-          message: audit_message["message"],
-          color_code: audit_message["code"],
-        };
+   
       // const action = `<b>Folder note edited</b> in <b>${folder?.folder_name}</b>`;
       this.eventEmitter.emit("event.data.audit", {
-        action: auditContent.message,
+        action: audit_message["message"],
         created_by: req?.user?.id,
         audit_type: AuditType.FOLDER,
         folder: editFolderNotesDto.folder,
         file_number:folder?.file_number,
         folder_name: folder?.folder_name,
-        code:auditContent.color_code
+        color_code:audit_message["color_code"]
       });
       return res.status(200).send(
         this.i18n.handleSuccess(
@@ -222,19 +214,16 @@ export class FolderNotesService {
         }, "en"
       )
 
-      const auditContent = {
-        message: audit_message["message"],
-        color_code: audit_message["code"],
-      };
+   
       // const action = `<b>Folder note deleted</b> in <b>${findFolderNotes?.folder.folder_name}</b>`;
       this.eventEmitter.emit("event.data.audit", {
-        action: auditContent.message,
+        action: audit_message["message"],
         created_by: req?.user?.id,
         audit_type: AuditType.FOLDER,
         folder: req?.params.id,
         file_number:findFolderNotes?.folder?.file_number,
         folder_name: findFolderNotes?.folder?.folder_name,
-        code:auditContent.color_code
+        color_code:audit_message["color_code"]
       });
       return res.status(200).send(
         this.i18n.handleSuccess(

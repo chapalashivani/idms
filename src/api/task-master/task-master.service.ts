@@ -52,16 +52,12 @@ export class TaskMasterService {
         }, "en"
       )
   
-      const auditContent = {
-        message: audit_message["message"],
-        color_code: audit_message["color_code"],
-      };
       // const action = `<b>Task Description created: ${body?.task_name}</b>`;
       this.eventEmitter.emit("event.data.audit", {
-        action: auditContent.message,
+        action: audit_message["message"],
         created_by: req?.user?.id,
         audit_type: AuditType.TASK,
-        code:auditContent.color_code
+        color_code:audit_message["color_code"]
       });
       return res
         .status(200)
@@ -103,16 +99,13 @@ export class TaskMasterService {
         }, "en"
       )
   
-      const auditContent = {
-        message: audit_message["message"],
-        color_code: audit_message["color_code"],
-      };
+     
       // const action = `<b>Task Description deleted: ${validate?.task_name}</b>`;
       this.eventEmitter.emit("event.data.audit", {
-        action: auditContent.message,
+        action: audit_message["message"],
         created_by: req?.user?.id,
         audit_type: AuditType.TASK,
-        code:auditContent.color_code
+        color_code:audit_message["color_code"]
       });
       return res
         .status(200)
@@ -213,16 +206,12 @@ export class TaskMasterService {
           }, "en"
         )
     
-        const auditContent = {
-          message: audit_message["message"],
-          color_code: audit_message["color_code"],
-        };
         // const action = `<b>Task Description updated: ${existingData?.task_name}</b>`;
         this.eventEmitter.emit("event.data.audit", {
-          action: auditContent.message,
+          action: audit_message["message"],
           created_by: req?.user?.id,
           audit_type: AuditType.TASK,
-          code:auditContent.color_code
+          color_code:audit_message["color_code"]
         });
       return res.status(200).send(
         this.i18n.handleSuccess(

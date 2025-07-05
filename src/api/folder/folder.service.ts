@@ -310,19 +310,14 @@ export class FolderService {
             }, "en"
           )
 
-          const auditContent = {
-            message: audit_message["message"],
-            color_code: audit_message["code"],
-          };
-
           this.eventEmitter.emit('event.data.audit', {
-            action: auditContent.message,
+            action: audit_message["message"],
             created_by: created_by,
             audit_type: AuditType.FOLDER,
             folder: rootFolder?.id,
             file_number: rootFolder?.file_number,
             folder_name: rootFolder?.folder_name,
-            code:auditContent.color_code
+            color_code:audit_message["color_code"]
           });
 
           //first Level Folder
@@ -436,19 +431,15 @@ export class FolderService {
                   actions: "claim_folder_created", folder_name: savedFolder?.folder_name, file_Number: savedFolder?.file_number
                 }, "en"
               )
-    
-              const auditContent = {
-                message: audit_message["message"],
-                color_code: audit_message["color_code"],
-              };
+
               this.eventEmitter.emit('event.data.audit', {
-                action: auditContent.message,
+                action: audit_message["message"],
                 created_by: created_by,
                 audit_type: AuditType.FOLDER,
                 folder: savedFolder?.id,
                 file_number:savedFolder?.file_number,
                 folder_name: savedFolder?.folder_name,
-                code:auditContent.color_code
+                color_code:audit_message["color_code"]
               });
 
               if (folderData.sub_folder && folderData.sub_folder.length > 0) {
@@ -522,20 +513,15 @@ export class FolderService {
           }, "en"
         )
 
-        const auditContent = {
-          message: audit_message["message"],
-          color_code: audit_message["color_code"],
-        };
-
         if(!topFolder) {
           let data = await this.uploadFileTemp(req,res,body)
           // const action = 'File uploaded in the temp folder'
           this.eventEmitter.emit('event.data.audit', {
-            action: auditContent.message,
+            action: audit_message["message"],
             created_by: created_by,
             audit_type: AuditType.DOCUMENT,
             folder: data.id,
-            code:auditContent.color_code
+            color_code:audit_message["color_code"]
           });
           return res
             .status(200)
@@ -711,18 +697,14 @@ export class FolderService {
                       actions: "claim_folder_created" ,folder_name:savedFolder.folder_name, file_number:savedFolder.file_number
                     }, "en"
                   )     
-                  const auditContent = {
-                    message: audit_message["message"],
-                    color_code: audit_message["color_code"],
-                  };
                   this.eventEmitter.emit('event.data.audit', {
-                    action: auditContent.message,
+                    action: audit_message["message"],
                     created_by: created_by,
                     audit_type: savedFolder.entity_type,
                     folder: savedFolder.id,
                     file_number: savedFolder?.file_number,
                     folder_name: savedFolder?.folder_name,
-                    code:auditContent.color_code
+                    color_code:audit_message["color_code"]
                   });
                 }
                 if (obj?.folder_name == findEntity?.structure?.folder_name) {
@@ -776,19 +758,15 @@ export class FolderService {
                       actions: "document_uploaded", document_name:createDocument?.display_folder_name,folder_name:savedFolder ? savedFolder?.folder_name : existingClaimFolder?.folder_name
                     }, "en"
                   )     
-                  const auditContent = {
-                    message: audit_message["message"],
-                    color_code: audit_message["color_code"],
-                  };
                   // const action = `<b>${createDocument?.display_folder_name}</b> document is uploaded in <b>${savedFolder ? savedFolder?.folder_name : existingClaimFolder?.folder_name}</b>`
                   this.eventEmitter.emit('event.data.audit', {
-                    action: auditContent.message,
+                    action: audit_message["message"],
                     created_by: created_by,
                     audit_type: createDocument.entity_type,
                     folder: createDocument.id,
                     file_number:createDocument?.file_number,
                     folder_name: createDocument?.display_folder_name,
-                    code:auditContent.color_code
+                    color_code:audit_message["color_code"]
                   });
                   if (body.temp_id) {
                     let findFile = await this.fileProcessingInfoDbService.findOne({where:{temp_id:body?.temp_id}});
@@ -953,19 +931,15 @@ export class FolderService {
           {
             actions: "document_uploaded", document_name:createDocument?.display_folder_name,folder_name:findDocument?.parent?.folder_name  }, "en"
         )     
-        const auditContent = {
-          message: audit_message["message"],
-          color_code: audit_message["color_code"],
-        };
         // const action = `<b>${createDocument?.display_folder_name}</b> file is uploaded in the <b>${findDocument?.parent?.folder_name}</b>`
         this.eventEmitter.emit('event.data.audit', {
-          action: auditContent.message,
+          action: audit_message["message"],
           created_by: created_by,
           audit_type: createDocument.entity_type,
           folder: createDocument.id,
           file_number:createDocument?.file_number,
           folder_name: createDocument?.display_folder_name,
-          code:auditContent.color_code
+          color_code:audit_message["color_code"]
         });
         // let {dir,}
         const { dir, name, ext } = path.parse(`${date}-${file?.originalname}`);
@@ -1206,18 +1180,14 @@ export class FolderService {
                 {
                   actions: "File_uploaded_temp" }, "en"
               )     
-              const auditContent = {
-                message: audit_message["message"],
-                color_code: audit_message["color_code"],
-              };
               // const action = `<b>${createDocument.display_folder_name}</b> document is uploaded in the Temp folder`
               this.eventEmitter.emit('event.data.audit', {
-                action: auditContent.message,
+                action: audit_message["message"],
                 created_by: created_by,
                 audit_type: AuditType.DOCUMENT,
                 folder: createDocument.id,
                 folder_name: createDocument.display_folder_name,
-                code:auditContent.color_code
+                color_code:audit_message["color_code"]
               });
               
               if (body.temp_id) {
@@ -1225,9 +1195,10 @@ export class FolderService {
                 if (findFile) {
                   await this.fileProcessingInfoDbService.save(new FileProcessingInfo().bind({
                     id: findFile?.id,
-                    action: auditContent.message,
+                    action: audit_message["message"],
                     is_completed: true,
-                    file_number: body?.file_number || null
+                    file_number: body?.file_number || null,
+                    color_code:audit_message["color_code"]
                   }));
                 }
                 const status = await this.statusDbService.findOne({
@@ -1262,11 +1233,12 @@ export class FolderService {
                   });
                   
                   this.eventEmitter.emit('event.data.audit', {
-                    action: auditContent.message,
+                    action: audit_message["message"],
                     created_by: created_by,
                     audit_type: AuditType.DOCUMENT,
                     folder: createDocument.id,
-                    folder_name: createDocument.display_folder_name
+                    folder_name: createDocument.display_folder_name,
+                    color_code:audit_message["color_code"]
                   });
                 }
               }
@@ -1705,19 +1677,15 @@ export class FolderService {
         {
           actions: "linked_files_added",folder_name: findFolder.entity_type == EntityType.DOCUMENT ? findFolder.display_folder_name : findFolder?.folder_name}, "en"
       )     
-      const auditContent = {
-        message: audit_message["message"],
-        color_code: audit_message["color_code"],
-      };
       // const action = `<b>Linked files</b> added for <b>${findFolder.entity_type == EntityType.DOCUMENT ? findFolder.display_folder_name : findFolder?.folder_name}</b>`
       this.eventEmitter.emit('event.data.audit', {
-        action: auditContent.message,
+        action: audit_message["message"],
         created_by: user,
         audit_type: findFolder.entity_type,
         folder: findFolder.id,
         file_number:findFolder?.file_number,
         folder_name: findFolder.entity_type == EntityType.DOCUMENT ? findFolder?.display_folder_name : findFolder?.folder_name,
-        code:auditContent.color_code
+        color_code:audit_message["color_code"]
       });
 
       return res
@@ -1788,19 +1756,15 @@ export class FolderService {
         {
           actions: "linked_files_removed",folder_name: findFolder.entity_type == EntityType.DOCUMENT ? findFolder.display_folder_name : findFolder?.folder_name}, "en"
       )     
-      const auditContent = {
-        message: audit_message["message"],
-        color_code: audit_message["color_code"],
-      };
       // const action = `<b>Linked files</b> removed for <b>${findFolder.entity_type === EntityType.DOCUMENT ? findFolder?.display_folder_name : findFolder?.folder_name}</b>`
       this.eventEmitter.emit('event.data.audit', {
-        action: auditContent.message,
+        action: audit_message["message"],
         created_by: user,
         audit_type: findParentFolder.entity_type,
         folder: findParentFolder.id,
         file_number:findParentFolder?.file_number,
         folder_name: findFolder.entity_type === EntityType.DOCUMENT ? findFolder?.display_folder_name : findFolder?.folder_name,
-        code:auditContent.color_code
+        color_code:audit_message["color_code"]
       });
 
       return res
@@ -1874,20 +1838,16 @@ export class FolderService {
         {
           actions: "file_renamed",old_name: folderRecord?.folder_name,new_name:body?.folder_name }, "en"
       )     
-      const auditContent = {
-        message: audit_message["message"],
-        color_code: audit_message["color_code"],
-      };
 
       // const action = `<b>File renamed</b> from <b>${folderRecord?.folder_name}</b> to <b>${body?.folder_name}</b>`;
       this.eventEmitter.emit("event.data.audit", {
-        action:auditContent.message,
+        action:audit_message["message"],
         created_by: user.id,
         audit_type: folderRecord.entity_type,
         folder: req?.params.id,
         file_number:folderRecord?.file_number,
         folder_name: body?.folder_name,
-        code:auditContent.color_code
+        color_code:audit_message["color_code"]
       });
       const folderRecordUpdated = await this.folderDbService.findOne({
         where: { id: req.params.id, is_active: true, is_deleted: false },
@@ -1971,18 +1931,14 @@ export class FolderService {
         {
           actions: "document_renamed",old_name: folderRecord?.display_folder_name,new_name:body?.folder_name }, "en"
       )     
-      const auditContent = {
-        message: audit_message["message"],
-        color_code: audit_message["color_code"],
-      };
       this.eventEmitter.emit("event.data.audit", {
-        action:auditContent.message,
+        action:audit_message["message"],
         created_by: user.id,
         audit_type: folderRecord.entity_type,
         folder: req?.params.id,
         file_number:folderRecord?.file_number,
         folder_name: body?.folder_name,
-        code:auditContent.color_code
+        color_code:audit_message["color_code"]
       });
       let renamedFolder = await this.folderDbService.find({ where: { id: folderRecord.id }, relations: ["structure","default_entity_setting","parent"] })
 
@@ -2019,20 +1975,16 @@ export class FolderService {
       let audit_message = await this.i18n.handleAudit(
         {
           actions: "properties_updated",folder_name :folder.entity_type === EntityType.DOCUMENT ? folder?.display_folder_name : folder?.folder_name,folderOrDocument:folder.entity_type === EntityType.DOCUMENT ? 'Document' : 'Folder' }, "en"
-      )     
-      const auditContent = {
-        message: audit_message["message"],
-        color_code: audit_message["color_code"],
-      };
+      )    
       const action = `<b>${folder.entity_type === EntityType.DOCUMENT ? 'Document' : 'Folder'} properties updated</b> for <b>${folder.entity_type === EntityType.DOCUMENT ? folder?.display_folder_name : folder?.folder_name}</b>`
       this.eventEmitter.emit('event.data.audit', {
-        action: auditContent.message,
+        action: audit_message["message"],
         created_by: user,
         audit_type: folder.entity_type,
         folder: folder.id,
         file_number:folder?.file_number,
         folder_name: folder.entity_type === EntityType.DOCUMENT ? folder?.display_folder_name : folder?.folder_name,
-        code:auditContent.color_code
+        color_code:audit_message["color_code"]
       });
       return res
         .status(200)
@@ -2226,19 +2178,15 @@ export class FolderService {
               actions: "folder_created",
               folder_name :folder.folder_name}, "en"
           )     
-          const auditContent = {
-            message: audit_message["message"],
-            color_code: audit_message["color_code"],
-          };
           // const action = `<b>Folder created: ${folder.folder_name}</b>`
           this.eventEmitter.emit('event.data.audit', {
-            action: auditContent.message,
+            action: audit_message["message"],
             created_by: req?.user?.id,
             audit_type: folder.entity_type,
             folder: folder.id,
             file_number:folder?.file_number,
             folder_name: folder?.folder_name,
-            code:auditContent.color_code
+            color_code:audit_message["color_code"]
           });
         }
         const folderIds = saveFolder.map(folder => folder.id);
@@ -2326,19 +2274,15 @@ export class FolderService {
               actions: "documnet_created",
               folder_name :folder.folder_name}, "en"
           )     
-          const auditContent = {
-            message: audit_message["message"],
-            color_code: audit_message["color_code"],
-          };
           // const action = `<b>Document created: ${folder?.display_folder_name}</b>`
           this.eventEmitter.emit('event.data.audit', {
-            action: auditContent.message,
+            action: audit_message["message"],
             created_by: req?.user?.id,
             audit_type: folder.entity_type,
             folder: folder.id,
             file_number:folder?.file_number,
             folder_name: folder?.display_folder_name,
-            code:auditContent.color_code
+            color_code:audit_message["color_code"]
           });
         }
       }
@@ -2775,19 +2719,15 @@ export class FolderService {
           {
             actions: "doc_or_folder_moved",entity_name:folder.entity_type === 'document' ? 'Document' : 'Folder'}, "en"
         )     
-        const auditContent = {
-          message: audit_message["message"],
-          color_code: audit_message["color_code"],
-        };
         // const action = `<b>${folder.entity_type === 'document' ? 'Document' : 'Folder'} moved</b>`
         this.eventEmitter.emit('event.data.audit', {
-          action: auditContent.message,
+          action: audit_message["message"],
           created_by: created_by,
           audit_type: folder.entity_type,
           folder: folder.id,
           file_number:folder?.file_number,
           folder_name: folder.entity_type === EntityType.DOCUMENT ? folder.display_folder_name :  folder.folder_name,
-          code:auditContent.color_code
+          color_code:audit_message["color_code"]
         });
       }
       const updatedFolders = await this.folderDbService.find({ where: { id: In(folders) }, relations: ["structure","entity_setting", "entity_setting.structure", "entity_setting.structure.sub_folder", "sub_folder", "sub_folder.sub_folder", "parent"] })
@@ -3298,20 +3238,16 @@ export class FolderService {
           {
             actions: "doc_or_folder_copied",entity_name:folder.entity_type === 'document' ? 'Document' : 'Folder',folder_name:folder?.entity_type === EntityType.DOCUMENT ? folder?.display_folder_name : folder?.folder_name,dest_folder:findFolder?.folder_name}, "en"
         )     
-        const auditContent = {
-          message: audit_message["message"],
-          color_code: audit_message["color_code"],
-        };
 
         // const action = `<b>${folder?.entity_type === EntityType.DOCUMENT ? folder?.display_folder_name : folder?.folder_name} ${folder.entity_type === 'document' ? 'document' : 'folder'}</b> is copied to <b>${findFolder?.folder_name}</b>`
         this.eventEmitter.emit('event.data.audit', {
-          action: auditContent.message,
+          action: audit_message["message"],
           created_by: created_by,
           audit_type: folder.entity_type,
           folder: folder.id,
           file_number:folder?.file_number,
           folder_name: folder?.entity_type === EntityType.DOCUMENT ? folder?.display_folder_name : folder?.folder_name,
-          code:auditContent.color_code
+          color_code:audit_message["color_code"]
         });
 
         // const findFolders = await this.folderDbService.findOne({ where: { id: folderData?.id },relations:["sub_folder",'parent'] })
@@ -3379,19 +3315,15 @@ export class FolderService {
         {
           actions: "doc_or_folder_shared",entity_type:folderRecord.entity_type === 'document' ? 'document' : 'folder',folder_name:folderRecord.entity_type === EntityType.DOCUMENT ? folderRecord?.display_folder_name : folderRecord?.folder_name}, "en"
       )     
-      const auditContent = {
-        message: audit_message["message"],
-        color_code: audit_message["color_code"],
-      };
       const action = `<b>${folderRecord.entity_type === EntityType.DOCUMENT ? folderRecord?.display_folder_name : folderRecord?.folder_name} ${folderRecord.entity_type === 'document' ? 'document' : 'folder'}</b> shared`
       this.eventEmitter.emit('event.data.audit', {
-        action: auditContent.message,
+        action: audit_message["message"],
         created_by: req?.user?.id,
         audit_type: folderRecord?.entity_type,
         folder: req?.params?.id,
         file_number:folderRecord?.file_number,
         folder_name: folderRecord.entity_type === EntityType.DOCUMENT ? folderRecord?.display_folder_name : folderRecord?.folder_name,
-        code:auditContent.color_code
+        color_code:audit_message["color_code"]
       });
       return res
         .status(200)
@@ -3621,17 +3553,13 @@ export class FolderService {
             {
               actions: "doc_or_folder_downloaded",entity_type:folder.entity_type === 'document' ? 'document' : 'folder',folder_name:folder.entity_type === EntityType.DOCUMENT ? folder?.display_folder_name : folder?.folder_name}, "en"
           )     
-          const auditContent = {
-            message: audit_message["message"],
-            color_code: audit_message["color_code"],
-          };
           // const action = `<b>${folder.entity_type === EntityType.DOCUMENT ? folder?.display_folder_name : folder?.folder_name} ${folder.entity_type === 'document' ? 'document' : 'folder'}</b> is downloaded`
           this.eventEmitter.emit('event.data.audit', {
-            action: auditContent.message,
+            action: audit_message["message"],
             created_by: user,
             audit_type: folder.entity_type,
             folder: folder,
-            code:auditContent.color_code,
+            color_code:audit_message["color_code"],
 
             file_number:folder?.file_number,
             folder_name: folder.entity_type === EntityType.DOCUMENT ? folder.display_folder_name : folder?.folder_name
@@ -3687,10 +3615,7 @@ export class FolderService {
           {
             actions: "doc_or_folder_downloaded",entity_type: 'document',folder_name: file?.folder_name}, "en"
         )     
-        const auditContent = {
-          message: audit_message["message"],
-          color_code: audit_message["color_code"],
-        };
+     
         if (isAnnotations) {
           if (file.redact_document_path) {
               // If isAnnotations is true and redact_document_path exists, download redact_with_annotations
@@ -3722,11 +3647,11 @@ export class FolderService {
         // const { buffer } = await this.sambaService.readFile(filePath)
         const buffer = await fs.readFileSync(path.join(this.basePath,filePath))
         this.eventEmitter.emit("event.data.audit", {
-            action: auditContent.message,
+            action: audit_message["message"],
             created_by: user,
             audit_type: file.entity_type,
             folder: file.id,
-            code:auditContent.color_code,
+            color_code:audit_message["color_code"],
 
             file_number:file?.file_number,
             folder_name: file?.display_folder_name
@@ -4032,19 +3957,15 @@ export class FolderService {
             entity_type: savedFileMarker?.entity_type === 'document' ? 'document' : 'folder',
             folder_name: savedFileMarker?.entity_type === EntityType.DOCUMENT ? folder?.display_folder_name : folder?.folder_name}, "en"
         )     
-        const auditContent = {
-          message: audit_message["message"],
-          color_code: audit_message["color_code"],
-        };
         const action = `<b>${fileMarker?.marker_label} file marker</b> is added to <b>${savedFileMarker?.entity_type === EntityType.DOCUMENT ? folder?.display_folder_name : folder?.folder_name} ${savedFileMarker?.entity_type === 'document' ? 'document' : 'folder'}</b>`
         this.eventEmitter.emit('event.data.audit', {
-          action: auditContent.message,
+          action: audit_message["message"],
           created_by: user,
           audit_type: AuditType.FILE_MARKER,
           folder: savedFileMarker.id,
           file_number:savedFileMarker?.file_number,
 
-          code:auditContent.color_code,
+          color_code:audit_message["color_code"],
 
           folder_name: savedFileMarker?.entity_type === EntityType.DOCUMENT ? folder?.display_folder_name : folder?.folder_name,
 
@@ -4342,20 +4263,16 @@ export class FolderService {
             {
               actions: "claim_folder_created",folder_name:rootFolder?.folder_name,file_number:rootFolder?.file_number}, "en"
           )     
-          const auditContent = {
-            message: audit_message["message"],
-            color_code: audit_message["color_code"],
-          };
 
           // const action = `<b>Claim folder ${rootFolder?.folder_name}</b> created for <b>Claim ${rootFolder?.file_number}</b>`
           this.eventEmitter.emit('event.data.audit', {
-            action: auditContent.message,
+            action: audit_message["message"],
             created_by: created_by,
             audit_type: AuditType.FOLDER,
             folder: rootFolder?.id,
             file_number:rootFolder?.file_number,
             folder_name: rootFolder?.folder_name,
-            code:auditContent.color_code
+            color_code:audit_message["color_code"]
           });
 
           //first Level Folder
@@ -4466,19 +4383,15 @@ export class FolderService {
                 {
                   actions: "claim_folder_created",folder_name:rootFolder?.folder_name,file_number:rootFolder?.file_number}, "en"
               )     
-              const auditContent = {
-                message: audit_message["message"],
-                color_code: audit_message["color_code"],
-              };
               // const action = `<b>Claim folder ${savedFolder.folder_name}</b> created for <b>Claim ${savedFolder.file_number}</b>`
               this.eventEmitter.emit('event.data.audit', {
-                action: auditContent.message,
+                action: audit_message["message"],
                 created_by: created_by,
                 audit_type: AuditType.FOLDER,
                 folder: savedFolder?.id,
                 file_number: savedFolder?.file_number,
                 folder_name: savedFolder?.folder_name,
-                code:auditContent.color_code
+                color_code:audit_message["color_code"]
               });
 
               if (folderData.sub_folder && folderData.sub_folder.length > 0) {
@@ -4590,19 +4503,15 @@ export class FolderService {
                     dest_folder:findParentFolder?.folder_name}, "en"
                 )     
                 
-                const auditContent = {
-                  message: audit_message["message"],
-                  color_code: audit_message["color_code"],
-                };
                 const action = `${savedFolder?.folder_name} file is moved to this ${findParentFolder?.folder_name}`
                 this.eventEmitter.emit('event.data.audit', {
-                  action: auditContent.message,
+                  action: audit_message["message"],
                   created_by: created_by,
                   audit_type: savedFolder.entity_type,
                   folder: savedFolder.id,
                   file_number:savedFolder?.file_number,
                   folder_name: savedFolder?.folder_name,
-                  code:auditContent.color_code
+                  color_code:audit_message["color_code"]
                 });
               }
               if (obj?.folder_name == findEntity?.structure?.folder_name) {
@@ -4665,19 +4574,15 @@ export class FolderService {
                     dest_folder:savedFolder ? savedFolder?.folder_name : claimFolder?.folder_name}, "en"
                 )     
                 
-                const auditContent = {
-                  message: audit_message["message"],
-                  color_code: audit_message["color_code"],
-                };
                 // const action = `<b>${file?.display_folder_name}</b> document is moved to <b>${savedFolder ? savedFolder?.folder_name : claimFolder?.folder_name}</b>`
                 this.eventEmitter.emit('event.data.audit', {
-                  action: auditContent.message,
+                  action: audit_message["message"],
                   created_by: created_by,
                   audit_type: createDocument.entity_type,
                   folder: createDocument.id,
                   file_number:createDocument?.file_number,
                   folder_name: file?.display_folder_name,
-                  code:auditContent.color_code
+                  color_code:audit_message["color_code"]
                 });
                 const findFile = await this.fileProcessingInfoDbService.findOne({where:{temp_id:file?.temp_id}});
 
@@ -4943,19 +4848,15 @@ export class FolderService {
           folder_name:claimFolder.folder_name, is_freezed:body.is_freezed ? 'frozen' : 'unfrozen'}, "en"
       )     
       
-      const auditContent = {
-        message: audit_message["message"],
-        color_code: audit_message["color_code"],
-      };
       // const action = `<b>Claim folder ${claimFolder.folder_name}</b> is ${body.is_freezed ? 'frozen' : 'unfrozen'}</b>`
       this.eventEmitter.emit('event.data.audit', {
-        action: auditContent.message,
+        action: audit_message["message"],
         created_by: req?.user?.id,
         audit_type: AuditType.FOLDER,
         folder: claimFolder?.id,
         file_number: claimFolder?.file_number,
         folder_name: claimFolder?.folder_name,
-        code:auditContent.color_code
+        color_code:audit_message["color_code"]
       });
 
       return res.status(200).send(

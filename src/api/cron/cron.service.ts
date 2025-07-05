@@ -111,10 +111,6 @@ export class CronService {
         }, "en"
       )
   
-      const auditContent = {
-        message: audit_message["message"],
-        color_code: audit_message["color_code"],
-      };
       if (!existingException) {
         const action = "Task is overdue";
         this.eventEmitter.emit("event.data.exception", {
@@ -130,11 +126,11 @@ export class CronService {
           type: ExceptionType.TASK
         });
         this.eventEmitter.emit('event.data.audit', {
-          action: auditContent.message,
+          action: audit_message["message"],
           audit_type: AuditType.TASK,
           folder: task?.folder?.id,
           folder_name: task?.folder?.display_folder_name,
-          code:auditContent.color_code
+          color_code:audit_message["color_code"]
         });
       }
     }
@@ -170,10 +166,7 @@ export class CronService {
           }, "en"
         )
     
-        const auditContent = {
-          message: audit_message["message"],
-          color_code: audit_message["color_code"],
-        };
+     
         if (!existingException) {
           const action = "Task is delayed";
           this.eventEmitter.emit("event.data.exception", {
@@ -189,11 +182,11 @@ export class CronService {
             type: ExceptionType.TASK
           });
           this.eventEmitter.emit('event.data.audit', {
-            action: auditContent.message,
+            action: audit_message["message"],
             audit_type: AuditType.TASK,
             folder: task?.folder?.id,
             folder_name: task?.folder?.display_folder_name,
-            code:auditContent.color_code
+            color_code:audit_message["color_code"]
           });
         }
       }

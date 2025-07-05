@@ -241,16 +241,12 @@ export class AuthService {
         }, "en"
       )
   
-      const auditContent = {
-        message: audit_message["message"],
-        color_code: audit_message["color_code"],
-      };
       // const action = `<b>${account.account_name}</b> is signed in`
       this.eventEmitter.emit('event.data.audit', {
-        action: auditContent.message,
+        action: audit_message["message"],
         created_by: account.id,
         audit_type: AuditType.LOGIN,
-        code:auditContent.color_code
+        color_code:audit_message["color_code"]
       });
 
       // const socketId = 
@@ -426,16 +422,12 @@ export class AuthService {
         }, "en"
       )
   
-      const auditContent = {
-        message: audit_message["message"],
-        color_code: audit_message["color_code"],
-      };
       // const action= `<b>${req?.user.user_name}</b> logout`
       this.eventEmitter.emit('event.data.audit', {
-        action: auditContent.message,
+        action: audit_message["message"],
         created_by: req?.id,
         audit_type: AuditType.LOGOUT,
-        color:auditContent.color_code
+        color_code:audit_message["color_code"]
       });
       return res
       .status(200)
