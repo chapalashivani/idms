@@ -85,12 +85,20 @@ export class StepsService {
       });
 
       const createStep = await this.stepsTableDbService.save(stepBind);
-
-      const action = `<b>New step ${createStep?.step_name} created</b> in <b>${department?.department_name}</b>`;
+      let audit_message = await this.i18n.handleAudit(
+        {
+          actions: "step_created",
+          step_name:createStep?.step_name,
+          department_name:department?.department_name
+        }, "en"
+      )
+  
+      // const action = `<b>New step ${createStep?.step_name} created</b> in <b>${department?.department_name}</b>`;
       this.eventEmitter.emit("event.data.audit", {
-        action: action,
+        action: audit_message["message"],
         created_by: req?.user?.id,
         audit_type: AuditType.STEP,
+        color_code:audit_message["color_code"]
       });
 
       return res.status(200).send(
@@ -193,11 +201,19 @@ export class StepsService {
         deleted_at: new Date()
       });
       const result = await this.stepsTableDbService.save(updateStep);
-      const action = `<b>Step deleted: ${result?.step_name}</b>`;
+      let audit_message = await this.i18n.handleAudit(
+        {
+          actions: "step_deleted",
+          step_name:result?.step_name
+        }, "en"
+      )
+  
+      // const action = `<b>Step deleted: ${result?.step_name}</b>`;
       this.eventEmitter.emit("event.data.audit", {
-        action: action,
+        action: audit_message["message"],
         created_by: req?.user?.id,
         audit_type: AuditType.STEP,
+        color_code:audit_message["color_code"]
       });
       return res.status(200).send(
         this.i18n.handleSuccess({ actions: "deleted", source: "Step" }, "en", {
@@ -236,11 +252,18 @@ export class StepsService {
       }
       const deletedStepNames = steps.map(i => i.step_name);
       await this.stepsTableDbService.saveMultiple(updateSteps)
-      const action = `<b>${deletedStepNames} steps deleted</b>`;
+      let audit_message = await this.i18n.handleAudit(
+        {
+          actions: "steps_bulk_delete",
+          step_names:deletedStepNames 
+        }, "en"
+      )
+        // const action = `<b>${deletedStepNames} steps deleted</b>`;
       this.eventEmitter.emit("event.data.audit", {
-        action: action,
+        action: audit_message["message"],
         created_by: req?.user?.id,
         audit_type: AuditType.STEP,
+        color_code:audit_message["color_code"]
       });
       return res.status(200).send(
         this.i18n.handleSuccess({ actions: "deleted", source: "Steps" }, "en")

@@ -15,6 +15,7 @@ import { Between, In } from "typeorm";
 import { formatDate } from "src/utility/constants.utils";
 import { xlsxExport } from "src/utility/xlsx.report";
 import { generatePDF } from "src/utility/pdfGenerator";
+import { ExceptionType } from "src/common/entities/exception.entity";
 
 @Injectable()
 export class DashboardService {
@@ -304,7 +305,7 @@ export class DashboardService {
       ];
 
       const exceptionData = data.map((record) => [
-        record.doc_id || "",
+        (record.type === ExceptionType.TASK ? record.task_id : record.doc_id) || "",
         record.document_name || "",
         record.assigned_to || "",
         record.issue_type || "",

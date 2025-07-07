@@ -84,11 +84,19 @@ export class EntitySettingService {
         created_by: req?.user?.id
       });
       const createEntitySetting = await this.entitySettingsTableDbService.save(entityBind);
+      let audit_message = await this.i18n.handleAudit(
+        {
+          actions: "entity_created",
+          entity_name:createEntitySetting.name
+        }, "en"
+      )
+  
       const action = `<b>Entity ${createEntitySetting.name} created</b>`
       this.eventEmitter.emit('event.data.audit', {
-        action: action,
+        action: audit_message["message"],
         created_by: req?.user.id,
-        audit_type: AuditType.ENTITY_SETTING
+        audit_type: AuditType.ENTITY_SETTING,
+        color_code:audit_message["color_code"]
       });
 
       let folderPropertiesBind = await Promise.all(body?.folder_properties.map(async (d,) => {
@@ -133,11 +141,19 @@ export class EntitySettingService {
         }),
       });
       const updateEntitySetting = await this.entitySettingsTableDbService.save(entitySettingBind);
-      const action = `<b>Entity ${updateEntitySetting?.name} updated</b>`
+      let audit_message = await this.i18n.handleAudit(
+        {
+          actions: "entity_updated",
+          entity_name:updateEntitySetting?.name
+        }, "en"
+      )
+  
+      // const action = `<b>Entity ${updateEntitySetting?.name} updated</b>`
       this.eventEmitter.emit('event.data.audit', {
-        action: action,
+        action: audit_message["message"],
         created_by: req?.user.id,
-        audit_type: AuditType.ENTITY_SETTING
+        audit_type: AuditType.ENTITY_SETTING,
+        color_code:audit_message["color_code"]
       });
 
       let folderPropertiesBind = await Promise.all(body?.folder_properties.map(async (d,) => {
@@ -179,12 +195,20 @@ export class EntitySettingService {
           deleted_by: req?.user?.id,
         })
       );
+      let audit_message = await this.i18n.handleAudit(
+        {
+          actions: "entity_deleted",
+          entity_name:findEntitySetting?.name
+        }, "en"
+      )
+  
 
-      const action = `<b>Entity ${findEntitySetting?.name} deleted</b>`
+      // const action = `<b>Entity ${findEntitySetting?.name} deleted</b>`
       this.eventEmitter.emit('event.data.audit', {
-        action: action,
+        action: audit_message["message"],
         created_by: req?.user.id,
-        audit_type: AuditType.ENTITY_SETTING
+        audit_type: AuditType.ENTITY_SETTING,
+        color_code:audit_message["color_code"]
       });
 
       const folderPropertiesBind = findEntitySetting.folder_properties.map((folderProperty) =>

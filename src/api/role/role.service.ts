@@ -57,11 +57,20 @@ export class RoleService {
       });
       const permissionNames = checkingPermissions.map(permission => permission.permission_name);
       const createRole = await this.roleDbService.save(roleBind);
+      let audit_message = await this.i18n.handleAudit(
+        {
+          actions: "role_created",
+          role_name:body?.role_name
+        }, "en"
+      )
+  
+      // const action=`<b>New role created: ${body.role_name}</b>`
       this.eventEmitter.emit("event.data.audit", {
-        action: `<b>New role created: ${body.role_name}</b>`,
+        action: audit_message["message"],
         created_by: req?.user,
         audit_type: AuditType.ROLE,
-        add_data: permissionNames.join(", ")
+        add_data: permissionNames.join(", "),
+        color_code:audit_message["color_code"]
       });
 
       return res
@@ -135,13 +144,22 @@ export class RoleService {
 
       const addDataString = addData.map((perm) => perm.permission_name).join(', ');
       const removedDataString = removedData.map((perm) => perm.permission_name).join(', ');
+      let audit_message = await this.i18n.handleAudit(
+        {
+          actions: "role_updated",
+          role_name:body?.role_name
+        }, "en"
+      )
+  
+      // const action=`<b>Role updated: ${body.role_name}</b>`
 
       this.eventEmitter.emit("event.data.audit", {
-        action: `<b>Role updated: ${body.role_name}</b>`,
+        action: audit_message["message"],
         created_by: req?.user,
         audit_type: AuditType.ROLE,
         add_data: addDataString,
         removed_data: removedDataString,
+        color_code:audit_message["color_code"]
       });
 
       return res

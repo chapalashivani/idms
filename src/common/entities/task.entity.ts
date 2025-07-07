@@ -62,7 +62,7 @@ export class TaskTable {
   @ManyToOne(() => StepsTable, { onDelete: "SET NULL" })
   step: StepsTable;
 
-  @Column({ type: "timestamp", nullable: true })
+  @Column({ type: "date", nullable: true })
   due_date?: Date;
 
   @Column({ type: "enum", enum: PriorityType, nullable: false })

@@ -125,15 +125,22 @@ export class TaskNotesService {
   
         await this.notificationsService.createNotificationTrigger(watcherNotifications);
       }
+      let audit_message = await this.i18n.handleAudit(
+        {
+          actions: "task_note_created",
+          folder_name:task?.folder?.folder_name
+        }, "en"
+      )
 
-      const action = `<b>Task note created</b> for <b>${task?.folder?.folder_name}</b>`;
+      // const action = `<b>Task note created</b> for <b>${task?.folder?.folder_name}</b>`;
       this.eventEmitter.emit("event.data.audit", {
-        action: action,
+        action: audit_message["message"],
         created_by: req?.user?.id,
         audit_type: AuditType.TASK,
         folder: task?.folder,
         file_number:task?.folder?.file_number,
-        folder_name:  task?.folder?.folder_name
+        folder_name:  task?.folder?.folder_name,
+        color_code:audit_message["color_code"]
       });
       return res
         .status(200)
@@ -294,15 +301,23 @@ export class TaskNotesService {
 
       await this.notificationsService.createNotificationTrigger(watcherNotifications);
     }
+    let audit_message = await this.i18n.handleAudit(
+      {
+        actions: "task_note_edited",
+        folder_name:task?.folder?.folder_name
+      }, "en"
+    )
 
-    const action = `<b>Task note is edited</b> in ${task?.folder?.folder_name}`;
+
+    // const action = `<b>Task note is edited</b> in ${task?.folder?.folder_name}`;
     this.eventEmitter.emit("event.data.audit", {
-      action: action,
+      action: audit_message["message"],
       created_by: req?.user?.id,
       audit_type: AuditType.TASK,
       folder: task?.folder,
       file_number:task?.folder?.file_number,
       folder_name: task?.folder?.folder_name,
+      color_code:audit_message["color_code"]
     });
     return res.status(200).send(
       this.i18n.handleSuccess(
@@ -365,14 +380,22 @@ async deleteTaskNotes(req, res): Promise<any> {
         deleted_by: req?.user?.id,
       })
     );
-    const action = `<b>Task note deleted</b> in <b>${findTaskNotes?.task?.folder?.folder_name}</b>`;
+      let audit_message = await this.i18n.handleAudit(
+      {
+        actions: "task_note_deleted",
+        folder_name:findTaskNotes?.task?.folder?.folder_name
+      }, "en"
+    )
+
+    // const action = `<b>Task note deleted</b> in <b>${findTaskNotes?.task?.folder?.folder_name}</b>`;
     this.eventEmitter.emit("event.data.audit", {
-      action: action,
+      action: audit_message["message"],
       created_by: req?.user?.id,
       audit_type: AuditType.TASK,
       folder: findTaskNotes?.task.folder,
       file_number:findTaskNotes?.task?.folder?.file_number,
       folder_name: findTaskNotes?.task?.folder?.folder_name,
+      color_code:audit_message["color_code"]
     });
     return res.status(200).send(
       this.i18n.handleSuccess(

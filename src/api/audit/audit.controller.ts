@@ -26,23 +26,14 @@ export class AuditController {
     @Res() res: Response,
     @Query() param: SearchInputDto,
     @Body() body: any
-  ): Promise<void> {
-    const { stream, filename, format } = await this.auditService.getAuditsCsv(
+  ): Promise<any> {
+    return this.auditService.getAuditsCsv(
       req,
       res,
       param,
       body
     );
 
-    res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
-
-    if (format === "pdf") {
-      res.setHeader("Content-Type", "application/pdf");
-      res.send(stream);
-    } else {
-      res.setHeader("Content-Type", "text/csv");
-      res.send(stream);
-    }
   }
 
   @Post()

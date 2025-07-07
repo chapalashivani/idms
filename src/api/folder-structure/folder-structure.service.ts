@@ -109,12 +109,19 @@ export class FolderStructureService {
         });
 
         const savedFolder = await this.folderStructureDbService.save(folder);
+        let audit_message = await this.i18n.handleAudit(
+          {
+            actions: "folder_structure_created", drawer_name:departmentEntity.department_name,version:savedFolder.version
+          }, "en"
+        )
+  
 
-        const action = `<b>Folder Structure</b> ${savedFolder.version} for <b>Drawer ${departmentEntity.department_name} created</b>`
+        // const action = `<b>Folder Structure</b> ${savedFolder.version} for <b>Drawer ${departmentEntity.department_name} created</b>`
         this.eventEmitter.emit('event.data.audit', {
-          action: action,
+          action: audit_message["message"],
           created_by: req?.user.id,
-          audit_type: AuditType.FOLDER_STRUCTURE
+          audit_type: AuditType.FOLDER_STRUCTURE,
+          color_code:audit_message["color_code"]
         });
 
         if (folderData.sub_folder && folderData.sub_folder.length > 0) {
@@ -350,11 +357,18 @@ export class FolderStructureService {
                 }
             }
         };
-        const action = `<b>Folder Structure</b> ${findFolder.version} for <b>Drawer ${findFolder.department.department_name} deleted</b>`
+        let audit_message = await this.i18n.handleAudit(
+          {
+            actions: "folder_structure_deleted", drawer_name:findFolder.department.department_name,version:findFolder.version
+          }, "en"
+        )
+  
+        // const action = `<b>Folder Structure</b> ${findFolder.version} for <b>Drawer ${findFolder.department.department_name} deleted</b>`
         this.eventEmitter.emit('event.data.audit', {
-          action: action,
+          action: audit_message["message"],
           created_by: req?.user.id,
-          audit_type: AuditType.FOLDER_STRUCTURE
+          audit_type: AuditType.FOLDER_STRUCTURE,
+          color_code:audit_message["color_code"]
         });
 
         await markAsDeleted(findFolder);

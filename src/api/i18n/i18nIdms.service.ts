@@ -63,6 +63,17 @@ export class I18nIdmsService {
     return responseMessage;
   }
 
+  handleAudit(value: any, lang?: string, data?: any) {
+    let responseMessage = this.i18nService.t(`res.audit.${value?.actions}`, {
+      lang: lang ? lang : 'en',
+      args: value,
+    });
+    this.loggerService.log(responseMessage);
+    delete responseMessage['timestamp'];
+    delete responseMessage['level'];
+    return responseMessage;
+  }
+
 }
 
 export class CustomError extends Error {

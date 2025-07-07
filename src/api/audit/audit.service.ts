@@ -195,9 +195,10 @@ export class AuditService implements OnModuleInit {
       const unixTime = Math.floor(new Date().getTime() / 1000);
       if (body.format === "csv") {
         const filename = `audit_list_${currentDate}_${unixTime}.xlsx`;
-
         const csvBuffer = await xlsxExport(auditData, headerRow, "Audit List");
-        return { stream: Buffer.from(csvBuffer), filename, format: "xlsx" };
+        res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+        res.setHeader("Content-Type", "text/csv");
+        return res.send(Buffer.from(csvBuffer));
       } else if (body.format === "pdf") {
         const pdfResult = await generatePDF(
           "audit-report",
@@ -206,11 +207,15 @@ export class AuditService implements OnModuleInit {
           auditData,
           "A4"
         );
-        return {
-          stream: Buffer.from(pdfResult),
-          filename: `audit_list_${currentDate}_${unixTime}.pdf`,
-          format: "pdf",
-        };
+        // return {
+        //   stream: Buffer.from(pdfResult),
+        //   filename: `audit_list_${currentDate}_${unixTime}.pdf`,
+        //   format: "pdf",
+        // };
+        const filename = `audit_list_${currentDate}_${unixTime}.pdf`;
+        res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+        res.setHeader("Content-Type", "application/pdf");
+        return res.send(Buffer.from(pdfResult));
       }
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
@@ -232,6 +237,7 @@ export class AuditService implements OnModuleInit {
             id:findFile?.id,
             action:body?.action,
             is_completed: body?.is_completed || false,
+            is_exception: body?.is_exception || false
           });
           await this.fileProcessingInfoDbService.save(updateFileInfo);
           if (body?.is_exception) {
@@ -257,7 +263,8 @@ export class AuditService implements OnModuleInit {
             page_count: body?.page_count,
             temp_id: body?.temp_id,
             file_name:body?.folder_name,
-            file_number:body?.file_number
+            file_number:body?.file_number,
+            is_exception: body?.is_exception || false
           });
           await this.fileProcessingInfoDbService.save(audit);
         }

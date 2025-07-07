@@ -53,7 +53,7 @@ export class TaskHistoryService {
         const pagination = PaginationMapper(param);
         const order = OrderMapper(param);
         const filter_input = body?.filter ? { ...body.filter } : {};
-        filter_input.search_by = "file_number,task_master.task_name,step.step_name,task_master.task_description,assigned_to.account_name,created_by.account_name";
+        filter_input.search_by = "step.step_name,created_by.account_name,task_master.task_description,assigned_to.account_name"
 
         //Date Filter
         if (filter_input.captured_date_from && filter_input.captured_date_to) {
@@ -100,18 +100,21 @@ export class TaskHistoryService {
       if (filter_input.folder_name) {
         filter_input.folder_name = filter_input.folder_name;
       }
+
+      if (filter_input.task) {
+        filter_input.task = {
+          id: filter_input.task,
+        };
+      }
         
         const filters = FilterMapper(filter_input, param);
         const { skip, take } = pagination;
         const searchFilter: any = {
-          where: {
-            task: { id: req.params.id },
-            ...filters,
-          },
+          where:filters,
           skip,
           take,
           order,
-          relations: ["assigned_to","task","folder","folder.parent","step","created_by","task.task_master"],
+          relations: ["assigned_to","task","folder","folder.parent","step","created_by","task_master","status"],
         };
         const [data, total] =
           await this.taskHistoryDbService.findAndCount(searchFilter);
@@ -195,7 +198,7 @@ export class TaskHistoryService {
           skip,
           take,
           order,
-          relations: ["assigned_to", "task","folder","folder.parent", "step","created_by", "task.task_master"
+          relations: ["assigned_to", "task","folder","folder.parent", "step","created_by", "task.task_master","status"
           ],
         };
         const [data, total] =
@@ -311,8 +314,8 @@ export class TaskHistoryService {
       const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
       const headers = body?.headers
-      filter_input.is_latest = true;
-      filter_input.search_by = "file_number"
+      // filter_input.is_latest = true;
+      filter_input.search_by = "file_number,task_master.task_name,step.step_name,task_master.task_description,assigned_to.account_name,created_by.account_name"
 
       if (filter_input?.date_initiated) {
         filter_input.date_initiated = Between(startOfDay(new Date(filter_input?.date_initiated)), endOfDay(new Date(filter_input?.date_initiated)))
@@ -357,19 +360,22 @@ export class TaskHistoryService {
         filter_input.task = {
           id: filter_input.task,
         };
-        filter_input.is_latest = false;
+        // filter_input.is_latest = false;
+      }else {
+        filter_input.is_latest = true;
       }
 
       const filters = FilterMapper(filter_input, param);
+      console.log(filters)
       const searchFilter: any = {
         where: filters,
         order,
-        relations: ["assigned_to", "task","folder","folder.parent", "step","step.department", "task.file_type", "task.task_master"],
+        relations: ["assigned_to", "task","folder","folder.parent", "step","step.department", "task.file_type", "task_master","created_by","status"],
       };
 
       const data = await this.taskHistoryDbService.find(searchFilter);
       if (!data || data.length === 0) {
-        throw new Error("No tasks found");
+      throw new Error("No tasks found");
       }
 
     
@@ -377,41 +383,79 @@ export class TaskHistoryService {
 
       const title = "Task History Report";
 
-      const columns = headers.map(header => header.name);
+      const allHeaders = body?.headers || [];
+      let exportHeaders = allHeaders;
+
+      const FIXED_PDF_HEADERS = [
+          { name: "Task ID", fieldname: "task.task_id" },
+          { name: "Task Name", fieldname: "task.task_master.task_name" },
+          { name: "Assigned To", fieldname: "assigned_to.account_name" },
+          { name: "Document Captured Date", fieldname: "document_date_captured" },
+          { name: "Document Type", fieldname: "folder.folder_properties.document_type" },
+          { name: "File Number", fieldname: "file_number" },
+          { name: "Task Description", fieldname: "task.task_master.task_description" },
+          { name: "Step", fieldname: "step.step_name" },
+          { name: "Created By", fieldname: "created_by.account_name" },
+      ];
+
+      const INDIVIDUAL_TH_HEADERS = [
+        { name: "Assigned To", fieldname: "assigned_to.account_name" },
+        { name: "Date Available", fieldname: "date_initiated" },
+        { name: "Date Captured", fieldname: "document_date_captured" },
+        { name: "Document Name", fieldname: "folder.display_folder_name" },
+        { name: "Operation", fieldname: "operation" },
+        { name: "Operation By User", fieldname: "created_by.account_name" },
+        { name: "Operation Time", fieldname: "created_at" },
+        { name: "Priority", fieldname: "priority" },
+    ];
+
+      if (body.format === "pdf" && allHeaders.length > 9) {
+        if (body?.filter?.task) {
+          exportHeaders = INDIVIDUAL_TH_HEADERS;
+      } else if (allHeaders.length > 9) {
+          exportHeaders = FIXED_PDF_HEADERS;
+      }
+      }
+
+      const columns = exportHeaders.map(header => header.name);
+
       const getNestedValue = (obj: any, path: string): any => {
-        return path.split('.').reduce((acc, part) => acc?.[part], obj);
+          return path.split('.').reduce((acc, part) => acc?.[part], obj);
       };
+
       const rows = data.map(record =>
-        headers.map(header => {
-          const value = getNestedValue(record, header.fieldname);
-          return (
-            ['date_initiated', 'due_date', 'document_date_captured', 'modified_date', 'created_at', 'updated_at'].includes(header.fieldname)
-              ? formatDate(value,user)
-              : value ?? '-'
-          );
-        })
+          exportHeaders.map(header => {
+              const value = getNestedValue(record, header.fieldname);
+              return (
+                  ['date_initiated', 'due_date', 'document_date_captured', 'modified_date', 'created_at', 'updated_at'].includes(header.fieldname)
+                      ? formatDate(value,user)
+                      : value ?? '-'
+              );
+          })
       );
       const unixTime = Math.floor(new Date().getTime() / 1000);
         // const filename = `task_list_${currentDate}_${unixTime}.xlsx`;
         // const csvBuffer = await xlsxExport(rows, columns, "Task History Report");
         // return { stream: Buffer.from(csvBuffer), filename };
           if (body.format === "csv") {
-            const filename = `task_list_${currentDate}_${unixTime}.xlsx`;
-    
+            const filename = `task_history_${currentDate}_${unixTime}.xlsx`;
+
             const csvBuffer = await xlsxExport(rows, columns, "Task history");
-            return { stream: Buffer.from(csvBuffer), filename};
+            res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+            res.setHeader("Content-Type", "text/csv");
+            return res.send(Buffer.from(csvBuffer));
           } else if (body.format === "pdf") {
+            const filename = `task_history_${currentDate}_${unixTime}.pdf`;
             const pdfResult = await generatePDF(
               "task-history-report",
               "Task history",
               columns,
               rows,
-              "a1"
+              "A4"
             );
-            return {
-              stream: Buffer.from(pdfResult),
-              filename: `task_list_${currentDate}_${unixTime}.pdf`
-            };
+            res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+            res.setHeader("Content-Type", "application/pdf");
+            return res.send(Buffer.from(pdfResult));
           }
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));

@@ -40,12 +40,19 @@ export class AutomaskService {
       });
 
       const create = await this.automaskTableDbService.save(automaskBind);
+      let audit_message = await this.i18n.handleAudit(
+        {
+          actions: "auto_mask_created",
+          data:create?.data
+        }, "en"
+      )
 
-      const action = `A new Auto mask <b>${create?.data}</b> is created`;
+      // const action = `A new Auto mask <b>${create?.data}</b> is created`;
       this.eventEmitter.emit("event.data.audit", {
-        action: action,
+        action: audit_message["message"],
         created_by: req?.user?.id,
         audit_type: AuditType.STEP,
+        color_code:audit_message["color_code"]
       });
 
       return res
@@ -144,12 +151,20 @@ export class AutomaskService {
       }));
 
       await this.automaskTableDbService.save(updatedData);
-      validate.forEach((record: AutomaskTable) => {
-        const action = `Auto mask <b>${record?.data}</b> is deleted`;
+      validate.forEach(async (record: AutomaskTable) => {
+         let audit_message = await this.i18n.handleAudit(
+        {
+          actions: "auto_mask_deleted",
+          data:record?.data
+        }, "en"
+      )
+  
+        // const action = `Auto mask <b>${record?.data}</b> is deleted`;
         this.eventEmitter.emit("event.data.audit", {
-          action: action,
+          action: audit_message["message"],
           created_by: req?.user?.id,
           audit_type: AuditType.STEP,
+          color_code:audit_message["color_code"]
         });
       });
       return res
@@ -190,12 +205,20 @@ export class AutomaskService {
       }));
 
       await this.automaskTableDbService.save(updatedData);
-      validate.forEach((record: AutomaskTable) => {
-        const action = `Auto mask <b>${record?.data}</b> is updated`;
+      validate.forEach(async (record: AutomaskTable) => {
+        let audit_message = await this.i18n.handleAudit(
+          {
+            actions: "auto_mask_updated",
+            data:record?.data
+          }, "en"
+        )
+    
+        // const action = `Auto mask <b>${record?.data}</b> is updated`;
         this.eventEmitter.emit("event.data.audit", {
-          action: action,
+          action: audit_message["message"],
           created_by: req?.user?.id,
           audit_type: AuditType.STEP,
+          color_code:audit_message["color_code"]
         });
       });
       const action = is_active ? "activated" : "deActivated";

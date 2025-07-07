@@ -317,6 +317,7 @@ export class TeamService {
       const pagination = PaginationMapper(query);
       const order = OrderMapper(query);
       const filter_input = body?.filter ? { ...body.filter } : {};
+      filter_input.search_by = "account.account_name";
       filter_input.is_deleted = false;
       filter_input.is_active = true;
       if (filter_input?.createdById) {

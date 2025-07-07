@@ -45,11 +45,19 @@ export class TaskMasterService {
       });
 
       const create = await this.taskMasterTableDbService.save(taskMasterbind);
-      const action = `<b>Task Description created: ${body?.task_name}</b>`;
+      let audit_message = await this.i18n.handleAudit(
+        {
+          actions: "task_description_created",
+          task_name:body?.task_name
+        }, "en"
+      )
+  
+      // const action = `<b>Task Description created: ${body?.task_name}</b>`;
       this.eventEmitter.emit("event.data.audit", {
-        action: action,
+        action: audit_message["message"],
         created_by: req?.user?.id,
         audit_type: AuditType.TASK,
+        color_code:audit_message["color_code"]
       });
       return res
         .status(200)
@@ -84,11 +92,20 @@ export class TaskMasterService {
         deleted_at: new Date(),
       });
       const update = await this.taskMasterTableDbService.save(taskMasterbind);
-      const action = `<b>Task Description deleted: ${validate?.task_name}</b>`;
+      let audit_message = await this.i18n.handleAudit(
+        {
+          actions: "task_description_deleted",
+          task_name:validate?.task_name
+        }, "en"
+      )
+  
+     
+      // const action = `<b>Task Description deleted: ${validate?.task_name}</b>`;
       this.eventEmitter.emit("event.data.audit", {
-        action: action,
+        action: audit_message["message"],
         created_by: req?.user?.id,
         audit_type: AuditType.TASK,
+        color_code:audit_message["color_code"]
       });
       return res
         .status(200)
@@ -182,11 +199,19 @@ export class TaskMasterService {
       });
       const updateTaskMaster =
         await this.taskMasterTableDbService.save(taskMasterBind);
-        const action = `<b>Task Description updated: ${existingData?.task_name}</b>`;
+        let audit_message = await this.i18n.handleAudit(
+          {
+            actions: "task_description_updated",
+            task_name:existingData?.task_name
+          }, "en"
+        )
+    
+        // const action = `<b>Task Description updated: ${existingData?.task_name}</b>`;
         this.eventEmitter.emit("event.data.audit", {
-          action: action,
+          action: audit_message["message"],
           created_by: req?.user?.id,
           audit_type: AuditType.TASK,
+          color_code:audit_message["color_code"]
         });
       return res.status(200).send(
         this.i18n.handleSuccess(

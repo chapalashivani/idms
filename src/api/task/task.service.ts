@@ -78,9 +78,9 @@ export class TaskService {
         throw new CustomError({ code: 11002, source: "Document" });
       }
 
-      if (!body?.assigned_to && !body?.team) {
-        throw new CustomError({ code: 11002, source: "Assigned User or Team" });
-      }
+      // if (!body?.assigned_to && !body?.team) {
+      //   throw new CustomError({ code: 11002, source: "Assigned User or Team" });
+      // }
       let assigned_user
       if (body.assigned_to) {
         assigned_user = await this.accountDbService.findOne({
@@ -91,7 +91,7 @@ export class TaskService {
           throw new CustomError({ code: 11002, source: "Assigned User" });
         }
       }
-      let team
+      let team;
       if (body.team) {
         team = await this.teamDbService.findOne({
           where: { id: body?.team, is_active: true, is_deleted: false },
@@ -332,6 +332,12 @@ export class TaskService {
         };
       }
 
+      if (filter_input.division) {
+        filter_input["division"] = {
+          id: filter_input.division,
+        };
+      }
+
       if (filter_input.step) {
         filter_input["step"] = {
           id: filter_input.step,
@@ -363,7 +369,7 @@ export class TaskService {
         skip,
         take,
         order,
-        relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "department", "task_master", "watchers", "team", "linked_task","locked_by"],
+        relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "department", "task_master", "watchers", "team", "linked_task","locked_by","division"],
       };
       const [data, total] =
         await this.taskTableDbService.findAndCount(searchFilter);
@@ -392,6 +398,11 @@ export class TaskService {
       filter_input.search_by = "file_number,task_master.task_name,task_master.task_description,task_id";
 
       filter_input.assigned_to = { id: user?.id }
+
+      if (filter_input.file_number) {
+        filter_input["file_number"] = filter_input.file_number;
+      }
+
       //Date Filter
       if (filter_input?.start_date && filter_input?.end_date) {
         filter_input.created_at = Between(startOfDay(new Date(filter_input?.start_date)), endOfDay(new Date(filter_input?.end_date)));
@@ -399,56 +410,63 @@ export class TaskService {
         delete filter_input?.end_date;
       }
 
-      if (filter_input?.document_start_date && filter_input?.document_end_date) {
-        filter_input["folder"] = {
-          created_at: Between(startOfDay(new Date(filter_input?.document_start_date)), endOfDay(new Date(filter_input?.document_end_date)))
-        }
-        delete filter_input?.document_start_date;
-        delete filter_input?.document_end_date;
-      }
-
       //Due date
-      if (filter_input?.due_date) {
-        filter_input.due_date = Between(startOfDay(new Date(filter_input?.due_date)), endOfDay(new Date(filter_input?.due_date)))
-      }
-
-      if (filter_input?.overdue) {
-        const today = new Date();
-        filter_input.due_date = LessThan(startOfDay(today));
-        delete filter_input.overdue;
-      }
-
-
-      //Department
-      if (filter_input.department) {
-        filter_input["department"] = {
-          id: filter_input.department,
-        };
-      }
-
-      if (filter_input.status) {
-        filter_input["status"] = {
-          id: filter_input.status,
-        };
-      }
-
-      if (filter_input.step) {
-        filter_input["step"] = {
-          id: filter_input.step,
-        };
-      }
-
-      if (filter_input.file_number) {
-        filter_input["file_number"] = filter_input.file_number;
+      if (filter_input?.due_start_date && filter_input?.due_end_date) {
+        filter_input.due_date = Between(startOfDay(new Date(filter_input?.due_start_date)), endOfDay(new Date(filter_input?.due_end_date)));
+        delete filter_input?.due_start_date;
+        delete filter_input?.due_end_date;
       }
 
       if (filter_input.priority) {
         filter_input["priority"] = filter_input.priority;
       }
 
+      //Flow
+      if (filter_input.department) {
+        filter_input["department"] = {
+          id: filter_input.department,
+        };
+      }
+
+      //Watcher
       if (filter_input.watchers) {
         filter_input["watchers"] = {
           id: In(filter_input.watchers),
+        };
+      }
+
+      //Step
+      if (filter_input.step) {
+        filter_input["step"] = {
+          id: filter_input.step,
+        };
+      }
+
+
+      // if (filter_input?.document_start_date && filter_input?.document_end_date) {
+      //   filter_input["folder"] = {
+      //     created_at: Between(startOfDay(new Date(filter_input?.document_start_date)), endOfDay(new Date(filter_input?.document_end_date)))
+      //   }
+      //   delete filter_input?.document_start_date;
+      //   delete filter_input?.document_end_date;
+      // }
+
+      
+      if (filter_input?.overdue) {
+        const today = new Date();
+        filter_input.due_date = LessThan(startOfDay(today));
+        delete filter_input.overdue;
+      }
+
+      if (filter_input.division) {
+        filter_input["division"] = {
+          id: filter_input.division,
+        };
+      }
+
+      if (filter_input.status) {
+        filter_input["status"] = {
+          id: filter_input.status,
         };
       }
 
@@ -459,7 +477,7 @@ export class TaskService {
         skip,
         take,
         order,
-        relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', 'task_master','locked_by'],
+        relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', 'task_master','locked_by',"division"],
       };
       const [data, total] =
         await this.taskTableDbService.findAndCount(searchFilter);
@@ -575,141 +593,7 @@ export class TaskService {
     req,
     param,
     body
-  ): Promise<{ stream: any; filename: string }> {
-    try {
-      const user = req?.user;
-      const order = OrderMapper(param);
-      const filter_input = body?.filter ? { ...body.filter } : {};
-      filter_input.is_deleted = false;
-
-      // if (filter_input.folder) {
-      //   filter_input["folder"] = { id: filter_input.folder };
-      // }
-
-      //Date Filter
-      if (filter_input?.start_date && filter_input?.end_date) {
-        filter_input.created_at = Between(startOfDay(new Date(filter_input?.start_date)), endOfDay(new Date(filter_input?.end_date)));
-        delete filter_input?.start_date;
-        delete filter_input?.end_date;
-      }
-
-      //Document Date Filter
-      if (filter_input?.document_start_date && filter_input?.document_end_date) {
-        filter_input["folder"] = {
-          created_at: Between(startOfDay(new Date(filter_input?.document_start_date)), endOfDay(new Date(filter_input?.document_end_date)))
-        }
-        delete filter_input?.document_start_date;
-        delete filter_input?.document_end_date;
-      }
-
-      if (filter_input.assigned_to) {
-        filter_input["assigned_to"] = {
-          id: filter_input.assigned_to,
-        };
-      }
-
-      if (filter_input.department) {
-        filter_input["department"] = {
-          id: filter_input.department,
-        };
-      }
-
-      if (filter_input.step) {
-        filter_input["step"] = {
-          id: filter_input.step,
-        };
-      }
-
-      if (filter_input.status) {
-        filter_input["status"] = {
-          id: filter_input.status,
-        };
-      }
-
-      if (filter_input.file_number) {
-        filter_input["file_number"] = filter_input.file_number;
-      }
-
-      if (filter_input.priority) {
-        filter_input["priority"] = filter_input.priority;
-      }
-
-      if (filter_input.watchers) {
-        filter_input["watchers"] = {
-          id: In(filter_input.watchers),
-        };
-      }
-
-
-      const filters = FilterMapper(filter_input, param);
-      const searchFilter: any = {
-        where: filters,
-        order,
-        relations: ["folder", "step", "user", "assigned_to", "task_notes", "created_by", "department", "status", "task_master", "watchers"],
-      };
-
-      const data = await this.taskTableDbService.find(searchFilter);
-      if (!data || data.length === 0) {
-        throw new Error("No tasks found");
-      }
-
-      const formatType = body.format?.toLowerCase() || "csv";
-      const currentDate = new Date().toISOString().split("T")[0];
-      const headerRow = [
-        "Task Name",
-        "Description",
-        "Assigned To",
-        "Step",
-        "Created on",
-        "Due Date",
-        "Watchers",
-        "Status",
-      ];
-
-      const taskData = data.map((record) => [
-        record?.task_master?.task_name || "-",
-        record?.task_master?.task_description || "-",
-        record?.assigned_to?.user_name || "-",
-        record?.step?.step_name || "-",
-        formatDate(record?.created_at, user),
-        formatDate(record?.due_date, user),
-        record?.watchers?.map((watcher) => watcher.user_name).join(", ") || "-",
-        record?.status?.name || "-",
-      ]);
-      // const filename = `task_list_${currentDate}.xlsx`;
-      // const csvBuffer = await xlsxExport(taskData, headerRow, "All Task List");
-      // return { stream: Buffer.from(csvBuffer), filename};
-      const unixTime = Math.floor(new Date().getTime() / 1000);
-      if (body.format === "csv") {
-        const filename = `task_list_${currentDate}_${unixTime}.xlsx`;
-
-        const csvBuffer = await xlsxExport(taskData, headerRow, "All Task List");
-        return { stream: Buffer.from(csvBuffer), filename };
-      } else if (body.format === "pdf") {
-        const pdfResult = await generatePDF(
-          "task-report",
-          "All Task List",
-          headerRow,
-          taskData,
-          "A4"
-        );
-        return {
-          stream: Buffer.from(pdfResult),
-          filename: `task_list_${currentDate}_${unixTime}.pdf`
-        };
-      }
-
-    } catch (e) {
-      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
-    }
-  }
-
-  async exportAllTaskPageWise(
-    res,
-    req,
-    param,
-    body
-  ): Promise<{ stream: any; filename: string; }> {
+  ): Promise<any> {
     try {
       const user = req?.user;
       const { body } = req
@@ -717,7 +601,7 @@ export class TaskService {
       const order = OrderMapper(param)
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.is_deleted = false;
-      filter_input.search_by = "file_number,task_master.task_name,task_master.task_description";
+      filter_input.search_by = "file_number,task_master.task_name,task_master.task_description,task_id";
 
       //Date Filter
       if (filter_input?.start_date && filter_input?.end_date) {
@@ -727,16 +611,18 @@ export class TaskService {
       }
 
       //Document Date Filter
-      if (filter_input?.document_start_date && filter_input?.document_end_date) {
-        filter_input["folder"] = {
-          created_at: Between(startOfDay(new Date(filter_input?.document_start_date)), endOfDay(new Date(filter_input?.document_end_date)))
-        }
-        delete filter_input?.document_start_date;
-        delete filter_input?.document_end_date;
-      }
+      // if (filter_input?.document_start_date && filter_input?.document_end_date) {
+      //   filter_input["folder"] = {
+      //     created_at: Between(startOfDay(new Date(filter_input?.document_start_date)), endOfDay(new Date(filter_input?.document_end_date)))
+      //   }
+      //   delete filter_input?.document_start_date;
+      //   delete filter_input?.document_end_date;
+      // }
 
-      if (filter_input?.due_date) {
-        filter_input.due_date = Between(startOfDay(new Date(filter_input?.due_date)), endOfDay(new Date(filter_input?.due_date)))
+      if (filter_input?.due_start_date && filter_input?.due_end_date) {
+        filter_input.due_date = Between(startOfDay(new Date(filter_input?.due_start_date)), endOfDay(new Date(filter_input?.due_end_date)));
+        delete filter_input?.due_start_date;
+        delete filter_input?.due_end_date;
       }
 
       if (filter_input.department) {
@@ -774,6 +660,12 @@ export class TaskService {
       if (filter_input.watchers) {
         filter_input["watchers"] = {
           id: In(filter_input.watchers),
+        };
+      }
+
+      if (filter_input.division) {
+        filter_input["division"] = {
+          id: filter_input.division,
         };
       }
 
@@ -784,10 +676,10 @@ export class TaskService {
         skip,
         take,
         order,
-        relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', "team", "task_master", "watchers", "linked_task"],
+        relations: [ "step", "assigned_to", "department", "status", "task_master","created_by","department","locked_by","watchers"],
       };
-      const [data, total] =
-        await this.taskTableDbService.findAndCount(searchFilter);
+      const data=
+        await this.taskTableDbService.find(searchFilter);
 
       if (!data || data.length === 0) {
         throw new Error("No tasks found");
@@ -797,23 +689,33 @@ export class TaskService {
 
 
       const headerRow = [
+        "Task Id",
+        "File Number",
+        "Date Initiated",
+        "From User",
+        "Assigned To",
         "Task Name",
         "Description",
-        "Assigned To",
+        "Flow",
         "Step",
         "Due Date",
-        "Watchers",
-        "Status",
+        "Priority",
+        // "Locked By",
       ];
 
       const taskData = data.map((record) => [
+        record?.task_id || "-",
+        record?.file_number || "-",
+        formatDate(record?.created_at,user) || "-",
+        record?.created_by?.user_name || "-",
+        record?.assigned_to?.user_name || "-",
         record?.task_master?.task_name || "-",
         record?.task_master?.task_description || "-",
-        record?.assigned_to?.user_name || "-",
+        record?.department?.department_name || "-",
         record?.step?.step_name || "-",
         formatDate(record?.due_date, user),
-        record?.watchers?.map((watcher) => watcher.user_name).join(", ") || "-",
-        record?.status?.name || "-",
+        record?.priority || "-",
+        // record?.locked_by?.user_name || "-"
       ]);
 
       // const filename = `task_list_${currentDate}.xlsx`;
@@ -822,174 +724,31 @@ export class TaskService {
 
       const unixTime = Math.floor(new Date().getTime() / 1000);
       if (body.format === "csv") {
-        const filename = `task_list_${currentDate}_${unixTime}.xlsx`;
-
+        const filename = `all_task_list_${currentDate}_${unixTime}.xlsx`;
         const csvBuffer = await xlsxExport(taskData, headerRow, "All Task List");
-        return { stream: Buffer.from(csvBuffer), filename };
+        res.setHeader("Content-Disposition", `attachment; filename="${filename}"`)
+        res.setHeader("Content-Type", "text/csv");
+        return res.send(Buffer.from(csvBuffer));
       } else if (body.format === "pdf") {
+        const filename = `all_task_list_${currentDate}_${unixTime}.pdf`;
         const pdfResult = await generatePDF(
           "task-report",
           "All Task List",
           headerRow,
           taskData,
-          "A4"
+           "a4"
         );
-        return {
-          stream: Buffer.from(pdfResult),
-          filename: `task_list_${currentDate}_${unixTime}.pdf`
-        };
+        res.setHeader("Content-Disposition", `attachment; filename="${filename}"`)
+        res.setHeader("Content-Type", "application/pdf");
+        return res.send(Buffer.from(pdfResult));
       }
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
+
 
   async exportMyTask(
-    res,
-    req,
-    param,
-    body
-  ): Promise<{ stream: any; filename: string; }> {
-    try {
-      const user = req?.user;
-      const order = OrderMapper(param);
-      const filter_input = body?.filter ? { ...body.filter } : {};
-      filter_input.is_deleted = false;
-      filter_input.assigned_to = { id: user?.id }
-
-      // if (filter_input.folder) {
-      //   filter_input["folder"] = { id: filter_input.folder };
-      // }
-
-      //Date Filter
-      if (filter_input?.start_date && filter_input?.end_date) {
-        filter_input.created_at = Between(startOfDay(new Date(filter_input?.start_date)), endOfDay(new Date(filter_input?.end_date)));
-        delete filter_input?.start_date;
-        delete filter_input?.end_date;
-      }
-
-      //Document Date Filter
-      if (filter_input?.document_start_date && filter_input?.document_end_date) {
-        filter_input["folder"] = {
-          created_at: Between(startOfDay(new Date(filter_input?.document_start_date)), endOfDay(new Date(filter_input?.document_end_date)))
-        }
-        delete filter_input?.document_start_date;
-        delete filter_input?.document_end_date;
-      }
-
-
-      if (filter_input?.due_date) {
-        filter_input.due_date = Between(
-          startOfDay(new Date(filter_input?.due_date)),
-          endOfDay(new Date(filter_input?.due_date))
-        );
-      }
-
-      if (filter_input?.overdue) {
-        const today = new Date();
-        filter_input.due_date = LessThan(startOfDay(today));
-        delete filter_input.overdue;
-      }
-
-      if (filter_input.department) {
-        filter_input["department"] = {
-          id: filter_input.department,
-        };
-      }
-
-      if (filter_input.step) {
-        filter_input["step"] = {
-          id: filter_input.step,
-        };
-      }
-
-      if (filter_input.status) {
-        filter_input["status"] = {
-          id: filter_input.status,
-        };
-      }
-
-      if (filter_input.file_number) {
-        filter_input["file_number"] = filter_input.file_number;
-      }
-
-      if (filter_input.priority) {
-        filter_input["priority"] = filter_input.priority;
-      }
-
-      if (filter_input.watchers) {
-        filter_input["watchers"] = {
-          id: In(filter_input.watchers),
-        };
-      }
-
-
-
-      const filters = FilterMapper(filter_input, param);
-      const searchFilter: any = {
-        where: filters,
-        order,
-        relations: ["folder", "step", "user", "assigned_to", "task_notes", "department", "created_by", "status", "task_master", "watchers"],
-      };
-
-      const data = await this.taskTableDbService.find(searchFilter);
-      if (!data || data.length === 0) {
-        throw new Error("No tasks found");
-      }
-
-
-      const formatType = body.format?.toLowerCase() || "csv";
-      const currentDate = new Date().toISOString().split("T")[0];
-
-
-      const headerRow = [
-        "Task Name",
-        "Description",
-        "Assigned To",
-        "Step",
-        "Due Date",
-        "Watchers",
-        "Status",
-      ];
-
-      const taskData = data.map((record) => [
-        record?.task_master?.task_name || "-",
-        record?.task_master?.task_description || "-",
-        record?.assigned_to?.user_name || "-",
-        record?.step?.step_name || "-",
-        formatDate(record?.due_date, user),
-        record?.watchers?.map((watcher) => watcher.user_name).join(", ") || "-",
-        record?.status?.name || "-",
-      ]);
-
-      // const filename = `task_list_${currentDate}.xlsx`;
-      // const csvBuffer = await xlsxExport(taskData, headerRow, "My Task List");
-      // return { stream: Buffer.from(csvBuffer), filename };
-      const unixTime = Math.floor(new Date().getTime() / 1000);
-      if (body.format === "csv") {
-        const filename = `task_list_${currentDate}_${unixTime}.xlsx`;
-
-        const csvBuffer = await xlsxExport(taskData, headerRow, "All Task List");
-        return { stream: Buffer.from(csvBuffer), filename };
-      } else if (body.format === "pdf") {
-        const pdfResult = await generatePDF(
-          "task-report",
-          "All Task List",
-          headerRow,
-          taskData,
-          "A4"
-        );
-        return {
-          stream: Buffer.from(pdfResult),
-          filename: `task_list_${currentDate}_${unixTime}.pdf`
-        };
-      }
-    } catch (e) {
-      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
-    }
-  }
-
-  async exportMyTaskPageWise(
     res,
     req,
     param,
@@ -1001,7 +760,7 @@ export class TaskService {
       const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.is_deleted = false;
-      filter_input.search_by = "file_number,task_master.task_name,task_master.task_description";
+      filter_input.search_by = "file_number,task_master.task_name,task_master.task_description,task_id";
 
       filter_input.assigned_to = { id: user?.id }
       //Date Filter
@@ -1057,9 +816,9 @@ export class TaskService {
         };
       }
 
-      if (filter_input.watchers) {
-        filter_input["watchers"] = {
-          id: In(filter_input.watchers),
+      if (filter_input.division) {
+        filter_input["division"] = {
+          id: filter_input.division,
         };
       }
 
@@ -1070,10 +829,10 @@ export class TaskService {
         skip,
         take,
         order,
-        relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', 'task_master'],
+        relations: ["step", "assigned_to", "department", "status", "task_master","created_by","department","locked_by","watchers"],
       };
-      const [data, total] =
-        await this.taskTableDbService.findAndCount(searchFilter);
+      const data=
+        await this.taskTableDbService.find(searchFilter);
 
       if (!data || data.length === 0) {
         throw new Error("No tasks found");
@@ -1083,23 +842,33 @@ export class TaskService {
 
 
       const headerRow = [
+        "Task Id",
+        "File Number",
+        "Date Initiated",
+        "From User",
+        "Assigned To",
         "Task Name",
         "Description",
-        "Assigned To",
+        "Flow",
         "Step",
         "Due Date",
-        "Watchers",
-        "Status",
+        "Priority",
+        // "Locked By",
       ];
 
       const taskData = data.map((record) => [
+        record?.task_id || "-",
+        record?.file_number || "-",
+        formatDate(record?.created_at,user) || "-",
+        record?.created_by?.user_name || "-",
+        record?.assigned_to?.user_name || "-",
         record?.task_master?.task_name || "-",
         record?.task_master?.task_description || "-",
-        record?.assigned_to?.user_name || "-",
+        record?.department?.department_name || "-",
         record?.step?.step_name || "-",
         formatDate(record?.due_date, user),
-        record?.watchers?.map((watcher) => watcher.user_name).join(", ") || "-",
-        record?.status?.name || "-",
+        record?.priority || "-",
+        // record?.locked_by?.user_name || "-"
       ]);
 
       // const filename = `task_list_${currentDate}.xlsx`;
@@ -1108,22 +877,27 @@ export class TaskService {
 
       const unixTime = Math.floor(new Date().getTime() / 1000);
       if (body.format === "csv") {
-        const filename = `task_list_${currentDate}_${unixTime}.xlsx`;
-
+        const filename = `my_task_list_${currentDate}_${unixTime}.xlsx`;
         const csvBuffer = await xlsxExport(taskData, headerRow, "All Task List");
-        return { stream: Buffer.from(csvBuffer), filename };
+        res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+        res.setHeader("Content-Type", "text/csv");
+        return res.send(Buffer.from(csvBuffer));
       } else if (body.format === "pdf") {
         const pdfResult = await generatePDF(
           "task-report",
-          "All Task List",
+          `Task List - ${user?.account_name}`,
           headerRow,
           taskData,
           "A4"
         );
-        return {
-          stream: Buffer.from(pdfResult),
-          filename: `task_list_${currentDate}_${unixTime}.pdf`
-        };
+        const filename = `my_task_list_${currentDate}_${unixTime}.pdf`;
+        res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+        res.setHeader("Content-Type", "application/pdf");
+        return res.send(Buffer.from(pdfResult));
+        // return {
+        //   stream: Buffer.from(pdfResult),
+        //   filename: `my_task_list_${currentDate}_${unixTime}.pdf`
+        // };
       }
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
@@ -1140,41 +914,49 @@ export class TaskService {
       filter_input.search_by = param.search_by;
       filter_input.search = param.search;
 
+      // if (filter_input?.start_date && filter_input?.end_date) {
+      //   filter_input.created_at = Between(startOfDay(new Date(filter_input?.start_date)), endOfDay(new Date(filter_input?.end_date)));
+      //   delete filter_input?.start_date;
+      //   delete filter_input?.end_date;
+      // }
 
+      // //Due date
+      // if (filter_input?.due_start_date && filter_input?.end_start_date) {
+      //   filter_input.due_date = Between(startOfDay(new Date(filter_input?.due_start_date)), endOfDay(new Date(filter_input?.due_end_date)))
+      // }
 
-      //Due date
-      if (filter_input?.due_date) {
-        filter_input.due_date = Between(startOfDay(new Date(filter_input?.due_date)), endOfDay(new Date(filter_input?.due_date)))
-      }
+      // //Department
+      // if (filter_input.department) {
+      //   filter_input["department"] = {
+      //     id: filter_input.department,
+      //   };
+      // }
 
-      //Department
-      if (filter_input.department) {
-        filter_input["department"] = {
-          id: filter_input.department,
-        };
-      }
+      // if (filter_input.step) {
+      //   filter_input["step"] = {
+      //     id: filter_input.step,
+      //   };
+      // }
 
-      if (filter_input.step) {
-        filter_input["step"] = {
-          id: filter_input.step,
-        };
-      }
+      // if (filter_input.assigned_to) {
+      //   filter_input["assigned_to"] = {
+      //     id: filter_input.assigned_to,
+      //   };
+      // }
 
-      if (filter_input.assigned_to) {
-        filter_input["assigned_to"] = {
-          id: filter_input.assigned_to,
-        };
-      }
+      // if (filter_input.file_number) {
+      //   filter_input["file_number"] = filter_input.file_number;
+      // }
 
-      if (filter_input.file_number) {
-        filter_input["file_number"] = filter_input.file_number;
-      }
+      // if (filter_input.priority) {
+      //   filter_input["priority"] = filter_input.priority;
+      // }
 
-      if (filter_input.watchers) {
-        filter_input["watchers"] = {
-          id: In(filter_input.watchers),
-        };
-      }
+      // if (filter_input.status) {
+      //   filter_input["status"] = {
+      //     id: In(filter_input.status),
+      //   };
+      // }
 
       const data = await this.taskTableDbService.getFilteredStatusCounts(filter_input);
 
@@ -1223,6 +1005,45 @@ export class TaskService {
       if (body.is_locked !== undefined && body.is_locked === existingData.is_locked) {
         throw new CustomError({ code: body.is_locked ? 110039 : 110040, source: "Task" })
       }
+
+      let team;
+      let assigned_user;
+      if (body.team) {
+        team = await this.teamDbService.findOne({
+          where: { id: body?.team, is_active: true, is_deleted: false },
+          relations: ["team_member", "team_member.account"]
+        })
+        if (!team) {
+          throw new CustomError({ code: 11002, source: "Team" });
+        }
+        let assigned_users = team?.team_member?.map((d) => d.account?.id).filter((id) => id);
+        let userTaskCounts = {};
+        let minCount = Infinity;
+        let userWithMinCount = null;
+        for (const userId of assigned_users) {
+          const count = await this.taskTableDbService.count({
+            where: {
+              assigned_to: { id: userId },
+              is_active: true,
+              is_deleted: false
+            }
+          });
+
+          userTaskCounts[userId] = count;
+
+          if (count < minCount) {
+            minCount = count;
+            userWithMinCount = userId;
+          }
+        }
+        const minUsers = Object.keys(userTaskCounts).filter(
+          id => userTaskCounts[id] === minCount
+        );
+        const assigned_to = minUsers[Math.floor(Math.random() * minUsers.length)];
+        assigned_user = await this.accountDbService.findOne({
+          where: { id: assigned_to, is_active: true, is_deleted: false },
+        })
+      }
       const taskBind = new TaskTable().bind({
         ...existingData,
         ...body,
@@ -1231,6 +1052,7 @@ export class TaskService {
         watchers: (body.watchersId || []).map((d) => {
           return new Account().bind({ id: d })
         }),
+        assigned_to: assigned_user ? new Account().bind({ id: assigned_user.id }) : null,
         linked_task: prevLinkedTasks && prevLinkedTasks.length ? prevLinkedTasks.map(id => new TaskTable().bind({ id })) : [],
       });
       const updateTask = await this.taskTableDbService.save(taskBind);
@@ -1534,7 +1356,7 @@ export class TaskService {
 
       return res.status(200).send(
         this.i18n.handleSuccess(
-          { actions: "update", source: "Task Master" },
+          { actions: "update", source: "Task" },
           "en",
           {
             id: updateTask?.id,
@@ -1787,16 +1609,18 @@ export class TaskService {
       }
 
       //Document Date Filter
-      if (filter_input?.document_start_date && filter_input?.document_end_date) {
-        filter_input["folder"] = {
-          created_at: Between(startOfDay(new Date(filter_input?.document_start_date)), endOfDay(new Date(filter_input?.document_end_date)))
-        }
-        delete filter_input?.document_start_date;
-        delete filter_input?.document_end_date;
-      }
+      // if (filter_input?.document_start_date && filter_input?.document_end_date) {
+      //   filter_input["folder"] = {
+      //     created_at: Between(startOfDay(new Date(filter_input?.document_start_date)), endOfDay(new Date(filter_input?.document_end_date)))
+      //   }
+      //   delete filter_input?.document_start_date;
+      //   delete filter_input?.document_end_date;
+      // }
 
-      if (filter_input?.due_date) {
-        filter_input.due_date = Between(startOfDay(new Date(filter_input?.due_date)), endOfDay(new Date(filter_input?.due_date)))
+      if (filter_input?.due_start_date && filter_input?.due_end_date) {
+        filter_input.due_date = Between(startOfDay(new Date(filter_input?.due_start_date)), endOfDay(new Date(filter_input?.due_end_date)));
+        delete filter_input?.due_start_date;
+        delete filter_input?.due_end_date;
       }
 
       if (filter_input.department) {
@@ -1814,6 +1638,12 @@ export class TaskService {
       if (filter_input.step) {
         filter_input["step"] = {
           id: filter_input.step,
+        };
+      }
+
+      if (filter_input.division) {
+        filter_input["division"] = {
+          id: filter_input.division,
         };
       }
 
