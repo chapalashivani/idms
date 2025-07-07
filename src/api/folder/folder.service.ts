@@ -1274,7 +1274,8 @@ export class FolderService {
           "default_entity_setting.folder_properties",
           "structure",
           "duplicate_files",
-          "task_details"
+          "task_details",
+          "duplicate_folder"
         ],
         depth: 2,
       });
@@ -1312,7 +1313,8 @@ export class FolderService {
           "structure",
           "duplicate_files",
           "task_details",
-          "file_marks"
+          "file_marks",
+          "duplicate_folder"
         ],
       });
       if (!findFolder) {
@@ -1360,7 +1362,8 @@ export class FolderService {
           "structure",
           "duplicate_files",
           "task_details",
-          "file_marks"
+          "file_marks",
+          "duplicate_folder"
         ],
       });
       if (!findFolder) {
@@ -1450,7 +1453,8 @@ export class FolderService {
           "department",
           'file_marks',
           "structure",
-          "task_details"
+          "task_details",
+          "duplicate_folder"
         ],
       };
       const [data, total] =await this.folderDbService.findAndCount(searchFilter);
@@ -4875,6 +4879,67 @@ export class FolderService {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
-  
+
+  async duplicateFolder(req, res, body) {
+    try {
+      const created_by = req.user.id
+      const rootFolder = await this.folderDbService.findOne({
+        where: {
+          id: body.id,
+          is_duplicate_file: false,
+          is_active: true
+        }
+      })
+
+      if (!rootFolder) {
+        throw new CustomError({ code: 11002, source: "Duplicate file" });
+      }
+
+      const duplicateFile = new Folder().bind({
+        id: rootFolder.id,
+        is_duplicate_file: true,
+      });
+      const saveDuplicateFile = await this.folderDbService.save(duplicateFile)
+      const sourceFile = await this.folderDbService.findOne({
+        where: {
+          file_number: body.original_file
+        }
+      })
+      if (!sourceFile) {
+        throw new CustomError({ code: 11002, source: "Original file" });
+      }
+      const originalFile = new Folder().bind({
+        id: sourceFile.id,
+        duplicate_folder: [new Folder().bind({id: rootFolder.id})]
+      })
+      await this.folderDbService.save(originalFile)
+
+      let audit_message = await this.i18n.handleAudit(
+        {
+          actions: "duplicate_folder",original_file:sourceFile.folder_name,duplicate_file:rootFolder.folder_type
+        }, "en"
+      )    
+      this.eventEmitter.emit('event.data.audit', {
+        action: audit_message["message"],
+        created_by: created_by,
+        audit_type: AuditType.DOCUMENT,
+        folder: rootFolder.id,
+        folder_name: rootFolder.folder_name,
+        color_code:audit_message["color_code"]
+      });
+
+      return res.status(200).send(
+        this.i18n.handleSuccess(
+          {
+            action: "duplicate", source: duplicateFile.file_number
+          },
+          "en",
+          { id: saveDuplicateFile.id }
+        )
+      )
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
 
 }

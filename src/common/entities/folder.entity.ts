@@ -198,6 +198,15 @@ export class Folder {
   @Column({ type: 'boolean', default: false })
   is_freezed: boolean;
 
+  @Column({ type: 'boolean', default: false })
+  is_duplicate_file: boolean;
+
+  @ManyToMany(() => Folder)
+  @JoinTable({ 
+    name: 'tbl_duplicate_folder',
+  })
+  duplicate_folder: Folder[];
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.folder_name !== undefined) this.folder_name = obj.folder_name;
@@ -244,6 +253,8 @@ export class Folder {
     if (obj.is_freezed !== undefined) this.is_freezed = obj.is_freezed;
     if (obj.file_number !== undefined) this.file_number = obj.file_number;
     if (obj.file_name !== undefined) this.file_name = obj.file_name;
+    if (obj.is_duplicate_file !== undefined) this.is_duplicate_file = obj.is_duplicate_file;
+    if (obj.duplicate_folder !== undefined) this.duplicate_folder = obj.duplicate_folder;
     return this;
   }
 }
