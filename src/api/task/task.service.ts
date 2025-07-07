@@ -1897,7 +1897,7 @@ export class TaskService {
 
   async taskReassign(req,res,body:TaskReassignDto):Promise<any>{
     try{  
-      const task=await this.taskTableDbService.findOne({where:{id:req?.params.id,is_active:true,is_deleted:false},relations:["assigned_to", "user", "folder", "step","step.department", "task_notes", "task_history", "department", "folder.parent", "team", "task_master", "linked_task","status","folder.folder_type"]})
+      const task=await this.taskTableDbService.findOne({where:{id:req?.params.id,is_active:true,is_deleted:false},relations:["assigned_to", "user", "folder", "step","step.department", "folder.parent", "team", "task_master","status","folder.folder_type"]})
       if(!task){
         throw new CustomError({ code: 11002, source: "Task" });
       }
@@ -1939,6 +1939,7 @@ export class TaskService {
         folder: task?.folder.id,
         task_master: task?.task_master.id,
         created_by: req?.user?.id,
+        assigned_from:task?.assigned_to.id
       }
       
       const taskHistory = await this.taskHistoryService.create(taskHistoryDetails)
