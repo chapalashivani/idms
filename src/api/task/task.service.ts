@@ -1808,7 +1808,7 @@ export class TaskService {
 
       const fetchedTask = await this.taskTableDbService.findOne({
         where: { id: task_id, is_active: true, is_deleted: false },
-        relations: [ "folder", "assigned_to", "locked_by" ]
+        relations: [ "folder", "assigned_to", "locked_by","released_by" ]
       });
 
       if (!fetchedTask) {
@@ -1829,6 +1829,8 @@ export class TaskService {
         if (fetchedTask.folder) {
           fetchedTask.folder.is_locked = true;
           fetchedTask.folder.locked_by = req.user;
+          fetchedTask.folder.released_by = null;
+          
           await this.folderDbService.save(fetchedTask.folder);
         }
       } else {
@@ -1839,10 +1841,12 @@ export class TaskService {
         // unlock the task and requested user
         fetchedTask.is_locked = false;
         fetchedTask.locked_by = null;
+        fetchedTask.released_by=req?.user.id
 
         if (fetchedTask.folder) {
           fetchedTask.folder.is_locked = false;
           fetchedTask.folder.locked_by = null;
+          fetchedTask.folder.released_by=req?.user.id
           await this.folderDbService.save(fetchedTask.folder);
         }
       }
