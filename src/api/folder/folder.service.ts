@@ -1178,7 +1178,7 @@ export class FolderService {
               await this.folderDbService.save(updateParentCount);
               let audit_message = await this.i18n.handleAudit(
                 {
-                  actions: "File_uploaded_temp" }, "en"
+                  actions: "File_uploaded_temp" ,folder_name:createDocument.display_folder_name }, "en"
               )     
               // const action = `<b>${createDocument.display_folder_name}</b> document is uploaded in the Temp folder`
               this.eventEmitter.emit('event.data.audit', {
@@ -1231,6 +1231,10 @@ export class FolderService {
                     type: ExceptionType.DOCUMENT,
                     doc_temp_id: body.temp_id
                   });
+                  let audit_message = await this.i18n.handleAudit(
+                    {
+                      actions: "file_number_missing" }, "en"
+                  )   
                   
                   this.eventEmitter.emit('event.data.audit', {
                     action: audit_message["message"],
@@ -1926,7 +1930,7 @@ export class FolderService {
       const folderRecordUpdated = await this.folderDbService.save(folderUpdate);
       await this.markedPageService.renameFile(folderRecord.id, body.folder_name);
 
-      const action = `<b>Document renamed</b> from <b>${folderRecord?.display_folder_name}</b> to <b>${body?.folder_name}</b>`;
+      // const action = `<b>Document renamed</b> from <b>${folderRecord?.display_folder_name}</b> to <b>${body?.folder_name}</b>`;
       let audit_message = await this.i18n.handleAudit(
         {
           actions: "document_renamed",old_name: folderRecord?.display_folder_name,new_name:body?.folder_name }, "en"
@@ -1976,7 +1980,7 @@ export class FolderService {
         {
           actions: "properties_updated",folder_name :folder.entity_type === EntityType.DOCUMENT ? folder?.display_folder_name : folder?.folder_name,folderOrDocument:folder.entity_type === EntityType.DOCUMENT ? 'Document' : 'Folder' }, "en"
       )    
-      const action = `<b>${folder.entity_type === EntityType.DOCUMENT ? 'Document' : 'Folder'} properties updated</b> for <b>${folder.entity_type === EntityType.DOCUMENT ? folder?.display_folder_name : folder?.folder_name}</b>`
+      // const action = `<b>${folder.entity_type === EntityType.DOCUMENT ? 'Document' : 'Folder'} properties updated</b> for <b>${folder.entity_type === EntityType.DOCUMENT ? folder?.display_folder_name : folder?.folder_name}</b>`
       this.eventEmitter.emit('event.data.audit', {
         action: audit_message["message"],
         created_by: user,
@@ -3315,7 +3319,7 @@ export class FolderService {
         {
           actions: "doc_or_folder_shared",entity_type:folderRecord.entity_type === 'document' ? 'document' : 'folder',folder_name:folderRecord.entity_type === EntityType.DOCUMENT ? folderRecord?.display_folder_name : folderRecord?.folder_name}, "en"
       )     
-      const action = `<b>${folderRecord.entity_type === EntityType.DOCUMENT ? folderRecord?.display_folder_name : folderRecord?.folder_name} ${folderRecord.entity_type === 'document' ? 'document' : 'folder'}</b> shared`
+      // const action = `<b>${folderRecord.entity_type === EntityType.DOCUMENT ? folderRecord?.display_folder_name : folderRecord?.folder_name} ${folderRecord.entity_type === 'document' ? 'document' : 'folder'}</b> shared`
       this.eventEmitter.emit('event.data.audit', {
         action: audit_message["message"],
         created_by: req?.user?.id,
@@ -3957,16 +3961,14 @@ export class FolderService {
             entity_type: savedFileMarker?.entity_type === 'document' ? 'document' : 'folder',
             folder_name: savedFileMarker?.entity_type === EntityType.DOCUMENT ? folder?.display_folder_name : folder?.folder_name}, "en"
         )     
-        const action = `<b>${fileMarker?.marker_label} file marker</b> is added to <b>${savedFileMarker?.entity_type === EntityType.DOCUMENT ? folder?.display_folder_name : folder?.folder_name} ${savedFileMarker?.entity_type === 'document' ? 'document' : 'folder'}</b>`
+        // const action = `<b>${fileMarker?.marker_label} file marker</b> is added to <b>${savedFileMarker?.entity_type === EntityType.DOCUMENT ? folder?.display_folder_name : folder?.folder_name} ${savedFileMarker?.entity_type === 'document' ? 'document' : 'folder'}</b>`
         this.eventEmitter.emit('event.data.audit', {
           action: audit_message["message"],
           created_by: user,
           audit_type: AuditType.FILE_MARKER,
           folder: savedFileMarker.id,
           file_number:savedFileMarker?.file_number,
-
           color_code:audit_message["color_code"],
-
           folder_name: savedFileMarker?.entity_type === EntityType.DOCUMENT ? folder?.display_folder_name : folder?.folder_name,
 
         });
@@ -4503,7 +4505,7 @@ export class FolderService {
                     dest_folder:findParentFolder?.folder_name}, "en"
                 )     
                 
-                const action = `${savedFolder?.folder_name} file is moved to this ${findParentFolder?.folder_name}`
+                // const action = `${savedFolder?.folder_name} file is moved to this ${findParentFolder?.folder_name}`
                 this.eventEmitter.emit('event.data.audit', {
                   action: audit_message["message"],
                   created_by: created_by,

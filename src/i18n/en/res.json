@@ -133,7 +133,7 @@
       "color_code":"success"
     },
     "File_uploaded_temp":{
-      "message":"File uploaded in temp Folder",
+      "message":"{folder_name} document is uploaded in the Temp folder",
       "color_code":"info"
     },
     "document_uploaded":{
@@ -141,7 +141,7 @@
       "color_code":"success"
     },
     "file_number_missing":{
-      "message":"<b>File Number Missing</b>",
+      "message":"<b>File number missing</b>",
       "color_code":"error"
     },
     "linked_files_added":{
