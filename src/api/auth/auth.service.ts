@@ -234,11 +234,19 @@ export class AuthService {
       await this.accountDbService.save(account);
       
       const token = await this.generateToken(payload);
-      const action = `<b>${account.account_name}</b> is signed in`
+      let audit_message = await this.i18n.handleAudit(
+        {
+          actions: "user_signed_in",
+          user:account.account_name
+        }, "en"
+      )
+  
+      // const action = `<b>${account.account_name}</b> is signed in`
       this.eventEmitter.emit('event.data.audit', {
-        action: action,
+        action: audit_message["message"],
         created_by: account.id,
-        audit_type: AuditType.LOGIN
+        audit_type: AuditType.LOGIN,
+        color_code:audit_message["color_code"]
       });
 
       // const socketId = 
@@ -407,10 +415,19 @@ export class AuthService {
   async logout(res,req) {
     try {
       console.log(req?.user)
+      let audit_message = await this.i18n.handleAudit(
+        {
+          actions: "user_logged_out",
+          user:req?.user.user_name
+        }, "en"
+      )
+  
+      // const action= `<b>${req?.user.user_name}</b> logout`
       this.eventEmitter.emit('event.data.audit', {
-        action: `<b>${req?.user.user_name}</b> logout`,
+        action: audit_message["message"],
         created_by: req?.id,
-        audit_type: AuditType.LOGOUT
+        audit_type: AuditType.LOGOUT,
+        color_code:audit_message["color_code"]
       });
       return res
       .status(200)

@@ -126,5 +126,199 @@
       "subject" : "Task Edited: {task_id}-{task_name}",
       "message" : "Task {task_id}-{task_name} has been edited by {updated_by}"
     }
+  },
+  "audit":{
+    "claim_folder_created":{
+      "message":"Claim Folder {folder_name} created for claim {file_number}",
+      "color_code":"success"
+    },
+    "File_uploaded_temp":{
+      "message":"{folder_name} document is uploaded in the Temp folder",
+      "color_code":"info"
+    },
+    "document_uploaded":{
+      "message":"{document_name} documnet uploaded in {folder_name}",
+      "color_code":"success"
+    },
+    "file_number_missing":{
+      "message":"<b>File number missing</b>",
+      "color_code":"error"
+    },
+    "linked_files_added":{
+      "message":"Linked files added for {folder_name}",
+      "color_code":"info"
+    },
+    "linked_files_removed":{
+      "message":"Linked files removed for {folder_name}",
+      "color_code":"warning"
+    },
+    "file_renamed":{
+      "message":"file renamed from {old_name} to {new_name}",
+      "color_code":"info"
+    },
+    "doc_or_folder_moved":{
+      "message":"{entity_name} moved ",
+      "color_code":"info"
+    },
+    "doc_or_folder_copied":{
+      "message":"{folder_name} copied to {dest_folder} ",
+      "color_code":"info"
+    },
+    "doc_or_folder_shared":{
+      "message":"{entity_type} {folder_name} shared ",
+      "color_code":"info"
+    },
+    "doc_or_folder_downloaded":{
+      "message":"{entity_type} {folder_name} shared ",
+      "color_code":"info"
+    },
+    "claim_folder_frozen_or_unfrozen":{
+      "message":"{folder_name} is {is_freezed}",
+      "color_code":"warning"
+    },
+    "task_reassigned":{
+      "message":"Task {task_name} reassigned to {assigned_to}",
+      "color_code":"warning"
+    },
+    "file_marker_created":{
+      "message":"File Marker {marker_label} created",
+      ":color_code":"success"
+    },
+    "file_marker_updated":{
+      "message":"File Marker {marker_label} updated",
+      "color_code":"info"
+    },
+    "file_marker_deleted":{
+      "message":"File Marker {marker_label} deleted",
+      "color_code":"error"
+    },
+    "folder_structure_deleted":{
+      "message":"<b>Folder Structure</b> {version} for <b>Drawer {drawer_name} deleted</b>",
+      "color_code":"error"
+    },
+    "folder_structure_created":{
+      "message":"<b>Folder Structure</b> {version} for <b>Drawer {drawer_name} created</b>",
+      "color_code":"success"
+    },
+    "page_marked":{
+      "message":"Page <b>${page_number}</b> in the <b>${folder_name}</b> document is marked as <b>{marker_label}</b>",
+      "color_code":"info"
+    },
+    "task_note_created":{
+      "message":"<b>Task note created</b> for <b>{folder_name}</b>",
+      "color_code":"success"
+    },
+    "task_note_edited":{
+      "message":"<b>Task note edited</b> for <b>{folder_name}</b>",
+      "color_code":"info"
+    },
+    "task_note_deleted":{
+      "message":"<b>Task note deleted</b> for <b>{folder_name}</b>",
+      "color_code":"error"
+    },
+    "user_logged_out":{
+      "message":"<b>{user_name}</b> logged out",
+      "color_code":"neutral"
+    },
+    "user_signed_in":{
+      "message":"<b>{user_name}</b> is signed in",
+      "color_code":"neutral"
+    },
+    "auto_mask_created":{
+      "message":"A new Auto mask <b>{data}</b> is created",
+      "color_code":"info"
+    },
+    "auto_mask_deleted":{
+      "message":"Auto mask <b>{data}</b> is deleted",
+      "color_code":"info"
+    },
+    "auto_mask_updated":{
+      "message":"Auto mask <b>{data}</b> is updated",
+      "color_code":"info"
+    },
+    "task_delayed":{
+      "message":"Task is delayed",
+      "color_code":"warning"
+    },
+    "task_overdue":{
+      "message":"Task is over due",
+      "color_code":"error"
+    },
+    "entity_created":{
+      "message":"<b>Entity {entity_name} created</b>",
+      "color_code":"success"
+    },
+    "entity_updated":{
+      "message":"<b>Entity {entity_name} updated</b>",
+      "color_code":"info"
+    },
+    "entity_deleted":{
+      "message":"<b>Entity {entity_name} deleted</b>",
+      "color_code":"error"
+    },
+    "task_description_created":{
+      "message":"<b>Task Description created: {task_name}</b>",
+      "color_code":"success"
+    },
+    "task_description_updated":{
+      "message":"<b>Task Description updated: {task_name}</b>",
+      "color_code":"info"
+    },
+    "task_description_deleted":{
+      "message":"<b>Task Description deleted: {task_name}</b>",
+      "color_code":"error"
+    },
+    "step_deleted":{
+      "message":"<b>Step deleted: {step_name}</b>",
+      "color_code":"error"
+    },
+    "step_created":{
+      "message":"<b>New step {step_name} created</b> in <b>{department_name}</b>",
+      "color_code":"success"
+    },
+    "steps_bulk_delete":{
+      "message":"<b>{step_names} steps deleted</b>",
+      "color_code":"error"
+    },
+    "role_created":{
+      "message":"<b>New role created: {role_name}</b>",
+      "color_code":"success"
+    },
+    "role_updated":{
+      "message":"<b>New role updated: {role_name}</b>",
+      "color_code":"info"
+    },
+    "page_marker_created":{
+      "message":"<b>Page Marker {marker_label} created</b>",
+      "color_code":"success"
+    },
+    "page_marker_updated":{
+      "message":"<b>Page Marker {marker_label} updated</b>",
+      "color_code":"info"
+    },
+    "page_marker_deleted":{
+      "message":"<b>Page Marker {marker_label} deleted</b>",
+      "color_code":"error"
+    },
+    "folder_note_created":{
+      "message":"<b>Folder note created</b> in <b>{folder_name}</b>",
+      "co,lor_code":"success"
+    },
+    "folder_note_deleted":{
+      "message":"<b>Folder note deleted</b> in <b>{folder_name}</b>",
+      "color_code":"error"
+    },
+    "folder_note_updated":{
+      "message":"<b>Folder note updated</b> in <b>{folder_name}</b>",
+      "color_code":"info"
+    },
+    "document_created":{
+      "message":"<b>Document created: {folder_name}</b>",
+      "color_code":"success"
+    },
+    "folder_created":{
+      "message":"<b>Folder created: {folder_name}</b>",
+      "color_code":"success"
+    }
   }
 }

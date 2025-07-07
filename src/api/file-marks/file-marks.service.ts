@@ -44,11 +44,18 @@ import { AuditType } from "src/common/entities/audit.entity";
           created_by:req?.user.id
         });
         const fileMarks = await this.FileMarksDbService.save(fileMarksBind);
-        const action = `<b>File Marker ${fileMarks.marker_label} created</b>`
+        let audit_message = await this.i18n.handleAudit(
+          {
+            actions: "file_marker_created", marker_label:fileMarks.marker_label
+          }, "en"
+        )
+  
+        // const action = `<b>File Marker ${fileMarks.marker_label} created</b>`
         this.eventEmitter.emit('event.data.audit', {
-          action: action,
+          action: audit_message["message"],
           created_by: req?.user.id,
-          audit_type: AuditType.FILE_MARKER
+          audit_type: AuditType.FILE_MARKER,
+          color_code:audit_message["color_code"]
         });
         return res
           .status(200)
@@ -117,11 +124,18 @@ import { AuditType } from "src/common/entities/audit.entity";
           updated_by: req?.user?.id
         });
         const updateFileMarks = await this.FileMarksDbService.save(fileMarksBind);
-        const action = `<b>File marker updated</b>: ${updateFileMarks.marker_label}`
+        let audit_message = await this.i18n.handleAudit(
+          {
+            actions: "file_marker_updated", marker_label:updateFileMarks.marker_label
+          }, "en"
+        )
+  
+        // const action = `<b>File marker updated</b>: ${updateFileMarks.marker_label}`
         this.eventEmitter.emit('event.data.audit', {
-          action: action,
+          action: audit_message["message"],
           created_by: req?.user.id,
-          audit_type: AuditType.FILE_MARKER
+          audit_type: AuditType.FILE_MARKER,
+          color_code:audit_message["color_code"]
         });
 
         return res
@@ -154,11 +168,18 @@ import { AuditType } from "src/common/entities/audit.entity";
         });
         
       await this.FileMarksDbService.save(fileMarksBind)
-      const action = `<b>File marker deleted</b>: ${existingFileMark.marker_label}`
+      let audit_message = await this.i18n.handleAudit(
+        {
+          actions: "file_marker_deleted", marker_label:existingFileMark.marker_label
+        }, "en"
+      )
+
+      // const action = `<b>File marker deleted</b>: ${existingFileMark.marker_label}`
         this.eventEmitter.emit('event.data.audit', {
-          action: action,
+          action: audit_message["message"],
           created_by: req?.user.id,
-          audit_type: AuditType.FILE_MARKER
+          audit_type: AuditType.FILE_MARKER,
+          color_code:audit_message["color_code"]
         });
 
       const relatedFolders = await this.folderDbService.find({
