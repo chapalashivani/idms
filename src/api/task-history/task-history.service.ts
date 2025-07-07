@@ -53,7 +53,7 @@ export class TaskHistoryService {
         const pagination = PaginationMapper(param);
         const order = OrderMapper(param);
         const filter_input = body?.filter ? { ...body.filter } : {};
-        filter_input.search_by = "step.step_name,created_by.account_name,task_master.task_description"
+        filter_input.search_by = "step.step_name,created_by.account_name,task_master.task_description,assigned_to.account_name"
 
         //Date Filter
         if (filter_input.captured_date_from && filter_input.captured_date_to) {
