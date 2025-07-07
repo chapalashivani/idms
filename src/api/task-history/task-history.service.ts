@@ -53,7 +53,7 @@ export class TaskHistoryService {
         const pagination = PaginationMapper(param);
         const order = OrderMapper(param);
         const filter_input = body?.filter ? { ...body.filter } : {};
-        filter_input.search_by = "step.step_name,created_by.account_name,task.task_master.task_description"
+        filter_input.search_by = "step.step_name,created_by.account_name,task_master.task_description"
 
         //Date Filter
         if (filter_input.captured_date_from && filter_input.captured_date_to) {
@@ -114,7 +114,7 @@ export class TaskHistoryService {
           skip,
           take,
           order,
-          relations: ["assigned_to","task","folder","folder.parent","step","created_by","task.task_master","status"],
+          relations: ["assigned_to","task","folder","folder.parent","step","created_by","task_master","status"],
         };
         const [data, total] =
           await this.taskHistoryDbService.findAndCount(searchFilter);
@@ -404,7 +404,7 @@ export class TaskHistoryService {
         { name: "Document Name", fieldname: "folder.display_folder_name" },
         { name: "Operation", fieldname: "operation" },
         { name: "Operation By User", fieldname: "created_by.account_name" },
-        { name: "Operation Time", fieldname: "modified_date" },
+        { name: "Operation Time", fieldname: "created_at" },
         { name: "Priority", fieldname: "priority" },
     ];
 
