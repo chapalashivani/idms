@@ -1771,13 +1771,22 @@ export class TaskService {
         created_by: req?.user?.id,
         assigned_from:task?.assigned_to.id
       }
+      let audit_message = await this.i18n.handleAudit(
+        {
+          actions: "auto_mask_deleted",
+          task_name:task.task_master.task_name,
+          reassigned_user:assignedToUser.user_name,
+          from:task?.assigned_to.user_name
+        }, "en"
+      )
       
       const taskHistory = await this.taskHistoryService.create(taskHistoryDetails)
-      const action = `Task ${task.task_master.task_name} reassigned to ${assignedToUser.user_name} from ${task?.assigned_to.user_name}`  
+      // const action = `Task ${task.task_master.task_name} reassigned to ${assignedToUser.user_name} from ${task?.assigned_to.user_name}`  
       this.eventEmitter.emit("event.data.task_audit", {
-        action: action,
+        action: audit_message["message"],
         created_by: req?.user?.id,
         task: task?.id,
+        color_code:audit_message["code"]
       });
      return res.status(200).send(
       this.i18n.handleSuccess(

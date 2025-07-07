@@ -178,7 +178,7 @@
       "color_code":"warning"
     },
     "task_reassigned":{
-      "message":"Task {task_name} reassigned to {assigned_to}",
+      "message":"Task {task_name} reassigned to {reassigned_user} from {from}",
       "color_code":"warning"
     },
     "file_marker_created":{
