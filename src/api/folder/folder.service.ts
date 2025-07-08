@@ -4885,9 +4885,10 @@ export class FolderService {
       const created_by = req.user.id
       const rootFolder = await this.folderDbService.findOne({
         where: {
-          id: body.id,
+          id: body.duplicate_file_id,
           is_duplicate_file: false,
-          is_active: true
+          is_active: true,
+          is_root: true,
         }
       })
 
@@ -4902,7 +4903,8 @@ export class FolderService {
       const saveDuplicateFile = await this.folderDbService.save(duplicateFile)
       const sourceFile = await this.folderDbService.findOne({
         where: {
-          file_number: body.original_file
+          id: body.source_file_id,
+          is_root: true,
         }
       })
       if (!sourceFile) {
@@ -4916,7 +4918,7 @@ export class FolderService {
 
       let audit_message = await this.i18n.handleAudit(
         {
-          actions: "duplicate_folder",original_file:sourceFile.folder_name,duplicate_file:rootFolder.folder_type
+          actions: "duplicate_folder",original_file:sourceFile.folder_name,duplicate_file:rootFolder.folder_name
         }, "en"
       )    
       this.eventEmitter.emit('event.data.audit', {
@@ -4931,7 +4933,7 @@ export class FolderService {
       return res.status(200).send(
         this.i18n.handleSuccess(
           {
-            action: "duplicate", source: duplicateFile.file_number
+            actions: "duplicate", source: rootFolder.file_number
           },
           "en",
           { id: saveDuplicateFile.id }
