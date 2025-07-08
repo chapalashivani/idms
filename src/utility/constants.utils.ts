@@ -105,3 +105,21 @@ export const formatDate = (date: any,user) => {
     .replace(",", "")
     .replace(/(\d{2})\/(\d{2})\/(\d{4})/, "$1-$2-$3");
 };
+
+export const toUTCDateString = (date: any): string => {
+  if (!(date instanceof Date)) {
+    try {
+      date = new Date(date);
+      if (isNaN(date.getTime())) throw new Error("Invalid date");
+    } catch (err) {
+      console.error("Invalid date passed to toUTCDateString:", date);
+      return null;
+    }
+  }
+
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return (
+    `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())} ` +
+    `${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}:${pad(date.getUTCSeconds())}`
+  );
+};

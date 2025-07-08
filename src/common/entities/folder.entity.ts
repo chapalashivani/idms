@@ -207,6 +207,10 @@ export class Folder {
   })
   duplicate_folder: Folder[];
 
+  @ManyToOne(()=> Account, { nullable: true })
+  @JoinColumn()
+  released_by: Account;
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.folder_name !== undefined) this.folder_name = obj.folder_name;
@@ -255,6 +259,7 @@ export class Folder {
     if (obj.file_name !== undefined) this.file_name = obj.file_name;
     if (obj.is_duplicate_file !== undefined) this.is_duplicate_file = obj.is_duplicate_file;
     if (obj.duplicate_folder !== undefined) this.duplicate_folder = obj.duplicate_folder;
+    if (obj.released_by !== undefined) this.released_by = obj.released_by;
     return this;
   }
 }

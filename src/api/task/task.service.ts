@@ -27,7 +27,7 @@ import { TeamDbService } from "src/common/db-services/team.db-service";
 import { TeamTable } from "src/common/entities/team.entity";
 import { StatusDbService } from "src/common/db-services/status.db-service";
 import { TaskMasterTableDbService } from "src/common/db-services/task-master.db-service";
-import { formatDate } from "src/utility/constants.utils";
+import { formatDate, toUTCDateString } from "src/utility/constants.utils";
 import { NotificationsService } from "../notifications/notifications.service";
 import { Notifications, notificationType } from "src/common/entities/notifications.entity";
 import { ExceptionDbService } from "src/common/db-services/exception.db-service";
@@ -259,8 +259,8 @@ export class TaskService {
 
       const taskHistoryDetails = {
         assigned_to: createTask.assigned_to,
-        date_initiated: createTask.created_at,
-        document_date_captured: folder.created_at,
+        date_initiated: toUTCDateString(createTask.created_at),
+        document_date_captured: toUTCDateString(folder.created_at),
         document_type: folder.folder_properties?.document_type,
         folder_type: folder.parent?.folder_properties?.folder_type,
         department: step.department.department_name,
@@ -268,11 +268,11 @@ export class TaskService {
         priority: createTask.priority,
         file_number: createTask.file_number,
         sub_claim_number: createTask.sub_claim_number,
-        modified_date: createTask.updated_at,
+        modified_date: toUTCDateString(createTask.updated_at),
         document_name: folder.folder_name,
         folder_name: folder.parent.folder_name,
         task: createTask.id,
-        due_date: createTask.due_date,
+        due_date: toUTCDateString(createTask.due_date),
         is_latest: true,
         step: createTask.step,
         file_name: claimFolder?.insured_name ? claimFolder?.insured_name : null,
@@ -1328,8 +1328,8 @@ export class TaskService {
 
       const taskHistoryDetails = {
         assigned_to: updatedTask.assigned_to,
-        date_initiated: updatedTask.created_at,
-        document_date_captured: updatedTask.folder.created_at,
+        date_initiated: toUTCDateString(updatedTask.created_at),
+        document_date_captured: toUTCDateString(updatedTask.folder.created_at),
         document_type: updatedTask.folder.folder_properties?.document_type,
         folder_type: updatedTask.folder.parent?.folder_properties?.folder_type,
         department: updatedTask.step.department.department_name,
@@ -1337,11 +1337,11 @@ export class TaskService {
         priority: updatedTask.priority,
         file_number: updatedTask.file_number,
         sub_claim_number: updatedTask.sub_claim_number,
-        modified_date: updatedTask.updated_at,
+        modified_date: toUTCDateString(updatedTask.updated_at),
         document_name: updatedTask.folder.folder_name,
         folder_name: updatedTask.folder.parent.folder_name,
         task: updatedTask.id,
-        due_date: updatedTask.due_date,
+        due_date: toUTCDateString(updatedTask.due_date),
         is_latest: true,
         step: updatedTask.step,
         file_type: rootFolder.folder_type.name,
@@ -1556,8 +1556,8 @@ export class TaskService {
         taskHistory.push(new TaskHistory().bind({
           assigned_to: assigned_to ? new Account().bind({ id: assigned_to }) : task?.assigned_to,
           folder: task?.folder?.id,
-          date_initiated: task?.created_at,
-          document_date_captured: task?.folder?.created_at,
+          date_initiated: toUTCDateString(task?.created_at),
+          document_date_captured: toUTCDateString(task?.folder?.created_at),
           document_type: task?.folder?.folder_properties?.document_type,
           folder_type: task?.folder?.parent?.folder_properties?.folder_type,
           department: task?.department?.department_name,
@@ -1570,7 +1570,7 @@ export class TaskService {
           folder_name: task?.folder?.parent?.folder_name,
           task: task?.id,
           created_by: user?.id,
-          due_date: due_date ? due_date : task?.due_date,
+          due_date: due_date ? toUTCDateString(due_date) : toUTCDateString(task?.due_date),
           is_latest: true,
           step: task?.step,
           operation: body.is_lock === true ? Operation.LOCK : body.is_lock === false ? Operation.UNLOCK : Operation.UPDATE
@@ -1773,7 +1773,7 @@ export class TaskService {
       }
       let audit_message = await this.i18n.handleAudit(
         {
-          actions: "auto_mask_deleted",
+          actions: "task_reassigned",
           task_name:task.task_master.task_name,
           reassigned_user:assignedToUser.user_name,
           from:task?.assigned_to.user_name
@@ -1808,8 +1808,12 @@ export class TaskService {
 
       const fetchedTask = await this.taskTableDbService.findOne({
         where: { id: task_id, is_active: true, is_deleted: false },
-        relations: [ "folder", "assigned_to", "locked_by" ]
+        relations: [ "folder", "assigned_to", "locked_by","released_by","step","step.department","task_master","team","status","folder.parent" ]
       });
+
+      const claimFolder = await this.folderDbService.findOne({
+        where: { file_number: fetchedTask.file_number, is_active: true, is_deleted: false, is_root: true }
+    });
 
       if (!fetchedTask) {
         throw new CustomError({ code: 110002, message: 'Task not found' });
@@ -1829,6 +1833,7 @@ export class TaskService {
         if (fetchedTask.folder) {
           fetchedTask.folder.is_locked = true;
           fetchedTask.folder.locked_by = req.user;
+          
           await this.folderDbService.save(fetchedTask.folder);
         }
       } else {
@@ -1839,16 +1844,43 @@ export class TaskService {
         // unlock the task and requested user
         fetchedTask.is_locked = false;
         fetchedTask.locked_by = null;
+        fetchedTask.released_by=req?.user.id
 
         if (fetchedTask.folder) {
           fetchedTask.folder.is_locked = false;
           fetchedTask.folder.locked_by = null;
+          fetchedTask.folder.released_by=req?.user.id
           await this.folderDbService.save(fetchedTask.folder);
         }
       }
 
       await this.taskTableDbService.save(fetchedTask);
-
+      const taskHistoryDetails = {
+        assigned_to: fetchedTask?.assigned_to,
+        date_initiated: fetchedTask.created_at,
+        document_date_captured: fetchedTask?.folder.created_at,
+        document_type: fetchedTask?.folder.folder_properties?.document_type,
+        folder_type: fetchedTask?.folder.parent?.folder_properties?.folder_type,
+        department: fetchedTask?.step.department?.department_name,
+        status: fetchedTask.status.id,
+        priority: fetchedTask.priority,
+        file_number: fetchedTask.file_number,
+        sub_claim_number: fetchedTask.sub_claim_number,
+        modified_date: fetchedTask.updated_at,
+        document_name: fetchedTask?.folder.folder_name,
+        folder_name: fetchedTask?.folder?.parent?.folder_name,
+        task: fetchedTask.id,
+        due_date: fetchedTask.due_date,
+        is_latest: true,
+        step: fetchedTask.step.id,
+        file_name: claimFolder?.insured_name ? claimFolder?.insured_name : null,
+        file_type: fetchedTask?.folder?.folder_type?.name ? claimFolder?.folder_type?.name : null,
+        operation: isCurrentlyLocked ? Operation.UNLOCK : Operation.LOCK,
+        folder: fetchedTask?.folder.id,
+        task_master: fetchedTask?.task_master.id,
+        created_by: req?.user?.id,
+        assigned_from:fetchedTask?.assigned_to.id
+      }
       return res.status(200).send({
         success: true,
         message: isCurrentlyLocked ? 'Task unlocked successfully' : 'Task locked successfully',

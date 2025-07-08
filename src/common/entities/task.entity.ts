@@ -124,6 +124,10 @@ export class TaskTable {
   @JoinColumn()
   locked_by: Account;
 
+  @ManyToOne(()=> Account, { nullable: true })
+  @JoinColumn()
+  released_by: Account;
+
   @CreateDateColumn()
   created_at: Date;
 
@@ -184,6 +188,7 @@ export class TaskTable {
     if (obj.watchers !== undefined) this.watchers = obj.watchers;
     if (obj.linked_task !== undefined) this.linked_task = obj.linked_task;
     if (obj.task_reassign_count !== undefined) this.task_reassign_count = obj.task_reassign_count;
+    if (obj.released_by !== undefined) this.released_by = obj.released_by;
     return this;
   }
 }
