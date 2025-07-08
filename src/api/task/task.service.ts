@@ -1773,7 +1773,7 @@ export class TaskService {
       }
       let audit_message = await this.i18n.handleAudit(
         {
-          actions: "auto_mask_deleted",
+          actions: "task_reassigned",
           task_name:task.task_master.task_name,
           reassigned_user:assignedToUser.user_name,
           from:task?.assigned_to.user_name
@@ -1808,8 +1808,12 @@ export class TaskService {
 
       const fetchedTask = await this.taskTableDbService.findOne({
         where: { id: task_id, is_active: true, is_deleted: false },
-        relations: [ "folder", "assigned_to", "locked_by","released_by" ]
+        relations: [ "folder", "assigned_to", "locked_by","released_by","step","step.department","task_master","team","status","folder.parent" ]
       });
+
+      const claimFolder = await this.folderDbService.findOne({
+        where: { file_number: fetchedTask.file_number, is_active: true, is_deleted: false, is_root: true }
+    });
 
       if (!fetchedTask) {
         throw new CustomError({ code: 110002, message: 'Task not found' });
@@ -1829,7 +1833,6 @@ export class TaskService {
         if (fetchedTask.folder) {
           fetchedTask.folder.is_locked = true;
           fetchedTask.folder.locked_by = req.user;
-          fetchedTask.folder.released_by = null;
           
           await this.folderDbService.save(fetchedTask.folder);
         }
@@ -1852,7 +1855,32 @@ export class TaskService {
       }
 
       await this.taskTableDbService.save(fetchedTask);
-
+      const taskHistoryDetails = {
+        assigned_to: fetchedTask?.assigned_to,
+        date_initiated: fetchedTask.created_at,
+        document_date_captured: fetchedTask?.folder.created_at,
+        document_type: fetchedTask?.folder.folder_properties?.document_type,
+        folder_type: fetchedTask?.folder.parent?.folder_properties?.folder_type,
+        department: fetchedTask?.step.department?.department_name,
+        status: fetchedTask.status.id,
+        priority: fetchedTask.priority,
+        file_number: fetchedTask.file_number,
+        sub_claim_number: fetchedTask.sub_claim_number,
+        modified_date: fetchedTask.updated_at,
+        document_name: fetchedTask?.folder.folder_name,
+        folder_name: fetchedTask?.folder?.parent?.folder_name,
+        task: fetchedTask.id,
+        due_date: fetchedTask.due_date,
+        is_latest: true,
+        step: fetchedTask.step.id,
+        file_name: claimFolder?.insured_name ? claimFolder?.insured_name : null,
+        file_type: fetchedTask?.folder?.folder_type?.name ? claimFolder?.folder_type?.name : null,
+        operation: isCurrentlyLocked ? Operation.UNLOCK : Operation.LOCK,
+        folder: fetchedTask?.folder.id,
+        task_master: fetchedTask?.task_master.id,
+        created_by: req?.user?.id,
+        assigned_from:fetchedTask?.assigned_to.id
+      }
       return res.status(200).send({
         success: true,
         message: isCurrentlyLocked ? 'Task unlocked successfully' : 'Task locked successfully',
