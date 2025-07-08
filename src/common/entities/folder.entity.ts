@@ -198,6 +198,10 @@ export class Folder {
   @Column({ type: 'boolean', default: false })
   is_freezed: boolean;
 
+  @ManyToOne(()=> Account, { nullable: true })
+  @JoinColumn()
+  released_by: Account;
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.folder_name !== undefined) this.folder_name = obj.folder_name;
@@ -244,6 +248,7 @@ export class Folder {
     if (obj.is_freezed !== undefined) this.is_freezed = obj.is_freezed;
     if (obj.file_number !== undefined) this.file_number = obj.file_number;
     if (obj.file_name !== undefined) this.file_name = obj.file_name;
+    if (obj.released_by !== undefined) this.released_by = obj.released_by;
     return this;
   }
 }
