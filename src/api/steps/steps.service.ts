@@ -132,7 +132,7 @@ export class StepsService {
         skip,
         take,
         order,
-        relations: ["department"],
+        relations: ["department","division"],
       };
       const [data, total] =
         await this.stepsTableDbService.findAndCount(searchFilter);
@@ -157,7 +157,7 @@ export class StepsService {
         where: {
           id: req?.params?.id,
         },
-        relations: ["department"]
+        relations: ["department","division"]
       });
       if (!findStep) {
         throw new CustomError({

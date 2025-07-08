@@ -16,6 +16,10 @@ export class CreateStepDto {
   @IsString()
   department: string;
 
+  @IsNotEmpty()
+  @IsString()
+  division: string;
+
 }
 
 export class DeleteStepDto {
@@ -34,6 +38,10 @@ export class UpdateStepDto{
    @IsOptional()
    @IsString()
    department:string
+
+   @IsOptional()
+   @IsString()
+   division:string
 
 }
 
