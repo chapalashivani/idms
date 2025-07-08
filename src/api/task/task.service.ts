@@ -1052,7 +1052,7 @@ export class TaskService {
         watchers: (body.watchersId || []).map((d) => {
           return new Account().bind({ id: d })
         }),
-        assigned_to: assigned_user ? new Account().bind({ id: assigned_user.id }) : null,
+        assigned_to: assigned_user ? new Account().bind({ id: assigned_user.id }) : body?.assigned_to,
         linked_task: prevLinkedTasks && prevLinkedTasks.length ? prevLinkedTasks.map(id => new TaskTable().bind({ id })) : [],
       });
       const updateTask = await this.taskTableDbService.save(taskBind);
