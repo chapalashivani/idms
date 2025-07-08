@@ -27,6 +27,7 @@ import { TaskMasterTable } from "./task-master.entity";
     UPDATE = "update",
     LOCK = "lock",
     UNLOCK = "un_lock",
+    REASSIGN="reassign"
   }
 
 
@@ -37,6 +38,9 @@ export class TaskHistory{
 
     @ManyToOne(() => Account, { onDelete: "SET NULL" })
     assigned_to:Account
+
+    @ManyToOne(() => Account, { onDelete: "SET NULL" })
+    assigned_from:Account
 
     @ManyToOne(() => TaskMasterTable, { nullable: true })
     @JoinColumn()
@@ -159,6 +163,7 @@ export class TaskHistory{
         if (obj.operation !== undefined) this.operation = obj.operation;
         if(obj.file_type!==undefined) this.file_type=obj.file_type;
         if(obj.task_master!==undefined) this.task_master=obj.task_master;
+       if (obj.assigned_from!==undefined) this.assigned_from=obj.assigned_from;
         return this; 
     }
 

@@ -90,6 +90,10 @@ export class TaskTableDbService {
           if (filter_input?.department) {
             query.andWhere("task.department = :department", { department: filter_input.department });
           }
+
+          if (filter_input?.division) {
+            query.andWhere("task.division = :division", { division: filter_input.division });
+          }
       
           if (filter_input?.step) {
             query.andWhere("task.step = :step", { step: filter_input.step });

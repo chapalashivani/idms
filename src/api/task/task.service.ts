@@ -10,7 +10,7 @@ import { StatusType, TaskTable } from "src/common/entities/task.entity";
 import { FolderDbService } from "src/common/db-services/folder.db-service";
 import { Folder } from "src/common/entities/folder.entity";
 import { AccountDbService } from "src/common/db-services/account.db-service";
-import { CreateTaskDto, UpdateTaskDto } from "./dto/task.dto";
+import { CreateTaskDto, TaskReassignDto, UpdateTaskDto } from "./dto/task.dto";
 import { Between, In, LessThan, Not } from "typeorm";
 import { Account } from "src/common/entities/account.entity";
 import { StepsTableDbService } from "src/common/db-services/steps.db-service";
@@ -1724,7 +1724,82 @@ export class TaskService {
       return res.status(400).send(this.i18n.handleError(e?.message, 'en'));
     }
   }
-  
+
+  async taskReassign(req,res,body:TaskReassignDto):Promise<any>{
+    try{  
+      const task=await this.taskTableDbService.findOne({where:{id:req?.params.id,is_active:true,is_deleted:false},relations:["assigned_to", "user", "folder", "step","step.department", "folder.parent", "team", "task_master","status","folder.folder_type"]})
+      if(!task){
+        throw new CustomError({ code: 11002, source: "Task" });
+      }
+      const claimFolder = await this.folderDbService.findOne({
+          where: { file_number: task.file_number, is_active: true, is_deleted: false, is_root: true }
+      });
+
+      const reassignedTask= new TaskTable().bind({
+        ...task,
+        id: req?.params.id,
+        updated_by: req?.user?.id,
+        assigned_to:new Account().bind({id:body?.assigned_to}),
+        task_reassign_count:task.task_reassign_count+1 
+      })
+      await this.taskTableDbService.save(reassignedTask);
+      const assignedToUser = await this.accountDbService.findOne({ where: { id: body.assigned_to } });
+
+      const taskHistoryDetails = {
+        assigned_to: body?.assigned_to,
+        date_initiated: task.created_at,
+        document_date_captured: task?.folder.created_at,
+        document_type: task?.folder.folder_properties?.document_type,
+        folder_type: task?.folder.parent?.folder_properties?.folder_type,
+        department: task?.step.department?.department_name,
+        status: task.status.id,
+        priority: task.priority,
+        file_number: task.file_number,
+        sub_claim_number: task.sub_claim_number,
+        modified_date: task.updated_at,
+        document_name: task?.folder.folder_name,
+        folder_name: task?.folder?.parent?.folder_name,
+        task: task.id,
+        due_date: task.due_date,
+        is_latest: true,
+        step: task.step.id,
+        file_name: claimFolder?.insured_name ? claimFolder?.insured_name : null,
+        file_type: task?.folder?.folder_type?.name ? claimFolder?.folder_type?.name : null,
+        operation: Operation.REASSIGN,
+        folder: task?.folder.id,
+        task_master: task?.task_master.id,
+        created_by: req?.user?.id,
+        assigned_from:task?.assigned_to.id
+      }
+      let audit_message = await this.i18n.handleAudit(
+        {
+          actions: "auto_mask_deleted",
+          task_name:task.task_master.task_name,
+          reassigned_user:assignedToUser.user_name,
+          from:task?.assigned_to.user_name
+        }, "en"
+      )
+      
+      const taskHistory = await this.taskHistoryService.create(taskHistoryDetails)
+      // const action = `Task ${task.task_master.task_name} reassigned to ${assignedToUser.user_name} from ${task?.assigned_to.user_name}`  
+      this.eventEmitter.emit("event.data.task_audit", {
+        action: audit_message["message"],
+        created_by: req?.user?.id,
+        task: task?.id,
+        color_code:audit_message["code"]
+      });
+     return res.status(200).send(
+      this.i18n.handleSuccess(
+        { actions: "reassigned", source: "Task" },
+        "en",
+        { id: task.id }
+      )
+    );
+    }catch(e){
+      return res.status(400).send(this.i18n.handleError(e?.message, 'en'));
+    }
+    }
+    
   async taskLockAndUnlock(req, res, body):Promise<any>{
     try{
 

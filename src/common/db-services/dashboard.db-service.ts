@@ -5,6 +5,7 @@ import { TaskTable } from "../entities/task.entity";
 import { Repository, DataSource } from "typeorm";
 import { FileProcessingInfo } from "../entities/file-processing-info.entity";
 import { Status } from "src/utility/constants.utils";
+import { Operation } from "../entities/task-history.entity";
 
 @Injectable()
 export class DashboardDbService {
@@ -491,6 +492,21 @@ export class DashboardDbService {
           @start_date IS NULL OR @end_date IS NULL OR
           task.created_at BETWEEN DATE(@start_date) AND DATE(@end_date)
         )
+          
+      UNION ALL
+      
+      SELECT 'reassigned_tasks' AS type, COUNT(*) AS count
+      FROM tbl_task_history
+      WHERE assignedFromId = CONVERT(@user_id USING utf8mb4)
+        AND operation ='${Operation.REASSIGN}'
+        AND is_active = true
+        AND is_deleted = false
+        AND (
+          @start_date IS NULL OR @end_date IS NULL OR
+          created_at BETWEEN DATE(@start_date) AND DATE(@end_date)
+        );
+
+
     `;
   
     const result = await this.dataSource.query(query);
@@ -500,6 +516,7 @@ export class DashboardDbService {
       due_today: parseInt(result.find(r => r.type === 'due_today')?.count || '0', 10),
       completed_tasks: parseInt(result.find(r => r.type === 'completed_tasks')?.count || '0', 10),
       overdue_tasks: parseInt(result.find(r => r.type === 'overdue_tasks')?.count || '0', 10),
+      reassigned_tasks: parseInt(result.find(r => r.type === 'reassigned_tasks')?.count || '0', 10),
     };
   }
 
@@ -565,6 +582,19 @@ export class DashboardDbService {
           @start_date IS NULL OR @end_date IS NULL OR
           task.created_at BETWEEN DATE(@start_date) AND DATE(@end_date)
         )
+
+      UNION ALL
+
+     SELECT 'reassigned_tasks' AS type, COUNT(*) AS count
+     FROM tbl_task_history
+     WHERE assignedFromId = CONVERT(@user_id USING utf8mb4)
+        AND operation ='${Operation.REASSIGN}'
+        AND is_active = true
+        AND is_deleted = false
+        AND (
+          @start_date IS NULL OR @end_date IS NULL OR
+          created_at BETWEEN DATE(@start_date) AND DATE(@end_date)
+        );
     `;
 
   
@@ -573,7 +603,7 @@ export class DashboardDbService {
     return {
       tasks_not_started: parseInt(result.find(r => r.type === 'tasks_not_started')?.count || '0', 10),
       tasks_pending: parseInt(result.find(r => r.type === 'tasks_pending')?.count || '0', 10),
-      tasks_reassigned: 0,
+      tasks_reassigned: parseInt(result.find(r => r.type === 'reassigned_tasks')?.count || '0', 10),
       high_priority_open_count: parseInt(result.find(r => r.type === 'high_priority_open_count')?.count || '0', 10),
     };
 

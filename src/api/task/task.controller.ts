@@ -11,7 +11,7 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import { TaskService } from "./task.service";
-import { CreateTaskDto, UpdateTaskDto, BulkUpdateTaskDto } from "./dto/task.dto";
+import { CreateTaskDto, UpdateTaskDto, BulkUpdateTaskDto, TaskReassignDto } from "./dto/task.dto";
 import { SearchInputDto } from "src/utility/search/search.input.dto";
 import { AuthGuard } from "src/guard/auth.guard";
 import { Response, Request } from 'express';
@@ -153,6 +153,18 @@ export class TaskController {
   ): Promise<any> {
     return await this.taskService.getTaskDetail(req, res, id);
   }
+
+  @Patch("/:id/reassign")
+  async TaskReassignment(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Param("id") id: string,
+    @Body() body: TaskReassignDto,
+  ): Promise<any> {
+    return await this.taskService.taskReassign(req, res,body);
+  }
+
+
 
   @Post("document-task-list")
   async getDocumentTaskList(
