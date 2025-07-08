@@ -9,6 +9,7 @@ import {
 } from "typeorm";
 import { Account } from "./account.entity";
 import { Department } from "./department.entity";
+import { Division } from "./division.entity";
 
 @Entity("tbl_steps")
 export class StepsTable {
@@ -23,6 +24,9 @@ export class StepsTable {
 
   @ManyToOne(() => Department, { onDelete: "SET NULL" })
   department: Department;
+
+  @ManyToOne(() => Division, { onDelete: "SET NULL" })
+  division: Division;
 
 
   @Column({ type: "boolean", default: true })
@@ -63,6 +67,7 @@ export class StepsTable {
     if (obj.created_by !== undefined) this.created_by = obj.created_by;
     if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;
     if (obj.deleted_by !== undefined) this.deleted_by = obj.deleted_by;
+    if (obj.division !== undefined) this.division = obj.division;
 
     return this;
   }

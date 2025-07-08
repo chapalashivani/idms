@@ -125,6 +125,11 @@ export class StepsService {
           id: filter_input.department,
         };
       }
+      if (filter_input.division) {
+        filter_input["division"] = {
+          id: filter_input.division,
+        };
+      }
       const filters = FilterMapper(filter_input, query);
       const { skip, take } = pagination;
       const searchFilter: any = {
@@ -132,7 +137,7 @@ export class StepsService {
         skip,
         take,
         order,
-        relations: ["department"],
+        relations: ["department","division"],
       };
       const [data, total] =
         await this.stepsTableDbService.findAndCount(searchFilter);
@@ -157,7 +162,7 @@ export class StepsService {
         where: {
           id: req?.params?.id,
         },
-        relations: ["department"]
+        relations: ["department","division"]
       });
       if (!findStep) {
         throw new CustomError({
