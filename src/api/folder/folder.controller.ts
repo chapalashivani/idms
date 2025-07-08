@@ -31,7 +31,8 @@ import {
   DupFileUploadDTO,
   MoveFileDTO,
   SubClaimantListDto,
-  FullTreeListDto
+  FullTreeListDto,
+  DuplicateFileDto
 } from "./dto/folder.dto";
 import { UpdateFolderPropertiesDTO } from "./dto/folder.dto";
 import { ConfigService } from "@nestjs/config";
@@ -392,6 +393,16 @@ export class FolderController {
     @Res() res:Response
   ){
     return this.folderService.lockClaimFolder(req,res)
+  }
+
+  @Post("duplicate-folder")
+  @UseGuards(AuthGuard)
+  async duplicateFolder(
+    @Req() req:Request,
+    @Res() res:Response,
+    @Body() body: DuplicateFileDto
+  ) {
+    return this.folderService.duplicateFolder(req,res, body)
   }
 }
 

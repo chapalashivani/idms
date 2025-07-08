@@ -296,6 +296,16 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     file_number: string;
   }
 
+  export class DuplicateFileDto{
+    @IsNotEmpty()
+    @IsString()
+    duplicate_file_id: string;
+
+    @IsNotEmpty()
+    @IsString()
+    source_file_id: string;
+  }
+
   // export class SubClaimantListDto {
   //   @IsNotEmptyObject()
   //   @ValidateNested()

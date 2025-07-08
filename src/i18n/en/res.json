@@ -76,7 +76,8 @@
     "TaskRetrieved":"{source} for the  Task Retrieved successfully",
     "frozen":"{source} frozen successfully",
     "unfrozen":"{source} unfrozen successfully",
-    "reassigned":"{source} reassigned successfully" 
+    "duplicate":"File {source} is marked as duplicate",
+    "reassigned":"{source} reassigned successfully"
   },
   "notify": {
     "task_created_with_watcher":{
@@ -320,6 +321,10 @@
     "folder_created":{
       "message":"<b>Folder created: {folder_name}</b>",
       "color_code":"success"
+    },
+    "duplicate_folder":{
+      "message":"<b>File {original_file} marked {duplicate_file} as duplicate</b>",
+      "color_code":"info"
     }
   }
 }
