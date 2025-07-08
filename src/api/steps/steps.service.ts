@@ -125,6 +125,11 @@ export class StepsService {
           id: filter_input.department,
         };
       }
+      if (filter_input.division) {
+        filter_input["division"] = {
+          id: filter_input.division,
+        };
+      }
       const filters = FilterMapper(filter_input, query);
       const { skip, take } = pagination;
       const searchFilter: any = {
