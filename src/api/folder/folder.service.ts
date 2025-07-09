@@ -4961,7 +4961,7 @@ export class FolderService {
           actions: "retrived", source: "Duplicate file"
         },
         "en",
-        { duplicate_folder: folder.duplicate_folder }
+        folder["duplicate_folder"].length > 0 ? folder["duplicate_folder"] : []
       )
     )
     } catch (e) {
