@@ -10,7 +10,7 @@ import { Request,Response } from 'express';
 import * as ldap from "ldapjs";
 import { promisify } from "util";
 import { Account } from "src/common/entities/account.entity";
-import { In, Repository } from "typeorm";
+import { In, IsNull, Not, Repository } from "typeorm";
 import { MailService } from "../mail/mail.service";
 import { CustomError, I18nIdmsService } from "../i18n/i18nIdms.service";
 import { JwtService } from "@nestjs/jwt";
@@ -387,6 +387,11 @@ export class AuthService {
       const groups_list = await this.groupDbService.find({
         where: {
           users: { id: account?.id },
+          roles:{
+            permissions:{
+              permission_group:Not(IsNull())
+            }
+          },
         },
         relations: ["roles","roles.permissions"]
       });

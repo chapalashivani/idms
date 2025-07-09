@@ -1415,6 +1415,12 @@ export class FolderService {
         delete filter_input?.is_temp;
       }
 
+      if (filter_input.folder_type) {
+        filter_input.folder_type = {
+          id: filter_input.folder_type
+        }
+      }
+
       if(filter_input.folder_ids) {
         filter_input.id = In(filter_input.folder_ids);
         delete filter_input.folder_ids;

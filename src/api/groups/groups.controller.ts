@@ -31,6 +31,13 @@ export class GroupsController {
     return this.groupService.createGroup(req,res,body);
   }
 
+  @Get("user/:id")
+  async getUserGroup(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Param("id") id: string): Promise<any> {
+    return this.groupService.getUserGroup(req,res);
+  }
 
   @Get("/:id")
   async getGroup(

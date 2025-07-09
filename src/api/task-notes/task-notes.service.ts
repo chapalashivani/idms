@@ -368,7 +368,7 @@ async deleteTaskNotes(req, res): Promise<any> {
     }
 
     if (findTaskNotes?.created_by.id !== req?.user?.id) {
-      throw new CustomError({ code: 110038,source:"Task note" });
+      throw new CustomError({ code: 110051,source:"Task note" });
     }
 
     const deletedTaskNote = await this.taskNotesDbService.save(
