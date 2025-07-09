@@ -1275,7 +1275,8 @@ export class FolderService {
           "structure",
           "duplicate_files",
           "task_details",
-          "duplicate_folder"
+          "duplicate_folder",
+          "locked_by"
         ],
         depth: 2,
       });
@@ -1314,7 +1315,8 @@ export class FolderService {
           "duplicate_files",
           "task_details",
           "file_marks",
-          "duplicate_folder"
+          "duplicate_folder",
+          "locked_by"
         ],
       });
       if (!findFolder) {
@@ -1363,7 +1365,8 @@ export class FolderService {
           "duplicate_files",
           "task_details",
           "file_marks",
-          "duplicate_folder"
+          "duplicate_folder",
+          "locked_by"
         ],
       });
       if (!findFolder) {
@@ -1454,7 +1457,8 @@ export class FolderService {
           'file_marks',
           "structure",
           "task_details",
-          "duplicate_folder"
+          "duplicate_folder",
+          "locked_by"
         ],
       };
       const [data, total] =await this.folderDbService.findAndCount(searchFilter);
