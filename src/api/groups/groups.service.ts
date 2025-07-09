@@ -18,7 +18,7 @@ import { PermissionDbService } from "src/common/db-services/permission.db-servic
 import { Permission } from "src/common/entities/permission.entity";
 import { GroupDbService } from "src/common/db-services/group.db-service";
 import { Groups } from "src/common/entities/group.entity";
-import { In, Not } from "typeorm";
+import { In, IsNull, Not } from "typeorm";
 import { Account } from "src/common/entities/account.entity";
 import { AccountDbService } from "src/common/db-services/account.db-service";
 import { Role } from "src/common/entities/role.entity";
@@ -233,6 +233,24 @@ export class GroupsService {
         .status(200)
         .send(
           this.i18n.handleSuccess({actions:"retrived",source:'Group'}, "en",plainToInstance(GroupResponseDto,findGroups))
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async getUserGroup(req,res): Promise<any> {
+    try{
+      const groups_list = await this.groupDbService.find({
+        where: {
+          users: { id:req?.params.id  },
+        },
+        relations: ["roles","roles.permissions"]
+      });
+    return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess({actions:"retrived",source:'Group'}, "en",groups_list)
         );
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
