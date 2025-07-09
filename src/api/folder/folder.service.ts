@@ -1275,7 +1275,6 @@ export class FolderService {
           "structure",
           "duplicate_files",
           "task_details",
-          "duplicate_folder",
           "locked_by"
         ],
         depth: 2,
@@ -4949,6 +4948,28 @@ export class FolderService {
           { id: saveDuplicateFile.id }
         )
       )
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async duplicatedFolderList(req,res) {
+    try {
+      const folder = await this.folderDbService.findOne({
+        where: {
+        id: req.params.id
+      },
+      relations: ["duplicate_folder"]
+    })
+    return res.status(200).send(
+      this.i18n.handleSuccess(
+        {
+          actions: "retrived", source: "Duplicate file"
+        },
+        "en",
+        folder["duplicate_folder"].length > 0 ? folder["duplicate_folder"] : []
+      )
+    )
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
