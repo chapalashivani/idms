@@ -404,6 +404,15 @@ export class FolderController {
   ) {
     return this.folderService.duplicateFolder(req,res, body)
   }
+
+  @Get("duplicate-folder/:id")
+  @UseGuards(AuthGuard)
+  async duplicateFolderList(
+    @Req() req: Request,
+    @Res() res:Response,
+  ) {
+    return this.folderService.duplicatedFolderList(req,res)
+  }
 }
 
 
