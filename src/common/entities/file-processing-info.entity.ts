@@ -9,6 +9,7 @@ import {
   } from "typeorm";
   import { Account } from "./account.entity";
   import { Folder } from "./folder.entity";
+import { OutlookMail } from "./outlook-mail-file-processing-info.entity";
 
   export enum FileType {
     DOCUMENT = "document",
@@ -80,6 +81,10 @@ export class FileProcessingInfo {
 
   @Column({ type: "boolean", default: false })
   is_exception: boolean;
+
+  @ManyToOne(()=>OutlookMail,{nullable:true})
+  @JoinColumn()
+  mail:OutlookMail
 
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;

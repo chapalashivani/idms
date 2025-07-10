@@ -81,6 +81,8 @@ import { NotificationsDbService } from "./notifications.db-service";
 import { DashboardDbService } from "./dashboard.db-service";
 import { ExceptionDbService } from "./exception.db-service";
 import { ExceptionTable } from "../entities/exception.entity";
+import { OutlookMail } from "../entities/outlook-mail-file-processing-info.entity";
+import { OutLookMailDbService } from "./outlook-mail.db-service";
 
 @Module({
     imports: [
@@ -124,7 +126,8 @@ import { ExceptionTable } from "../entities/exception.entity";
           DeletedFolder,
           TaskAudit,
           Notifications,
-          ExceptionTable
+          ExceptionTable,
+          OutlookMail
         ])],
     providers: [
         I18nIdmsService,
@@ -169,7 +172,8 @@ import { ExceptionTable } from "../entities/exception.entity";
         TaskAuditDbService,
         NotificationsDbService,
         DashboardDbService,
-        ExceptionDbService
+        ExceptionDbService,
+        OutLookMailDbService
     ],
     exports: [
         I18nIdmsService,
@@ -213,7 +217,8 @@ import { ExceptionTable } from "../entities/exception.entity";
         TaskAuditDbService,
         NotificationsDbService,
         DashboardDbService,
-        ExceptionDbService
+        ExceptionDbService,
+        OutLookMailDbService
     ],
 })
 export class DbServicesModule { }
