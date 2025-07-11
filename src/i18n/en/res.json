@@ -328,46 +328,60 @@
       "color_code":"info"
     },
     "meta_data_updated":{
-      "message":"<b>Meta data updated</b>"
+      "message":"<b>Meta data updated</b>",
+      "color_code":"success"
     },
     "task_status_updated":{
-      "message":"Task status updated to <b>{status}</b>"
+      "message":"Task status updated to <b>{status}</b>",
+      "color_code":"success"
     },
     "task_due_date_updated":{
-      "message":"Task due date updated to <b>{due_date}</b>"
+      "message":"Task due date updated to <b>{due_date}</b>",
+      "color_code":"info"
     },
     "task_assigned":{
-      "message":"Task assigned to <b>{user_name}</b>"
+      "message":"Task assigned to <b>{user_name}</b>",
+      "color_code":"neutral"
     },
     "task_created_and_assigned":{
-      "message":"Task is created and assigned to <b>{assigned_to}</b>"
+      "message":"Task is created and assigned to <b>{assigned_to}</b>",
+      "color_code":"neutral"
     },
     "task_locked_unlocked":{
-      "message":"Task <b>{locked_or_unlocked}</b>"
+      "message":"Task <b>{locked_or_unlocked}</b>",
+      "color_code":"warning"
     },
     "task_priority_updated":{
-      "message":"Task priority updated to <b>{priority}</b>"
+      "message":"Task priority updated to <b>{priority}</b>",
+      "color_code":"info"
     },
     "task_step_updated":{
-      "message":"Task step updated to <b>{step_name}</b>"
+      "message":"Task step updated to <b>{step_name}</b>",
+      "color_code":"info"
     },
     "task_team_updated":{
-      "message":"Task team updated to <b>{team_name}</b>"
+      "message":"Task team updated to <b>{team_name}</b>",
+      "color_code":"info"
     },
     "task_master_updated":{
-      "message":"Task master updated to <b>{task_name}</b>"
+      "message":"Task master updated to <b>{task_name}</b>",
+      "color_code":"info"
     },
     "watchers_added":{
-      "message":"<b>{users}</b> added as watchers."
+      "message":"<b>{users}</b> added as watchers.",
+      "color_code":"success"
     },
     "watchers_removed":{
-      "message":"<b>{users}</b> removed from watchers."
+      "message":"<b>{users}</b> removed from watchers.",
+      "color_code":"warning"
     },
     "tasks_linked":{
-      "message":"<b>{tasks}</b> are linked</b>"
+      "message":"<b>{tasks}</b> are linked</b>",
+      "color_code":"success"
     },
     "tasks_unlinked":{
-      "message":"<b>${tasks}</b> are unlinked"
+      "message":"<b>${tasks}</b> are unlinked",
+      "color_code":"warning"
     }
   }
 }

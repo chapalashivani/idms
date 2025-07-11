@@ -261,6 +261,7 @@ export class TaskService {
         action: audit_message["message"],
         created_by: req?.user?.id,
         task: createTask?.id,
+        color_code:audit_message["color_code"]
       });
 
       const taskHistoryDetails = {
@@ -1203,7 +1204,8 @@ export class TaskService {
           created_by: req?.user?.id,
           task: updatedTask.id,
           old_value: existingData.priority,
-          new_value: body?.priority
+          new_value: body?.priority,
+          color_code:audit_message["color_code"]
         });
       }
       if (body?.status !== existingData.status?.id) {
@@ -1247,7 +1249,8 @@ export class TaskService {
           created_by: req?.user?.id,
           task: updatedTask.id,
           old_value: formatToLocalDateString(existingData.due_date, req?.user?.time_zone),
-          new_value: formatToLocalDateString(body?.due_date, req?.user?.time_zone)
+          new_value: formatToLocalDateString(body?.due_date, req?.user?.time_zone),
+          color_code:audit_message["color_code"]
         });
       }
       if (body?.assigned_to && body?.assigned_to !== existingData.assigned_to?.id) {
@@ -1265,7 +1268,8 @@ export class TaskService {
           created_by: req?.user?.id,
           task: updatedTask.id,
           old_value: existingData.assigned_to?.user_name,
-          new_value: assignedUser?.user_name
+          new_value: assignedUser?.user_name,
+          color_code:audit_message["color_code"]
         });
       }
       if (body?.step && body?.step !== existingData.step.id) {
@@ -1283,7 +1287,8 @@ export class TaskService {
           created_by: req?.user?.id,
           task: updatedTask.id,
           old_value: existingData.step?.step_name,
-          new_value: step?.step_name
+          new_value: step?.step_name,
+          color_code:audit_message["color_code"]
         });
       }
       if (body?.team && body?.team !== existingData.team?.id) {
@@ -1301,7 +1306,8 @@ export class TaskService {
           created_by: req?.user?.id,
           task: updatedTask.id,
           old_value: existingData.team?.team_name,
-          new_value: team?.team_name
+          new_value: team?.team_name,
+          color_code:audit_message["color_code"]
         });
       }
       if (body?.task_master && body?.task_master !== existingData.task_master?.id) {
@@ -1319,7 +1325,8 @@ export class TaskService {
           created_by: req?.user?.id,
           task: updatedTask.id,
           old_value: existingData?.task_master?.task_name,
-          new_value: taskMaster?.task_name
+          new_value: taskMaster?.task_name,
+          color_code:audit_message["color_code"]
         });
       }
       if (body?.watchersId && body?.watchersId.length > 0) {
@@ -1344,6 +1351,7 @@ export class TaskService {
             action: audit_message["message"],
             created_by: req?.user?.id,
             task: updatedTask.id,
+            color_code:audit_message["color_code"]
           });
         }
 
@@ -1357,7 +1365,8 @@ export class TaskService {
           this.eventEmitter.emit("event.data.task_audit", {
             action: audit_message["message"],
             created_by: req?.user?.id,
-            task: updatedTask.id
+            task: updatedTask.id,
+            color_code:audit_message["color_code"]
           });
         }
 
@@ -1381,6 +1390,7 @@ export class TaskService {
             action: `<b>${tasksAdded.join(", ")}</b> are linked`,
             created_by: req?.user?.id,
             task: updatedTask.id,
+            color_code:audit_message["color_code"]
           });
         }
         if (tasksRemoved.length > 0) {
@@ -1393,7 +1403,8 @@ export class TaskService {
           this.eventEmitter.emit("event.data.task_audit", {
             action: audit_message["message"],
             created_by: req?.user?.id,
-            task: updatedTask.id
+            task: updatedTask.id,
+            color_code:audit_message["color_code"]
           });
         }
       }
@@ -1588,7 +1599,8 @@ export class TaskService {
             created_by: req?.user?.id,
             task: task.id,
             old_value: task.priority,
-            new_value: body?.priority
+            new_value: body?.priority,
+            color_code:audit_message["color_code"]
           });
         }
         if (body?.status !== task.status?.id) {
@@ -1616,7 +1628,8 @@ export class TaskService {
             created_by: req?.user?.id,
             task: task.id,
             old_value: task.status?.name,
-            new_value: status.name
+            new_value: status.name,
+            color_code:audit_message["color_code"]
           });
         }
         if (body?.due_date && formatToLocalDateString(body?.due_date, req?.user?.time_zone) !== formatToLocalDateString(task.due_date, req?.user?.time_zone)) {
@@ -1631,7 +1644,8 @@ export class TaskService {
             created_by: req?.user?.id,
             task: task.id,
             old_value: formatToLocalDateString(task.due_date, req?.user?.time_zone),
-            new_value: formatToLocalDateString(body?.due_date, req?.user?.time_zone)
+            new_value: formatToLocalDateString(body?.due_date, req?.user?.time_zone),
+            color_code:audit_message["color_code"]
           });
         }
         if (body?.assigned_to && body?.assigned_to !== task.assigned_to?.id) {
@@ -1650,6 +1664,7 @@ export class TaskService {
             task: task.id,
             old_value: task.assigned_to?.user_name,
             new_value: assignedUser?.user_name,
+            color_code:audit_message["color_code"]
           });
         }
         const existingHistory = await this.taskHistoryDbService.findOne({
