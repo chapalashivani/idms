@@ -156,13 +156,20 @@ export class MongodbDataService {
         throw new CustomError({ code: 110019, source: File });
       }
 
+      let audit_message = await this.i18n.handleAudit(
+        {
+          actions: "meta_data_updated",
+        }, "en"
+      )
+
       this.eventEmitter.emit("event.data.audit", {
-        action:`<b>Meta data updated</b>`,
+        action:audit_message["message"],
         created_by: req?.user,
         audit_type: AuditType.DOCUMENT,
         folder: file.id,
         file_number: file?.file_number,
         folder_name: file?.display_folder_name,
+        color_code:audit_message["color_code"]
       });
 
       return res

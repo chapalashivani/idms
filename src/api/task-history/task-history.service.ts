@@ -198,7 +198,7 @@ export class TaskHistoryService {
           skip,
           take,
           order,
-          relations: ["assigned_to", "task","folder","folder.parent", "step","created_by", "task.task_master","status"
+          relations: ["assigned_to", "task","folder","folder.parent", "step","created_by", "task_master","status"
           ],
         };
         const [data, total] =
@@ -388,12 +388,12 @@ export class TaskHistoryService {
 
       const FIXED_PDF_HEADERS = [
           { name: "Task ID", fieldname: "task.task_id" },
-          { name: "Task Name", fieldname: "task.task_master.task_name" },
+          { name: "Task Name", fieldname: "task_master.task_name" },
           { name: "Assigned To", fieldname: "assigned_to.account_name" },
           { name: "Document Captured Date", fieldname: "document_date_captured" },
           { name: "Document Type", fieldname: "folder.folder_properties.document_type" },
           { name: "File Number", fieldname: "file_number" },
-          { name: "Task Description", fieldname: "task.task_master.task_description" },
+          { name: "Task Description", fieldname: "task_master.task_description" },
           { name: "Step", fieldname: "step.step_name" },
           { name: "Created By", fieldname: "created_by.account_name" },
       ];
