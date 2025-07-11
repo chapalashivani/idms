@@ -40,7 +40,7 @@ export class AuditController {
   async createAudit(
     @Req() req: Request,
     @Res() res: Response,
-    @Body() body: any
+    @Body() body: AuditCreationDTO
   ): Promise<any> {
     return await this.auditService.createAudit(req, res, body);
   }
@@ -49,7 +49,7 @@ export class AuditController {
   async createMailAudit(
     @Req() req: Request,
     @Res() res: Response,
-    @Body() body: any
+    @Body() body: MailAuditCreationDTO
   ): Promise<any> {
     return await this.auditService.createMailAudit(req, res, body);
   }
@@ -73,9 +73,14 @@ export class AuditController {
     @Query() param: SearchInputDto,
     @Body() body: any
   ) {
-    return this.auditService.listFileProcessing(req, res, param, body);
+    return this.auditService.outlookMailList(req, res, param, body);
   }
-
+  
+  @Get("outlook-mail/:id")
+  @UseGuards(AuthGuard)
+  async getOutlookMail(@Req() req: Request, @Res() res: Response) {
+    return this.auditService.getOutLookMailInfo(req, res);
+  }
 
 
   @Get("file-processing/:id")

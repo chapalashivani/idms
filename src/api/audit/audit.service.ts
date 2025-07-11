@@ -256,7 +256,6 @@ export class AuditService implements OnModuleInit {
             const outLookMailBind= await new OutlookMail().bind({
             id: outlookMailDetails.id,
             attachments:attachments,
-            mail:body?.mailId
         })
          const savedMail=await this.outlookMailDbService.save(outLookMailBind)     
         }
@@ -309,31 +308,18 @@ export class AuditService implements OnModuleInit {
       let findMail
       if(body?.mailId) {
          findMail = await this.outlookMailDbService.findOne({where:{id:body?.mailId}});
+         console.log("findMail",findMail);
+         
         if(findMail) {
           const updateFileInfo = await new OutlookMail().bind({
             id:findMail?.id,
             action:body?.action,
             is_completed: body?.is_completed || false,
-            is_exception: body?.is_exception || false
+            // is_exception: body?.is_exception || false
           });
        
           await this.outlookMailDbService.save(updateFileInfo);
-          if (body?.is_exception) {
-            const status = await this.statusDbService.findOne({
-              where: { name: Status.UNASSIGNED, is_active: true, is_deleted: false },
-            });
-            this.eventEmitter.emit('event.data.exception', {
-              description: body?.action,
-              issue_type: IssueType.PROCESSING_ERROR,
-              assigned_to: null,
-              is_deadline_missed: false,
-              document_name: findMail?.file_name,
-              status: status?.id,
-              doc_id: findMail?.file_processing_code,
-              type: ExceptionType.DOCUMENT,
-              // doc_temp_id: body?.temp_id,
-            });
-          }
+
         } else {
           const audit = await new OutlookMail().bind({
             action:body?.action,
@@ -349,6 +335,8 @@ export class AuditService implements OnModuleInit {
             recipients:body?.recipients
           });
           const mail=await this.outlookMailDbService.save(audit);
+          console.log("mail",mail);
+          
           
         }
       }
@@ -446,6 +434,30 @@ export class AuditService implements OnModuleInit {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
+
+
+  async getOutLookMailInfo(req, res): Promise<any> {
+    try {
+      const findOutlookMail = await this.outlookMailDbService.findOne({
+        where: { id: req?.params.id, is_active: true, is_deleted: false },
+      });
+      if (!findOutlookMail) {
+        throw new CustomError({ code: 11002, source: "File Processing Info" });
+      }
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "File Processing Info" },
+            "en",
+            findOutlookMail
+          )
+        );
+    } catch (error) {
+      return res.status(400).send(this.i18n.handleError(error?.message, "en"));
+    }
+  }
+
 
   async getFileProcessingInfo(req, res): Promise<any> {
     try {

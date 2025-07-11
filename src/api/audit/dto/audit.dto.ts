@@ -33,45 +33,41 @@ export class AuditCreationDTO {
   @IsOptional()
   @IsString()
   file_number: string;
+
+  @IsString()
+  @IsNotEmpty()
+  mailId:string
 }
 
 export class MailAuditCreationDTO{
+
+  @IsNotEmpty()
+  @IsEnum(AuditType)
+  audit_type: AuditType;
 
   @IsString()
   @IsNotEmpty()
   mailId:string
 
-  @IsString()
   @IsArray()
   @IsNotEmpty()
   receipents:string[]
 
   @IsString()
+  @IsNotEmpty()
+  sender:string
+
   @IsArray()
   @IsNotEmpty()
   bcc:string[]
 
-  @IsString()
   @IsArray()
   @IsNotEmpty()
   cc:string[]
 
-
   @IsOptional()
   @IsString()
   file_number: string;
-
-  @IsBoolean()
-  @IsOptional()
-  is_exception: boolean;
-
-  @IsBoolean()
-  @IsOptional()
-  is_completed: boolean;
-
-  @IsNumber()
-  @IsOptional()
-  page_count: number;
 
   @IsString()
   @IsNotEmpty()
@@ -80,5 +76,9 @@ export class MailAuditCreationDTO{
   @IsString()
   @IsNotEmpty()
   action: string;
+
+  @IsBoolean()
+  @IsOptional()
+  is_completed: boolean;
 
 }
