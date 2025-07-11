@@ -249,10 +249,16 @@ export class TaskService {
         }))
         await this.taskTableDbService.saveMultiple(reverseTaskBind)
       }
+      let audit_message = await this.i18n.handleAudit(
+        {
+          actions: "task_created_and_assigned",
+          assigned_to:assigned_user?.user_name
+        }, "en"
+      )
 
       const taskAction = `Task is created and assigned to <b>${assigned_user?.user_name}</b>`;
       this.eventEmitter.emit("event.data.task_audit", {
-        action: taskAction,
+        action: audit_message["message"],
         created_by: req?.user?.id,
         task: createTask?.id,
       });
@@ -1168,21 +1174,36 @@ export class TaskService {
         return `${yyyy}-${mm}-${dd}`;
       }
       if (body.is_locked && (body.is_locked !== existingData.is_locked)) {
+        let audit_message = await this.i18n.handleAudit(
+          {
+            actions: "task_locked_unlocked",
+            locked_or_unlocked:body.is_locked ? "Locked" : "Unlocked"
+          }, "en"
+        )
+        console.log("audit message",audit_message["message"],audit_message["color_code"]);
+      //  const action= `Task <b>${body.is_locked ? "Locked" : "Unlocked"}</b>`,
         this.eventEmitter.emit("event.data.task_audit", {
-          action: `Task <b>${body.is_locked ? "Locked" : "Unlocked"}</b>`,
+          action:audit_message["message"],
           created_by: req?.user?.id,
           task: updatedTask.id,
           old_value: existingData.is_locked,
           new_value: body.is_locked,
+          color_code:audit_message["color_code"]
         });
       }
       if (body?.priority !== existingData.priority) {
+        let audit_message = await this.i18n.handleAudit(
+          {
+            actions: "task_priority_updated",
+           priority:body?.priority
+          }, "en"
+        )
         this.eventEmitter.emit("event.data.task_audit", {
-          action: `Task priority updated to <b>${body?.priority}</b>`,
+          action: audit_message["message"],
           created_by: req?.user?.id,
           task: updatedTask.id,
           old_value: existingData.priority,
-          new_value: body?.priority,
+          new_value: body?.priority
         });
       }
       if (body?.status !== existingData.status?.id) {
@@ -1199,69 +1220,106 @@ export class TaskService {
           });
           await this.exceptionDbService.save(exceptionBind);
         }
+        let audit_message = await this.i18n.handleAudit(
+          {
+            actions: "task_status_updated",
+            status:status.name
+          }, "en"
+        )
         this.eventEmitter.emit("event.data.task_audit", {
-          action: `Task status updated to <b>${status.name}</b>`,
+          action: audit_message["message"],
           created_by: req?.user?.id,
           task: updatedTask.id,
           old_value: existingData.status?.name,
           new_value: status.name,
+          code:audit_message["color_code"]
         });
       }
       if (body?.due_date && formatToLocalDateString(body?.due_date, req?.user?.time_zone) !== formatToLocalDateString(existingData.due_date, req?.user?.time_zone)) {
+        let audit_message = await this.i18n.handleAudit(
+          {
+            actions: "task_due_date_updated",
+            due_date:body?.due_date
+          }, "en"
+        )
         this.eventEmitter.emit("event.data.task_audit", {
-          action: `Task due date updated to <b>${body?.due_date}</b>`,
+          action: audit_message["message"],
           created_by: req?.user?.id,
           task: updatedTask.id,
           old_value: formatToLocalDateString(existingData.due_date, req?.user?.time_zone),
-          new_value: formatToLocalDateString(body?.due_date, req?.user?.time_zone),
+          new_value: formatToLocalDateString(body?.due_date, req?.user?.time_zone)
         });
       }
       if (body?.assigned_to && body?.assigned_to !== existingData.assigned_to?.id) {
         const assignedUser = await this.accountDbService.findOne({
           where: { id: body?.assigned_to, is_active: true, is_deleted: false },
         });
+        let audit_message = await this.i18n.handleAudit(
+          {
+            actions: "task_assigned",
+            user_name:assignedUser?.user_name
+          }, "en"
+        )
         this.eventEmitter.emit("event.data.task_audit", {
-          action: `Task assigned to <b>${assignedUser?.user_name}</b>`,
+          action: audit_message["message"],
           created_by: req?.user?.id,
           task: updatedTask.id,
           old_value: existingData.assigned_to?.user_name,
-          new_value: assignedUser?.user_name,
+          new_value: assignedUser?.user_name
         });
       }
       if (body?.step && body?.step !== existingData.step.id) {
         const step = await this.stepDbService.findOne({
           where: { id: body?.step, is_active: true, is_deleted: false },
         });
+        let audit_message = await this.i18n.handleAudit(
+          {
+            actions: "task_step_updated",
+            step_name:step?.step_name
+          }, "en"
+        )
         this.eventEmitter.emit("event.data.task_audit", {
-          action: `Task step updated to <b>${step?.step_name}</b>`,
+          action: audit_message["message"],
           created_by: req?.user?.id,
           task: updatedTask.id,
           old_value: existingData.step?.step_name,
-          new_value: step?.step_name,
+          new_value: step?.step_name
         });
       }
       if (body?.team && body?.team !== existingData.team?.id) {
         const team = await this.teamDbService.findOne({
           where: { id: body?.team, is_active: true, is_deleted: false },
         });
+        let audit_message = await this.i18n.handleAudit(
+          {
+            actions: "task_team_updated",
+            team_name:team?.team_name
+          }, "en"
+        )
         this.eventEmitter.emit("event.data.task_audit", {
-          action: `Task team updated to <b>${team?.team_name}</b>`,
+          action: audit_message["message"],
           created_by: req?.user?.id,
           task: updatedTask.id,
           old_value: existingData.team?.team_name,
-          new_value: team?.team_name,
+          new_value: team?.team_name
         });
       }
       if (body?.task_master && body?.task_master !== existingData.task_master?.id) {
         const taskMaster = await this.taskMasterTableDbService.findOne({
           where: { id: body?.task_master, is_active: true, is_deleted: false },
         });
+        let audit_message = await this.i18n.handleAudit(
+          {
+            actions: "task_master_updated",
+            task_name:taskMaster?.task_name
+          }, "en"
+        )
         this.eventEmitter.emit("event.data.task_audit", {
-          action: `Task master updated to <b>${taskMaster?.task_name}</b>`,
+          action: audit_message["message"],
           created_by: req?.user?.id,
           task: updatedTask.id,
           old_value: existingData?.task_master?.task_name,
-          new_value: taskMaster?.task_name,
+          new_value: taskMaster?.task_name
         });
       }
       if (body?.watchersId && body?.watchersId.length > 0) {
@@ -1276,18 +1334,30 @@ export class TaskService {
         const usersRemoved = currentUsernames.filter(username => !updatedUsernames.includes(username));
 
         if (usersAdded.length > 0) {
+          let audit_message = await this.i18n.handleAudit(
+            {
+              actions: "watchers_added",
+              users:usersAdded.join(', ')
+            }, "en"
+          )
           this.eventEmitter.emit("event.data.task_audit", {
-            action: `<b>${usersAdded.join(', ')}</b> added as watchers.`,
+            action: audit_message["message"],
             created_by: req?.user?.id,
             task: updatedTask.id,
           });
         }
 
         if (usersRemoved.length > 0) {
+          let audit_message = await this.i18n.handleAudit(
+            {
+              actions: "watchers_removed",
+              users:usersRemoved.join(', ')
+            }, "en"
+          )
           this.eventEmitter.emit("event.data.task_audit", {
-            action: `<b>${usersRemoved.join(', ')}</b> removed from watchers.`,
+            action: audit_message["message"],
             created_by: req?.user?.id,
-            task: updatedTask.id,
+            task: updatedTask.id
           });
         }
 
@@ -1300,6 +1370,12 @@ export class TaskService {
         const currentUsernames = existingData.linked_task.map((task) => task.task_id);
         const tasksAdded = updatedUsernames.filter(taskId => !currentUsernames.includes(taskId));
         const tasksRemoved = currentUsernames.filter(taskId => !updatedUsernames.includes(taskId));
+        let audit_message = await this.i18n.handleAudit(
+          {
+            actions: "tasks_linked",
+            tasks:tasksAdded.join(", ")
+          }, "en"
+        )
         if (tasksAdded.length > 0) {
           this.eventEmitter.emit("event.data.task_audit", {
             action: `<b>${tasksAdded.join(", ")}</b> are linked`,
@@ -1308,10 +1384,16 @@ export class TaskService {
           });
         }
         if (tasksRemoved.length > 0) {
+          let audit_message = await this.i18n.handleAudit(
+            {
+              actions: "tasks_unlinked",
+              tasks:tasksRemoved.join(", ")
+            }, "en"
+          )
           this.eventEmitter.emit("event.data.task_audit", {
-            action: `<b>${tasksRemoved.join(", ")}</b> are unlinked`,
+            action: audit_message["message"],
             created_by: req?.user?.id,
-            task: updatedTask.id,
+            task: updatedTask.id
           });
         }
       }
@@ -1494,12 +1576,19 @@ export class TaskService {
           return `${yyyy}-${mm}-${dd}`;
         }
         if (body?.priority !== task.priority) {
+          let audit_message = await this.i18n.handleAudit(
+            {
+              actions: "task_priority_updated",
+              priority:body?.priority
+            }, "en"
+          )
           this.eventEmitter.emit("event.data.task_audit", {
-            action: `Task priority updated to <b>${body?.priority}</b>`,
+           
+            action: audit_message["message"],
             created_by: req?.user?.id,
             task: task.id,
             old_value: task.priority,
-            new_value: body?.priority,
+            new_value: body?.priority
           });
         }
         if (body?.status !== task.status?.id) {
@@ -1516,29 +1605,47 @@ export class TaskService {
           });
           await this.exceptionDbService.save(exceptionBind);
         }
+        let audit_message = await this.i18n.handleAudit(
+          {
+            actions: "task_status_updated",
+            status:status.name
+          }, "en"
+        )
           this.eventEmitter.emit("event.data.task_audit", {
-            action: `Task status updated to <b>${status.name}</b>`,
+            action: audit_message["message"],
             created_by: req?.user?.id,
             task: task.id,
             old_value: task.status?.name,
-            new_value: status.name,
+            new_value: status.name
           });
         }
         if (body?.due_date && formatToLocalDateString(body?.due_date, req?.user?.time_zone) !== formatToLocalDateString(task.due_date, req?.user?.time_zone)) {
+          let audit_message = await this.i18n.handleAudit(
+            {
+              actions: "task_due_date_updated",
+              due_date:body?.due_date
+            }, "en"
+          )
           this.eventEmitter.emit("event.data.task_audit", {
-            action: `Task due date updated to <b>${body?.due_date}</b>`,
+            action: audit_message["message"],
             created_by: req?.user?.id,
             task: task.id,
             old_value: formatToLocalDateString(task.due_date, req?.user?.time_zone),
-            new_value: formatToLocalDateString(body?.due_date, req?.user?.time_zone),
+            new_value: formatToLocalDateString(body?.due_date, req?.user?.time_zone)
           });
         }
         if (body?.assigned_to && body?.assigned_to !== task.assigned_to?.id) {
           const assignedUser = await this.accountDbService.findOne({
             where: { id: body?.assigned_to, is_active: true, is_deleted: false },
           });
+          let audit_message = await this.i18n.handleAudit(
+            {
+              actions: "task_assigned",
+              user_name:assignedUser?.user_name
+            }, "en"
+          )
           this.eventEmitter.emit("event.data.task_audit", {
-            action: `Task assigned to <b>${assignedUser?.user_name}</b>`,
+            action: audit_message["message"],
             created_by: req?.user?.id,
             task: task.id,
             old_value: task.assigned_to?.user_name,
