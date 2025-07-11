@@ -1946,7 +1946,7 @@ export class FolderService {
       // const action = `<b>Document renamed</b> from <b>${folderRecord?.display_folder_name}</b> to <b>${body?.folder_name}</b>`;
       let audit_message = await this.i18n.handleAudit(
         {
-          actions: "document_renamed",old_name: folderRecord?.display_folder_name,new_name:body?.folder_name }, "en"
+          actions: "file_renamed",old_name: folderRecord?.display_folder_name,new_name:body?.folder_name }, "en"
       )     
       this.eventEmitter.emit("event.data.audit", {
         action:audit_message["message"],
