@@ -1442,6 +1442,7 @@ export class TaskService {
         folder: updatedTask.folder.id,
         operation: body.is_locked === true ? Operation.LOCK : body.is_locked === false ? Operation.UNLOCK : Operation.UPDATE,
         created_by: req?.user?.id,
+        task_master: updatedTask?.task_master?.id
 
       }
       const taskHistory = await this.taskHistoryService.create(taskHistoryDetails)
@@ -1695,7 +1696,8 @@ export class TaskService {
           due_date: due_date ? toUTCDateString(due_date) : toUTCDateString(task?.due_date),
           is_latest: true,
           step: task?.step,
-          operation: body.is_lock === true ? Operation.LOCK : body.is_lock === false ? Operation.UNLOCK : Operation.UPDATE
+          operation: body.is_lock === true ? Operation.LOCK : body.is_lock === false ? Operation.UNLOCK : Operation.UPDATE,
+          task_master: task?.task_master?.id
         }))
       }
 
