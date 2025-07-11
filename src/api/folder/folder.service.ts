@@ -4891,65 +4891,150 @@ export class FolderService {
     }
   }
 
+  // async duplicateFolder(req, res, body) {
+  //   try {
+  //     const created_by = req.user.id
+  //     const rootFolder = await this.folderDbService.findOne({
+  //       where: {
+  //         id: body.duplicate_file_id,
+  //         is_duplicate_file: false,
+  //         is_active: true,
+  //         is_root: true,
+  //       }
+  //     })
+
+  //     if (!rootFolder) {
+  //       throw new CustomError({ code: 11002, source: "Duplicate file" });
+  //     }
+
+  //     const duplicateFile = new Folder().bind({
+  //       id: rootFolder.id,
+  //       is_duplicate_file: true,
+  //     });
+  //     const saveDuplicateFile = await this.folderDbService.save(duplicateFile)
+  //     const sourceFile = await this.folderDbService.findOne({
+  //       where: {
+  //         id: body.source_file_id,
+  //         is_root: true,
+  //       }
+  //     })
+  //     if (!sourceFile) {
+  //       throw new CustomError({ code: 11002, source: "Original file" });
+  //     }
+  //     const originalFile = new Folder().bind({
+  //       id: sourceFile.id,
+  //       duplicate_folder: [new Folder().bind({id: rootFolder.id})]
+  //     })
+  //     await this.folderDbService.save(originalFile)
+
+  //     let audit_message = await this.i18n.handleAudit(
+  //       {
+  //         actions: "duplicate_folder",original_file:sourceFile.folder_name,duplicate_file:rootFolder.folder_name
+  //       }, "en"
+  //     )    
+  //     this.eventEmitter.emit('event.data.audit', {
+  //       action: audit_message["message"],
+  //       created_by: created_by,
+  //       audit_type: AuditType.DOCUMENT,
+  //       folder: rootFolder.id,
+  //       folder_name: rootFolder.folder_name,
+  //       color_code:audit_message["color_code"]
+  //     });
+
+  //     return res.status(200).send(
+  //       this.i18n.handleSuccess(
+  //         {
+  //           actions: "duplicate", source: rootFolder.file_number
+  //         },
+  //         "en",
+  //         { id: saveDuplicateFile.id }
+  //       )
+  //     )
+  //   } catch (e) {
+  //     return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+  //   }
+  // }
+
   async duplicateFolder(req, res, body) {
     try {
-      const created_by = req.user.id
-      const rootFolder = await this.folderDbService.findOne({
-        where: {
-          id: body.duplicate_file_id,
-          is_duplicate_file: false,
-          is_active: true,
-          is_root: true,
-        }
-      })
+      const created_by = req?.user?.id;
 
-      if (!rootFolder) {
-        throw new CustomError({ code: 11002, source: "Duplicate file" });
-      }
-
-      const duplicateFile = new Folder().bind({
-        id: rootFolder.id,
-        is_duplicate_file: true,
-      });
-      const saveDuplicateFile = await this.folderDbService.save(duplicateFile)
+      // Validate source file
       const sourceFile = await this.folderDbService.findOne({
         where: {
-          id: body.source_file_id,
+          id: body?.source_file_id,
           is_root: true,
-        }
-      })
+          is_active: true,
+        },
+        relations: ['duplicate_folder'],
+      });
+
       if (!sourceFile) {
         throw new CustomError({ code: 11002, source: "Original file" });
       }
-      const originalFile = new Folder().bind({
-        id: sourceFile.id,
-        duplicate_folder: [new Folder().bind({id: rootFolder.id})]
-      })
-      await this.folderDbService.save(originalFile)
 
-      let audit_message = await this.i18n.handleAudit(
+      // Track added folders for audit
+      const newlyLinkedDuplicates: Folder[] = [];
+
+      // Process each duplicate file
+      for (const duplicateId of body?.duplicate_file_id) {
+        const rootFolder = await this.folderDbService.findOne({
+          where: {
+            id: duplicateId,
+            is_duplicate_file: false,
+            is_active: true,
+            is_root: true,
+          }
+        });
+
+        if (!rootFolder) {
+          throw new CustomError({ code: 11002, source: `Duplicate file ID: ${duplicateId}` });
+        }
+
+        // Mark as duplicate
+        rootFolder.is_duplicate_file = true;
+        await this.folderDbService.save(rootFolder);
+
+        // Add to sourceFile's duplicate_folder[] if not already present
+        const alreadyLinked = sourceFile.duplicate_folder?.some(f => f.id === duplicateId);
+        if (!alreadyLinked) {
+          newlyLinkedDuplicates.push(rootFolder);
+        }
+      }
+
+      // Update sourceFile.duplicate_folder without overwriting old ones
+      sourceFile.duplicate_folder = [...(sourceFile.duplicate_folder || []), ...newlyLinkedDuplicates];
+      await this.folderDbService.save(sourceFile);
+
+      // Audit message
+      const audit_message = await this.i18n.handleAudit(
         {
-          actions: "duplicate_folder",original_file:sourceFile.folder_name,duplicate_file:rootFolder.folder_name
-        }, "en"
-      )    
+          actions: "duplicate_folder",
+          original_file: sourceFile.folder_name,
+          duplicate_file: newlyLinkedDuplicates.map(f => f.folder_name).join(', '),
+        },
+        "en"
+      );
+
       this.eventEmitter.emit('event.data.audit', {
         action: audit_message["message"],
-        created_by: created_by,
+        created_by,
         audit_type: AuditType.DOCUMENT,
-        folder: rootFolder.id,
-        folder_name: rootFolder.folder_name,
-        color_code:audit_message["color_code"]
+        folder: sourceFile.id,
+        folder_name: sourceFile.folder_name,
+        color_code: audit_message["color_code"]
       });
 
       return res.status(200).send(
         this.i18n.handleSuccess(
           {
-            actions: "duplicate", source: rootFolder.file_number
+            actions: "duplicate",
+            source: sourceFile.file_number
           },
           "en",
-          { id: saveDuplicateFile.id }
+          { added_duplicates: newlyLinkedDuplicates.map(f => f.id) }
         )
-      )
+      );
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }

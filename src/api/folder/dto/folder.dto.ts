@@ -297,9 +297,9 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
   }
 
   export class DuplicateFileDto{
+
     @IsNotEmpty()
-    @IsString()
-    duplicate_file_id: string;
+    duplicate_file_id: string[];
 
     @IsNotEmpty()
     @IsString()
