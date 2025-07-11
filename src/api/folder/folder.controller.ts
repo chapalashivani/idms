@@ -413,6 +413,22 @@ export class FolderController {
   ) {
     return this.folderService.duplicatedFolderList(req,res)
   }
+
+  @Post("upload-mail-file")
+  @UseInterceptors(
+    FileFieldsInterceptor([
+      { name: "file", maxCount: 1 },
+      { name: "redact", maxCount: 1 },
+    ])
+  )
+  async uploadMailFile(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: FileUploadDTO,
+    @UploadedFiles() files: { file?: Express.Multer.File[]; redact?: Express.Multer.File[] }
+  ): Promise<any> {
+    return this.folderService.uploadFileTemp(req, res,body);
+  }
 }
 
 

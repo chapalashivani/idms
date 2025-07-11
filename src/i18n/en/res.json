@@ -319,6 +319,10 @@
       "message":"<b>Document created: {folder_name}</b>",
       "color_code":"success"
     },
+    "document_placement": {
+      "message":"<b>Document {document_name} placed in {folder_name}</b>",
+      "color_code":"success"
+    },
     "folder_created":{
       "message":"<b>Folder created: {folder_name}</b>",
       "color_code":"success"
