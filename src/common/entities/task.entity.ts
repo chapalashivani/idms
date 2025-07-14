@@ -39,6 +39,11 @@ export enum StatusType {
   COMPLETED = "completed",
 }
 
+export enum AssignedType {
+  USER = "User",
+  DEPARTMENT = "Department",
+}
+
 @Entity("tbl_task")
 export class TaskTable {
   @PrimaryGeneratedColumn("uuid")
@@ -111,9 +116,6 @@ export class TaskTable {
   @JoinColumn()
   deleted_by: Account;
 
-  @ManyToOne(() => TeamTable, { nullable: true })
-  team: TeamTable;
-
   @Column({ type: "boolean", default: false })
   is_deleted: boolean;
 
@@ -156,6 +158,9 @@ export class TaskTable {
   @Column({ type: "int", default: 0 })
   task_reassign_count: number;
 
+  @Column({ type: "enum", enum: AssignedType, nullable: false })
+  assigned_type?: AssignedType;
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.folder !== undefined) this.folder = obj.folder;
@@ -183,12 +188,12 @@ export class TaskTable {
     if (obj.is_locked !== undefined) this.is_locked = obj.is_locked;
     if (obj.file_type !== undefined) this.file_type = obj.file_type;
     if (obj.division !== undefined) this.division = obj.division;
-    if (obj.team !== undefined) this.team = obj.team;
     if (obj.task_master !== undefined) this.task_master = obj.task_master;
     if (obj.watchers !== undefined) this.watchers = obj.watchers;
     if (obj.linked_task !== undefined) this.linked_task = obj.linked_task;
     if (obj.task_reassign_count !== undefined) this.task_reassign_count = obj.task_reassign_count;
     if (obj.released_by !== undefined) this.released_by = obj.released_by;
+    if (obj.assigned_type !== undefined) this.assigned_type = obj.assigned_type;
     return this;
   }
 }
