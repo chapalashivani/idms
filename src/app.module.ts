@@ -55,7 +55,7 @@ import { CronService } from './api/cron/cron.service';
     EventEmitterModule.forRoot(),
     ElasticSearchModule,
     SocketModule,
-    MongodbDataModule
+    // MongodbDataModule
   ],
   controllers: [AppController],
   providers: [AppService,LoggerService],

@@ -68,7 +68,7 @@ import { ExceptionModule } from "./exception/exception.module";
     GroupsModule,
     FolderTypeModule,
     UploadsModule,
-    MongodbDataModule,
+    // MongodbDataModule,
     UploadsModule,
     AuditModule,
     FileMarksModule,
