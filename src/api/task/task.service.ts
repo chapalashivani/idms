@@ -49,7 +49,7 @@ export class TaskService {
     private readonly taskMasterTableDbService: TaskMasterTableDbService,
     private readonly notificationsService: NotificationsService,
     private readonly exceptionDbService: ExceptionDbService,
-    private readonly divisionDbService: DivisionDbServic,
+    private readonly divisionDbService: DivisionDbService,
     private readonly taskMasterService: TaskMasterService
 
   ) { }
@@ -501,7 +501,7 @@ export class TaskService {
         skip,
         take,
         order,
-        relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', 'task_master','locked_by',"division"],
+        relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', 'task_master','locked_by',"division","released_by"],
       };
       const [data, total] =
         await this.taskTableDbService.findAndCount(searchFilter);
@@ -1823,7 +1823,7 @@ export class TaskService {
         skip,
         take,
         order,
-        relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', "task_master", "watchers", "linked_task", "locked_by"],
+        relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', "team", "task_master", "watchers", "linked_task", "locked_by", "released_by"],
       };
       const [data, total] =
         await this.taskTableDbService.findAndCount(searchFilter);
@@ -1956,48 +1956,62 @@ export class TaskService {
 
       const claimFolder = await this.folderDbService.findOne({
         where: { file_number: fetchedTask.file_number, is_active: true, is_deleted: false, is_root: true }
-    });
+      });
 
       if (!fetchedTask) {
         throw new CustomError({ code: 110002, message: 'Task not found' });
       }
 
-      // if(fetchedTask.assigned_to.id !== userId){
-      //   throw new CustomError({ code: 110050 });
-      // }
-
       const isCurrentlyLocked = fetchedTask.is_locked;
+
+      let updatedTask: any;
+      let updatedFolder: any;
 
       if(!isCurrentlyLocked){
         // lock the task and its document
-        fetchedTask.is_locked = true;
-        fetchedTask.locked_by = req.user;
+         updatedTask = new TaskTable().bind({
+        id: fetchedTask.id,
+        is_locked: true,
+        locked_by: req.user,
+        released_by: null // clear release
+      });
 
         if (fetchedTask.folder) {
-          fetchedTask.folder.is_locked = true;
-          fetchedTask.folder.locked_by = req.user;
-          
-          await this.folderDbService.save(fetchedTask.folder);
+          updatedFolder = new Folder().bind({
+            id: fetchedTask.folder.id,
+            is_locked: true,
+            locked_by: req.user,
+            released_by: null
+          });
+          await this.folderDbService.save(updatedFolder);
         }
+
       } else {
         if (fetchedTask.locked_by?.id !== userId) {
           throw new CustomError({ code: 110050 });
         }
   
-        // unlock the task and requested user
-        fetchedTask.is_locked = false;
-        fetchedTask.locked_by = null;
-        fetchedTask.released_by=req?.user.id
+        updatedTask = new TaskTable().bind({
+          id: fetchedTask.id,
+          is_locked: false,
+          locked_by: null,
+          released_by: req.user.id
+        });
 
         if (fetchedTask.folder) {
-          fetchedTask.folder.is_locked = false;
-          fetchedTask.folder.locked_by = null;
-          fetchedTask.folder.released_by=req?.user.id
-          await this.folderDbService.save(fetchedTask.folder);
+          updatedFolder = new Folder().bind({
+            id: fetchedTask.folder.id,
+            is_locked: false,
+            locked_by: null,
+            released_by: req.user.id
+          });
+          await this.folderDbService.save(updatedFolder);
         }
+
       }
 
-      await this.taskTableDbService.save(fetchedTask);
+      await this.taskTableDbService.save(updatedTask);
+      
       const taskHistoryDetails = {
         assigned_to: fetchedTask?.assigned_to,
         date_initiated: fetchedTask.created_at,
@@ -2024,6 +2038,10 @@ export class TaskService {
         created_by: req?.user?.id,
         assigned_from:fetchedTask?.assigned_to.id
       }
+
+      const taskHistory = await this.taskHistoryService.create(taskHistoryDetails)
+
+
       return res.status(200).send({
         success: true,
         message: isCurrentlyLocked ? 'Task unlocked successfully' : 'Task locked successfully',

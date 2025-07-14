@@ -4882,8 +4882,73 @@ export class FolderService {
     }
   }
 
+  // async duplicateFolder(req, res, body) {
+  //   try {
+  //     const created_by = req.user.id
+  //     const rootFolder = await this.folderDbService.findOne({
+  //       where: {
+  //         id: body.duplicate_file_id,
+  //         is_duplicate_file: false,
+  //         is_active: true,
+  //         is_root: true,
+  //       }
+  //     })
+
+  //     if (!rootFolder) {
+  //       throw new CustomError({ code: 11002, source: "Duplicate file" });
+  //     }
+
+  //     const duplicateFile = new Folder().bind({
+  //       id: rootFolder.id,
+  //       is_duplicate_file: true,
+  //     });
+  //     const saveDuplicateFile = await this.folderDbService.save(duplicateFile)
+  //     const sourceFile = await this.folderDbService.findOne({
+  //       where: {
+  //         id: body.source_file_id,
+  //         is_root: true,
+  //       }
+  //     })
+  //     if (!sourceFile) {
+  //       throw new CustomError({ code: 11002, source: "Original file" });
+  //     }
+  //     const originalFile = new Folder().bind({
+  //       id: sourceFile.id,
+  //       duplicate_folder: [new Folder().bind({id: rootFolder.id})]
+  //     })
+  //     await this.folderDbService.save(originalFile)
+
+  //     let audit_message = await this.i18n.handleAudit(
+  //       {
+  //         actions: "duplicate_folder",original_file:sourceFile.folder_name,duplicate_file:rootFolder.folder_name
+  //       }, "en"
+  //     )    
+  //     this.eventEmitter.emit('event.data.audit', {
+  //       action: audit_message["message"],
+  //       created_by: created_by,
+  //       audit_type: AuditType.DOCUMENT,
+  //       folder: rootFolder.id,
+  //       folder_name: rootFolder.folder_name,
+  //       color_code:audit_message["color_code"]
+  //     });
+
+  //     return res.status(200).send(
+  //       this.i18n.handleSuccess(
+  //         {
+  //           actions: "duplicate", source: rootFolder.file_number
+  //         },
+  //         "en",
+  //         { id: saveDuplicateFile.id }
+  //       )
+  //     )
+  //   } catch (e) {
+  //     return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+  //   }
+  // }
+
   async duplicateFolder(req, res, body) {
     try {
+
 
       const created_by = req?.user?.id;
 
@@ -4896,6 +4961,7 @@ export class FolderService {
       if (!sourceFile) {
         throw new CustomError({ code: 11002, source: "Original file" });
       }
+
 
       const duplicateIds = body?.duplicate_file_id || [];
 
@@ -4961,11 +5027,13 @@ export class FolderService {
         color_code: audit_message["color_code"]
       });
 
+
       return res.status(200).send(this.i18n.handleSuccess(
         { actions: "duplicate", source: '' },
         "en",
         { added_duplicates: duplicateFolders.map(f => f.id) }
       ));
+      
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
