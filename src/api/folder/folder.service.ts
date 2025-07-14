@@ -1610,9 +1610,6 @@ export class FolderService {
     try {
       const fileList = req.files?.file || [];
       const redactList = req.files?.redact || [];
-      if (typeof body.tempIds === 'string') {
-        body.tempIds = JSON.parse(body.tempIds);
-      }
       const unique_number = body?.unique_number || Math.floor(10000000 + Math.random() * 90000000);
       for (let i=0; i < body?.tempIds?.length; i++) {
         const data = {

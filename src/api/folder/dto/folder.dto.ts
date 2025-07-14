@@ -316,9 +316,9 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsOptional()
     file_type: string;
 
-    @IsString()
+    @IsArray()
     @IsOptional()
-    tempIds: string;
+    tempIds: string[];
   }
 
   // export class SubClaimantListDto {
