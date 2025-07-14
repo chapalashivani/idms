@@ -1625,7 +1625,6 @@ export class FolderService {
         }
         await this.uploadFileTemp(req, res, data, unique_number);
       }
-      console.log(unique_number)
       return res
         .status(200)
           .send(
