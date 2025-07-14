@@ -25,7 +25,7 @@ export class TaskMasterService {
     private eventEmitter: EventEmitter2
   ) {}
 
-  async createTaskMaster(req, res, body: CreateTaskMasterDto) {
+  async createTaskMaster(req, body: CreateTaskMasterDto) {
     try {
       const isNameExist = await this.taskMasterTableDbService.findOne({
         where: {
@@ -59,17 +59,10 @@ export class TaskMasterService {
         audit_type: AuditType.TASK,
         color_code:audit_message["color_code"]
       });
-      return res
-        .status(200)
-        .send(
-          this.i18n.handleSuccess(
-            { actions: "create", source: "Task Master" },
-            "en",
-            { id: create.id }
-          )
-        );
-    } catch (e) {
-      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+      return create.id;
+
+    } catch (error) {
+      throw error;
     }
   }
 

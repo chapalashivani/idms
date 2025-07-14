@@ -71,9 +71,17 @@ export class CreateTaskDto {
   @IsString()
   department: string;
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsString()
   task_master: string
+
+  @IsOptional()
+  @IsString()
+  task_description: string;
+
+  @IsOptional()
+  @IsString()
+  task_name: string;
 
   @IsOptional()
   @IsArray()

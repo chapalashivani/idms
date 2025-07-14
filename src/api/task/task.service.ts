@@ -32,6 +32,7 @@ import { NotificationsService } from "../notifications/notifications.service";
 import { Notifications, notificationType } from "src/common/entities/notifications.entity";
 import { ExceptionDbService } from "src/common/db-services/exception.db-service";
 import { ExceptionTable, IssueType } from "src/common/entities/exception.entity";
+import { TaskMasterService } from "../task-master/task-master.service";
 
 @Injectable()
 export class TaskService {
@@ -48,7 +49,8 @@ export class TaskService {
     private readonly statusDbService: StatusDbService,
     private readonly taskMasterTableDbService: TaskMasterTableDbService,
     private readonly notificationsService: NotificationsService,
-    private readonly exceptionDbService: ExceptionDbService
+    private readonly exceptionDbService: ExceptionDbService,
+    private readonly taskMasterService: TaskMasterService
 
   ) { }
 
@@ -141,6 +143,21 @@ export class TaskService {
       const invalidTaskIds = body?.linked_task_ids.filter(id => !findTasks.map(i => i.id).includes(id));
       if (invalidTaskIds.length) {
         throw new Error(`Invalid Task are ${invalidTaskIds}`);
+      }
+
+      if (!body?.task_master && body?.task_name && body.task_description) {
+        const taskMasterBody = {
+          task_name: body?.task_name,
+          task_description: body?.task_description,
+          division: body.division,
+        }
+        const taskMaster = await this.taskMasterService.createTaskMaster(req,taskMasterBody)
+        body.task_master = taskMaster
+      }
+
+      if (!body.task_master && !body.task_name && !body.task_description) {
+        throw new CustomError({ code: 110052, source: "Task master" });
+
       }
 
       const taskBind = new TaskTable().bind({
