@@ -1,6 +1,6 @@
 import { BadGatewayException, Injectable } from "@nestjs/common";
 import { InjectConnection, InjectRepository } from "@nestjs/typeorm";
-import { Connection, FindManyOptions, FindOneOptions, Repository } from "typeorm";
+import { Connection, FindManyOptions, FindOneOptions, In, Repository } from "typeorm";
 import { CustomError, I18nIdmsService } from "src/api/i18n/i18nIdms.service";
 import { Folder } from "../entities/folder.entity";
 import { TreeRepository } from 'typeorm';
@@ -76,6 +76,18 @@ export class FolderDbService {
             return await this.FolderRepository.find(query);
         } catch (err) {
             throw new CustomError({code:11004,error:err?.message})
+        }
+    }
+
+    async findByIds(ids: string[]): Promise<Folder[]> {
+        try {
+        return await this.FolderRepository.find({
+            where: {
+            id: In(ids),
+            },
+        });
+        } catch (err) {
+        throw new CustomError({ code: 11004, error: err?.message });
         }
     }
 
