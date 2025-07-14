@@ -416,10 +416,6 @@ export class AuditService implements OnModuleInit {
         delete filter_input.start_date;
         delete filter_input.end_date;
     }
-    if (filter_input?.mail) {
-      filter_input.mail_id = 
-        filter_input.mail_id
-      }
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
       const searchFilter: any = {
