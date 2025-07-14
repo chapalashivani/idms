@@ -89,6 +89,9 @@ export class Audit {
   @Column({ nullable: true })
   folder_name: string;
 
+  @Column({ nullable: true })
+  color_code: string;
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.action !== undefined) this.action = obj.action;
@@ -106,6 +109,7 @@ export class Audit {
     if(obj.temp_id !== undefined) this.temp_id = obj.temp_id;
     if(obj.file_number !== undefined) this.file_number = obj.file_number;
     if(obj.folder_name !== undefined) this.folder_name = obj.folder_name;
+    if(obj.color_code !== undefined) this.color_code = obj.color_code;
     return this;
   }
 }

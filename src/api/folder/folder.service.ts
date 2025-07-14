@@ -1275,7 +1275,7 @@ export class FolderService {
           "structure",
           "duplicate_files",
           "task_details",
-          "duplicate_folder"
+          "locked_by"
         ],
         depth: 2,
       });
@@ -1305,6 +1305,7 @@ export class FolderService {
           "folder_type",
           "entity_setting",
           "entity_setting.folder_properties",
+          "entity_setting.permissions",
           "linked_files",
           "linked_files.folder_type",
           "linked_files.department",
@@ -1314,7 +1315,8 @@ export class FolderService {
           "duplicate_files",
           "task_details",
           "file_marks",
-          "duplicate_folder"
+          "duplicate_folder",
+          "locked_by"
         ],
       });
       if (!findFolder) {
@@ -1455,7 +1457,7 @@ export class FolderService {
           "folder_type", 
           "department",
           'file_marks',
-          "structure",
+          "structure"
         ],
       };
       const [data, total] =await this.folderDbService.findAndCount(searchFilter);
@@ -1938,7 +1940,7 @@ export class FolderService {
       // const action = `<b>Document renamed</b> from <b>${folderRecord?.display_folder_name}</b> to <b>${body?.folder_name}</b>`;
       let audit_message = await this.i18n.handleAudit(
         {
-          actions: "document_renamed",old_name: folderRecord?.display_folder_name,new_name:body?.folder_name }, "en"
+          actions: "file_renamed",old_name: folderRecord?.display_folder_name,new_name:body?.folder_name }, "en"
       )     
       this.eventEmitter.emit("event.data.audit", {
         action:audit_message["message"],
@@ -4940,6 +4942,28 @@ export class FolderService {
           { id: saveDuplicateFile.id }
         )
       )
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async duplicatedFolderList(req,res) {
+    try {
+      const folder = await this.folderDbService.findOne({
+        where: {
+        id: req.params.id
+      },
+      relations: ["duplicate_folder"]
+    })
+    return res.status(200).send(
+      this.i18n.handleSuccess(
+        {
+          actions: "retrived", source: "Duplicate file"
+        },
+        "en",
+        folder["duplicate_folder"].length > 0 ? folder["duplicate_folder"] : []
+      )
+    )
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }

@@ -34,6 +34,13 @@ export class TimelineService {
         filter_input.id = In(filter_input.folder_ids);
         delete filter_input.folder_ids;
       }
+
+      if (filter_input.folder_type) {
+        filter_input.folder_type ={
+          id: filter_input.folder_type
+        };
+      }
+      
       filter_input.is_root = true;
       filter_input.is_manual = false;
       filter_input.is_deleted = false;

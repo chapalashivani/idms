@@ -236,7 +236,7 @@ export class AuthService {
       let audit_message = await this.i18n.handleAudit(
         {
           actions: "user_signed_in",
-          user:account.account_name
+          user_name:account.account_name
         }, "en"
       )
   
