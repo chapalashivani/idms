@@ -283,7 +283,8 @@ export class AuditService implements OnModuleInit {
             temp_id: body?.temp_id,
             file_name:body?.folder_name,
             file_number:body?.file_number,
-            is_exception: body?.is_exception || false
+            is_exception: body?.is_exception || false,
+            mail_id:body?.mail_id
           });
           await this.fileProcessingInfoDbService.save(audit);
         }
@@ -306,10 +307,8 @@ export class AuditService implements OnModuleInit {
       });
       const savedAudit = await this.auditDbService.save(audit);
       let findMail
-      if(body?.mailId) {
+      if(body?.mail_id) {
          findMail = await this.outlookMailDbService.findOne({where:{id:body?.mailId}});
-         console.log("findMail",findMail);
-         
         if(findMail) {
           const updateFileInfo = await new OutlookMail().bind({
             id:findMail?.id,
@@ -328,6 +327,7 @@ export class AuditService implements OnModuleInit {
             temp_id: body?.temp_id,
             file_name:body?.folder_name,
             file_number:body?.file_number,
+            mail_id:body?.mail_id,
             is_exception: body?.is_exception || false,
             sender:body?.sender,
             cc:body.cc,
@@ -335,7 +335,6 @@ export class AuditService implements OnModuleInit {
             recipients:body?.recipients
           });
           const mail=await this.outlookMailDbService.save(audit);
-          console.log("mail",mail);
           
           
         }
@@ -362,11 +361,9 @@ export class AuditService implements OnModuleInit {
         delete filter_input.end_date;
     }
     if (filter_input?.mail) {
-      filter_input.mail = {
-        id:filter_input.mail
+      filter_input.mail_id = 
+        filter_input.mail_id
       }
-      
-  }
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
       const searchFilter: any = {
@@ -417,9 +414,6 @@ export class AuditService implements OnModuleInit {
       };
       const [data, total] =
         await this.outlookMailDbService.findAndCount(searchFilter);
-      // const transformedData = plainToInstance(, data, {
-      //   excludeExtraneousValues: true,
-      // });
       const send_data = { data: data, total, pagination };
       return res
         .status(200)

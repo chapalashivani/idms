@@ -35,8 +35,8 @@ export class AuditCreationDTO {
   file_number: string;
 
   @IsString()
-  @IsNotEmpty()
-  mailId:string
+  @IsOptional()
+  mail_id:string
 }
 
 export class MailAuditCreationDTO{
@@ -47,7 +47,7 @@ export class MailAuditCreationDTO{
 
   @IsString()
   @IsNotEmpty()
-  mailId:string
+  mail_id:string
 
   @IsArray()
   @IsNotEmpty()

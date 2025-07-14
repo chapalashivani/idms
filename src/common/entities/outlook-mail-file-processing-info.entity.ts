@@ -52,6 +52,9 @@ export class OutlookMail {
   @Column({ nullable: true })
   temp_id: string;
 
+  @Column({ nullable: true })
+  mail_id: string;
+
   @Column({ type: "boolean", default: false })
   is_completed: boolean
 
@@ -122,6 +125,7 @@ export class OutlookMail {
     if(obj.bcc !== undefined) this.bcc = obj.bcc;
     if(obj.cc !== undefined) this.cc = obj.cc;
     if(obj.attachments !== undefined) this.attachments = obj.attachments;
+    if(obj.mail_id !== undefined) this.mail_id = obj.mail_id;
 
 
     return this;

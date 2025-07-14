@@ -86,6 +86,9 @@ export class FileProcessingInfo {
   @JoinColumn()
   mail:OutlookMail
 
+  @Column({ nullable: true })
+  mail_id: string;
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.file_name !== undefined) this.file_name = obj.file_name;
@@ -102,6 +105,7 @@ export class FileProcessingInfo {
     if(obj.is_completed !== undefined) this.is_completed = obj.is_completed;
     if(obj.file_number !== undefined) this.file_number = obj.file_number;
     if(obj.is_exception !== undefined) this.is_exception = obj.is_exception;
+    if(obj.mail_id !== undefined) this.mail_id = obj.mail_id;
     return this;
   }
 }
