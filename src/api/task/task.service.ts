@@ -31,6 +31,8 @@ import { Notifications, notificationType } from "src/common/entities/notificatio
 import { ExceptionDbService } from "src/common/db-services/exception.db-service";
 import { ExceptionTable, IssueType } from "src/common/entities/exception.entity";
 import { DivisionDbService } from "src/common/db-services/division.db-service";
+import { TaskMasterService } from "../task-master/task-master.service";
+import { TaskMasterTable } from "src/common/entities/task-master.entity";
 
 @Injectable()
 export class TaskService {
@@ -47,7 +49,8 @@ export class TaskService {
     private readonly taskMasterTableDbService: TaskMasterTableDbService,
     private readonly notificationsService: NotificationsService,
     private readonly exceptionDbService: ExceptionDbService,
-    private readonly divisionDbService: DivisionDbService
+    private readonly divisionDbService: DivisionDbServic,
+    private readonly taskMasterService: TaskMasterService
 
   ) { }
 
@@ -135,6 +138,33 @@ export class TaskService {
       const invalidTaskIds = body?.linked_task_ids.filter(id => !findTasks.map(i => i.id).includes(id));
       if (invalidTaskIds.length) {
         throw new Error(`Invalid Task are ${invalidTaskIds}`);
+      }
+
+      if (!body?.task_master && body?.task_name && body.task_description) {
+        const taskMasterBody = new TaskMasterTable().bind({
+          task_name: body?.task_name,
+          task_description: body?.task_description,
+          division: body.division,
+        });
+        const taskMaster = await this.taskMasterTableDbService.save(taskMasterBody)
+        body.task_master = taskMaster.id;
+        let audit_message = await this.i18n.handleAudit(
+          {
+            actions: "task_description_created",
+            task_name:body?.task_name
+          },  "en"
+        )
+        this.eventEmitter.emit("event.data.audit", {
+          action: audit_message["message"],
+          created_by: req?.user?.id,
+          audit_type: AuditType.TASK,
+          color_code:audit_message["color_code"]
+        });
+      }
+
+      if (!body.task_master && !body.task_name && !body.task_description) {
+        throw new CustomError({ code: 110052, source: "Task master" });
+
       }
 
       const taskBind = new TaskTable().bind({
@@ -1038,6 +1068,27 @@ export class TaskService {
         assigned_user = await this.accountDbService.findOne({
           where: { id: assigned_to, is_active: true, is_deleted: false },
         })
+      }
+      if (!body?.task_master && body?.task_name && body.task_description) {
+        const taskMasterBody = new TaskMasterTable().bind({
+          task_name: body?.task_name,
+          task_description: body?.task_description,
+          division: body.division,
+        });
+        const taskMaster = await this.taskMasterTableDbService.save(taskMasterBody)
+        body.task_master = taskMaster.id;
+        let audit_message = await this.i18n.handleAudit(
+          {
+            actions: "task_description_created",
+            task_name:body?.task_name
+          },  "en"
+        )
+        this.eventEmitter.emit("event.data.audit", {
+          action: audit_message["message"],
+          created_by: req?.user?.id,
+          audit_type: AuditType.TASK,
+          color_code:audit_message["color_code"]
+        });
       }
       const taskBind = new TaskTable().bind({
         ...existingData,
@@ -1983,5 +2034,52 @@ export class TaskService {
     }
   }
 
+  async killTask(req,res):Promise<any>{
+    try{
+    const task=await this.taskTableDbService.findOne({where:{id:req?.params?.id,is_active:true,is_deleted:false},relations:["task_master","watchers","assigned_to"]})
+    const TaskBind=new TaskTable().bind({
+           id:task.id,
+           is_active:false,
+           is_deleted:true
+    })
+    
+    await this.taskTableDbService.save(TaskBind)
+    let notify_message = await this.i18n.handleNotify(
+      {
+        actions: "task_deleted", task_id: task?.task_id, task_name: task?.task_master?.task_name,user:req?.user.user_name
+      }, "en"
+    )
+    console.log("notify_message",notify_message);
+    
+    const notificationContent = {
+      type: notificationType.TASK,
+      title: notify_message["subject"],
+      content: notify_message["message"],
+      data: {
+        task_id: task?.id
+      }
+    };
+
+    const notifications = [
+      new Notifications().bind({
+        ...notificationContent,
+        user: task?.assigned_to?.id,
+        created_by: req?.user?.id,
+      }),
+    ];
+    
+    await this.notificationsService.createNotificationTrigger(notifications);
+    return res.status(200).send(
+      this.i18n.handleSuccess(
+        {actions:"deleted",source:"Task"},
+        "en",
+        {id:task.id}
+      )
+    )
+  }catch(e){
+    return res.status(400).send(this.i18n.handleError(e?.message, 'en'));
+  }
+   
+  }
 
 }

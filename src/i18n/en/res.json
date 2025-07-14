@@ -51,7 +51,8 @@
     "110048":"You cannot delete an active version. Please activate another version with same department, file type and use it.",
     "110049":"Failed to delete {source}",
     "110050":"Task cannot be unlocked as it is locked by someone else",
-    "110051":"{source} can be delete only by the user who created it"
+    "110051":"{source} can be delete only by the user who created it",
+    "110052":"{source} can't be empty"
   },
   "success": {
     "create":"{source} created successfully",
@@ -128,6 +129,10 @@
     "task_edited" : {
       "subject" : "Task Edited: {task_id}-{task_name}",
       "message" : "Task {task_id}-{task_name} has been edited by {updated_by}"
+    },
+    "task_deleted":{
+      "subject": "Task deleted: {task_id}-{task_name}",
+      "message": "Task {task_id} -{task_name} has been deleted by admin {user}"
     }
   },
   "audit":{

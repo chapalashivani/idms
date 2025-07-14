@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Patch,
@@ -184,4 +185,14 @@ export class TaskController {
   ): Promise<any>{
     return await this.taskService.taskLockAndUnlock(req, res, body);
   }
+
+  @Delete("/:id")
+  async killTask(
+    @Req() req:Request,
+    @Res() res:Response,
+    @Param("id") id: string
+  ):Promise<any>{
+    return await this.taskService.killTask(req, res);
+  }
+
 }
