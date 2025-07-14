@@ -3,9 +3,9 @@ import { IsBoolean, IsEnum, IsNotEmpty, IsOptional, IsString, IsArray, ArrayNotE
 import { PriorityType, StatusType } from "src/common/entities/task.entity";
 
 export class CreateTaskDto {
-  // @IsNotEmpty()
-  // @IsString()
-  // task_name: string;
+  @IsOptional()
+  @IsString()
+  task_name: string;
 
   @IsNotEmpty()
   @IsString()
@@ -39,9 +39,9 @@ export class CreateTaskDto {
   @IsEnum(PriorityType)
   priority: PriorityType;
 
-  // @IsNotEmpty()
-  // @IsString()
-  // task_description: string
+  @IsOptional()
+  @IsString()
+  task_description: string
 
   @IsNotEmpty()
   @IsString()
@@ -71,7 +71,7 @@ export class CreateTaskDto {
   @IsString()
   department: string;
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsString()
   task_master: string
 
@@ -86,9 +86,9 @@ export class CreateTaskDto {
 }
 
 export class UpdateTaskDto {
-  // @IsOptional()
-  // @IsString()
-  // task_name: string;
+  @IsOptional()
+  @IsString()
+  task_name: string;
 
   @IsOptional()
   @IsString()
@@ -114,9 +114,9 @@ export class UpdateTaskDto {
   @IsEnum(PriorityType)
   priority: PriorityType;
 
-  // @IsOptional()
-  // @IsString()
-  // task_description: string
+  @IsOptional()
+  @IsString()
+  task_description: string
 
   @IsOptional()
   status: string;
@@ -160,6 +160,11 @@ export class UpdateTaskDto {
   @IsOptional()
   @IsArray()
   linked_task_ids: string[];
+
+  @IsOptional()
+  @IsString()
+  division: string;
+
 }
 
 export class BulkUpdateTaskDto {
