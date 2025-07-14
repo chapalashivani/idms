@@ -21,7 +21,7 @@ export class Groups {
   @Column()
   group_name: string;
 
-  @ManyToMany(() => Account)
+  @ManyToMany(() => Account,account => account.groups)
   @JoinTable({ 
     name: 'tbl_group_users',
     joinColumn: {

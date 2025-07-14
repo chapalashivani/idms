@@ -1347,56 +1347,54 @@ export class FolderService {
     }
   }
 
-  async getFullTreeInfo(req, res, body): Promise<any> {
-    try {
-      const findFolder = await this.folderDbService.findOne({
-        where: { file_number: body.file_number, is_root: true, is_active: true, is_deleted: false },
-        relations: [
-          "created_by",
-          "folder_type",
-          "entity_setting",
-          "entity_setting.folder_properties",
-          "entity_setting.permissions",
-          "linked_files",
-          "linked_files.folder_type",
-          "linked_files.department",
-          "default_entity_setting",
-          "default_entity_setting.folder_properties",
-          "structure",
-          "duplicate_files",
-          "task_details",
-          "file_marks",
-          "duplicate_folder",
-          "locked_by"
-        ],
-      });
-      if (!findFolder) {
-        throw new CustomError({ code: 11002, source: "Folder" });
-      }
-      const markedPages = await this.markedPageDbService.find({
-        where: {
-          root_folder: { id: findFolder.id },
-          is_marked: true
-        },
-        relations: ['page_mark', 'created_by'],
-        order: {
-          page_number: 'asc'
-        }
-      });
-      findFolder['marked_page'] = markedPages.length;
-      return res
-        .status(200)
-        .send(
-          this.i18n.handleSuccess(
-            { actions: "retrived", source: "Folder" },
-            "en",
-            findFolder
-          )
-        );
-    } catch (error) {
-      return res.status(400).send(this.i18n.handleError(error?.message, "en"));
-    }
-  }
+  // async getFullTreeInfo(req, res, body): Promise<any> {
+  //   try {
+  //     const findFolder = await this.folderDbService.findOne({
+  //       where: { file_number: body.file_number, is_root: true, is_active: true, is_deleted: false },
+  //       relations: [
+  //         "created_by",
+  //         "folder_type",
+  //         "entity_setting",
+  //         "entity_setting.folder_properties",
+  //         "linked_files",
+  //         "linked_files.folder_type",
+  //         "linked_files.department",
+  //         "default_entity_setting",
+  //         "default_entity_setting.folder_properties",
+  //         "structure",
+  //         "duplicate_files",
+  //         "task_details",
+  //         "file_marks",
+  //         "duplicate_folder"
+  //       ],
+  //     });
+  //     if (!findFolder) {
+  //       throw new CustomError({ code: 11002, source: "Folder" });
+  //     }
+  //     const markedPages = await this.markedPageDbService.find({
+  //       where: {
+  //         root_folder: { id: findFolder.id },
+  //         is_marked: true
+  //       },
+  //       relations: ['page_mark', 'created_by'],
+  //       order: {
+  //         page_number: 'asc'
+  //       }
+  //     });
+  //     findFolder['marked_page'] = markedPages.length;
+  //     return res
+  //       .status(200)
+  //       .send(
+  //         this.i18n.handleSuccess(
+  //           { actions: "retrived", source: "Folder" },
+  //           "en",
+  //           findFolder
+  //         )
+  //       );
+  //   } catch (error) {
+  //     return res.status(400).send(this.i18n.handleError(error?.message, "en"));
+  //   }
+  // }
 
 
   async listFolders(req, res) {
@@ -1449,23 +1447,17 @@ export class FolderService {
           "sub_folder.sub_folder", 
           "sub_folder.duplicate_files", 
           "sub_folder.structure",
-          "sub_folder.task_details",
           "sub_folder.entity_setting.permissions",
           "sub_folder.sub_folder.duplicate_files",
           "sub_folder.sub_folder.structure",
-          "sub_folder.sub_folder.task_details",
           "sub_folder.sub_folder.entity_setting",
           "sub_folder.sub_folder.entity_setting.permissions",
           "duplicate_files",
-          "linked_files",
           "created_by", 
           "folder_type", 
           "department",
           'file_marks',
-          "structure",
-          "task_details",
-          "duplicate_folder",
-          "locked_by"
+          "structure"
         ],
       };
       const [data, total] =await this.folderDbService.findAndCount(searchFilter);
@@ -1498,9 +1490,9 @@ export class FolderService {
             relations:["folder_type", "department","sub_folder","entity_setting","structure","sub_folder.duplicate_files","duplicate_files"],
             depth:2
           });
-          send_data = { data: [tempFolder, ...updatedData], total, pagination };
+          send_data = { data: [tempFolder, ...data], total, pagination };
         } else {
-          send_data = { data: updatedData, total, pagination };
+          send_data = { data: data, total, pagination };
         }
         
       return res

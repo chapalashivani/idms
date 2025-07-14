@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { DivisionDbService } from 'src/common/db-services/division.db-service';
 import { CustomError, I18nIdmsService } from '../i18n/i18nIdms.service';
-import { DivisionActiveOrInactveDto, DivisionCreationDTO, DivisionUpdateDTO } from './dto/division.dto';
+import { DivisionActiveOrInactveDto, DivisionCreationDTO } from './dto/division.dto';
 import { Division } from 'src/common/entities/division.entity';
 import { DivisionListResponseDto } from './types/divisionResponse.type';
 import { plainToInstance } from 'class-transformer';
@@ -18,6 +18,7 @@ import { FolderType } from 'src/common/entities/folder-type.entity';
 import { EntitySettingsTableDbService } from 'src/common/db-services/entity-settings.db-service';
 import { EntitySettingsTable } from 'src/common/entities/entity-settings.entity';
 import { startOfDay, endOfDay, sub } from 'date-fns';
+import { DivisionAccountsTable } from 'src/common/entities/division-accounts.entity';
 
 @Injectable()
 export class DivisionService {
@@ -51,10 +52,9 @@ export class DivisionService {
                         id: body.department,
                     },
                     file_type: {
-                        id: body.file_type_id,
+                        id: body.file_type,
                     },
                     division_code: body.division_code,
-                    is_active: true,
                     is_deleted: false
                 },
                 relations: ['department','file_type'],
@@ -67,7 +67,7 @@ export class DivisionService {
             const allVersions = await this.divisionDbService.find({
                 where: {
                     department: { id: body.department },
-                    file_type: { id: body.file_type_id },
+                    file_type: { id: body.file_type },
                     division_code: body.division_code,
                     is_active: true,
                     is_deleted: false
@@ -107,8 +107,14 @@ export class DivisionService {
                 version: newVersion,
                 is_active: isActive,
                 departments: new Department().bind({ id: body?.department }),
-                file_type: new FolderType().bind({id: body?.file_type_id})
-
+                file_type: new FolderType().bind({id: body?.file_type}),
+                accounts: body?.users.map((d) => {
+                    return new DivisionAccountsTable().bind({
+                      account: d.id,
+                      is_admin: d.is_admin,
+                      created_by: req?.user?.id,
+                    });
+                }),
             });
             const createDivision = await this.divisionDbService.save(divisionBind);
 
@@ -126,47 +132,6 @@ export class DivisionService {
             return res.status(400).send(this.i18n.handleError(e?.message, "en"));
         }
     }
-
-    // async updateDivision(req, res, body: DivisionUpdateDTO): Promise<any> {
-    //     try {
-    //         const findDivision = await this.divisionDbService.findOne({ where: { id: req?.params.id, is_active: true, is_deleted: false } })
-
-    //         if (!findDivision) {
-    //             throw new CustomError({ code: 11002, source: "Department" });
-    //         }
-
-    //         const existingDivision = await this.divisionDbService.findOne({
-    //             where: {
-    //                 division_name: body.division_name,
-    //                 department: {
-    //                     id: body.department,
-    //                 },
-    //                 id: Not(req.params.id), // ensure we exclude current record
-    //             },
-    //             relations: ['department'],
-    //         });
-
-    //         if (existingDivision) {
-    //             throw new CustomError({ code: 11015, source: body.division_name })
-    //         }
-
-    //         let divisionBind = await new Division().bind({
-    //             ...body,
-    //             id: req?.params.id,
-    //             updated_by: req?.user?.id
-    //         });
-    //         const updateDivision = await this.divisionDbService.save(divisionBind);
-    //         return res
-    //             .status(200)
-    //             .send(
-    //                 this.i18n.handleSuccess({ actions: "update", source: 'Department' }, "en", {
-    //                     id: updateDivision?.id,
-    //                 })
-    //             );
-    //     } catch (e) {
-    //         return res.status(400).send(this.i18n.handleError(e?.message, "en"));
-    //     }
-    // }
 
     async activeInactive(req, res, body: DivisionActiveOrInactveDto): Promise<any>{
         try{
@@ -245,7 +210,7 @@ export class DivisionService {
     async getDivision(req, res): Promise<any> {
         try {
           
-            const findDivision = await this.divisionDbService.findOne({ where: { id: req?.params.id, is_active: true, is_deleted: false }, relations: ['created_by', 'department', 'file_type'] })
+            const findDivision = await this.divisionDbService.findOne({ where: { id: req?.params.id, is_active: true, is_deleted: false }, relations: ['created_by', 'department', 'file_type','accounts.account'] })
 
             if (!findDivision) {
                 throw new CustomError({ code: 11002, source: "Division" });
@@ -297,7 +262,7 @@ export class DivisionService {
                 skip,
                 take,
                 order,
-                relations: ["created_by", "teams", 'department','file_type'],
+                relations: filter_input?.id ? ["created_by",'department','file_type','accounts.account'] :["created_by",'department','file_type'] ,
             };
             const [data, total] =
                 await this.divisionDbService.findAndCount(searchFilter);
@@ -322,53 +287,6 @@ export class DivisionService {
         }
     }
 
-    async listAllDivisions(req, res): Promise<any> {
-        try {
-            const result = await this.divisionDbService.findAll({
-                where: {
-                    is_active: true,
-                    is_deleted: false
-                }
-            });
-            return res.status(200).send(
-                this.i18n.handleSuccess(
-                    { actions: "retrived", source: "Department" },
-                    "en",
-                    plainToInstance(DivisionListResponseDto, result, {
-                        excludeExtraneousValues: true,
-                    })
-                )
-            );
-        } catch (e) {
-            return res.status(400).send(this.i18n.handleError(e?.message, "en"));
-        }
-    }
-
-    async listDivisionByDepartmentAndFileType(req, res, body): Promise<any>{
-        try{
-            const findDivision = await this.divisionDbService.find({
-                where: {
-                    department: { id: body.department },
-                    file_type: { id: body.file_type },
-                    is_active: true,
-                    is_deleted: false
-                },
-                relations: ["department", "file_type"]
-            });
-
-            return res.status(200).send(
-                this.i18n.handleSuccess(
-                    { actions: "retrived", source: "Department" },
-                    "en",
-                    plainToInstance(DivisionListResponseDto, findDivision, {
-                        excludeExtraneousValues: true,
-                    })
-                )
-            );
-        }catch(e){
-            return res.status(400).send(this.i18n.handleError(e?.message, 'en'));
-        }
-    }
 
     async deleteDivision(req, res): Promise<any> {
         try {

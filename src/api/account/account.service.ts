@@ -6,7 +6,7 @@ import {
 } from "@nestjs/common";
 import { Account } from "src/common/entities/account.entity";
 import { InjectRepository } from "@nestjs/typeorm";
-import { In, Repository } from "typeorm";
+import { In, Like, Repository } from "typeorm";
 import {
   AccountDetailsDTO,
   CreateAccountDto,
@@ -139,19 +139,11 @@ export class AccountService {
     try {
       let account = await this.accountDbService.findOne({
         where: { id: accountId },
-        relations: ["departments"],
+        relations: ["groups","groups.roles","groups.roles.permissions"],
       });
 
       if (!account) {
         throw new CustomError({ code: 11002, source: "Account" });
-      }
-      if(account) {
-        account["user_groups"] = await this.groupDbService.find({
-          where: {
-            users: { id: accountId },
-          },
-          relations: ["roles","roles.permissions"]
-        }) || [];
       }
       
       return res
@@ -174,36 +166,49 @@ export class AccountService {
       const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.search_by = "account_name";
-      let accountIds: number[] = [];
+      // let accountIds: number[] = [];
 
-      if(filter_input.group_id && filter_input.role_id){
-        const groupData=await this.groupDbService.findOne({where:{id: filter_input.group_id,is_deleted:false,roles:{id:filter_input.role_id}},relations:["users","roles"]})
-         accountIds=groupData?.users.map((acc)=>acc.id)
-        delete filter_input.group_id
-        delete filter_input.role_id
-        filter_input.id = In(accountIds ? accountIds : []);
-      } 
-      else if(filter_input.group_id){
-        const groupData=await this.groupDbService.findOne({where:{id: filter_input.group_id,is_deleted:false},relations:["users","roles"]})
-         accountIds=groupData?.users.map((acc)=>acc.id)
-        delete filter_input.group_id
-        filter_input.id = In(accountIds ? accountIds : []);  
+      // if(filter_input.group_id && filter_input.role_id){
+      //   const groupData=await this.groupDbService.findOne({where:{id: filter_input.group_id,is_deleted:false,roles:{id:filter_input.role_id}},relations:["users","roles"]})
+      //    accountIds=groupData?.users.map((acc)=>acc.id)
+      //   delete filter_input.group_id
+      //   delete filter_input.role_id
+      //   filter_input.id = In(accountIds ? accountIds : []);
+      // } else if(filter_input.group_id){
+      //   const groupData=await this.groupDbService.findOne({where:{id: filter_input.group_id,is_deleted:false},relations:["users","roles"]})
+      //    accountIds=groupData?.users.map((acc)=>acc.id)
+      //   delete filter_input.group_id
+      //   filter_input.id = In(accountIds ? accountIds : []);  
+      // } else if(filter_input.role_id){
+      //   const groups=await this.groupDbService.find({ where: { roles: { id: filter_input.role_id } }, relations: ["roles","users"] })
+      //   for (const group of groups) {
+      //     if (group.users && group.users.length > 0) {
+      //       for (const user of group.users) {
+      //         accountIds.push(user.id); 
+      //       }
+      //     }
+      //   }
+        
+      //   delete filter_input.role_id
+      //   filter_input.id = In(accountIds ? accountIds : []);
+        
+      // }  
+
+      if(filter_input.group_id) {
+        filter_input.groups = {
+          id:filter_input.group_id
+        }
+        delete filter_input.group_id;
       }
-  
-      else if(filter_input.role_id){
-        const groups=await this.groupDbService.find({ where: { roles: { id: filter_input.role_id } }, relations: ["roles","users"] })
-        for (const group of groups) {
-          if (group.users && group.users.length > 0) {
-            for (const user of group.users) {
-              accountIds.push(user.id); 
-            }
+
+      if(filter_input.role_id) {
+        filter_input.groups = {
+          roles:{
+            id:filter_input.role_id
           }
         }
-        
-        delete filter_input.role_id
-        filter_input.id = In(accountIds ? accountIds : []);
-        
-      }  
+        delete filter_input.role_id;
+      }
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination; 
       
@@ -211,8 +216,63 @@ export class AccountService {
         where:filters,
         skip,
         take,
-        order,
-        relations: ["departments","role"],
+        order
+      };
+      const [data, total] =
+        await this.accountDbService.findAndCount(searchFilter);
+      const transformedData = plainToInstance(AccountListResponseDto, data, {
+        excludeExtraneousValues: true,
+      });
+      const send_data = { data: transformedData, total, pagination };
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            {actions:"retrived",source:"Account"},
+            "en",
+            PaginationResponse(send_data)
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async DocumentAccountsList(req: Request, res: Response, param: SearchInputDto, body) {
+    try{
+      const pagination = PaginationMapper(param);
+      const order = OrderMapper(param);
+      const filter_input = body?.filter ? { ...body.filter } : {};
+      filter_input.search_by = "account_name";
+      
+      if(filter_input.document) {
+        filter_input.groups = {
+          roles:{
+            permissions:{
+              entity_setting:{
+                id:filter_input.document
+              },
+              permission_name: Like('%:view%')
+            }
+          }
+        }
+        delete filter_input.document;
+      }
+
+      if(filter_input.step) {
+        filter_input.steps = {
+          id:filter_input.step
+        }
+        delete filter_input.step;
+      }
+      const filters = FilterMapper(filter_input, param);
+      const { skip, take } = pagination; 
+      
+      const searchFilter: any = {
+        where:filters,
+        skip,
+        take,
+        order
       };
       const [data, total] =
         await this.accountDbService.findAndCount(searchFilter);
@@ -317,7 +377,6 @@ export class AccountService {
   async findByEmailWithRole(email: string): Promise<Account | null> {
     return this.accountDbService.findOne({
       where: { email },
-      relations: ["role"],
     });
   }
 
@@ -431,8 +490,6 @@ export class AccountService {
        
       const searchFilter: any = {
         where:filters,
-
-        relations: ["departments","role"],
       };
       const data =
         await this.accountDbService.find(searchFilter);

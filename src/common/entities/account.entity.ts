@@ -17,6 +17,8 @@ import {
 } from "typeorm";
 import { SocketSession } from "./socket-session.entity";
 import { TeamMemberTable } from "./team-members.entity";
+import { Groups } from "./group.entity";
+import { StepsTable } from "./steps.entity";
 
 @Entity("tbl_account")
 @Unique(["email"])
@@ -63,25 +65,6 @@ export class Account {
   @DeleteDateColumn()
   deleted_at: Date;
 
-
-  @ManyToOne(() => Role, { onDelete: "SET NULL" })
-  role: Role;
-
-
-  @ManyToMany(() => Department)
-  @JoinTable({ 
-    name: 'tbl_account_department',
-    joinColumn: {
-      name: 'account_id',
-      referencedColumnName: 'id',
-    },
-    inverseJoinColumn: {
-      name: 'department_id',
-      referencedColumnName: 'id',
-    },
-  })
-  departments: Department[];
-
   @ManyToOne(() => Account, { nullable: true })
   @JoinColumn()
   created_by: Account;
@@ -99,6 +82,13 @@ export class Account {
   @Column({type: 'uuid', nullable: true})
   browser_id: string;
 
+
+  @ManyToMany(() => Groups, group => group.users)
+  groups: Groups[];
+
+  @ManyToMany(() => StepsTable, step => step.accounts)
+  steps: StepsTable[];
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.account_name !== undefined) this.account_name = obj.account_name;
@@ -111,15 +101,14 @@ export class Account {
     if (obj.is_active !== undefined) this.is_active = obj.is_active;
     if (obj.created_at !== undefined) this.created_at = obj.created_at;
     if (obj.updated_at !== undefined) this.updated_at = obj.updated_at;
-    if (obj.role !== undefined) this.role = obj.role;
-    if (obj.departments !== undefined) this.departments = obj.departments;
     if (obj.created_by !== undefined) this.created_by = obj.created_by;
     if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;
     if (obj.deleted_at !== undefined) this.deleted_at = obj.deleted_at;
     if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
     if (obj.time_zone !== undefined) this.time_zone = obj.time_zone;
     if (obj.is_first_login !== undefined) this.is_first_login = obj.is_first_login;
-
+    if (obj.groups !== undefined) this.groups = obj.groups;
+    if (obj.steps !== undefined) this.steps = obj.steps;
     return this;
   }
 }
