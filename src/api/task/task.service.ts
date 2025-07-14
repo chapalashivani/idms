@@ -2066,5 +2066,52 @@ export class TaskService {
     }
   }
 
+  async killTask(req,res):Promise<any>{
+    try{
+    const task=await this.taskTableDbService.findOne({where:{id:req?.params?.id,is_active:true,is_deleted:false},relations:["task_master","watchers","assigned_to"]})
+    const TaskBind=new TaskTable().bind({
+           id:task.id,
+           is_active:false,
+           is_deleted:true
+    })
+    
+    await this.taskTableDbService.save(TaskBind)
+    let notify_message = await this.i18n.handleNotify(
+      {
+        actions: "task_deleted", task_id: task?.task_id, task_name: task?.task_master?.task_name,user:req?.user.user_name
+      }, "en"
+    )
+    console.log("notify_message",notify_message);
+    
+    const notificationContent = {
+      type: notificationType.TASK,
+      title: notify_message["subject"],
+      content: notify_message["message"],
+      data: {
+        task_id: task?.id
+      }
+    };
+
+    const notifications = [
+      new Notifications().bind({
+        ...notificationContent,
+        user: task?.assigned_to?.id,
+        created_by: req?.user?.id,
+      }),
+    ];
+    
+    await this.notificationsService.createNotificationTrigger(notifications);
+    return res.status(200).send(
+      this.i18n.handleSuccess(
+        {actions:"deleted",source:"Task"},
+        "en",
+        {id:task.id}
+      )
+    )
+  }catch(e){
+    return res.status(400).send(this.i18n.handleError(e?.message, 'en'));
+  }
+   
+  }
 
 }

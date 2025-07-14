@@ -129,6 +129,10 @@
     "task_edited" : {
       "subject" : "Task Edited: {task_id}-{task_name}",
       "message" : "Task {task_id}-{task_name} has been edited by {updated_by}"
+    },
+    "task_deleted":{
+      "subject": "Task deleted: {task_id}-{task_name}",
+      "message": "Task {task_id} -{task_name} has been deleted by admin {user}"
     }
   },
   "audit":{
