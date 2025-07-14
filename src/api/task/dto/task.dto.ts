@@ -3,9 +3,9 @@ import { IsBoolean, IsEnum, IsNotEmpty, IsOptional, IsString, IsArray, ArrayNotE
 import { PriorityType, StatusType } from "src/common/entities/task.entity";
 
 export class CreateTaskDto {
-  // @IsNotEmpty()
-  // @IsString()
-  // task_name: string;
+  @IsOptional()
+  @IsString()
+  task_name: string;
 
   @IsNotEmpty()
   @IsString()
@@ -39,9 +39,9 @@ export class CreateTaskDto {
   @IsEnum(PriorityType)
   priority: PriorityType;
 
-  // @IsNotEmpty()
-  // @IsString()
-  // task_description: string
+  @IsOptional()
+  @IsString()
+  task_description: string
 
   @IsNotEmpty()
   @IsString()
@@ -74,14 +74,6 @@ export class CreateTaskDto {
   @IsOptional()
   @IsString()
   task_master: string
-
-  @IsOptional()
-  @IsString()
-  task_description: string;
-
-  @IsOptional()
-  @IsString()
-  task_name: string;
 
   @IsOptional()
   @IsArray()
