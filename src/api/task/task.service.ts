@@ -49,7 +49,7 @@ export class TaskService {
     private readonly taskMasterTableDbService: TaskMasterTableDbService,
     private readonly notificationsService: NotificationsService,
     private readonly exceptionDbService: ExceptionDbService,
-    private readonly divisionDbService: DivisionDbServic,
+    private readonly divisionDbService: DivisionDbService,
     private readonly taskMasterService: TaskMasterService
 
   ) { }
