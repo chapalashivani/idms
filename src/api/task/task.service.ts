@@ -6,7 +6,7 @@ import { PaginationMapper } from "src/utility/search/pagination.mapper";
 import { SearchInputDto } from "src/utility/search/search.input.dto";
 import { CustomError, I18nIdmsService } from "../i18n/i18nIdms.service";
 import { PaginationResponse } from "src/utility/search/pagination.response";
-import { StatusType, TaskTable } from "src/common/entities/task.entity";
+import { AssignedType, StatusType, TaskTable } from "src/common/entities/task.entity";
 import { FolderDbService } from "src/common/db-services/folder.db-service";
 import { Folder } from "src/common/entities/folder.entity";
 import { AccountDbService } from "src/common/db-services/account.db-service";
@@ -23,8 +23,6 @@ import { Operation, TaskHistory } from "src/common/entities/task-history.entity"
 import { AuditType } from "src/common/entities/audit.entity";
 import { xlsxExport } from "src/utility/xlsx.report";
 import { generatePDF } from "src/utility/pdfGenerator";
-import { TeamDbService } from "src/common/db-services/team.db-service";
-import { TeamTable } from "src/common/entities/team.entity";
 import { StatusDbService } from "src/common/db-services/status.db-service";
 import { TaskMasterTableDbService } from "src/common/db-services/task-master.db-service";
 import { formatDate, toUTCDateString } from "src/utility/constants.utils";
@@ -32,6 +30,7 @@ import { NotificationsService } from "../notifications/notifications.service";
 import { Notifications, notificationType } from "src/common/entities/notifications.entity";
 import { ExceptionDbService } from "src/common/db-services/exception.db-service";
 import { ExceptionTable, IssueType } from "src/common/entities/exception.entity";
+import { DivisionDbService } from "src/common/db-services/division.db-service";
 import { TaskMasterService } from "../task-master/task-master.service";
 import { TaskMasterTable } from "src/common/entities/task-master.entity";
 
@@ -43,7 +42,6 @@ export class TaskService {
     private readonly folderDbService: FolderDbService,
     private readonly accountDbService: AccountDbService,
     private readonly stepDbService: StepsTableDbService,
-    private readonly teamDbService: TeamDbService,
     private readonly taskHistoryService: TaskHistoryService,
     private eventEmitter: EventEmitter2,
     private readonly taskHistoryDbService: TaskHistoryDbService,
@@ -51,6 +49,7 @@ export class TaskService {
     private readonly taskMasterTableDbService: TaskMasterTableDbService,
     private readonly notificationsService: NotificationsService,
     private readonly exceptionDbService: ExceptionDbService,
+    private readonly divisionDbService: DivisionDbServic,
     private readonly taskMasterService: TaskMasterService
 
   ) { }
@@ -80,12 +79,9 @@ export class TaskService {
       if (!folder) {
         throw new CustomError({ code: 11002, source: "Document" });
       }
-
-      // if (!body?.assigned_to && !body?.team) {
-      //   throw new CustomError({ code: 11002, source: "Assigned User or Team" });
-      // }
       let assigned_user
-      if (body.assigned_to) {
+      let division;
+      if (body.assigned_type === AssignedType.USER) {
         assigned_user = await this.accountDbService.findOne({
           where: { id: body?.assigned_to, is_active: true, is_deleted: false },
         });
@@ -93,17 +89,15 @@ export class TaskService {
         if (!assigned_user) {
           throw new CustomError({ code: 11002, source: "Assigned User" });
         }
-      }
-      let team;
-      if (body.team) {
-        team = await this.teamDbService.findOne({
-          where: { id: body?.team, is_active: true, is_deleted: false },
-          relations: ["team_member", "team_member.account"]
+      } else if(body.assigned_type === AssignedType.DEPARTMENT) {
+        division = await this.divisionDbService.findOne({
+          where: { id: body?.division, is_active: true, is_deleted: false },
+          relations: ["accounts", "accounts.account"]
         })
-        if (!team) {
-          throw new CustomError({ code: 11002, source: "Team" });
+        if (!division) {
+          throw new CustomError({ code: 11002, source: "Division" });
         }
-        let assigned_users = team?.team_member?.map((d) => d.account?.id).filter((id) => id);
+        let assigned_users = division?.accounts?.map((d) => d.account?.id).filter((id) => id);
         let userTaskCounts = {};
         let minCount = Infinity;
         let userWithMinCount = null;
@@ -178,7 +172,6 @@ export class TaskService {
         step: new StepsTable().bind({ id: step.id }),
         user: new Account().bind({ id: user?.id }),
         assigned_to: assigned_user ? new Account().bind({ id: assigned_user.id }) : null,
-        team: body?.team ? new TeamTable().bind({ id: team.id }) : null,
         folder: new Folder().bind({ id: folder.id }),
         created_by: req?.user?.id,
         watchers: (body.watchersId || []).map((d) => {
@@ -393,12 +386,6 @@ export class TaskService {
         };
       }
 
-      if (filter_input.team) {
-        filter_input["team"] = {
-          id: filter_input.team,
-        }
-      }
-
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
       const searchFilter: any = {
@@ -406,7 +393,7 @@ export class TaskService {
         skip,
         take,
         order,
-        relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "department", "task_master", "watchers", "team", "linked_task","locked_by","division"],
+        relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "department", "task_master", "watchers", "linked_task","locked_by","division"],
       };
       const [data, total] =
         await this.taskTableDbService.findAndCount(searchFilter);
@@ -1012,14 +999,14 @@ export class TaskService {
   }
 
   async updateTaskDetails(req, res, id: string, body: UpdateTaskDto) {
-    try {
+    // try {
       const existingData = await this.taskTableDbService.findOne({
         where: {
           id,
           is_deleted: false,
           is_active: true
         },
-        relations: ["watchers", "step", "team", "task_master", "status", "linked_task","assigned_to"]
+        relations: ["watchers", "step", "task_master", "status", "linked_task","assigned_to","division"]
       });
       if (!existingData) {
         throw new CustomError({ code: 11002, source: "Task" });
@@ -1043,23 +1030,24 @@ export class TaskService {
         throw new CustomError({ code: body.is_locked ? 110039 : 110040, source: "Task" })
       }
 
-      let team;
+      let division;
       let assigned_user;
-      if (body.team) {
-        team = await this.teamDbService.findOne({
-          where: { id: body?.team, is_active: true, is_deleted: false },
-          relations: ["team_member", "team_member.account"]
+      if (body.assigned_type === AssignedType.DEPARTMENT) {
+        division = await this.divisionDbService.findOne({
+          where: { id: body?.division ? body?.division : existingData.division.id, is_active: true, is_deleted: false },
+          relations: ["accounts", "accounts.account"]
         })
-        if (!team) {
-          throw new CustomError({ code: 11002, source: "Team" });
+        if (!division) {
+          throw new CustomError({ code: 11002, source: "Division" });
         }
-        let assigned_users = team?.team_member?.map((d) => d.account?.id).filter((id) => id);
+        let assigned_users = division?.accounts?.map((d) => d.account?.id).filter((id) => id);
         let userTaskCounts = {};
         let minCount = Infinity;
         let userWithMinCount = null;
         for (const userId of assigned_users) {
           const count = await this.taskTableDbService.count({
             where: {
+              id: Not(existingData.id),
               assigned_to: { id: userId },
               is_active: true,
               is_deleted: false
@@ -1128,7 +1116,7 @@ export class TaskService {
 
       const fullTask = await this.taskTableDbService.findOne({
         where: { id: updateTask?.id },
-        relations: ["assigned_to", "user", "folder", "step", "task_notes", "task_history", "department", "folder.parent", "team", "task_master", "watchers", "linked_task", "updated_by"]
+        relations: ["assigned_to", "user", "folder", "step", "task_notes", "task_history", "department", "folder.parent", "task_master", "watchers", "linked_task", "updated_by"]
       });
 
       // Notify watchers and assigned_to about the task edit
@@ -1200,7 +1188,7 @@ export class TaskService {
       }
       const updatedTask = await this.taskTableDbService.findOne({
         where: { id: id, is_active: true, is_deleted: false },
-        relations: ["folder", "folder.parent", "step", "step.department", "user", "assigned_to", "task_notes", "task_history", "department", "team", "task_master", "status", "division"],
+        relations: ["folder", "folder.parent", "step", "step.department", "user", "assigned_to", "task_notes", "task_history", "department", "task_master", "status", "division"],
       });
       const rootFolder = await this.folderDbService.findOne({
         where: { file_number: updatedTask.folder.file_number, is_active: true, is_deleted: false, is_root: true }, relations: ["folder_type"]
@@ -1232,7 +1220,6 @@ export class TaskService {
             locked_or_unlocked:body.is_locked ? "Locked" : "Unlocked"
           }, "en"
         )
-        console.log("audit message",audit_message["message"],audit_message["color_code"]);
       //  const action= `Task <b>${body.is_locked ? "Locked" : "Unlocked"}</b>`,
         this.eventEmitter.emit("event.data.task_audit", {
           action:audit_message["message"],
@@ -1339,25 +1326,6 @@ export class TaskService {
           task: updatedTask.id,
           old_value: existingData.step?.step_name,
           new_value: step?.step_name,
-          color_code:audit_message["color_code"]
-        });
-      }
-      if (body?.team && body?.team !== existingData.team?.id) {
-        const team = await this.teamDbService.findOne({
-          where: { id: body?.team, is_active: true, is_deleted: false },
-        });
-        let audit_message = await this.i18n.handleAudit(
-          {
-            actions: "task_team_updated",
-            team_name:team?.team_name
-          }, "en"
-        )
-        this.eventEmitter.emit("event.data.task_audit", {
-          action: audit_message["message"],
-          created_by: req?.user?.id,
-          task: updatedTask.id,
-          old_value: existingData.team?.team_name,
-          new_value: team?.team_name,
           color_code:audit_message["color_code"]
         });
       }
@@ -1508,9 +1476,9 @@ export class TaskService {
           }
         )
       );
-    } catch (e) {
-      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
-    }
+    // } catch (e) {
+    //   return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    // }
   }
 
   async getTaskDetail(req, res, id): Promise<any> {
@@ -1521,7 +1489,7 @@ export class TaskService {
           is_active: true, 
           is_deleted: false,
         },
-        relations: ["folder", "step", "user", "assigned_to", "task_history", "department", "division", "file_type", "status", "team", "task_master", "watchers", "linked_task"],
+        relations: ["folder", "step", "user", "assigned_to", "task_history", "department", "division", "file_type", "status", "task_master", "watchers", "linked_task"],
       });
       return res
         .status(200)
@@ -1589,7 +1557,7 @@ export class TaskService {
       const { task_ids, assigned_to, status, priority, due_date } = body;
       const tasks = await this.taskTableDbService.find({
         where: { id: In(task_ids) },
-        relations: ["assigned_to", "user", "folder", "step", "task_notes", "task_history", "department", "folder.parent", "team", "task_master", "watchers", "linked_task"],
+        relations: ["assigned_to", "user", "folder", "step", "task_notes", "task_history", "department", "folder.parent", "task_master", "watchers", "linked_task"],
       });
       if (!tasks || tasks.length === 0) {
         throw new CustomError({ code: 11002, source: "Task" });
@@ -1902,7 +1870,7 @@ export class TaskService {
 
   async taskReassign(req,res,body:TaskReassignDto):Promise<any>{
     try{  
-      const task=await this.taskTableDbService.findOne({where:{id:req?.params.id,is_active:true,is_deleted:false},relations:["assigned_to", "user", "folder", "step","step.department", "folder.parent", "team", "task_master","status","folder.folder_type"]})
+      const task=await this.taskTableDbService.findOne({where:{id:req?.params.id,is_active:true,is_deleted:false},relations:["assigned_to", "user", "folder", "step","step.department", "folder.parent", "task_master","status","folder.folder_type"]})
       if(!task){
         throw new CustomError({ code: 11002, source: "Task" });
       }
@@ -1983,7 +1951,7 @@ export class TaskService {
 
       const fetchedTask = await this.taskTableDbService.findOne({
         where: { id: task_id, is_active: true, is_deleted: false },
-        relations: [ "folder", "assigned_to", "locked_by","released_by","step","step.department","task_master","team","status","folder.parent" ]
+        relations: [ "folder", "assigned_to", "locked_by","released_by","step","step.department","task_master","status","folder.parent" ]
       });
 
       const claimFolder = await this.folderDbService.findOne({
@@ -2084,5 +2052,52 @@ export class TaskService {
     }
   }
 
+  async killTask(req,res):Promise<any>{
+    try{
+    const task=await this.taskTableDbService.findOne({where:{id:req?.params?.id,is_active:true,is_deleted:false},relations:["task_master","watchers","assigned_to"]})
+    const TaskBind=new TaskTable().bind({
+           id:task.id,
+           is_active:false,
+           is_deleted:true
+    })
+    
+    await this.taskTableDbService.save(TaskBind)
+    let notify_message = await this.i18n.handleNotify(
+      {
+        actions: "task_deleted", task_id: task?.task_id, task_name: task?.task_master?.task_name,user:req?.user.user_name
+      }, "en"
+    )
+    console.log("notify_message",notify_message);
+    
+    const notificationContent = {
+      type: notificationType.TASK,
+      title: notify_message["subject"],
+      content: notify_message["message"],
+      data: {
+        task_id: task?.id
+      }
+    };
+
+    const notifications = [
+      new Notifications().bind({
+        ...notificationContent,
+        user: task?.assigned_to?.id,
+        created_by: req?.user?.id,
+      }),
+    ];
+    
+    await this.notificationsService.createNotificationTrigger(notifications);
+    return res.status(200).send(
+      this.i18n.handleSuccess(
+        {actions:"deleted",source:"Task"},
+        "en",
+        {id:task.id}
+      )
+    )
+  }catch(e){
+    return res.status(400).send(this.i18n.handleError(e?.message, 'en'));
+  }
+   
+  }
 
 }

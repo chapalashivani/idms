@@ -1396,7 +1396,6 @@ export class FolderService {
   //   }
   // }
 
-
   async listFolders(req, res) {
     try {
       const { query, body } = req;
@@ -4949,15 +4948,13 @@ export class FolderService {
 
   async duplicateFolder(req, res, body) {
     try {
+
+
       const created_by = req?.user?.id;
 
-      // Validate source file
+      // Step 1: Validate source file
       const sourceFile = await this.folderDbService.findOne({
-        where: {
-          id: body?.source_file_id,
-          is_root: true,
-          is_active: true,
-        },
+        where: { id: body?.source_file_id, is_root: true, is_active: true },
         relations: ['duplicate_folder'],
       });
 
@@ -4965,48 +4962,61 @@ export class FolderService {
         throw new CustomError({ code: 11002, source: "Original file" });
       }
 
-      // Track added folders for audit
-      const newlyLinkedDuplicates: Folder[] = [];
 
-      // Process each duplicate file
-      for (const duplicateId of body?.duplicate_file_id) {
-        const rootFolder = await this.folderDbService.findOne({
-          where: {
-            id: duplicateId,
-            is_duplicate_file: false,
-            is_active: true,
-            is_root: true,
-          }
-        });
+      const duplicateIds = body?.duplicate_file_id || [];
 
-        if (!rootFolder) {
-          throw new CustomError({ code: 11002, source: `Duplicate file ID: ${duplicateId}` });
+      // Step 2: Fetch all duplicates in one go
+      const duplicateFolders = await this.folderDbService.find({
+        where: {
+          id: In(duplicateIds),
+          is_active: true
         }
+      });
 
-        // Mark as duplicate
-        rootFolder.is_duplicate_file = true;
-        await this.folderDbService.save(rootFolder);
-
-        // Add to sourceFile's duplicate_folder[] if not already present
-        const alreadyLinked = sourceFile.duplicate_folder?.some(f => f.id === duplicateId);
-        if (!alreadyLinked) {
-          newlyLinkedDuplicates.push(rootFolder);
-        }
+      const foundIds = duplicateFolders.map(f => f.id);
+      const invalidIds = duplicateIds.filter(id => !foundIds.includes(id));
+      if (invalidIds.length) {
+        throw new CustomError({ code: 11002, source: `Invalid duplicate file ID(s): ${invalidIds.join(', ')}` });
       }
 
-      // Update sourceFile.duplicate_folder without overwriting old ones
-      sourceFile.duplicate_folder = [...(sourceFile.duplicate_folder || []), ...newlyLinkedDuplicates];
-      await this.folderDbService.save(sourceFile);
+      const alreadyLinkedIds = duplicateFolders
+        .filter(f => sourceFile.duplicate_folder?.some(df => df.id === f.id))
+        .map(f => f.id);
 
-      // Audit message
-      const audit_message = await this.i18n.handleAudit(
-        {
-          actions: "duplicate_folder",
-          original_file: sourceFile.folder_name,
-          duplicate_file: newlyLinkedDuplicates.map(f => f.folder_name).join(', '),
-        },
-        "en"
-      );
+      if (alreadyLinkedIds.length) {
+        throw new Error(`Duplicate files already linked: ${alreadyLinkedIds.join(', ')}`);
+      }
+
+      // Step 3: Update `is_duplicate_file` and bind new links
+      const updatedDuplicateFolders = duplicateFolders.map(folder => {
+        // if (folder.is_duplicate_file) {
+        //   throw new Error(`File: ${folder.folder_name} is already a duplicate`);
+        // }
+
+        return new Folder().bind({
+          id: folder.id,
+          is_duplicate_file: true
+        });
+      });
+
+      // Step 4: Bind the duplicate_folder array in source file
+      const updatedSourceFile = new Folder().bind({
+        id: sourceFile.id,
+        duplicate_folder: [
+          ...(sourceFile.duplicate_folder || []).map(df => new Folder().bind({ id: df.id })),
+          ...duplicateFolders.map(df => new Folder().bind({ id: df.id }))
+        ]
+      });
+
+      // Step 5: Batch save everything
+      await this.folderDbService.saveMultiple([...updatedDuplicateFolders, updatedSourceFile]);
+
+      // Step 6: Audit log
+      const audit_message = await this.i18n.handleAudit({
+        actions: "duplicate_folder",
+        original_file: sourceFile.folder_name,
+        duplicate_file: duplicateFolders.map(f => f.folder_name).join(', ')
+      }, "en");
 
       this.eventEmitter.emit('event.data.audit', {
         action: audit_message["message"],
@@ -5017,16 +5027,13 @@ export class FolderService {
         color_code: audit_message["color_code"]
       });
 
-      return res.status(200).send(
-        this.i18n.handleSuccess(
-          {
-            actions: "duplicate",
-            source: sourceFile.file_number
-          },
-          "en",
-          { added_duplicates: newlyLinkedDuplicates.map(f => f.id) }
-        )
-      );
+
+      return res.status(200).send(this.i18n.handleSuccess(
+        { actions: "duplicate", source: '' },
+        "en",
+        { added_duplicates: duplicateFolders.map(f => f.id) }
+      ));
+      
     } catch (e) {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
