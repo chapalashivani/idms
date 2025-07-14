@@ -33,7 +33,7 @@ export class OutlookMail {
   id: string;
 
   @Column({nullable:true})
-  file_processing_code: string;
+  mail_processing_code: string;
 
   @Column()
   file_name: string;
@@ -127,8 +127,6 @@ export class OutlookMail {
     if(obj.cc !== undefined) this.cc = obj.cc;
     if(obj.attachments !== undefined) this.attachments = obj.attachments;
     if(obj.mail_id !== undefined) this.mail_id = obj.mail_id;
-
-
     return this;
   }
 }

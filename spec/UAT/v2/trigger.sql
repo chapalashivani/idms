@@ -52,3 +52,19 @@ CREATE DEFINER=`root`@`localhost` TRIGGER `notification_code` BEFORE INSERT ON `
 END;
 //
 DELIMITER ;
+
+
+DELIMITER //
+CREATE DEFINER=`root`@`localhost` TRIGGER `mail_processing_code` BEFORE INSERT ON `tbl_mail_info` FOR EACH ROW BEGIN
+    DECLARE last_code VARCHAR(10);
+    DECLARE code_prefix VARCHAR(3);
+    SET code_prefix = 'IDM';
+    SELECT MAX(mail_processing_code) INTO last_code FROM tbl_mail_info WHERE mail_processing_code LIKE CONCAT(code_prefix, '%');
+    IF last_code IS NULL THEN
+        SET NEW.mail_processing_code = CONCAT(code_prefix, '00001');
+    ELSE
+        SET NEW.mail_processing_code = CONCAT(code_prefix, LPAD(SUBSTRING(last_code, LENGTH(code_prefix) + 1) + 1, 5, '0'));
+    END IF;
+END
+//
+DELIMITER ;
