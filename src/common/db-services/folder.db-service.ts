@@ -79,18 +79,6 @@ export class FolderDbService {
         }
     }
 
-    async findByIds(ids: string[]): Promise<Folder[]> {
-        try {
-        return await this.FolderRepository.find({
-            where: {
-            id: In(ids),
-            },
-        });
-        } catch (err) {
-        throw new CustomError({ code: 11004, error: err?.message });
-        }
-    }
-
     async findAndCount(query: FindManyOptions<Folder>): Promise<any> {
         try {
             let totalData = await this.FolderRepository.findAndCount(query);
