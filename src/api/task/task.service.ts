@@ -11,7 +11,7 @@ import { FolderDbService } from "src/common/db-services/folder.db-service";
 import { Folder } from "src/common/entities/folder.entity";
 import { AccountDbService } from "src/common/db-services/account.db-service";
 import { CreateTaskDto, TaskReassignDto, UpdateTaskDto } from "./dto/task.dto";
-import { Between, In, LessThan, Not } from "typeorm";
+import { Between, In, LessThan, Like, Not } from "typeorm";
 import { Account } from "src/common/entities/account.entity";
 import { StepsTableDbService } from "src/common/db-services/steps.db-service";
 import { StepsTable } from "src/common/entities/steps.entity";
@@ -33,6 +33,7 @@ import { ExceptionTable, IssueType } from "src/common/entities/exception.entity"
 import { DivisionDbService } from "src/common/db-services/division.db-service";
 import { TaskMasterService } from "../task-master/task-master.service";
 import { TaskMasterTable } from "src/common/entities/task-master.entity";
+import { Division } from "src/common/entities/division.entity";
 
 @Injectable()
 export class TaskService {
@@ -54,6 +55,71 @@ export class TaskService {
 
   ) { }
 
+  //ROUND ROBIN
+  async assignUserWithLeastTasks(division:Division,folder:Folder): Promise<any> {
+    try {
+      // console.log("division",division)
+      // console.log("folder",folder)
+      let assigned_users = division?.accounts?.map((d) => d.account?.id);
+      // console.log("folder",folder?.entity_setting?.id)
+      // console.log("folder",assigned_users);
+      let filterAccount = await this.accountDbService.find({
+        where: { 
+          id: In(assigned_users), 
+          is_active: true, 
+          is_deleted: false,
+          groups:{
+            roles:{
+              permissions:{
+                entity_setting:{
+                  id:folder?.entity_setting?.id
+                },
+                permission_name: Like('%:view%')
+              }
+            }
+          }
+        },
+      });
+      // console.log("folder",filterAccount);
+      if(filterAccount) {
+        let user = await this.taskTableDbService.getActiveTasksCountUser(filterAccount.map((d) => d?.id));
+        return user ? user : division?.accounts?.find((d) => d?.is_admin == true);
+      } else {
+        return division?.accounts?.find((d) => d?.is_admin == true);
+      }
+      
+      // console.log("folder",user);
+      
+      // let userTaskCounts = {};
+      // let minCount = Infinity;
+      // let userWithMinCount = null;
+      // for (const userId of assigned_users) {
+      //   const count = await this.taskTableDbService.count({
+      //     where: {
+      //       assigned_to: { id: userId },
+      //       is_active: true,
+      //       is_deleted: false
+      //     }
+      //   });
+
+      //   userTaskCounts[userId] = count;
+
+      //   if (count < minCount) {
+      //     minCount = count;
+      //     userWithMinCount = userId;
+      //   }
+      // }
+      // const minUsers = Object.keys(userTaskCounts).filter(
+      //   id => userTaskCounts[id] === minCount
+      // );
+      // return minUsers[Math.floor(Math.random() * minUsers.length)];
+
+
+    } catch (e) {
+      throw e?.message;
+    }
+  }
+
   async createManualTask(req, res, body: CreateTaskDto) {
     const user = req?.user;
     try {
@@ -63,9 +129,26 @@ export class TaskService {
           throw new CustomError({ code: 11002, source: "Root Folder" });
         }
       }
+
       const folder = await this.folderDbService.findOne({
-        where: { id: body?.folder, is_active: true, is_deleted: false }, relations: ["department", "folder_type", "parent", "parent.folder_type"]
+        where: { id: body?.folder, is_active: true, is_deleted: false }, relations: ["department", "folder_type", "parent", "parent.folder_type","entity_setting"]
       });
+
+      if (!folder) {
+        throw new CustomError({ code: 11002, source: "Document" });
+      }
+
+      const division = await this.divisionDbService.findOne({
+        where: { 
+          id: body?.division, is_active: true, is_deleted: false 
+        },
+        relations: ["accounts", "accounts.account"]
+      })
+
+      if (!division) {
+        throw new CustomError({ code: 11002, source: "Division" });
+      }
+
       let claimFolder
       if (body?.file_number) {
         claimFolder = await this.folderDbService.findOne({
@@ -76,54 +159,19 @@ export class TaskService {
           where: { file_number: folder?.file_number, is_active: true, is_deleted: false, is_root: true }, relations: ["folder_type"]
         });
       }
-      if (!folder) {
-        throw new CustomError({ code: 11002, source: "Document" });
-      }
+      
       let assigned_user
-      let division;
       if (body.assigned_type === AssignedType.USER) {
-        assigned_user = await this.accountDbService.findOne({
+        const checkUser = await this.accountDbService.findOne({
           where: { id: body?.assigned_to, is_active: true, is_deleted: false },
         });
 
-        if (!assigned_user) {
+        if (!checkUser) {
           throw new CustomError({ code: 11002, source: "Assigned User" });
         }
+        assigned_user = checkUser?.id;
       } else if(body.assigned_type === AssignedType.DEPARTMENT) {
-        division = await this.divisionDbService.findOne({
-          where: { id: body?.division, is_active: true, is_deleted: false },
-          relations: ["accounts", "accounts.account"]
-        })
-        if (!division) {
-          throw new CustomError({ code: 11002, source: "Division" });
-        }
-        let assigned_users = division?.accounts?.map((d) => d.account?.id).filter((id) => id);
-        let userTaskCounts = {};
-        let minCount = Infinity;
-        let userWithMinCount = null;
-        for (const userId of assigned_users) {
-          const count = await this.taskTableDbService.count({
-            where: {
-              assigned_to: { id: userId },
-              is_active: true,
-              is_deleted: false
-            }
-          });
-
-          userTaskCounts[userId] = count;
-
-          if (count < minCount) {
-            minCount = count;
-            userWithMinCount = userId;
-          }
-        }
-        const minUsers = Object.keys(userTaskCounts).filter(
-          id => userTaskCounts[id] === minCount
-        );
-        const assigned_to = minUsers[Math.floor(Math.random() * minUsers.length)];
-        assigned_user = await this.accountDbService.findOne({
-          where: { id: assigned_to, is_active: true, is_deleted: false },
-        })
+        assigned_user = await this.assignUserWithLeastTasks(division,folder);
       }
 
       const step = await this.stepDbService.findOne({
@@ -171,7 +219,7 @@ export class TaskService {
         ...body,
         step: new StepsTable().bind({ id: step.id }),
         user: new Account().bind({ id: user?.id }),
-        assigned_to: assigned_user ? new Account().bind({ id: assigned_user.id }) : null,
+        assigned_to: assigned_user ? new Account().bind({ id: assigned_user }) : null,
         folder: new Folder().bind({ id: folder.id }),
         created_by: req?.user?.id,
         watchers: (body.watchersId || []).map((d) => {
@@ -275,11 +323,11 @@ export class TaskService {
       let audit_message = await this.i18n.handleAudit(
         {
           actions: "task_created_and_assigned",
-          assigned_to:assigned_user?.user_name
+          assigned_to:fullTask?.assigned_to?.user_name
         }, "en"
       )
 
-      const taskAction = `Task is created and assigned to <b>${assigned_user?.user_name}</b>`;
+      // const taskAction = `Task is created and assigned to <b>${assigned_user?.user_name}</b>`;
       this.eventEmitter.emit("event.data.task_audit", {
         action: audit_message["message"],
         created_by: req?.user?.id,

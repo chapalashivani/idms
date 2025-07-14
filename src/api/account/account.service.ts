@@ -244,7 +244,8 @@ export class AccountService {
       const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.search_by = "account_name";
-      
+      filter_input.is_active = true;
+      filter_input.is_deleted = false;
       if(filter_input.document) {
         filter_input.groups = {
           roles:{

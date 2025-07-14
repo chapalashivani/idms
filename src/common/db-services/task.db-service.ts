@@ -305,4 +305,29 @@ export class TaskTableDbService {
     }
     
 
+    async getActiveTasksCountUser(user_ids:string[]): Promise<number> {
+      try {
+        const user = user_ids.map(() => '?').join(', ');
+        let query = `SELECT 
+            task.assignedToId AS user_id, 
+            COUNT(*) AS count
+          FROM tbl_task task
+          LEFT JOIN tbl_status status ON task.statusId = status.id
+          WHERE 
+            task.is_deleted = false
+            AND task.is_active = true
+            AND status.name IN ('Todo', 'Inprogress', 'Inreview')
+            AND task.assignedToId IN (${user})
+          GROUP BY task.assignedToId
+          ORDER BY count ASC
+          LIMIT 1`;
+    
+        const params = [...user_ids];
+        const data = await this.taskRepository.query(query, params);
+        return data.length ? data[0].user_id : null;
+      } catch (err) {
+        throw new CustomError({ code: 11004, error: err?.message });
+      }
+    }
+
 }
