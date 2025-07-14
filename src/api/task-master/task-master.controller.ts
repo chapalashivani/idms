@@ -7,38 +7,18 @@ import {
 } from "./dto/task-master.dto";
 import { SearchInputDto } from "src/utility/search/search.input.dto";
 import { AuthGuard } from "src/guard/auth.guard";
-import { I18nIdmsService } from "../i18n/i18nIdms.service";
-import { Response } from 'express';
-
 
 @Controller("task-master")
 @UseGuards(AuthGuard)
 export class TaskMasterController {
-  constructor(
-    private readonly taskMasterService: TaskMasterService,
-    private readonly i18n: I18nIdmsService,
-  ) {}
+  constructor(private readonly taskMasterService: TaskMasterService) {}
   @Post()
   async createTaskMaster(
     @Req() req: Request,
-    @Res() response: Response,
+    @Res() res: Response,
     @Body() body: CreateTaskMasterDto
   ) {
-    try {
-      const task_master = await this.taskMasterService.createTaskMaster(req, body);
-
-      return response.status(200).send(
-        this.i18n.handleSuccess(
-          { actions: "create", source: "Task Master" },
-          "en",
-          { id: task_master }
-        )
-      );
-    } catch (error) {
-      return response.status(400).send(
-        this.i18n.handleError(error?.message, "en")
-      );
-    }
+    return this.taskMasterService.createTaskMaster(req, res, body);
   }
 
   @Post("list")

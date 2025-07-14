@@ -33,6 +33,7 @@ import { Notifications, notificationType } from "src/common/entities/notificatio
 import { ExceptionDbService } from "src/common/db-services/exception.db-service";
 import { ExceptionTable, IssueType } from "src/common/entities/exception.entity";
 import { TaskMasterService } from "../task-master/task-master.service";
+import { TaskMasterTable } from "src/common/entities/task-master.entity";
 
 @Injectable()
 export class TaskService {
@@ -146,14 +147,26 @@ export class TaskService {
       }
 
       if (!body?.task_master && body?.task_name && body.task_description) {
-        const taskMasterBody = {
+        const taskMasterBody = new TaskMasterTable().bind({
           task_name: body?.task_name,
           task_description: body?.task_description,
           division: body.division,
+        });
+        const taskMaster = await this.taskMasterTableDbService.save(taskMasterBody)
+        body.task_master = taskMaster.id;
+        let audit_message = await this.i18n.handleAudit(
+          {
+            actions: "task_description_created",
+            task_name:body?.task_name
+          },  "en"
+        )
+        this.eventEmitter.emit("event.data.audit", {
+          action: audit_message["message"],
+          created_by: req?.user?.id,
+          audit_type: AuditType.TASK,
+          color_code:audit_message["color_code"]
+        });
         }
-        const taskMaster = await this.taskMasterService.createTaskMaster(req,taskMasterBody)
-        body.task_master = taskMaster
-      }
 
       if (!body.task_master && !body.task_name && !body.task_description) {
         throw new CustomError({ code: 110052, source: "Task master" });
