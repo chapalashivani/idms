@@ -12,7 +12,9 @@ import { SearchInputDto } from "src/utility/search/search.input.dto";
 import { PaginationResponse } from "src/utility/search/pagination.response";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import { AuditType } from "src/common/entities/audit.entity";
-import { In, Not } from "typeorm";
+import { In, IsNull, Not } from "typeorm";
+import { Account } from "src/common/entities/account.entity";
+import { GroupDbService } from "src/common/db-services/group.db-service";
 
 @Injectable()
 export class StepsService {
@@ -21,6 +23,7 @@ export class StepsService {
     private readonly departmentDbService: DepartmentDbService,
     private readonly i18n: I18nIdmsService,
     private eventEmitter: EventEmitter2,
+    private readonly groupDbService: GroupDbService,
   ) { }
 
   // Create step
@@ -34,8 +37,7 @@ export class StepsService {
       if (!department) {
         throw new CustomError({
           code: 11002,
-          source: "Department",
-          message: "Department does not exist",
+          source: "Department"
         });
       }
 
@@ -43,6 +45,7 @@ export class StepsService {
         where: {
           step_name: body.step_name,
           department: { id: body.department },
+          division: {id:body?.division},
           is_active: true,
           is_deleted: false
         },
@@ -53,35 +56,12 @@ export class StepsService {
         throw new CustomError({ code: 11015, source: "Step" });
       }
 
-      // if (validate) {
-      //   if (validate.is_deleted) {
-      //     validate.is_deleted = false;
-      //     validate.department = body.department;
-      //     validate.created_at = new Date();
-      //     validate.created_by = req?.user?.id;
-      //     await this.stepsTableDbService.save(validate);
-      //     return res.status(200).send(
-      //       this.i18n.handleSuccess(
-      //         {
-      //           actions: "create",
-      //           source: "Step",
-      //         },
-      //         "en",
-      //         {
-      //           id: "Step created successfully",
-      //         }
-      //       )
-      //     );
-      //   }
-      //   throw new CustomError({
-      //     code: 11015,
-      //     source: "Step",
-      //     message: "Step name already exists",
-      //   });
-      // }
       const stepBind = new StepsTable().bind({
         ...body,
         created_by: req?.user?.id,
+        accounts:body?.users.map((d) => {
+          return new Account().bind({ id: d });
+        }),
       });
 
       const createStep = await this.stepsTableDbService.save(stepBind);
@@ -110,6 +90,7 @@ export class StepsService {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
+
   // Get steps list
   async stepList(req, res) {
     try {
@@ -162,7 +143,7 @@ export class StepsService {
         where: {
           id: req?.params?.id,
         },
-        relations: ["department","division"]
+        relations: ["department","division","accounts"]
       });
       if (!findStep) {
         throw new CustomError({
@@ -231,52 +212,52 @@ export class StepsService {
   }
 
 
-  //Delete all steps
-  async bulkDeleteStep(req, res) {
-    try {
-      const { step_ids } = req?.body
-      const steps = await this.stepsTableDbService.find({
-        where: {
-          id: In(step_ids), is_active: true, is_deleted: false
-        },
-      });
+  // //Delete all steps
+  // async bulkDeleteStep(req, res) {
+  //   try {
+  //     const { step_ids } = req?.body
+  //     const steps = await this.stepsTableDbService.find({
+  //       where: {
+  //         id: In(step_ids), is_active: true, is_deleted: false
+  //       },
+  //     });
 
-      const invalidStepIds = step_ids.filter(id => !steps.map(i => i.id).includes(id));
-      if (invalidStepIds.length) {
-        throw new Error(`Invalid Folder are ${invalidStepIds}`);
-      }
+  //     const invalidStepIds = step_ids.filter(id => !steps.map(i => i.id).includes(id));
+  //     if (invalidStepIds.length) {
+  //       throw new Error(`Invalid Folder are ${invalidStepIds}`);
+  //     }
 
-      let updateSteps = []
-      for (let step of steps) {
-        updateSteps.push(new StepsTable().bind({
-          ...step,
-          is_active: false,
-          is_deleted: true,
-          updated_by: req?.user?.id,
-        }));
-      }
-      const deletedStepNames = steps.map(i => i.step_name);
-      await this.stepsTableDbService.saveMultiple(updateSteps)
-      let audit_message = await this.i18n.handleAudit(
-        {
-          actions: "steps_bulk_delete",
-          step_names:deletedStepNames 
-        }, "en"
-      )
-        // const action = `<b>${deletedStepNames} steps deleted</b>`;
-      this.eventEmitter.emit("event.data.audit", {
-        action: audit_message["message"],
-        created_by: req?.user?.id,
-        audit_type: AuditType.STEP,
-        color_code:audit_message["color_code"]
-      });
-      return res.status(200).send(
-        this.i18n.handleSuccess({ actions: "deleted", source: "Steps" }, "en")
-      );
-    } catch (e) {
-      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
-    }
-  }
+  //     let updateSteps = []
+  //     for (let step of steps) {
+  //       updateSteps.push(new StepsTable().bind({
+  //         ...step,
+  //         is_active: false,
+  //         is_deleted: true,
+  //         updated_by: req?.user?.id,
+  //       }));
+  //     }
+  //     const deletedStepNames = steps.map(i => i.step_name);
+  //     await this.stepsTableDbService.saveMultiple(updateSteps)
+  //     let audit_message = await this.i18n.handleAudit(
+  //       {
+  //         actions: "steps_bulk_delete",
+  //         step_names:deletedStepNames 
+  //       }, "en"
+  //     )
+  //       // const action = `<b>${deletedStepNames} steps deleted</b>`;
+  //     this.eventEmitter.emit("event.data.audit", {
+  //       action: audit_message["message"],
+  //       created_by: req?.user?.id,
+  //       audit_type: AuditType.STEP,
+  //       color_code:audit_message["color_code"]
+  //     });
+  //     return res.status(200).send(
+  //       this.i18n.handleSuccess({ actions: "deleted", source: "Steps" }, "en")
+  //     );
+  //   } catch (e) {
+  //     return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+  //   }
+  // }
 
 
   async updateStep(req, res) {
@@ -297,7 +278,10 @@ export class StepsService {
       let stepBind = await new StepsTable().bind({
         ...body,
         id: req?.params.id,
-        createdBy: req?.user?.id
+        createdBy: req?.user?.id,
+        accounts:body?.users.map((d) => {
+          return new Account().bind({ id: d });
+        }),
       });
       const updatedStep = await this.stepsTableDbService.save(stepBind);
       return res
@@ -312,5 +296,6 @@ export class StepsService {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"))
     }
   }
+
 }
 

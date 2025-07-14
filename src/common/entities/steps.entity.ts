@@ -6,6 +6,8 @@ import {
   UpdateDateColumn,
   ManyToOne,
   JoinColumn,
+  ManyToMany,
+  JoinTable,
 } from "typeorm";
 import { Account } from "./account.entity";
 import { Department } from "./department.entity";
@@ -27,7 +29,6 @@ export class StepsTable {
 
   @ManyToOne(() => Division, { onDelete: "SET NULL" })
   division: Division;
-
 
   @Column({ type: "boolean", default: true })
   is_active: boolean;
@@ -54,6 +55,22 @@ export class StepsTable {
   @Column({ type: "timestamp", nullable: true })
   deleted_at?: Date;
 
+
+  @ManyToMany(() => Account,account => account.steps)
+  @JoinTable({ 
+    name: 'tbl_step_accounts',
+    joinColumn: {
+      name: 'step_id',
+      referencedColumnName: 'id',
+    },
+    inverseJoinColumn: {
+      name: 'account_id',
+      referencedColumnName: 'id',
+    }
+  })
+  accounts: Account[];
+
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.step_name !== undefined) this.step_name = obj.step_name;
@@ -68,7 +85,7 @@ export class StepsTable {
     if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;
     if (obj.deleted_by !== undefined) this.deleted_by = obj.deleted_by;
     if (obj.division !== undefined) this.division = obj.division;
-
+    if (obj.accounts !== undefined) this.accounts = obj.accounts;
     return this;
   }
 }

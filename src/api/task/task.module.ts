@@ -11,10 +11,11 @@ import { TaskHistoryModule } from '../task-history/task-hostory.module';
 import { NotificationsService } from '../notifications/notifications.service';
 import { SocketService } from '../socket/socket.service';
 import { SocketGateway } from '../socket/socket.gateway';
+import { TaskMasterService } from '../task-master/task-master.service';
 
 @Module({
   imports: [DbServicesModule, I18nIdmsModule,TaskHistoryModule],
   controllers: [TaskController],
-  providers: [TaskService, AuthService, MailService, JwtService,TaskHistoryService, NotificationsService, SocketService,SocketGateway],
+  providers: [TaskService, AuthService, MailService, JwtService,TaskHistoryService, NotificationsService, SocketService,SocketGateway,TaskMasterService],
 })
 export class TaskModule {}

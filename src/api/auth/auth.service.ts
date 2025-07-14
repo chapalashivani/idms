@@ -203,8 +203,7 @@ export class AuthService {
     
       const { email, otp, time_zone } = verifyOtpDto;
       const account = await this.accountDbService.findOne({
-        where: { email: email },
-        relations: ["role"],
+        where: { email: email }
       });
 
       if(account?.otp != otp) {
@@ -334,7 +333,6 @@ export class AuthService {
 
       const account = await this.accountDbService.findOne({
         where: { email: valid.email },
-        relations: ["role"],
       });
       if(!account) {
         throw new Error('Account not found')
@@ -382,19 +380,29 @@ export class AuthService {
   async getProfile(req,res) {
     try {
       const account = await this.accountDbService.findOne({
-        where: { email: req?.user?.email},
-      });
-      const groups_list = await this.groupDbService.find({
-        where: {
-          users: { id: account?.id },
-          roles:{
-            permissions:{
-              permission_group:Not(IsNull())
+        where: { 
+          email: req?.user?.email,
+          groups:{
+            roles:{
+              permissions:{
+                permission_group:Not(IsNull())
+              }
             }
-          },
+          }
         },
-        relations: ["roles","roles.permissions"]
+        relations:['groups',"groups.roles","groups.roles.permissions",'steps']
       });
+      // const groups_list = await this.groupDbService.find({
+      //   where: {
+      //     users: { id: account?.id },
+      //     roles:{
+      //       permissions:{
+      //         permission_group:Not(IsNull())
+      //       }
+      //     },
+      //   },
+      //   relations: ["roles","roles.permissions"]
+      // });
       const unreadCount = await this.notificationsDbService.count({
         where: {
           user: { id: account.id },
@@ -402,11 +410,10 @@ export class AuthService {
           is_deleted: false,
         },
       });
-      const roles_list = [];
       if (!account.is_active) {
        throw new CustomError({code:11008})
       }
-      const final_data = {...account,roles_list,groups_list,unread_notification_count: unreadCount}
+      const final_data = {...account,groups_list:account?.groups,unread_notification_count: unreadCount}
       return res
       .status(200)
       .send(

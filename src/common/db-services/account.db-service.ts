@@ -24,7 +24,7 @@ export class AccountDbService {
         try {
             return await this.accountRepository.findOne(query);
         } catch (err) {
-            throw new CustomError({code:11004})
+            throw new CustomError({ code: 11004, error: err?.message });
         }
     }
 

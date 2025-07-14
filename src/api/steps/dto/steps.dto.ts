@@ -1,10 +1,12 @@
 import { Type } from "class-transformer";
 import {
+  ArrayMinSize,
   ArrayNotEmpty,
   IsArray,
   IsNotEmpty,
   IsOptional,
   IsString,
+  ValidateNested,
 } from "class-validator";
 
 export class CreateStepDto {
@@ -19,6 +21,10 @@ export class CreateStepDto {
   @IsNotEmpty()
   @IsString()
   division: string;
+
+  @IsArray({message: 'Account must be an array'})
+  @ArrayNotEmpty({ message: 'At least one user must be provided'})
+  users: string;
 
 }
 
@@ -42,6 +48,10 @@ export class UpdateStepDto{
    @IsOptional()
    @IsString()
    division:string
+
+  @IsArray({message: 'Account must be an array'})
+  @ArrayNotEmpty({ message: 'At least one user must be provided'})
+  users: string[];
 
 }
 
