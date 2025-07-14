@@ -86,9 +86,9 @@ export class CreateTaskDto {
 }
 
 export class UpdateTaskDto {
-  // @IsOptional()
-  // @IsString()
-  // task_name: string;
+  @IsOptional()
+  @IsString()
+  task_name: string;
 
   @IsOptional()
   @IsString()
@@ -114,9 +114,9 @@ export class UpdateTaskDto {
   @IsEnum(PriorityType)
   priority: PriorityType;
 
-  // @IsOptional()
-  // @IsString()
-  // task_description: string
+  @IsOptional()
+  @IsString()
+  task_description: string
 
   @IsOptional()
   status: string;
@@ -160,6 +160,11 @@ export class UpdateTaskDto {
   @IsOptional()
   @IsArray()
   linked_task_ids: string[];
+
+  @IsOptional()
+  @IsString()
+  division: string;
+
 }
 
 export class BulkUpdateTaskDto {

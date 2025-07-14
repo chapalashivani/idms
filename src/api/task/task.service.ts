@@ -166,7 +166,7 @@ export class TaskService {
           audit_type: AuditType.TASK,
           color_code:audit_message["color_code"]
         });
-        }
+      }
 
       if (!body.task_master && !body.task_name && !body.task_description) {
         throw new CustomError({ code: 110052, source: "Task master" });
@@ -1080,6 +1080,27 @@ export class TaskService {
         assigned_user = await this.accountDbService.findOne({
           where: { id: assigned_to, is_active: true, is_deleted: false },
         })
+      }
+      if (!body?.task_master && body?.task_name && body.task_description) {
+        const taskMasterBody = new TaskMasterTable().bind({
+          task_name: body?.task_name,
+          task_description: body?.task_description,
+          division: body.division,
+        });
+        const taskMaster = await this.taskMasterTableDbService.save(taskMasterBody)
+        body.task_master = taskMaster.id;
+        let audit_message = await this.i18n.handleAudit(
+          {
+            actions: "task_description_created",
+            task_name:body?.task_name
+          },  "en"
+        )
+        this.eventEmitter.emit("event.data.audit", {
+          action: audit_message["message"],
+          created_by: req?.user?.id,
+          audit_type: AuditType.TASK,
+          color_code:audit_message["color_code"]
+        });
       }
       const taskBind = new TaskTable().bind({
         ...existingData,
