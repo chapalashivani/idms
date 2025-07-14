@@ -63,10 +63,6 @@ export class CreateTaskDto {
   @IsString()
   assigned_to: string;
 
-  @IsOptional()
-  @IsString()
-  team:string
-
   @IsNotEmpty()
   @IsString()
   department: string;
@@ -82,6 +78,10 @@ export class CreateTaskDto {
   @IsOptional()
   @IsArray()
   linked_task_ids: string[];
+
+  @IsNotEmpty()
+  @IsString()
+  assigned_type: string;
 
 }
 
@@ -147,10 +147,6 @@ export class UpdateTaskDto {
 
   @IsOptional()
   @IsString()
-  team:string
-
-  @IsOptional()
-  @IsString()
   task_master: string
 
   @IsOptional()
@@ -160,6 +156,14 @@ export class UpdateTaskDto {
   @IsOptional()
   @IsArray()
   linked_task_ids: string[];
+
+  @IsOptional()
+  @IsString()
+  division: string;
+
+  @IsOptional()
+  @IsString()
+  assigned_type: string;
 }
 
 export class BulkUpdateTaskDto {
@@ -183,10 +187,6 @@ export class BulkUpdateTaskDto {
   @IsOptional()
   @IsString()
   assigned_to: string;
-
-  @IsOptional()
-  @IsString()
-  team: string;
 
   @IsOptional()
   @IsString()
