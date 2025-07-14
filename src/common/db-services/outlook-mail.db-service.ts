@@ -2,7 +2,7 @@ import { BadGatewayException, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { FindManyOptions, FindOneOptions, Repository } from "typeorm";
 import { CustomError, I18nIdmsService } from "src/api/i18n/i18nIdms.service";
-import { OutlookMail } from "../entities/outlook-mail-file-processing-info.entity";
+import { OutlookMail } from "../entities/mail.entity";
 
 @Injectable()
 export class OutLookMailDbService {

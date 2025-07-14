@@ -4,15 +4,12 @@ import {
     Entity,
     JoinColumn,
     ManyToOne,
-    OneToMany,
-    OneToOne,
     PrimaryGeneratedColumn,
     UpdateDateColumn,
   } from "typeorm";
-import { Account } from "./account.entity";
-import { Folder } from "./folder.entity";
-import { json } from "stream/consumers";
-import { FileProcessingInfo } from "./file-processing-info.entity";
+  import { Account } from "./account.entity";
+  import { Folder } from "./folder.entity";
+import { OutlookMail } from "./mail.entity";
 
   export enum FileType {
     DOCUMENT = "document",
@@ -25,14 +22,10 @@ import { FileProcessingInfo } from "./file-processing-info.entity";
     TASK="task",
     STEP="step",
   }
-
-@Entity("tbl_outlookMail_info")
-export class OutlookMail {
+@Entity("tbl_mail_file_processing_info")
+export class MailFileProcessingInfo {
   @PrimaryGeneratedColumn("uuid")
   id: string;
-
-  @Column({nullable:true})
-  file_processing_code: string;
 
   @Column()
   file_name: string;
@@ -51,9 +44,6 @@ export class OutlookMail {
 
   @Column({ nullable: true })
   temp_id: string;
-
-  @Column({ nullable: true })
-  mail_id: string;
 
   @Column({ type: "boolean", default: false })
   is_completed: boolean
@@ -89,20 +79,12 @@ export class OutlookMail {
   @Column({ type: "boolean", default: false })
   is_exception: boolean;
 
+  @ManyToOne(()=>OutlookMail,{nullable:true})
+  @JoinColumn()
+  mail:OutlookMail
+
   @Column({ nullable: true })
-  sender: string;
-
-  @Column("json", { nullable: true })
-  receipents: string[];
-
-  @Column("json", { nullable: true })
-  cc: string;
-
-  @Column("json", { nullable: true })
-  bcc: string[];
-
-  @OneToMany(()=>FileProcessingInfo,(f)=>f.mail)
-  attachments:FileProcessingInfo[]
+  mail_id: string;
 
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
@@ -120,14 +102,8 @@ export class OutlookMail {
     if(obj.is_completed !== undefined) this.is_completed = obj.is_completed;
     if(obj.file_number !== undefined) this.file_number = obj.file_number;
     if(obj.is_exception !== undefined) this.is_exception = obj.is_exception;
-    if(obj.sender !== undefined) this.sender = obj.sender;
-    if(obj.receipents !== undefined) this.receipents = obj.receipents;
-    if(obj.bcc !== undefined) this.bcc = obj.bcc;
-    if(obj.cc !== undefined) this.cc = obj.cc;
-    if(obj.attachments !== undefined) this.attachments = obj.attachments;
     if(obj.mail_id !== undefined) this.mail_id = obj.mail_id;
-
-
+    if(obj.mail !== undefined) this.mail= obj.mail;
     return this;
   }
 }
