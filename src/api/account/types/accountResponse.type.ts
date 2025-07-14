@@ -61,7 +61,7 @@ export class AccountResponseDto {
 
   @Expose()
   @Type(() => GroupResponseDto)
-  user_groups: GroupResponseDto;
+  groups: GroupResponseDto;
 
   @Expose()
   is_active: boolean;
