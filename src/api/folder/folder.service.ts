@@ -32,7 +32,7 @@ import { MarkedPageDbService } from 'src/common/db-services/marked-page.db-servi
 import { MarkedPageListResponseDto } from '../marked-page/types/marked-page.type';
 import { DefaultEntitySettingsDbService } from 'src/common/db-services/default-entity-settings.db-service';
 import { DefaultEntitySettingsTable } from 'src/common/entities/default-entity-settings.entity';
-import { ENTITY_FIELD_LIST, getFormattedDate, Status } from 'src/utility/constants.utils';
+import { ENTITY_FIELD_LIST, getFormattedDate, Status, TempType } from 'src/utility/constants.utils';
 import { FolderStructure } from 'src/common/entities/folder-structure.entity';
 import { SambaService } from '../samba/samba.service';
 import { FileOptionsTableDbService } from "src/common/db-services/file-options.db-service";
@@ -1273,8 +1273,11 @@ export class FolderService {
       console.log("redact",req?.files?.redact?.[0])
       console.log("==================================")
       if (body.file_number && body.file_name) {
+        const tempEntity = await this.entitySettingsTableDbService.findOne({
+          where: { structure: { folder_type: {name: body.folder_type}},is_active: true, is_temp: true }
+        });
         const tempFolderStructure = await this.folderStructureDbService.findOne({
-          where: { folder_type: {name: body.folder_type}, is_active: true, is_temp: true },
+          where: { entity_settings: { id: tempEntity.id } },
           relations: ["created_by", "department", "parent"],
         });
         if (!tempFolderStructure) {
@@ -1372,7 +1375,7 @@ export class FolderService {
         }
       } else {
         const folderType = await this.folderTypeDbService.findOne({
-          where: { name: "Temp", is_active: true }
+          where: { name: TempType.TEMP, is_active: true }
         })
         if( !folderType) {
           throw new CustomError({ code: 11002, source: "Temp folder type" });
@@ -1496,8 +1499,8 @@ export class FolderService {
         }
           const doc_entity = await this.entitySettingsTableDbService.findOne({
             where: {
-              structure: { department: { department_name: "Temp"}},
-              name: body.file_type,
+              structure: { folder_type: { id: folderType?.id }},
+              is_temp: true,
               entity_type: EntityType?.DOCUMENT,
               is_active: true,
             }
@@ -1642,22 +1645,22 @@ export class FolderService {
       const findFolder = await this.folderDbService.findOne({
         where: { id: req?.params.id, is_active: true, is_deleted: false },
         relations: [
-          // "created_by",
-          // "folder_type",
-          // "entity_setting",
-          // "entity_setting.folder_properties",
-          // "entity_setting.permissions",
-          // "linked_files",
-          // "linked_files.folder_type",
-          // "linked_files.department",
-          // "default_entity_setting",
-          // "default_entity_setting.folder_properties",
-          // "structure",
-          // "duplicate_files",
-          // "task_details",
-          // "locked_by"
+          "created_by",
+          "folder_type",
+          "entity_setting",
+          "entity_setting.folder_properties",
+          "entity_setting.permissions",
+          "linked_files",
+          "linked_files.folder_type",
+          "linked_files.department",
+          "default_entity_setting",
+          "default_entity_setting.folder_properties",
+          "structure",
+          "duplicate_files",
+          "task_details",
+          "locked_by"
         ],
-        depth: 20,
+        depth: 2,
       });
       if (!findFolder) {
         throw new CustomError({ code: 11002, source: "Folder" });
