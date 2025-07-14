@@ -1972,7 +1972,7 @@ export class TaskService {
          updatedTask = new TaskTable().bind({
         id: fetchedTask.id,
         is_locked: true,
-        locked_by: req.user,
+        locked_by: userId,
         released_by: null // clear release
       });
 
@@ -1980,7 +1980,7 @@ export class TaskService {
           updatedFolder = new Folder().bind({
             id: fetchedTask.folder.id,
             is_locked: true,
-            locked_by: req.user,
+            locked_by: userId,
             released_by: null
           });
           await this.folderDbService.save(updatedFolder);
@@ -1995,7 +1995,7 @@ export class TaskService {
           id: fetchedTask.id,
           is_locked: false,
           locked_by: null,
-          released_by: req.user.id
+          released_by: userId
         });
 
         if (fetchedTask.folder) {
@@ -2003,13 +2003,12 @@ export class TaskService {
             id: fetchedTask.folder.id,
             is_locked: false,
             locked_by: null,
-            released_by: req.user.id
+            released_by: userId
           });
           await this.folderDbService.save(updatedFolder);
         }
 
       }
-
       await this.taskTableDbService.save(updatedTask);
       
       const taskHistoryDetails = {
