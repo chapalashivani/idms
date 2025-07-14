@@ -1823,7 +1823,7 @@ export class TaskService {
         skip,
         take,
         order,
-        relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', "team", "task_master", "watchers", "linked_task", "locked_by", "released_by"],
+        relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', "task_master", "watchers", "linked_task", "locked_by", "released_by"],
       };
       const [data, total] =
         await this.taskTableDbService.findAndCount(searchFilter);
