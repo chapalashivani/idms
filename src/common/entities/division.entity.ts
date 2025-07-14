@@ -3,6 +3,7 @@ import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, CreateDateColumn, Up
 import { TeamTable } from './team.entity';
 import { Department } from './department.entity';
 import { FolderType } from './folder-type.entity';
+import { DivisionAccountsTable } from './division-accounts.entity';
 
 @Entity('tbl_division')
 export class Division {
@@ -55,6 +56,9 @@ export class Division {
   @Column({ type: 'varchar' })
   version: string;
 
+  @OneToMany(() => DivisionAccountsTable, (user) => user.division, { cascade: true })
+  accounts: DivisionAccountsTable[];
+
   
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
@@ -71,7 +75,7 @@ export class Division {
     if (obj.department !== undefined) this.department = obj.department;
     if (obj.file_type !== undefined) this.file_type = obj.file_type;
     if (obj.version !== undefined) this.version = obj.version;
-
+    if (obj.accounts !== undefined) this.accounts = obj.accounts;
     return this;
   }
 }

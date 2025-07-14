@@ -11,6 +11,19 @@ import { FolderTypeListResponseDTO } from "src/api/folder-type/types/folder-type
 
 
 @Exclude()
+export class DivisionAccountsDto {
+  @Expose()
+  id: string;
+
+  @Expose()
+  is_admin: boolean;
+
+  @Expose()
+  @Type(() => AccountResponseDto)
+  account: AccountResponseDto;
+}
+
+@Exclude()
 export class DivisionListResponseDto {
   @Expose()
   id: string;
@@ -38,7 +51,8 @@ export class DivisionListResponseDto {
   updated_at: Date;
 
   @Expose()
-  teams:string;
+  @Type(() => DivisionAccountsDto)
+  accounts:DivisionAccountsDto[];
 
   @Expose()
   @Type(() => DepartmentListResponseDto)

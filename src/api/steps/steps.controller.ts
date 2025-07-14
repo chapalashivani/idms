@@ -43,10 +43,10 @@ export class StepsController {
     return this.stepsService.stepList(req, res);
   }
 
-  @Post("delete-multiple")
-  async deleteMultipleSteps(@Req() req: Request, @Res() res: Response,@Body() body:DeleteStepDto) {
-    return this.stepsService.bulkDeleteStep(req, res);
-  }
+  // @Post("delete-multiple")
+  // async deleteMultipleSteps(@Req() req: Request, @Res() res: Response,@Body() body:DeleteStepDto) {
+  //   return this.stepsService.bulkDeleteStep(req, res);
+  // }
 
   @Get("/:id")
   async getStep(
@@ -66,7 +66,6 @@ export class StepsController {
     return this.stepsService.deleteStep(req, res);
   }
 
-  
 
   @Patch("/:id")
   async updateStep(
@@ -77,5 +76,8 @@ export class StepsController {
   ){
     return this.stepsService.updateStep(req,res)
   }
+
+
+
 
 }
