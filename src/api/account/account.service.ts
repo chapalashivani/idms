@@ -252,7 +252,7 @@ export class AccountService {
               entity_setting:{
                 id:filter_input.document
               },
-              // permission_name: Like(':view')
+              permission_name: Like('%:view%')
             }
           }
         }
