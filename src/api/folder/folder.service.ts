@@ -53,6 +53,8 @@ import { StatusDbService } from 'src/common/db-services/status.db-service';
 import { ExceptionTable, ExceptionType, IssueType } from 'src/common/entities/exception.entity';
 import { ExceptionDbService } from 'src/common/db-services/exception.db-service';
 import { TimeSeriesReducers } from 'redis';
+import { TaskTableDbService } from 'src/common/db-services/task.db-service';
+import { TaskTable } from 'src/common/entities/task.entity';
 const archiver = require('archiver');
 
 
@@ -79,7 +81,8 @@ export class FolderService {
     private readonly divisionDbService:DivisionDbService,
     private readonly deletedFolderDbService: DeletedFolderDbService,
     private statusDbService: StatusDbService,
-    private readonly exceptionDbService: ExceptionDbService
+    private readonly exceptionDbService: ExceptionDbService,
+    private readonly taskTableDbService: TaskTableDbService
   ) {
     this.basePath = this.configService.get<string>("FOLDERS_BASE_PATH");
   }
@@ -4949,6 +4952,19 @@ export class FolderService {
                   }) : null,
                 });
                 createDocument = await this.folderDbService.save(createDocumentBind);
+                const task = await this.taskTableDbService.find({where: { folder: { id: file.id }, is_active: true }});
+                if (task && task.length > 0) {
+                  const taskBinds = []
+                  for (const t of task) {
+                    const taskBind = new TaskTable().bind({
+                      id: t.id,
+                      file_number: body?.file_number,
+                      root_id: rootFolder?.id,
+                    });
+                    taskBinds.push(taskBind);
+                  }
+                  await this.taskTableDbService.saveMultiple(taskBinds);
+                }
                 const { dir, name, ext } = path.parse(`${temp}/${file?.folder_name}`);
                 const marked_page = await this.markedPageDbService.find({where:{folder: {id: file?.id}}});
                 if (marked_page.length > 0) {
