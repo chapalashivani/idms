@@ -365,7 +365,7 @@ export class AuditService implements OnModuleInit {
       const savedAudit = await this.auditDbService.save(audit);
       let findMail
       if(body?.mail_id) {
-         findMail = await this.outlookMailDbService.findOne({where:{id:body?.mail_id}});
+         findMail = await this.outlookMailDbService.findOne({where:{mail_id:body?.mail_id}});
         if(findMail) {
           const updateFileInfo = await new OutlookMail().bind({
             id:findMail?.id,
