@@ -21,6 +21,10 @@ import { endOfDay, startOfDay } from "date-fns";
 import { StatusDbService } from "src/common/db-services/status.db-service";
 import { ExceptionType, IssueType } from "src/common/entities/exception.entity";
 import { Status } from "src/utility/constants.utils";
+import { OutlookMail } from "src/common/entities/mail.entity";
+import { OutLookMailDbService } from "src/common/db-services/outlook-mail.db-service";
+import { MailFileProcessingDbService } from "src/common/db-services/mail-file-processing.db-service";
+import { MailFileProcessingInfo } from "src/common/entities/mail-file-processing-info.entity";
 
 @Injectable()
 export class AuditService implements OnModuleInit {
@@ -29,7 +33,9 @@ export class AuditService implements OnModuleInit {
     private readonly fileProcessingInfoDbService: FileProcessingInfoDbService,
     private eventEmitter: EventEmitter2,
     private readonly i18n: I18nIdmsService,
-    private statusDbService: StatusDbService
+    private statusDbService: StatusDbService,
+    private outlookMailDbService:OutLookMailDbService,
+    private mailFileProcssingInfoDbService:MailFileProcessingDbService
   ) {}
   onModuleInit(): any {
     this.eventEmitter.on("event.data.audit", this.create.bind(this));
@@ -279,6 +285,123 @@ export class AuditService implements OnModuleInit {
     }
   }
 
+  async createAuditMailFileProcess(req, res, body) {
+    try {
+      body.action = body.action.replace(/'([^']+)'/g, (match, p1) => `<b>${p1}</b>`);
+      const audit = await new Audit().bind({
+        ...body,
+      });
+      const savedAudit = await this.auditDbService.save(audit);
+
+      if(body?.temp_id) {
+        let findFile = await this.mailFileProcssingInfoDbService.findOne({where:{temp_id:body?.temp_id}});
+        if(findFile) {
+          const updateFileInfo = await new MailFileProcessingInfo().bind({
+            id:findFile?.id,
+            action:body?.action,
+            is_completed: body?.is_completed || false,
+            is_exception: body?.is_exception || false
+          });
+          await this.mailFileProcssingInfoDbService.save(updateFileInfo);
+        if (body.mail_id){
+            const outlookMailDetails =await this.outlookMailDbService.findOne({where:{mail_id:body.mail_id},relations:["attachments"]})
+            const attachments = outlookMailDetails.attachments || [];
+             // Create the new FileProcessingInfo instance for the new attachment
+            const newAttachment = await new MailFileProcessingInfo().bind({
+              id: findFile.id,  
+            });
+            const outLookMailBind= await new OutlookMail().bind({
+            id: outlookMailDetails.id,
+            attachments:[...attachments,newAttachment],
+           })
+           await this.outlookMailDbService.save(outLookMailBind)     
+        }
+          if (body?.is_exception) {
+            const status = await this.statusDbService.findOne({
+              where: { name: Status.UNASSIGNED, is_active: true, is_deleted: false },
+            });
+            this.eventEmitter.emit('event.data.exception', {
+              description: body?.action,
+              issue_type: IssueType.PROCESSING_ERROR,
+              assigned_to: null,
+              is_deadline_missed: false,
+              document_name: findFile?.file_name,
+              status: status?.id,
+              // doc_id: findFile?.file_processing_code,
+              type: ExceptionType.DOCUMENT,
+              doc_temp_id: body?.temp_id,
+            });
+          }
+        } else {
+          const audit = await new MailFileProcessingInfo().bind({
+            action:body?.action,
+            file_type:body?.audit_type,
+            page_count: body?.page_count,
+            temp_id: body?.temp_id,
+            file_name:body?.folder_name,
+            file_number:body?.file_number,
+            is_exception: body?.is_exception || false,
+            mail_id:body?.mail_id
+          });
+          await this.mailFileProcssingInfoDbService.save(audit);
+        }
+      }
+      return res.status(200).send(
+        this.i18n.handleSuccess({ actions: "create", source: "Audit" }, "en", {
+          id: savedAudit?.id,
+        })
+      );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async createMailAudit(req, res, body) {
+    try {
+      body.action = body.action.replace(/'([^']+)'/g, (match, p1) => `<b>${p1}</b>`);
+      const audit = await new Audit().bind({
+        ...body,
+      });
+      const savedAudit = await this.auditDbService.save(audit);
+      let findMail
+      if(body?.mail_id) {
+         findMail = await this.outlookMailDbService.findOne({where:{mail_id:body?.mail_id}});
+        if(findMail) {
+          const updateFileInfo = await new OutlookMail().bind({
+            id:findMail?.id,
+            action:body?.action,
+            is_completed: body?.is_completed || false,
+          });
+       
+          await this.outlookMailDbService.save(updateFileInfo);
+
+        } else {
+          const audit = await new OutlookMail().bind({
+            action:body?.action,
+            file_type:body?.audit_type,
+            page_count: body?.page_count,
+            temp_id: body?.temp_id,
+            file_name:body?.folder_name,
+            file_number:body?.file_number,
+            mail_id:body?.mail_id,
+            sender:body?.sender,
+            cc:body.cc,
+            bcc:body.bcc,
+            recipients:body?.recipients
+          });
+         await this.outlookMailDbService.save(audit); 
+        }
+      }
+      return res.status(200).send(
+        this.i18n.handleSuccess({ actions: "create", source: "Audit" }, "en", {
+          id: savedAudit?.id,
+        })
+      );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
   async listFileProcessing(req, res, param: SearchInputDto, body) {
     try {
       const pagination = PaginationMapper(param);
@@ -296,7 +419,8 @@ export class AuditService implements OnModuleInit {
         where:filters,
         skip,
         take,
-        order
+        order,
+        relations:["mail"]
       };
       const [data, total] =
         await this.fileProcessingInfoDbService.findAndCount(searchFilter);
@@ -317,6 +441,129 @@ export class AuditService implements OnModuleInit {
       return res.status(400).send(this.i18n.handleError(e?.message, "en"));
     }
   }
+
+  async listMailFileProcessing(req, res, param: SearchInputDto, body) {
+    try {
+      const pagination = PaginationMapper(param);
+      const order = OrderMapper(param);
+      const filter_input = body?.filter ? { ...body.filter } : {};
+      filter_input.search_by = "file_name,file_processing_code";
+      if (filter_input?.start_date && filter_input?.end_date) {
+        filter_input.updated_at = Between(startOfDay(new Date(filter_input?.start_date)), endOfDay(new Date(filter_input?.end_date)))
+        delete filter_input.start_date;
+        delete filter_input.end_date;
+    }
+      const filters = FilterMapper(filter_input, param);
+      const { skip, take } = pagination;
+      const searchFilter: any = {
+        where:filters,
+        skip,
+        take,
+        order,
+        relations:["mail"]
+      };
+      const [data, total] =
+        await this.mailFileProcssingInfoDbService.findAndCount(searchFilter);
+      // const transformedData = plainToInstance(, data, {
+      //   excludeExtraneousValues: true,
+      // });
+      const send_data = { data: data, total, pagination };
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "File Processing" },
+            "en",
+            PaginationResponse(send_data)
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+  async outlookMailList(req,res,param,body){
+    try {
+      const pagination = PaginationMapper(param);
+      const order = OrderMapper(param);
+      const filter_input = body?.filter ? { ...body.filter } : {};
+      filter_input.search_by = "file_name,file_processing_code";
+      if (filter_input?.start_date && filter_input?.end_date) {
+        filter_input.updated_at = Between(startOfDay(new Date(filter_input?.start_date)), endOfDay(new Date(filter_input?.end_date)))
+        delete filter_input.start_date;
+        delete filter_input.end_date;
+    }
+      const filters = FilterMapper(filter_input, param);
+      const { skip, take } = pagination;
+      const searchFilter: any = {
+        where:filters,
+        skip,
+        take,
+        order,
+        relations:["attachments"]
+      };
+      const [data, total] =
+        await this.outlookMailDbService.findAndCount(searchFilter);
+      const send_data = { data: data, total, pagination };
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Mail info" },
+            "en",
+            PaginationResponse(send_data)
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+
+  async getOutLookMailInfo(req, res): Promise<any> {
+    try {
+      const findOutlookMail = await this.outlookMailDbService.findOne({
+        where: { id: req?.params.id, is_active: true, is_deleted: false },relations:["attachments"]
+      });
+      if (!findOutlookMail) {
+        throw new CustomError({ code: 11002, source: "Mail info" });
+      }
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Mail info" },
+            "en",
+            findOutlookMail
+          )
+        );
+    } catch (error) {
+      return res.status(400).send(this.i18n.handleError(error?.message, "en"));
+    }
+  }
+
+  async MailFileProcessingInfo(req, res): Promise<any> {
+    try {
+      const findMailFileProcessing = await this.mailFileProcssingInfoDbService.findOne({
+        where: { id: req?.params.id, is_active: true, is_deleted: false },
+      });
+      if (!findMailFileProcessing) {
+        throw new CustomError({ code: 11002, source: "Mail file processing info" });
+      }
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Mail file processing info" },
+            "en",
+            findMailFileProcessing
+          )
+        );
+    } catch (error) {
+      return res.status(400).send(this.i18n.handleError(error?.message, "en"));
+    }
+  }
+
 
   async getFileProcessingInfo(req, res): Promise<any> {
     try {

@@ -1,4 +1,4 @@
-import { IsBoolean, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString } from "class-validator";
+import { IsArray, IsBoolean, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString } from "class-validator";
 import { AuditType } from "src/common/entities/audit.entity";
 
 export class AuditCreationDTO {
@@ -33,4 +33,87 @@ export class AuditCreationDTO {
   @IsOptional()
   @IsString()
   file_number: string;
+
+}
+
+export class MailFileProcessingAuditCreationDTO {
+  @IsString()
+  @IsNotEmpty()
+  action: string;
+
+  @IsNotEmpty()
+  @IsEnum(AuditType)
+  audit_type: AuditType;
+  
+  @IsString()
+  @IsNotEmpty()
+  temp_id: string;
+
+  @IsString()
+  @IsNotEmpty()
+  folder_name: string;
+
+  @IsNumber()
+  @IsOptional()
+  page_count: number;
+
+  @IsBoolean()
+  @IsOptional()
+  is_completed: boolean;
+
+  @IsBoolean()
+  @IsOptional()
+  is_exception: boolean;
+
+  @IsOptional()
+  @IsString()
+  file_number: string;
+
+  @IsString()
+  @IsOptional()
+  mail_id:string
+}
+
+export class MailAuditCreationDTO{
+
+  @IsNotEmpty()
+  @IsEnum(AuditType)
+  audit_type: AuditType;
+
+  @IsString()
+  @IsNotEmpty()
+  mail_id:string
+
+  @IsArray()
+  @IsNotEmpty()
+  recipients:string[]
+
+  @IsString()
+  @IsNotEmpty()
+  sender:string
+
+  @IsArray()
+  @IsNotEmpty()
+  bcc:string[]
+
+  @IsArray()
+  @IsNotEmpty()
+  cc:string[]
+
+  @IsOptional()
+  @IsString()
+  file_number: string;
+
+  @IsString()
+  @IsNotEmpty()
+  folder_name: string;
+
+  @IsString()
+  @IsNotEmpty()
+  action: string;
+
+  @IsBoolean()
+  @IsOptional()
+  is_completed: boolean;
+
 }

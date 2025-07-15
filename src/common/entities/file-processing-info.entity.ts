@@ -9,6 +9,7 @@ import {
   } from "typeorm";
   import { Account } from "./account.entity";
   import { Folder } from "./folder.entity";
+import { OutlookMail } from "./mail.entity";
 
   export enum FileType {
     DOCUMENT = "document",
