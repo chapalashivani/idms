@@ -44,12 +44,6 @@ export class OutlookMail {
   @Column()
   action: string;
 
-  @Column({
-    type: "enum",
-    enum: FileType
-  })
-  file_type: FileType;
-
   @Column({ nullable: true })
   temp_id: string;
 
@@ -110,7 +104,6 @@ export class OutlookMail {
     if (obj.file_name !== undefined) this.file_name = obj.file_name;
     if (obj.page_count !== undefined) this.page_count = obj.page_count;
     if (obj.action !== undefined) this.action = obj.action;
-    if (obj.file_type !== undefined) this.file_type = obj.file_type;
     if (obj.created_by !== undefined) this.created_by = obj.created_by;
     if (obj.updated_by !== undefined) this.updated_by = obj.updated_by;
     if (obj.deleted_by !== undefined) this.deleted_by = obj.deleted_by;
