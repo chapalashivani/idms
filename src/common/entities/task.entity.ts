@@ -41,7 +41,8 @@ export enum StatusType {
 
 export enum AssignedType {
   USER = "User",
-  DEPARTMENT = "Department"
+  DEPARTMENT = "Department",
+  UNASSIGNED="Unassigned"
 }
 
 @Entity("tbl_task")

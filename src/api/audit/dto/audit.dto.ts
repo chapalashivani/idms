@@ -84,10 +84,12 @@ export class MailAuditCreationDTO{
   @IsNotEmpty()
   mail_id:string
 
+  @IsOptional()
   @IsArray()
   @IsOptional()
   recipients:string[]
 
+  @IsOptional()
   @IsString()
   @IsOptional()
   sender:string
@@ -96,6 +98,7 @@ export class MailAuditCreationDTO{
   @IsOptional()
   bcc:string[]
 
+  @IsOptional()
   @IsArray()
   @IsOptional()
   cc:string[]
@@ -104,6 +107,7 @@ export class MailAuditCreationDTO{
   @IsString()
   file_number: string;
 
+  @IsOptional()
   @IsString()
   @IsOptional()
   folder_name: string;

@@ -34,6 +34,7 @@ import { DivisionDbService } from "src/common/db-services/division.db-service";
 import { TaskMasterService } from "../task-master/task-master.service";
 import { TaskMasterTable } from "src/common/entities/task-master.entity";
 import { Division } from "src/common/entities/division.entity";
+import { Status } from "src/common/entities/status.entity";
 
 @Injectable()
 export class TaskService {
@@ -57,7 +58,7 @@ export class TaskService {
 
   //ROUND ROBIN
   async assignUserWithLeastTasks(division:Division,folder:Folder): Promise<any> {
-    try {
+    // try {
       // console.log("division",division)
       // console.log("folder",folder)
       let assigned_users = division?.accounts?.map((d) => d.account?.id);
@@ -115,9 +116,9 @@ export class TaskService {
       // return minUsers[Math.floor(Math.random() * minUsers.length)];
 
 
-    } catch (e) {
-      throw e?.message;
-    }
+    // } catch (e) {
+    //   throw e?.message;
+    // }
   }
 
   async createManualTask(req, res, body: CreateTaskDto) {
@@ -1047,7 +1048,7 @@ export class TaskService {
   }
 
   async updateTaskDetails(req, res, id: string, body: UpdateTaskDto) {
-    try {
+    // try {
       const existingData = await this.taskTableDbService.findOne({
         where: {
           id,
@@ -1080,8 +1081,17 @@ export class TaskService {
 
       let division;
       let assigned_user;
+      let task_reassign_count = existingData?.reassignment_count
+      console.log(1085)
       if (body.assigned_type === AssignedType.DEPARTMENT) {
         assigned_user = await this.assignUserWithLeastTasks(division,existingData.folder);
+        body.assigned_to=assigned_user.id
+        
+      }
+      console.log(1092)
+      if(body?.assigned_type===AssignedType.UNASSIGNED){
+        assigned_user=null,
+        body.assigned_to=null
       }
       if (!body?.task_master && body?.task_name && body.task_description) {
         const taskMasterBody = new TaskMasterTable().bind({
@@ -1104,6 +1114,7 @@ export class TaskService {
           color_code:audit_message["color_code"]
         });
       }
+      console.log(1116)
       const taskBind = new TaskTable().bind({
         ...existingData,
         ...body,
@@ -1115,7 +1126,10 @@ export class TaskService {
         assigned_to: assigned_user ? new Account().bind({ id: assigned_user.id }) : body?.assigned_to,
         linked_task: prevLinkedTasks && prevLinkedTasks.length ? prevLinkedTasks.map(id => new TaskTable().bind({ id })) : [],
       });
+      console.log("task bind",taskBind);
+      
       const updateTask = await this.taskTableDbService.save(taskBind);
+      
 
       const taskException = await this.exceptionDbService.findOne({
         where: { task: { id: updateTask?.id}, issue_type: IssueType.DELAYED, status: { id: existingData?.status?.id }, resolved_at: null }
@@ -1306,15 +1320,19 @@ export class TaskService {
         });
       }
       if (body?.assigned_to && body?.assigned_to !== existingData.assigned_to?.id) {
+        task_reassign_count += 1
         const assignedUser = await this.accountDbService.findOne({
           where: { id: body?.assigned_to, is_active: true, is_deleted: false },
         });
         let audit_message = await this.i18n.handleAudit(
           {
-            actions: "task_assigned",
-            user_name:assignedUser?.user_name
+            actions: "task_reassigned",
+            old_user: existingData.assigned_to?.user_name,
+            new_user: assignedUser?.user_name,
           }, "en"
         )
+        console.log("audit_message",audit_message);
+        
         this.eventEmitter.emit("event.data.task_audit", {
           action: audit_message["message"],
           created_by: req?.user?.id,
@@ -1453,7 +1471,7 @@ export class TaskService {
 
 
       const taskHistoryDetails = {
-        assigned_to: updatedTask.assigned_to,
+        assigned_to: updatedTask.assigned_to ? updatedTask.assigned_to.id : null,
         date_initiated: toUTCDateString(updatedTask.created_at),
         document_date_captured: toUTCDateString(updatedTask.folder.created_at),
         document_type: updatedTask.folder.folder_properties?.document_type,
@@ -1467,15 +1485,18 @@ export class TaskService {
         document_name: updatedTask.folder.folder_name,
         folder_name: updatedTask.folder.parent.folder_name,
         task: updatedTask.id,
-        due_date: toUTCDateString(updatedTask.due_date),
+        due_date: updateTask.due_date? toUTCDateString(updatedTask.due_date):null,
         is_latest: true,
         step: updatedTask.step,
         file_type: rootFolder.folder_type.name,
         file_name: rootFolder.insured_name,
         folder: updatedTask.folder.id,
-        operation: body.is_locked === true ? Operation.LOCK : body.is_locked === false ? Operation.UNLOCK : Operation.UPDATE,
+        operation: body?.assigned_to ? Operation.REASSIGN 
+        : body.is_locked === true ? Operation.LOCK 
+        : body.is_locked === false ? Operation.UNLOCK 
+        : Operation.UPDATE,
         created_by: req?.user?.id,
-        task_master: updatedTask?.task_master?.id
+        task_master:updatedTask?.task_master?.id
 
       }
       const taskHistory = await this.taskHistoryService.create(taskHistoryDetails)
@@ -1490,9 +1511,9 @@ export class TaskService {
           }
         )
       );
-    } catch (e) {
-      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
-    }
+    // } catch (e) {
+    //   return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    // }
   }
 
   async getTaskDetail(req, res, id): Promise<any> {
