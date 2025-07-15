@@ -1539,6 +1539,9 @@ export class TaskService {
         },
         relations: ["folder", "step", "user", "assigned_to", "task_history", "department", "division", "file_type", "status", "task_master", "watchers", "linked_task"],
       });
+      if(!findTask) {
+        throw new CustomError({ code: 11002, source: "Task" });
+      }
       return res
         .status(200)
         .send(
