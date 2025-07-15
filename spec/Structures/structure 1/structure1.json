@@ -318,5 +318,18 @@
         }
       ]
     }
+},
+{
+    "department": "20cafa5e-4c6b-4062-bad6-e9e4360da1d1",
+    "folder_type":"0f4a6cc5-615c-11f0-9c7e-7412b39519e3",
+    "version": "1.0",
+    "folderTreeData": {
+        "folder_name": "Temp",
+        "sub_folder": [
+            {
+                "folder_name": "New mail"
+            }
+        ]
+    }
 }
 ]

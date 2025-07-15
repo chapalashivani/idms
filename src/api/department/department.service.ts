@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
+import { Not, Repository } from "typeorm";
 import { Department } from "src/common/entities/department.entity";
 import { Account } from "src/common/entities/account.entity";
 import {
@@ -107,6 +107,9 @@ export class DepartmentService {
       const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.search_by = "department_name";
+      if (!filter_input.is_temp || filter_input.is_temp === "false") {
+        filter_input.department_name = Not('Temp');
+      }
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
       const searchFilter: any = {

@@ -9,6 +9,7 @@ import { FilterMapper } from "src/utility/filter.mapper";
 import { PaginationResponse } from "src/utility/search/pagination.response";
 import { plainToInstance } from "class-transformer";
 import { FolderTypeListResponseDTO } from "./types/folder-type.types";
+import { Not } from "typeorm";
 
 @Injectable()
 export class FolderTypeService {
@@ -50,6 +51,9 @@ export class FolderTypeService {
         filter_input.department = {
           id: filter_input.department,
         };
+      }
+      if (!filter_input.is_temp || filter_input.is_temp === "false") {
+        filter_input.name = Not('Temp');
       }
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
