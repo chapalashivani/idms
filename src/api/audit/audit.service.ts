@@ -303,20 +303,19 @@ export class AuditService implements OnModuleInit {
             is_exception: body?.is_exception || false
           });
           await this.mailFileProcssingInfoDbService.save(updateFileInfo);
-        if (body.mailId){
-            const outlookMailDetails =await this.outlookMailDbService.findOne({where:{id:body.mail_id},relations:["attachments"]})
+        if (body.mail_id){
+            const outlookMailDetails =await this.outlookMailDbService.findOne({where:{mail_id:body.mail_id},relations:["attachments"]})
             const attachments = outlookMailDetails.attachments || [];
              // Create the new FileProcessingInfo instance for the new attachment
             const newAttachment = await new MailFileProcessingInfo().bind({
               id: findFile.id,  
             });
 
-            attachments.push(newAttachment);
 
-            const outLookMailBind= await new OutlookMail().bind({
-            id: outlookMailDetails.id,
-            attachments:attachments,
-        })
+              const outLookMailBind= await new OutlookMail().bind({
+              id: outlookMailDetails.id,
+              attachments:[...attachments,newAttachment],
+           })
         await this.outlookMailDbService.save(outLookMailBind)     
         }
           if (body?.is_exception) {
@@ -368,7 +367,7 @@ export class AuditService implements OnModuleInit {
       const savedAudit = await this.auditDbService.save(audit);
       let findMail
       if(body?.mail_id) {
-         findMail = await this.outlookMailDbService.findOne({where:{id:body?.mailId}});
+         findMail = await this.outlookMailDbService.findOne({where:{id:body?.mail_id}});
         if(findMail) {
           const updateFileInfo = await new OutlookMail().bind({
             id:findMail?.id,
@@ -456,10 +455,6 @@ export class AuditService implements OnModuleInit {
         delete filter_input.start_date;
         delete filter_input.end_date;
     }
-    if (filter_input?.mail_id) {
-      filter_input.mail_id = 
-        filter_input.mail_id
-      }
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
       const searchFilter: any = {
@@ -506,7 +501,8 @@ export class AuditService implements OnModuleInit {
         where:filters,
         skip,
         take,
-        order
+        order,
+        relations:["attachments"]
       };
       const [data, total] =
         await this.outlookMailDbService.findAndCount(searchFilter);
@@ -515,7 +511,7 @@ export class AuditService implements OnModuleInit {
         .status(200)
         .send(
           this.i18n.handleSuccess(
-            { actions: "retrived", source: "File Processing" },
+            { actions: "retrived", source: "Mail info" },
             "en",
             PaginationResponse(send_data)
           )
@@ -529,16 +525,16 @@ export class AuditService implements OnModuleInit {
   async getOutLookMailInfo(req, res): Promise<any> {
     try {
       const findOutlookMail = await this.outlookMailDbService.findOne({
-        where: { id: req?.params.id, is_active: true, is_deleted: false },
+        where: { id: req?.params.id, is_active: true, is_deleted: false },relations:["attachments"]
       });
       if (!findOutlookMail) {
-        throw new CustomError({ code: 11002, source: "File Processing Info" });
+        throw new CustomError({ code: 11002, source: "Mail info" });
       }
       return res
         .status(200)
         .send(
           this.i18n.handleSuccess(
-            { actions: "retrived", source: "File Processing Info" },
+            { actions: "retrived", source: "Mail info" },
             "en",
             findOutlookMail
           )
@@ -554,13 +550,13 @@ export class AuditService implements OnModuleInit {
         where: { id: req?.params.id, is_active: true, is_deleted: false },
       });
       if (!findMailFileProcessing) {
-        throw new CustomError({ code: 11002, source: "Mail File Processing Info" });
+        throw new CustomError({ code: 11002, source: "Mail file processing info" });
       }
       return res
         .status(200)
         .send(
           this.i18n.handleSuccess(
-            { actions: "retrived", source: "File Processing Info" },
+            { actions: "retrived", source: "Mail file processing info" },
             "en",
             findMailFileProcessing
           )
