@@ -126,4 +126,16 @@ export class DashboardController {
     return this.dashboardService.divisionWiseSummary(req, res, body,param);
   }
   
+  @Post("step-wise-task-status")
+  async stepWiseTaskStatusCount(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: any,
+    @Query() param:any
+  ): Promise<any> {
+    return this.dashboardService.stepWiseTaskStatus(req, res, body,param);
+  }
+
+
+  
 }

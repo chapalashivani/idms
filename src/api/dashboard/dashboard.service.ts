@@ -368,4 +368,33 @@ export class DashboardService {
     }
   }
 
+  async stepWiseTaskStatus(req, res, body: any,param): Promise<any> {
+    const filter_input = body?.filter ? { ...body.filter } : {};
+    const page = parseInt(param?.page) || 1;
+    const limit = parseInt(param?.limit) || 10;
+    const offset = (page - 1) * limit;
+    const startDate = filter_input.start_date ? startOfDay(new Date(filter_input.start_date)) : null;
+    const endDate = filter_input.end_date ? endOfDay(new Date(filter_input.end_date)) : null;
+    const division=filter_input.division
+  
+    try {
+      const data = await this.dashboardDbService.stepWiseTaskStatus(
+        startDate,endDate,division,limit,
+        offset
+      );
+  
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Departement wise task table Step breakdown" },
+            "en",
+            data
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
 }
