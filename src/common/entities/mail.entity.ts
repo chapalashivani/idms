@@ -127,6 +127,7 @@ export class OutlookMail {
     if(obj.cc !== undefined) this.cc = obj.cc;
     if(obj.attachments !== undefined) this.attachments = obj.attachments;
     if(obj.mail_id !== undefined) this.mail_id = obj.mail_id;
+    if(obj.mail_processing_code !== undefined) this.mail_processing_code = obj.mail_processing_code;
     return this;
   }
 }
