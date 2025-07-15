@@ -310,13 +310,11 @@ export class AuditService implements OnModuleInit {
             const newAttachment = await new MailFileProcessingInfo().bind({
               id: findFile.id,  
             });
-
-
-              const outLookMailBind= await new OutlookMail().bind({
-              id: outlookMailDetails.id,
-              attachments:[...attachments,newAttachment],
+            const outLookMailBind= await new OutlookMail().bind({
+            id: outlookMailDetails.id,
+            attachments:[...attachments,newAttachment],
            })
-        await this.outlookMailDbService.save(outLookMailBind)     
+           await this.outlookMailDbService.save(outLookMailBind)     
         }
           if (body?.is_exception) {
             const status = await this.statusDbService.findOne({
