@@ -195,6 +195,7 @@ export class TaskTable {
     if (obj.task_reassign_count !== undefined) this.task_reassign_count = obj.task_reassign_count;
     if (obj.released_by !== undefined) this.released_by = obj.released_by;
     if (obj.assigned_type !== undefined) this.assigned_type = obj.assigned_type;
+    if (obj.locked_by !== undefined) this.locked_by = obj.locked_by;
     return this;
   }
 }

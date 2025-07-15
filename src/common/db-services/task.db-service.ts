@@ -22,6 +22,14 @@ export class TaskTableDbService {
         }
     }
 
+    async update(criteria: any, payload: Partial<TaskTable>): Promise<any> {
+      try {
+          return await this.taskRepository.update(criteria, payload);
+      } catch (err) {
+          throw new CustomError({ code: 11004, error: err?.message });
+      }
+    }
+  
     async saveMultiple(payload: TaskTable[]): Promise<TaskTable[]> {
         try {
             return await this.taskRepository.save(payload);

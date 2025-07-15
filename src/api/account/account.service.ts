@@ -36,6 +36,8 @@ import { AuditType } from "src/common/entities/audit.entity";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import { v4 as uuidv4 } from "uuid";
 import { xlsxExport } from "src/utility/xlsx.report";
+import { TaskTableDbService } from "src/common/db-services/task.db-service";
+import { TaskTable } from "src/common/entities/task.entity";
 
 @Injectable()
 export class AccountService {
@@ -49,7 +51,8 @@ export class AccountService {
     // private ldapService: LdapService,
     private readonly groupDbService: GroupDbService,
     private mailService: MailService,
-    private socketGateway: SocketGateway
+    private socketGateway: SocketGateway,
+    private taskTableDbService:TaskTableDbService
   ) {}
 
   async editAccount(
@@ -397,6 +400,22 @@ export class AccountService {
         audit_type: AuditType.LOGOUT,
         color_code:audit_message["color_code"]
       });
+      await this.taskTableDbService.update(
+        {
+        locked_by: { id: req?.user?.id },
+        is_active:true,
+        is_deleted:false,
+        is_locked:true
+      },
+        { 
+        locked_by: null, 
+        is_locked:false,
+        updated_by: req?.user?.id,
+        released_by:req?.user.id
+         }
+      )
+      
+      
       let socketsesssion = await this.socketService.getSessions({
         user:{
           id:req?.user?.id
