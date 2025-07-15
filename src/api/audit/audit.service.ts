@@ -419,8 +419,7 @@ export class AuditService implements OnModuleInit {
         where:filters,
         skip,
         take,
-        order,
-        relations:["mail"]
+        order
       };
       const [data, total] =
         await this.fileProcessingInfoDbService.findAndCount(searchFilter);
