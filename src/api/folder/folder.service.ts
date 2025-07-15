@@ -1556,6 +1556,12 @@ export class FolderService {
             division:findDivision?.id ? new Division().bind({ id: findDivision?.id}) : null
           })
         const saveFolder = await this.folderDbService.save(folder);
+        const updateParentCount = new Folder().bind({
+          id: parentFolder?.id,
+          sub_folder_count: parentFolder?.sub_folder_count + 1,
+          updated_by: created_by,
+        });
+        await this.folderDbService.save(updateParentCount);
         const { dir, name, ext } = path.parse(`${date}-${file?.originalname}`);
         if(ext == '.pdf') {
           await this.markedPageService.uploadFileToSplit(file,saveFolder?.id,existingTempFolder ? existingTempFolder : savedRootFolder.id)
