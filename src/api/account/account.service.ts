@@ -399,23 +399,21 @@ export class AccountService {
         audit_type: AuditType.LOGOUT,
         color_code:audit_message["color_code"]
       });
-      const tasks=await this.taskTableDbService.find({where:{locked_by: { id: req?.user?.id },is_active:true,is_deleted:false,is_locked:true}})
+      await this.taskTableDbService.update(
+        {
+        locked_by: { id: req?.user?.id },
+        is_active:true,
+        is_deleted:false,
+        is_locked:true
+      },
+        { 
+        locked_by: null, 
+        is_locked:false,
+        updated_by: req?.user?.id,
+        released_by:req?.user.id
+         }
+      )
       
-      const updatedTasks = [];
-      for (const task of tasks) {
-        const taskBind = new TaskTable().bind({
-          ...task, // preserve existing fields
-          locked_by: null, // example: unlock the task
-          is_locked:false,
-          updated_by: req?.user?.id,
-          updated_at: new Date(),
-          released_by:req?.user.id
-        });
-        updatedTasks.push(taskBind);
-        
-      } 
-      
-      await this.taskTableDbService.saveMultiple(updatedTasks)
       
       let socketsesssion = await this.socketService.getSessions({
         user:{
