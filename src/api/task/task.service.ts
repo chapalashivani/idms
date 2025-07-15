@@ -1054,7 +1054,7 @@ export class TaskService {
           is_deleted: false,
           is_active: true
         },
-        relations: ["watchers", "step", "task_master", "status", "linked_task","assigned_to","division"]
+        relations: ["watchers", "step", "task_master", "status", "linked_task","assigned_to","division","folder"]
       });
       if (!existingData) {
         throw new CustomError({ code: 11002, source: "Task" });
@@ -1081,41 +1081,7 @@ export class TaskService {
       let division;
       let assigned_user;
       if (body.assigned_type === AssignedType.DEPARTMENT) {
-        division = await this.divisionDbService.findOne({
-          where: { id: body?.division ? body?.division : existingData.division.id, is_active: true, is_deleted: false },
-          relations: ["accounts", "accounts.account"]
-        })
-        if (!division) {
-          throw new CustomError({ code: 11002, source: "Division" });
-        }
-        let assigned_users = division?.accounts?.map((d) => d.account?.id).filter((id) => id);
-        let userTaskCounts = {};
-        let minCount = Infinity;
-        let userWithMinCount = null;
-        for (const userId of assigned_users) {
-          const count = await this.taskTableDbService.count({
-            where: {
-              id: Not(existingData.id),
-              assigned_to: { id: userId },
-              is_active: true,
-              is_deleted: false
-            }
-          });
-
-          userTaskCounts[userId] = count;
-
-          if (count < minCount) {
-            minCount = count;
-            userWithMinCount = userId;
-          }
-        }
-        const minUsers = Object.keys(userTaskCounts).filter(
-          id => userTaskCounts[id] === minCount
-        );
-        const assigned_to = minUsers[Math.floor(Math.random() * minUsers.length)];
-        assigned_user = await this.accountDbService.findOne({
-          where: { id: assigned_to, is_active: true, is_deleted: false },
-        })
+        assigned_user = await this.assignUserWithLeastTasks(division,existingData.folder);
       }
       if (!body?.task_master && body?.task_name && body.task_description) {
         const taskMasterBody = new TaskMasterTable().bind({
