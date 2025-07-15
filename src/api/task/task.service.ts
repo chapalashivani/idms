@@ -1047,7 +1047,7 @@ export class TaskService {
   }
 
   async updateTaskDetails(req, res, id: string, body: UpdateTaskDto) {
-    // try {
+    try {
       const existingData = await this.taskTableDbService.findOne({
         where: {
           id,
@@ -1524,9 +1524,9 @@ export class TaskService {
           }
         )
       );
-    // } catch (e) {
-    //   return res.status(400).send(this.i18n.handleError(e?.message, "en"));
-    // }
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
   }
 
   async getTaskDetail(req, res, id): Promise<any> {
