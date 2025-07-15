@@ -87,6 +87,10 @@ export const Status = {
   COMPLETED: "Completed",
 };
 
+export const TempType = {
+  TEMP: "Temp"
+}
+
 
 
 export const formatDate = (date: any,user) => {

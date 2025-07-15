@@ -32,7 +32,8 @@ import {
   MoveFileDTO,
   SubClaimantListDto,
   FullTreeListDto,
-  DuplicateFileDto
+  DuplicateFileDto,
+  MailFileUploadDTO
 } from "./dto/folder.dto";
 import { UpdateFolderPropertiesDTO } from "./dto/folder.dto";
 import { ConfigService } from "@nestjs/config";
@@ -412,6 +413,22 @@ export class FolderController {
     @Res() res:Response,
   ) {
     return this.folderService.duplicatedFolderList(req,res)
+  }
+
+  @Post("upload-mail-file")
+  @UseInterceptors(
+    FileFieldsInterceptor([
+      { name: "file", maxCount: 5 },
+      { name: "redact", maxCount: 5 },
+    ])
+  )
+  async uploadMailFile(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: MailFileUploadDTO,
+    @UploadedFiles() files: { file?: Express.Multer.File[]; redact?: Express.Multer.File[] }
+  ) {
+    return this.folderService.uploadFileTempWithUniqueNumber(req, res,body);
   }
 }
 

@@ -306,6 +306,21 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     source_file_id: string;
   }
 
+  export class MailFileUploadDTO {
+  
+    @IsString()
+    @IsOptional()
+    file_name: string;
+
+    @IsString()
+    @IsOptional()
+    file_type: string;
+
+    @IsArray()
+    @IsOptional()
+    tempIds: string[];
+  }
+
   // export class SubClaimantListDto {
   //   @IsNotEmptyObject()
   //   @ValidateNested()

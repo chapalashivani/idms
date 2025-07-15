@@ -87,6 +87,9 @@ export class EntitySettingsTable {
   @Column({ nullable: true })
   document_title: string;
 
+  @Column({ type: "boolean", default: false })
+  is_temp: boolean;
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.name !== undefined) this.name = obj.name;
@@ -106,6 +109,7 @@ export class EntitySettingsTable {
     if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
     if (obj.division !== undefined) this.division = obj.division;
     if (obj.document_title !== undefined) this.document_title = obj.document_title;
+    if (obj.is_temp !== undefined) this.is_temp = obj.is_temp;
 
     return this;
   }
