@@ -199,7 +199,7 @@ export class TaskNotesService {
 
  async edit(req, res,body:EditTaskNotesDto): Promise<any> {
   try {
-    const task = await this.taskDbService.findOne({ where: {id: body.task},relations:["folder","created_by", "assigned_to", "watchers"] });
+    const task = await this.taskDbService.findOne({ where: {id: body.task},relations:["folder","created_by", "assigned_to", "watchers", "task_master"] });
     const findTaskNotes = await this.taskNotesDbService.findOne({
       where: { id: req?.params.id, is_active: true },relations:["created_by"]
     });
