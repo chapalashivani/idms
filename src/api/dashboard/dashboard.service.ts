@@ -400,6 +400,7 @@ export class DashboardService {
 
   async exportStepBreakdown(req,res,body,param){
     try{
+      const user=req?.user
       const filter_input = body?.filter ? { ...body.filter } : {};
       const startDate = filter_input.start_date ? startOfDay(new Date(filter_input.start_date)) : null;
       const endDate = filter_input.end_date ? endOfDay(new Date(filter_input.end_date)) : null;
@@ -407,7 +408,6 @@ export class DashboardService {
   
       const data =
         await this.dashboardDbService.stepWiseTaskStatusWithoutPagination(startDate,endDate,division);
-        console.log("data",data);
         
       if (!data || data.length === 0) {
         throw new Error("No tasks found");
@@ -419,6 +419,7 @@ export class DashboardService {
         "Completed Tasks",
         "Inprogress",
         "Overdue",
+        "Last Updated"
       ];
 
       const stepWiseData = data.map((record) => [
@@ -427,6 +428,7 @@ export class DashboardService {
         record.completed || "",
         record.in_progress ||"",
         record.overdue || "",
+        formatDate(record?.updated_at, user),
       ]);
       const unixTime = Math.floor(new Date().getTime() / 1000);
       if (body.format === "csv") {

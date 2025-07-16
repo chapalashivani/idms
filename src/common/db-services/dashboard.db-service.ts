@@ -631,6 +631,7 @@ export class DashboardDbService {
         SELECT 
             s.id AS step_id,
             s.step_name,
+            s.updated_at AS updated_at,
             COUNT(t.id) AS total_tasks,
             SUM(CASE WHEN st.name = '${Status.TODO}' THEN 1 ELSE 0 END) AS completed,
             SUM(CASE WHEN st.name = '${Status.IN_PROGRESS}' THEN 1 ELSE 0 END) AS in_progress,
@@ -639,7 +640,7 @@ export class DashboardDbService {
                     WHEN t.due_date IS NOT NULL AND t.due_date < NOW()
                     AND st.name  !='${Status.COMPLETED}'
                 THEN 1 ELSE 0 END
-            ) AS overdue
+            ) AS overdue             
         FROM tbl_steps s
         LEFT JOIN tbl_task t ON t.stepId = s.id 
             AND t.is_active = TRUE AND t.is_deleted = FALSE
@@ -679,6 +680,7 @@ export class DashboardDbService {
       SELECT 
           s.id AS step_id,
           s.step_name,
+          s.updated_at AS updated_at,
           COUNT(t.id) AS total_tasks,
           SUM(CASE WHEN st.name = '${Status.TODO}' THEN 1 ELSE 0 END) AS completed,
           SUM(CASE WHEN st.name = '${Status.IN_PROGRESS}' THEN 1 ELSE 0 END) AS in_progress,
