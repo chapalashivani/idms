@@ -1799,10 +1799,6 @@ export class FolderService {
       //   filter_input.folder_name = Not('temp');
       //   delete filter_input?.is_temp;
       // }
-      if (query?.search?.toLowerCase() != "temp") {
-        filter_input.folder_name = Not('Temp');
-        delete filter_input?.is_temp;
-      }
 
       if (filter_input.folder_type) {
         filter_input.folder_type = {
@@ -1867,21 +1863,7 @@ export class FolderService {
           return element;
         })
       );
-     
-        let tempFolder;
-        let send_data;
-   
-        if (!query?.search && query?.search?.toLowerCase() != "temp" && !filter_input.id) {
-          tempFolder = await this.folderDbService.findOneSortDesc({
-            where: { folder_name: "Temp",is_root:1,is_manual:false },
-            relations:["folder_type", "department","sub_folder","entity_setting","structure","sub_folder.duplicate_files","duplicate_files"],
-            depth:2
-          });
-          send_data = { data: [tempFolder, ...data], total, pagination };
-        } else {
-          send_data = { data: data, total, pagination };
-        }
-        
+      const send_data = { data: data, total, pagination };
       return res
         .status(200)
         .send(

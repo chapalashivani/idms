@@ -503,6 +503,12 @@ export class TaskService {
         };
       }
 
+      if (filter_input.file_type) {
+        filter_input["file_type"] = {
+          id: filter_input.file_type,
+        };
+      }
+
       //Watcher
       if (filter_input.watchers) {
         filter_input["watchers"] = {
@@ -552,7 +558,7 @@ export class TaskService {
         skip,
         take,
         order,
-        relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', 'task_master','locked_by',"division","released_by"],
+        relations: ["folder", "file_type", "folder.folder_type", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', 'task_master','locked_by',"division","released_by"],
       };
       const [data, total] =
         await this.taskTableDbService.findAndCount(searchFilter);
@@ -1794,6 +1800,12 @@ export class TaskService {
         };
       }
 
+      if (filter_input.file_type) {
+        filter_input["file_type"] = {
+          id: filter_input.file_type,
+        };
+      }
+
       if (filter_input.status) {
         filter_input["status"] = {
           id: filter_input.status,
@@ -1845,7 +1857,7 @@ export class TaskService {
         skip,
         take,
         order,
-        relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', "task_master", "watchers", "linked_task", "locked_by", "released_by"],
+        relations: ["folder", "file_type", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', "task_master", "watchers", "linked_task", "locked_by", "released_by"],
       };
       const [data, total] =
         await this.taskTableDbService.findAndCount(searchFilter);
