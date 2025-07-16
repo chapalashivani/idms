@@ -61,7 +61,6 @@ export class TaskService {
       // console.log("division",division)
       // console.log("folder",folder)
       let assigned_users = division?.accounts?.map((d) => d.account?.id);
-      console.log("assigned_users",assigned_users);
       // console.log("folder",folder?.entity_setting?.id)
       // console.log("folder",assigned_users);
       let filterAccount = await this.accountDbService.find({
@@ -1079,9 +1078,13 @@ export class TaskService {
       // **Validation: Prevent redundant updates to is_locked**
       if (body.is_locked !== undefined && body.is_locked === existingData.is_locked) {
         throw new CustomError({ code: body.is_locked ? 110039 : 110040, source: "Task" })
-      }
-
-      let division;
+      };
+      const division = await this.divisionDbService.findOne({
+        where: {
+          id: body.division ? body.division : existingData.division.id, is_active: true, is_deleted: false
+        },
+        relations: ["accounts", "accounts.account"]
+      })
       let assigned_user;
       if (body.assigned_type === AssignedType.DEPARTMENT) {
         assigned_user = await this.assignUserWithLeastTasks(division,existingData.folder);
