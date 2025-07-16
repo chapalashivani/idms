@@ -421,7 +421,7 @@ export class DashboardDbService {
   
     return { 
       results: result,
-      pagaination:{
+      pagination:{
         page: offset+1,
         per_page: limit,
         found: result.length,
