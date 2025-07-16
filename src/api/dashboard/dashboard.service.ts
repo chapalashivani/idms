@@ -397,4 +397,66 @@ export class DashboardService {
     }
   }
 
+
+  async exportStepBreakdown(req,res,body,param){
+    try{
+      const filter_input = body?.filter ? { ...body.filter } : {};
+      const startDate = filter_input.start_date ? startOfDay(new Date(filter_input.start_date)) : null;
+      const endDate = filter_input.end_date ? endOfDay(new Date(filter_input.end_date)) : null;
+      const division=filter_input.division
+  
+      const data =
+        await this.dashboardDbService.stepWiseTaskStatusWithoutPagination(startDate,endDate,division);
+        console.log("data",data);
+        
+      if (!data || data.length === 0) {
+        throw new Error("No tasks found");
+      }
+      const currentDate = new Date().toISOString().split("T")[0];
+      const headerRow = [
+        "Step Name",
+        "Total Tasks",
+        "Completed Tasks",
+        "Inprogress",
+        "Overdue",
+      ];
+
+      const stepWiseData = data.map((record) => [
+        record.step_name || "",
+        record.total_tasks || "",
+        record.completed || "",
+        record.in_progress ||"",
+        record.overdue || "",
+      ]);
+      const unixTime = Math.floor(new Date().getTime() / 1000);
+      if (body.format === "csv") {
+        const filename = `step_breakdown_${currentDate}_${unixTime}.xlsx`;
+
+        const csvBuffer = await xlsxExport(
+          stepWiseData,
+          headerRow,
+          "Step Breakdown Report"
+        );
+        res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+        res.setHeader("Content-Type", "text/csv");
+        return res.send(Buffer.from(csvBuffer));
+      } else if (body.format === "pdf") {
+        const pdfResult = await generatePDF(
+          "task-report",
+          "Step Breakdown Report",
+          headerRow,
+          stepWiseData,
+          "A4"
+        );
+        const filename = `step_breakdown_${currentDate}_${unixTime}.pdf`;
+        res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+        res.setHeader("Content-Type", "application/pdf");
+        return res.send(Buffer.from(pdfResult));
+      }
+    }
+    catch(e){
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
 }
