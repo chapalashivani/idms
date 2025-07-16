@@ -58,7 +58,7 @@ export class TaskService {
 
   //ROUND ROBIN
   async assignUserWithLeastTasks(division:Division,folder:Folder): Promise<any> {
-    // try {
+    try {
       // console.log("division",division)
       // console.log("folder",folder)
       let assigned_users = division?.accounts?.map((d) => d.account?.id);
@@ -81,7 +81,6 @@ export class TaskService {
           }
         },
       });
-      // console.log("folder",filterAccount);
       if(filterAccount) {
         let user = await this.taskTableDbService.getActiveTasksCountUser(filterAccount.map((d) => d?.id));
         return user ? user : division?.accounts?.find((d) => d?.is_admin == true);
@@ -116,9 +115,9 @@ export class TaskService {
       // return minUsers[Math.floor(Math.random() * minUsers.length)];
 
 
-    // } catch (e) {
-    //   throw e?.message;
-    // }
+    } catch (e) {
+      throw e?.message;
+    }
   }
 
   async createManualTask(req, res, body: CreateTaskDto) {
@@ -173,6 +172,8 @@ export class TaskService {
         assigned_user = checkUser?.id;
       } else if(body.assigned_type === AssignedType.DEPARTMENT) {
         assigned_user = await this.assignUserWithLeastTasks(division,folder);
+      } else if (!body.assigned_type) {
+        assigned_user = null;
       }
 
       const step = await this.stepDbService.findOne({
@@ -501,6 +502,12 @@ export class TaskService {
         };
       }
 
+      if (filter_input.file_type) {
+        filter_input["file_type"] = {
+          id: filter_input.file_type,
+        };
+      }
+
       //Watcher
       if (filter_input.watchers) {
         filter_input["watchers"] = {
@@ -550,7 +557,7 @@ export class TaskService {
         skip,
         take,
         order,
-        relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', 'task_master','locked_by',"division","released_by"],
+        relations: ["folder", "file_type", "folder.folder_type", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', 'task_master','locked_by',"division","released_by"],
       };
       const [data, total] =
         await this.taskTableDbService.findAndCount(searchFilter);
@@ -1077,21 +1084,21 @@ export class TaskService {
       // **Validation: Prevent redundant updates to is_locked**
       if (body.is_locked !== undefined && body.is_locked === existingData.is_locked) {
         throw new CustomError({ code: body.is_locked ? 110039 : 110040, source: "Task" })
-      }
-
-      let division;
+      };
+      const division = await this.divisionDbService.findOne({
+        where: {
+          id: body.division ? body.division : existingData.division.id, is_active: true, is_deleted: false
+        },
+        relations: ["accounts", "accounts.account"]
+      })
       let assigned_user;
-      let task_reassign_count = existingData?.reassignment_count
-      console.log(1085)
+      let task_reassign_count = existingData?.task_reassign_count
       if (body.assigned_type === AssignedType.DEPARTMENT) {
         assigned_user = await this.assignUserWithLeastTasks(division,existingData.folder);
-        body.assigned_to=assigned_user.id
-        
+        body.assigned_to=assigned_user
       }
-      console.log(1092)
-      if(body?.assigned_type===AssignedType.UNASSIGNED){
-        assigned_user=null,
-        body.assigned_to=null
+      else if (!body.assigned_type) {
+        assigned_user = null;
       }
       if (!body?.task_master && body?.task_name && body.task_description) {
         const taskMasterBody = new TaskMasterTable().bind({
@@ -1114,7 +1121,6 @@ export class TaskService {
           color_code:audit_message["color_code"]
         });
       }
-      console.log(1116)
       const taskBind = new TaskTable().bind({
         ...existingData,
         ...body,
@@ -1124,9 +1130,9 @@ export class TaskService {
           return new Account().bind({ id: d })
         }),
         assigned_to: assigned_user ? new Account().bind({ id: assigned_user.id }) : body?.assigned_to,
+        task_reassign_count: task_reassign_count,
         linked_task: prevLinkedTasks && prevLinkedTasks.length ? prevLinkedTasks.map(id => new TaskTable().bind({ id })) : [],
       });
-      console.log("task bind",taskBind);
       
       const updateTask = await this.taskTableDbService.save(taskBind);
       
@@ -1331,7 +1337,6 @@ export class TaskService {
             new_user: assignedUser?.user_name,
           }, "en"
         )
-        console.log("audit_message",audit_message);
         
         this.eventEmitter.emit("event.data.task_audit", {
           action: audit_message["message"],
@@ -1459,6 +1464,12 @@ export class TaskService {
           });
         }
       }
+      const reassignBind=new TaskTable().bind({
+        ...updateTask,
+        task_reassign_count:task_reassign_count
+      })
+
+      await this.taskTableDbService.save(reassignBind)
       const existingHistory = await this.taskHistoryDbService.findOne({
         where: { task: { id: id }, is_latest: true },
       });
@@ -1496,7 +1507,8 @@ export class TaskService {
         : body.is_locked === false ? Operation.UNLOCK 
         : Operation.UPDATE,
         created_by: req?.user?.id,
-        task_master:updatedTask?.task_master?.id
+        task_master:updatedTask?.task_master?.id,
+        assigned_from:existingData.assigned_to?.id
 
       }
       const taskHistory = await this.taskHistoryService.create(taskHistoryDetails)
@@ -1810,6 +1822,12 @@ export class TaskService {
         };
       }
 
+      if (filter_input.file_type) {
+        filter_input["file_type"] = {
+          id: filter_input.file_type,
+        };
+      }
+
       if (filter_input.status) {
         filter_input["status"] = {
           id: filter_input.status,
@@ -1861,7 +1879,7 @@ export class TaskService {
         skip,
         take,
         order,
-        relations: ["folder", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', "task_master", "watchers", "linked_task", "locked_by", "released_by"],
+        relations: ["folder", "file_type", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', "task_master", "watchers", "linked_task", "locked_by", "released_by"],
       };
       const [data, total] =
         await this.taskTableDbService.findAndCount(searchFilter);
@@ -2104,7 +2122,6 @@ export class TaskService {
         actions: "task_deleted", task_id: task?.task_id, task_name: task?.task_master?.task_name,user:req?.user.user_name
       }, "en"
     )
-    console.log("notify_message",notify_message);
     
     const notificationContent = {
       type: notificationType.TASK,

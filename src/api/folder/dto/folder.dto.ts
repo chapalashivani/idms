@@ -314,6 +314,10 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
 
     @IsString()
     @IsOptional()
+    file_number: string;
+
+    @IsString()
+    @IsOptional()
     file_type: string;
 
     @IsArray()

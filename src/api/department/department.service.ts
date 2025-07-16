@@ -141,7 +141,7 @@ export class DepartmentService {
 
   async listAllDepartments(req, res): Promise<any> {
     try {
-      const result = await this.departmentDbService.findAll();
+      const result = await this.departmentDbService.find({where: { department_name: Not("Temp") }});
       return res.status(200).send(
         this.i18n.handleSuccess(
           { actions: "retrived", source: "Department" },

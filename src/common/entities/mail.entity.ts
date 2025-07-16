@@ -35,7 +35,7 @@ export class OutlookMail {
   @Column({nullable:true})
   mail_processing_code: string;
 
-  @Column()
+  @Column({nullable:true})
   file_name: string;
 
   @Column({nullable:true})

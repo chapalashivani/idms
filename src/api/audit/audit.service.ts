@@ -305,7 +305,7 @@ export class AuditService implements OnModuleInit {
           await this.mailFileProcssingInfoDbService.save(updateFileInfo);
         if (body.mail_id){
             const outlookMailDetails =await this.outlookMailDbService.findOne({where:{mail_id:body.mail_id},relations:["attachments"]})
-            const attachments = outlookMailDetails.attachments || [];
+            const attachments = outlookMailDetails?.attachments || [];
              // Create the new FileProcessingInfo instance for the new attachment
             const newAttachment = await new MailFileProcessingInfo().bind({
               id: findFile.id,  
