@@ -632,12 +632,12 @@ export class DashboardDbService {
             s.id AS step_id,
             s.step_name,
             COUNT(t.id) AS total_tasks,
-            SUM(CASE WHEN st.name IN ('completed', 'COMPLETED') THEN 1 ELSE 0 END) AS completed,
-            SUM(CASE WHEN st.name IN ('in_progress', 'IN_PROGRESS') THEN 1 ELSE 0 END) AS in_progress,
+            SUM(CASE WHEN st.name = '${Status.TODO}' THEN 1 ELSE 0 END) AS completed,
+            SUM(CASE WHEN st.name = '${Status.IN_PROGRESS}' THEN 1 ELSE 0 END) AS in_progress,
             SUM(
                 CASE 
                     WHEN t.due_date IS NOT NULL AND t.due_date < NOW()
-                    AND st.name NOT IN ('completed', 'COMPLETED')
+                    AND st.name  !='${Status.COMPLETED}'
                 THEN 1 ELSE 0 END
             ) AS overdue
         FROM tbl_steps s
@@ -680,12 +680,12 @@ export class DashboardDbService {
           s.id AS step_id,
           s.step_name,
           COUNT(t.id) AS total_tasks,
-          SUM(CASE WHEN st.name IN ('completed', 'COMPLETED') THEN 1 ELSE 0 END) AS completed,
-          SUM(CASE WHEN st.name IN ('in_progress', 'IN_PROGRESS') THEN 1 ELSE 0 END) AS in_progress,
+          SUM(CASE WHEN st.name = '${Status.TODO}' THEN 1 ELSE 0 END) AS completed,
+          SUM(CASE WHEN st.name = '${Status.IN_PROGRESS}' THEN 1 ELSE 0 END) AS in_progress,
           SUM(
               CASE 
                   WHEN t.due_date IS NOT NULL AND t.due_date < NOW()
-                  AND st.name NOT IN ('completed', 'COMPLETED')
+                  AND st.name  !='${Status.COMPLETED}'
               THEN 1 ELSE 0 END
           ) AS overdue
       FROM tbl_steps s
