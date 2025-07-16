@@ -79,7 +79,7 @@ export class CreateTaskDto {
   @IsArray()
   linked_task_ids: string[];
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsString()
   assigned_type: string;
 

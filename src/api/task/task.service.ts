@@ -61,6 +61,7 @@ export class TaskService {
       // console.log("division",division)
       // console.log("folder",folder)
       let assigned_users = division?.accounts?.map((d) => d.account?.id);
+      console.log("assigned_users",assigned_users);
       // console.log("folder",folder?.entity_setting?.id)
       // console.log("folder",assigned_users);
       let filterAccount = await this.accountDbService.find({
@@ -172,6 +173,8 @@ export class TaskService {
         assigned_user = checkUser?.id;
       } else if(body.assigned_type === AssignedType.DEPARTMENT) {
         assigned_user = await this.assignUserWithLeastTasks(division,folder);
+      } else if (!body.assigned_type) {
+        assigned_user = null;
       }
 
       const step = await this.stepDbService.findOne({
@@ -1082,6 +1085,8 @@ export class TaskService {
       let assigned_user;
       if (body.assigned_type === AssignedType.DEPARTMENT) {
         assigned_user = await this.assignUserWithLeastTasks(division,existingData.folder);
+      } else if (!body.assigned_type) {
+        assigned_user = null;
       }
       if (!body?.task_master && body?.task_name && body.task_description) {
         const taskMasterBody = new TaskMasterTable().bind({
