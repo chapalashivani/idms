@@ -158,7 +158,7 @@ export class TaskTable {
   @Column({ type: "int", default: 0 })
   task_reassign_count: number;
 
-  @Column({ type: "enum", enum: AssignedType, nullable: false })
+  @Column({ type: "enum", enum: AssignedType, nullable: true })
   assigned_type?: AssignedType;
 
   public bind(obj) {

@@ -122,6 +122,10 @@ export class TaskTableDbService {
           if (filter_input?.watchers) {
             query.andWhere("watcher.id IN (:watcherId)", { watcherId: filter_input.watchers });
           }
+
+          if (filter_input?.file_type) {
+            query.andWhere("task.file_type = :file_type", { file_type: filter_input.file_type });
+          }
       
           if (filter_input?.due_start_date && filter_input?.due_end_date) {
             query.andWhere("task.due_date BETWEEN :startDue AND :endDue", {

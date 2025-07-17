@@ -743,6 +743,10 @@ export class TaskService {
         };
       }
 
+      if (filter_input.file_type) {
+        filter_input["file_type"] = filter_input.file_type;
+      }
+
       if (filter_input.division) {
         filter_input["division"] = {
           id: filter_input.division,
@@ -888,6 +892,10 @@ export class TaskService {
 
       if (filter_input.priority) {
         filter_input["priority"] = filter_input.priority;
+      }
+
+      if (filter_input.file_type) {
+        filter_input["file_type"] = filter_input.file_type;
       }
 
       if (filter_input.watchers) {
@@ -1095,7 +1103,7 @@ export class TaskService {
       let task_reassign_count = existingData?.task_reassign_count
       if (body.assigned_type === AssignedType.DEPARTMENT) {
         assigned_user = await this.assignUserWithLeastTasks(division,existingData.folder);
-        body.assigned_to=assigned_user
+        body.assigned_to=assigned_user;
       }
       else if (!body.assigned_type) {
         assigned_user = null;
@@ -1121,6 +1129,7 @@ export class TaskService {
           color_code:audit_message["color_code"]
         });
       }
+      console.log("assigned_user", assigned_user);
       const taskBind = new TaskTable().bind({
         ...existingData,
         ...body,
@@ -1129,8 +1138,8 @@ export class TaskService {
         watchers: (body.watchersId || []).map((d) => {
           return new Account().bind({ id: d })
         }),
-        assigned_to: assigned_user ? new Account().bind({ id: assigned_user.id }) : body?.assigned_to,
         task_reassign_count: task_reassign_count,
+        assigned_to: body?.assigned_to ? body?.assigned_to : new Account().bind({ id: assigned_user }),
         linked_task: prevLinkedTasks && prevLinkedTasks.length ? prevLinkedTasks.map(id => new TaskTable().bind({ id })) : [],
       });
       
