@@ -34,6 +34,7 @@ import { DivisionDbService } from "src/common/db-services/division.db-service";
 import { TaskMasterService } from "../task-master/task-master.service";
 import { TaskMasterTable } from "src/common/entities/task-master.entity";
 import { Division } from "src/common/entities/division.entity";
+import { sendNotification } from "./notification-utility.service";
 
 @Injectable()
 export class TaskService {
@@ -239,48 +240,35 @@ export class TaskService {
 
       //Watcher Notification
       if (fullTask?.watchers) {
-        let notify_message = await this.i18n.handleNotify(
-          {
-            actions: "task_created_with_watcher", task_id: fullTask?.task_id, task_name: fullTask?.task_master?.task_name
-          }, "en"
-        )
-        const notificationContent = {
-          type: notificationType.TASK,
-          title: notify_message["subject"],
-          content: notify_message["message"],
-          data: {
-            task_id: fullTask?.id
-          }
-        };
-
-        const notifications = fullTask?.watchers.map(i =>
-          new Notifications().bind({
-            ...notificationContent,
-            user: i.id,
-            created_by: user?.id,
-          })
-        );
-        await this.notificationsService.createNotificationTrigger(notifications);
+        
+        await sendNotification({
+          notifyService: this.notificationsService,
+          userIds: fullTask?.watchers.map(w=>w.id),
+          createdBy: req?.user?.id,
+          i18nService: this.i18n,
+          action: "task_created_with_watcher",
+          taskId: fullTask?.task_id,
+          taskName: fullTask?.task_master?.task_name,
+          taskDbId:fullTask.id
+        });
+        
       }
 
       //Assigned Notification
       if (fullTask?.assigned_to) {
-        let notify_message = await this.i18n.handleNotify(
-          {
-            actions: "task_assigned", task_id: fullTask?.task_id, task_name: fullTask?.task_master?.task_name
-          }, "en"
-        )
-        const notificationContent = new Notifications().bind({
-          type: notificationType.TASK,
-          title: notify_message["subject"],
-          content: notify_message["message"],
-          data: {
-            task_id: fullTask?.id
-          },
-          user: fullTask?.assigned_to.id,
-          created_by: user?.id,
+        
+        await sendNotification({
+          notifyService: this.notificationsService,
+          userIds: [fullTask?.assigned_to.id],
+          createdBy: req?.user?.id,
+          i18nService: this.i18n,
+          action: "task_assigned",
+          taskId: fullTask?.task_id,
+          taskName: fullTask?.task_master?.task_name,
+          user:req?.user.user_name,
+          taskDbId:fullTask.id
         });
-        await this.notificationsService.createNotificationTrigger([notificationContent]);
+        
       }
 
 
@@ -1160,47 +1148,67 @@ export class TaskService {
 
       // Notify watchers and assigned_to about the task edit
       if (fullTask) {
-        let notify_message = await this.i18n.handleNotify(
-          {
-            actions: "task_edited", 
-            task_id: fullTask?.task_id, 
-            task_name: fullTask?.task_master?.task_name,
-            updated_by: fullTask?.updated_by?.account_name
-          }, "en"
-        )
-        const baseNotificationData = {
-          type: notificationType.TASK,
-          title: notify_message["subject"],
-          content: notify_message["message"],
-          data: { task_id: fullTask.id },
-          created_by: req?.user?.id,
-        };
+        // let notify_message = await this.i18n.handleNotify(
+        //   {
+        //     actions: "task_edited", 
+        //     task_id: fullTask?.task_id, 
+        //     task_name: fullTask?.task_master?.task_name,
+        //     updated_by: fullTask?.updated_by?.account_name
+        //   }, "en"
+        // )
+        // const baseNotificationData = {
+        //   type: notificationType.TASK,
+        //   title: notify_message["subject"],
+        //   content: notify_message["message"],
+        //   data: { task_id: fullTask.id },
+        //   created_by: req?.user?.id,
+        // };
 
-        const notifications: Notifications[] = [];
+        // const notifications: Notifications[] = [];
 
-        if (fullTask?.assigned_to) {
-          notifications.push(
-            new Notifications().bind({
-              ...baseNotificationData,
-              user: fullTask.assigned_to.id,
-            })
-          );
+        // if (fullTask?.assigned_to) {
+        //   notifications.push(
+        //     new Notifications().bind({
+        //       ...baseNotificationData,
+        //       user: fullTask.assigned_to.id,
+        //     })
+        //   );
+        // }
+
+        // if (fullTask?.watchers?.length) {
+        //   notifications.push(
+        //     ...fullTask.watchers.map((watcher) =>
+        //       new Notifications().bind({
+        //         ...baseNotificationData,
+        //         user: watcher.id,
+        //       })
+        //     )
+        //   );
+        // }
+
+        // if (notifications.length) {
+        //   await this.notificationsService.createNotificationTrigger(notifications);
+        // }
+    
+        const userIds = [
+          ...(fullTask?.assigned_to ? [fullTask.assigned_to.id] : []),
+          ...(fullTask?.watchers?.map(w => w.id) || [])
+        ];
+      
+        if (userIds.length) {
+          await sendNotification({
+            notifyService: this.notificationsService,
+            userIds: userIds,
+            createdBy: req?.user?.id,
+            i18nService: this.i18n,
+            action: "task_edited",
+            taskId: fullTask?.task_id,
+            taskName: fullTask?.task_master?.task_name,
+            updated_by: fullTask?.updated_by?.account_name,
+            taskDbId: fullTask.id
+          });
         }
-
-        if (fullTask?.watchers?.length) {
-          notifications.push(
-            ...fullTask.watchers.map((watcher) =>
-              new Notifications().bind({
-                ...baseNotificationData,
-                user: watcher.id,
-              })
-            )
-          );
-        }
-
-        if (notifications.length) {
-          await this.notificationsService.createNotificationTrigger(notifications);
-        }
+        
       }
 
 
@@ -2109,31 +2117,20 @@ export class TaskService {
     })
     
     await this.taskTableDbService.save(TaskBind)
-    let notify_message = await this.i18n.handleNotify(
-      {
-        actions: "task_deleted", task_id: task?.task_id, task_name: task?.task_master?.task_name,user:req?.user.user_name
-      }, "en"
-    )
-    console.log("notify_message",notify_message);
     
-    const notificationContent = {
-      type: notificationType.TASK,
-      title: notify_message["subject"],
-      content: notify_message["message"],
-      data: {
-        task_id: task?.id
-      }
-    };
 
-    const notifications = [
-      new Notifications().bind({
-        ...notificationContent,
-        user: task?.assigned_to?.id,
-        created_by: req?.user?.id,
-      }),
-    ];
+   await sendNotification({
+      notifyService: this.notificationsService,
+      userIds: task?.assigned_to?.id ? [task?.assigned_to?.id] : [],
+      createdBy: req?.user?.id,
+      i18nService: this.i18n,
+      action: "task_deleted",
+      taskId: task?.task_id,
+      taskName: task?.task_master?.task_name,
+      taskDbId:task.id
+    });
     
-    await this.notificationsService.createNotificationTrigger(notifications);
+
     return res.status(200).send(
       this.i18n.handleSuccess(
         {actions:"deleted",source:"Task"},
