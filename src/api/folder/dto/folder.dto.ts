@@ -294,10 +294,10 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsNotEmpty()
     @IsString()
     file_number: string;
-    
+
     @IsNotEmpty()
     @IsString()
-    file_type: string;
+    folder_type: string;
 
   }
 
