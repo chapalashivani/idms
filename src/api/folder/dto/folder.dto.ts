@@ -323,7 +323,7 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
 
     @IsString()
     @IsOptional()
-    file_type: string;
+    folder_type: string;
 
     @IsArray()
     @IsOptional()
