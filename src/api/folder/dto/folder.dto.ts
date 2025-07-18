@@ -1,5 +1,5 @@
 import { Type } from "class-transformer";
-import { ArrayNotEmpty, IsArray, IsBoolean, IsEnum, IsInt,MaxLength, IsNotEmpty, IsNotEmptyObject, IsObject, IsOptional, IsString, ValidateIf, ValidateNested, IsEmail } from "class-validator";
+import { ArrayNotEmpty, IsArray, IsBoolean, IsEnum, IsInt,MaxLength, IsNotEmpty, IsNotEmptyObject, IsObject, IsOptional, IsString, ValidateIf, ValidateNested, IsEmail, isNotEmpty } from "class-validator";
 import { EntityType } from "src/common/entities/entity-settings.entity";
 
 
@@ -294,6 +294,11 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsNotEmpty()
     @IsString()
     file_number: string;
+    
+    @IsNotEmpty()
+    @IsString()
+    file_type: string;
+
   }
 
   export class DuplicateFileDto{
