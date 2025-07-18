@@ -15,7 +15,7 @@ export async function sendNotification(options: {
   user?:string,
   updated_by?:string,
   assigned_to?:string,
-  due_date?:string,
+  due_date?:Date,
   taskDbId:string,
   note_id?:string,
   mentioned_by?:string

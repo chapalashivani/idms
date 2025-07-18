@@ -221,11 +221,10 @@ export class CronService {
     today.setHours(0, 0, 0, 0);
 
     const dueSoonTasks = await this.taskDbService.getDueSoonTasks();
-
     const superAdminAccount = await this.getAdminAccount();
 
     for (const task of dueSoonTasks){
-      const due_date = task.due_date.toISOString().slice(0,10);
+      const due_date = new Date(task.due_date)
       if(task.assigned_to){
 
         // const notify_message = await this.i18n.handleNotify(
