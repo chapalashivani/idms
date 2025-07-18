@@ -1936,6 +1936,16 @@ export class TaskService {
       await this.taskTableDbService.save(reassignedTask);
       const assignedToUser = await this.accountDbService.findOne({ where: { id: body.assigned_to } });
 
+      const existingHistory = await this.taskHistoryDbService.findOne({
+        where: { task: { id: task.id }, is_latest: true },
+      });
+
+      const taskHistoryBind = new TaskHistory().bind({
+        ...existingHistory,
+        is_latest: false
+      })
+      await this.taskHistoryDbService.save(taskHistoryBind)
+
       const taskHistoryDetails = {
         assigned_to: body?.assigned_to,
         date_initiated: task.created_at,
@@ -2058,6 +2068,16 @@ export class TaskService {
 
       }
       await this.taskTableDbService.save(updatedTask);
+
+      const existingHistory = await this.taskHistoryDbService.findOne({
+        where: { task: { id: fetchedTask.id }, is_latest: true },
+      });
+
+      const taskHistoryBind = new TaskHistory().bind({
+        ...existingHistory,
+        is_latest: false
+      })
+      await this.taskHistoryDbService.save(taskHistoryBind)
       
       const taskHistoryDetails = {
         assigned_to: fetchedTask?.assigned_to,
