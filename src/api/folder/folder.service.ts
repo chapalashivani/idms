@@ -185,7 +185,7 @@ export class FolderService {
   }
 
 
-  async createFolder(req, res): Promise<any> {
+  async createFolder(req, res, is_mail?): Promise<any> {
     try {
       const body = req?.body;
       const created_by = req?.user?.id;
@@ -458,8 +458,10 @@ export class FolderService {
           await createRecursive(folderStructure, root_path, rootFolder);
         }
 
-
-        return res
+        if (is_mail) {
+          return rootFolder?.id ? rootFolder?.id : existingClaimFolder?.id;
+        } else {
+          return res
           .status(200)
           .send(
             this.i18n.handleSuccess(
@@ -468,6 +470,7 @@ export class FolderService {
               { id: rootFolder?.id ? rootFolder?.id : existingClaimFolder?.id }
             )
           );
+        }
       } else {
         throw new CustomError({ code: 11002, source: 'Entity' })
       }
@@ -1628,6 +1631,10 @@ export class FolderService {
             file: fileList[i],
             redact: redactList[i]
           }
+        }
+        if (body.file_number && body.file_name) {
+          req.body.value = {}
+          await this.createFolder(req, res, true);
         }
         await this.uploadFileTemp(req, res, data, unique_number);
       }
