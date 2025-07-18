@@ -17,7 +17,7 @@ import { TaskNotesResponseDto } from "./types/task-notesResponse.type";
 import { Account } from "src/common/entities/account.entity";
 import { Notifications, notificationType } from "src/common/entities/notifications.entity";
 import { NotificationsService } from "../notifications/notifications.service";
-import { sendNotification } from "../task/notification-utility.service";
+import { sendNotification } from "../../utility/notification-utility.service";
 
 
 @Injectable()

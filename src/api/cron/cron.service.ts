@@ -15,7 +15,7 @@ import { ExceptionDbService } from "src/common/db-services/exception.db-service"
 import { ExceptionType, IssueType } from "src/common/entities/exception.entity";
 import { AuditType } from "src/common/entities/audit.entity";
 import { Status } from "src/utility/constants.utils";
-import { sendNotification } from "../task/notification-utility.service";
+import { sendNotification } from "../../utility/notification-utility.service";
 
 @Injectable()
 export class CronService {

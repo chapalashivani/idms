@@ -34,7 +34,7 @@ import { DivisionDbService } from "src/common/db-services/division.db-service";
 import { TaskMasterService } from "../task-master/task-master.service";
 import { TaskMasterTable } from "src/common/entities/task-master.entity";
 import { Division } from "src/common/entities/division.entity";
-import { sendNotification } from "./notification-utility.service";
+import { sendNotification } from "../../utility/notification-utility.service";
 
 @Injectable()
 export class TaskService {

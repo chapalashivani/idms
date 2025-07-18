@@ -54,7 +54,6 @@ export async function sendNotification(options: {
     },
     "en"
   );
-  console.log("notify_message",notify_message);
   
 
   const notificationContent = { 
@@ -66,7 +65,6 @@ export async function sendNotification(options: {
         ...(note_id ? { note_id: note_id } : {}),
      },
   };
-  console.log(notificationContent);
   
 
   // Create notification entities
@@ -77,7 +75,6 @@ export async function sendNotification(options: {
       created_by: createdBy,
     })
   );
-  console.log("notifications",notifications);
   
 
   // Trigger the notifications

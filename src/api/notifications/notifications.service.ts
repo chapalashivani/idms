@@ -52,12 +52,9 @@ export class NotificationsService {
   }
 
   async createNotificationTrigger(notifications: Notifications[]) {
-    console.log("hiiii");
-    
     const saved = await this.notificationsDbService.saveMultiple(notifications);
    
     await this.socketGateway.handleNotification(notifications);
-    console.log("saved",saved);
     
     return saved;
 
