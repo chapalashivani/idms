@@ -1190,15 +1190,12 @@ export class TaskService {
         //   await this.notificationsService.createNotificationTrigger(notifications);
         // }
     
-        const userIds = [
-          ...(fullTask?.assigned_to ? [fullTask.assigned_to.id] : []),
-          ...(fullTask?.watchers?.map(w => w.id) || [])
-        ];
+        const watcherIds = fullTask?.watchers?.map(w => w.id) || [];
       
-        if (userIds.length) {
+        if (watcherIds.length) {
           await sendNotification({
             notifyService: this.notificationsService,
-            userIds: userIds,
+            userIds: watcherIds,
             createdBy: req?.user?.id,
             i18nService: this.i18n,
             action: "task_edited",
@@ -1207,6 +1204,21 @@ export class TaskService {
             updated_by: fullTask?.updated_by?.account_name,
             taskDbId: fullTask.id
           });
+        }
+
+        if(fullTask?.assigned_to){
+          await sendNotification({
+            notifyService: this.notificationsService,
+            userIds: [fullTask.assigned_to.id],
+            createdBy: req?.user?.id,
+            i18nService: this.i18n,
+            action: "task_assigned",
+            taskId: fullTask?.task_id,
+            taskName: fullTask?.task_master?.task_name,
+            user: req?.user?.user_name,
+            taskDbId: fullTask.id
+          })
+
         }
         
       }
