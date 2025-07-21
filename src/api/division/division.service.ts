@@ -326,4 +326,44 @@ export class DivisionService {
             return res.status(400).send(this.i18n.handleError(e?.message, "en"));
         }
     }
+
+  async listDivision(req, res): Promise<any> {
+    try {
+      const adminDivisions = await this.divisionDbService.find({
+        where: {
+          accounts: { account: { id: req?.user?.id }, is_admin: true },
+          is_active: true,
+        },
+        relations: ["accounts"],
+      });
+      let listDivisions;
+      if (adminDivisions.length > 0) {
+        listDivisions = await this.divisionDbService.find({
+          where: { is_active: true },
+          relations: ["accounts", "accounts.account"],
+        });
+      } else {
+        listDivisions = await this.divisionDbService.find({
+          where: {
+            accounts: { account: { id: req?.user?.id } },
+            is_active: true,
+          },
+          relations: ["accounts", "accounts.account"],
+        });
+      }
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Department" },
+            "en",
+            plainToInstance(DivisionListResponseDto, listDivisions, {
+              excludeExtraneousValues: true,
+            })
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
 }
