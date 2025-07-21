@@ -2101,33 +2101,32 @@ export class TaskService {
       
       const taskHistoryDetails = {
         assigned_to: fetchedTask?.assigned_to,
-        date_initiated: fetchedTask.created_at,
-        document_date_captured: fetchedTask?.folder.created_at,
-        document_type: fetchedTask?.folder.folder_properties?.document_type,
+        date_initiated: fetchedTask?.created_at,
+        document_date_captured: fetchedTask?.folder?.created_at,
+        document_type: fetchedTask?.folder?.folder_properties?.document_type,
         folder_type: fetchedTask?.folder.parent?.folder_properties?.folder_type,
         department: fetchedTask?.step.department?.department_name,
-        status: fetchedTask.status.id,
-        priority: fetchedTask.priority,
-        file_number: fetchedTask.file_number,
-        sub_claim_number: fetchedTask.sub_claim_number,
-        modified_date: fetchedTask.updated_at,
-        document_name: fetchedTask?.folder.folder_name,
+        status: fetchedTask?.status?.id,
+        priority: fetchedTask?.priority,
+        file_number: fetchedTask?.file_number,
+        sub_claim_number: fetchedTask?.sub_claim_number,
+        modified_date: fetchedTask?.updated_at,
+        document_name: fetchedTask?.folder?.folder_name,
         folder_name: fetchedTask?.folder?.parent?.folder_name,
-        task: fetchedTask.id,
-        due_date: fetchedTask.due_date,
+        task: fetchedTask?.id,
+        due_date: fetchedTask?.due_date,
         is_latest: true,
-        step: fetchedTask.step.id,
+        step: fetchedTask?.step?.id,
         file_name: claimFolder?.insured_name ? claimFolder?.insured_name : null,
         file_type: fetchedTask?.folder?.folder_type?.name ? claimFolder?.folder_type?.name : null,
         operation: isCurrentlyLocked ? Operation.UNLOCK : Operation.LOCK,
-        folder: fetchedTask?.folder.id,
-        task_master: fetchedTask?.task_master.id,
+        folder: fetchedTask?.folder?.id,
+        task_master: fetchedTask?.task_master?.id,
         created_by: req?.user?.id,
-        assigned_from:fetchedTask?.assigned_to.id
+        assigned_from:fetchedTask?.assigned_to?.id
       }
 
       const taskHistory = await this.taskHistoryService.create(taskHistoryDetails)
-
 
       return res.status(200).send({
         success: true,
@@ -2135,6 +2134,7 @@ export class TaskService {
       });
 
     }catch(e){
+      console.log('error:--- ', e)
       return res.status(400).send(this.i18n.handleError(e?.message,"en"));
     }
   }
