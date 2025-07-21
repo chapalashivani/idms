@@ -267,7 +267,7 @@ export class TaskService {
       if (fullTask?.assigned_to) {
         let notify_message = await this.i18n.handleNotify(
           {
-            actions: "task_assigned", task_id: fullTask?.task_id, task_name: fullTask?.task_master?.task_name
+            actions: "task_assigned", task_id: fullTask?.task_id, task_name: fullTask?.task_master?.task_name,user:req?.user?.user_name
           }, "en"
         )
         const notificationContent = new Notifications().bind({

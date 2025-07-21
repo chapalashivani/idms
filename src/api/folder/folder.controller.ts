@@ -430,6 +430,15 @@ export class FolderController {
   ) {
     return this.folderService.uploadFileTempWithUniqueNumber(req, res,body);
   }
+
+  @Get("/document-tasks/:id")
+  @UseGuards(AuthGuard)
+  async getDocumentTasks(
+    @Req() req: Request,
+    @Res() res: Response,
+  ): Promise<any> {
+    return this.folderService.getDocumentTasks(req, res);
+  }
 }
 
 
