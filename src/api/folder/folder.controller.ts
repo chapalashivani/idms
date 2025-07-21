@@ -172,11 +172,11 @@ export class FolderController {
     return this.folderService.getFullFolderInfo(req, res);
   }
 
-  // @Post("/full-tree")
-  // @UseGuards(AuthGuard)
-  // async getFullTreeInfo(@Req() req: Request, @Res() res: Response, @Body() body: FullTreeListDto) {
-  //   return this.folderService.getFullTreeInfo(req, res, body);
-  // }
+  @Post("/full-tree")
+  @UseGuards(AuthGuard)
+  async getFullTreeInfo(@Req() req: Request, @Res() res: Response, @Body() body: FullTreeListDto) {
+    return this.folderService.getFullTreeInfo(req, res, body);
+  }
 
   @Post("list")
   @UseGuards(AuthGuard)
