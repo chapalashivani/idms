@@ -255,7 +255,7 @@ export class CronService {
           userIds:[task.assigned_to.id],
           createdBy: superAdminAccount.id,
           i18nService: this.i18n,
-          action: "task_overdue_watcher",
+          action: "task_duedate_assigned",
           taskId: task.task_id,
           taskName: task.task_master?.task_name,
           assigned_to: task.assigned_to.account_name,
