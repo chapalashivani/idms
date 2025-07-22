@@ -164,6 +164,11 @@ export class UpdateTaskDto {
   @IsOptional()
   @IsString()
   assigned_type: string;
+
+  @IsOptional()
+  @IsString()
+  file_type: string;
+
 }
 
 export class BulkUpdateTaskDto {

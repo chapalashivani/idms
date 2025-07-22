@@ -172,11 +172,11 @@ export class FolderController {
     return this.folderService.getFullFolderInfo(req, res);
   }
 
-  // @Post("/full-tree")
-  // @UseGuards(AuthGuard)
-  // async getFullTreeInfo(@Req() req: Request, @Res() res: Response, @Body() body: FullTreeListDto) {
-  //   return this.folderService.getFullTreeInfo(req, res, body);
-  // }
+  @Post("/full-tree")
+  @UseGuards(AuthGuard)
+  async getFullTreeInfo(@Req() req: Request, @Res() res: Response, @Body() body: FullTreeListDto) {
+    return this.folderService.getFullTreeInfo(req, res, body);
+  }
 
   @Post("list")
   @UseGuards(AuthGuard)
@@ -429,6 +429,15 @@ export class FolderController {
     @UploadedFiles() files: { file?: Express.Multer.File[]; redact?: Express.Multer.File[] }
   ) {
     return this.folderService.uploadFileTempWithUniqueNumber(req, res,body);
+  }
+
+  @Get("/document-tasks/:id")
+  @UseGuards(AuthGuard)
+  async getDocumentTasks(
+    @Req() req: Request,
+    @Res() res: Response,
+  ): Promise<any> {
+    return this.folderService.getDocumentTasks(req, res);
   }
 }
 
