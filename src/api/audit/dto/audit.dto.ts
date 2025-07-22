@@ -100,20 +100,16 @@ export class MailAuditCreationDTO{
   @IsOptional()
   cc:string[]
 
-  @IsOptional()
-  @IsString()
-  file_number: string;
-
-  @IsString()
-  @IsOptional()
-  folder_name: string;
-
-  @IsString()
-  @IsOptional()
-  action: string;
 
   @IsBoolean()
   @IsOptional()
   is_completed: boolean;
+
+  @IsOptional()
+  @IsString()
+  subject:string
+
+  @IsOptional()
+  mail_captured_date:Date
 
 }
