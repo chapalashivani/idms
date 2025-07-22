@@ -55,9 +55,7 @@ export class NotificationsService {
     const saved = await this.notificationsDbService.saveMultiple(notifications);
    
     await this.socketGateway.handleNotification(notifications);
-    
     return saved;
-
   }
 
   async list(req, res): Promise<any> {
