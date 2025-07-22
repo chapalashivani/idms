@@ -326,4 +326,35 @@ export class DivisionService {
             return res.status(400).send(this.i18n.handleError(e?.message, "en"));
         }
     }
+
+    async editDivisionUsers(req,res,body):Promise<any>{
+        try{
+         const divison=await this.divisionDbService.findOne({where:{id:req?.params.id,is_active:true,is_deleted:false}})
+         if(!divison){
+            throw new CustomError({ code: 11002, source: "Department" });
+         }
+         const divisionUserBind= await new Division().bind({
+            ...divison,
+            accounts: body?.users.map((d) => {
+                return new DivisionAccountsTable().bind({
+                  account: d.id,
+                  is_admin: d.is_admin,
+                  created_by: req?.user?.id,
+                });
+            }),
+         })
+
+         const savedDivision=await this.divisionDbService.save(divisionUserBind)
+         return res
+                .status(200)
+                .send(
+                    this.i18n.handleSuccess({ actions: "update", source: 'Department users' }, "en", {
+                        id: savedDivision?.id,
+                    })
+                );
+        }
+        catch(e){
+            return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+        }
+    }
 }

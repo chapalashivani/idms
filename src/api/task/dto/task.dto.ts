@@ -182,8 +182,8 @@ export class BulkUpdateTaskDto {
   priority: PriorityType;
 
   @IsOptional()
-  @IsEnum(StatusType)
-  status: StatusType;
+  @IsString()
+  status: string;
 
   @IsOptional()
   @IsString()

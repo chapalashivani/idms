@@ -9,7 +9,11 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  Validate,
   ValidateNested,
+  ValidationArguments,
+  ValidatorConstraint,
+  ValidatorConstraintInterface,
 } from "class-validator";
 
 class UserDto {
@@ -21,13 +25,24 @@ class UserDto {
   @IsBoolean()
   is_admin: boolean;
 }
+
+@ValidatorConstraint({name:"AtleastOneAdmin",async:false})
+class AtleastOneAdmin implements ValidatorConstraintInterface{
+  validate(users:UserDto,args:ValidationArguments){
+    if(!Array.isArray(users)) return false;
+    return users.some(user=>user.is_admin===true)
+  }
+  defaultMessage(validationArguments?: ValidationArguments){
+   return "At least one user must be set as admin "
+  }
+}
 export class DivisionCreationDTO {
-  @IsNotEmpty({ message: "Division name cannot be empty" })
-  @IsString({ message: "Division name must be a valid string" })
+  @IsNotEmpty({ message: "Department name cannot be empty" })
+  @IsString({ message: "Department name must be a valid string" })
   division_name: string;
 
   @IsOptional()
-  @IsString({ message: "Division description must be a valid string" })
+  @IsString({ message: "Department description must be a valid string" })
   division_description: string;
 
   @IsNotEmpty({ message: "Department cannot be empty" })
@@ -45,6 +60,17 @@ export class DivisionCreationDTO {
   @ArrayMinSize(1, { message: "At least one user must be provided" })
   @ValidateNested({ each: true })
   @Type(() => UserDto)
+  @Validate(AtleastOneAdmin)
+  users: UserDto[];
+  
+}
+
+export class DivisionUpdateDTO {
+  
+  @ArrayMinSize(1, { message: "At least one user must be provided" })
+  @ValidateNested({ each: true })
+  @Type(() => UserDto)
+  @Validate(AtleastOneAdmin)
   users: UserDto[];
   
 }

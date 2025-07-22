@@ -44,6 +44,10 @@ export class TaskAudit {
   @Column({ type: "boolean", default: false })
   is_deleted: boolean;
 
+
+  @Column({ nullable:true })
+  color_code: string;
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.action !== undefined) this.action = obj.action;
@@ -56,6 +60,7 @@ export class TaskAudit {
     if (obj.is_deleted !== undefined) this.is_deleted = obj.is_deleted;
     if (obj.old_value !== undefined) this.old_value = obj.old_value;
     if (obj.new_value !== undefined) this.new_value = obj.new_value;
+    if(obj.color_code!==undefined) this.color_code=obj.color_code
     return this;
   }
 }
