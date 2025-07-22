@@ -104,9 +104,9 @@ export class TaskTableDbService {
             query.andWhere("task.division = :division", { division: filter_input.division });
           }
 
-          if (filter_input?.status) {
-            query.andWhere("task.status = :status", { status: filter_input.status });
-          }
+          // if (filter_input?.status) {
+          //   query.andWhere("task.status = :status", { status: filter_input.status });
+          // }
       
           if (filter_input?.step) {
             query.andWhere("task.step = :step", { step: filter_input.step });
