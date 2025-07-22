@@ -5451,4 +5451,29 @@ export class FolderService {
     }
   }
 
+  async getDocumentTasks(req, res): Promise<any> {
+    try {
+      const folderId = req.params.id;
+      const folder = await this.folderDbService.findOne({
+        where: { id: folderId, is_active: true, entity_type: EntityType.DOCUMENT }
+      })
+      if (!folder) {
+        throw new CustomError({ code: 11002, source: "Document" });
+      }
+      const tasksList = await this.taskTableDbService.find({
+        where: { folder: { id: folderId }, is_active: true },
+        relations: ["folder", "file_type", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', "task_master", "watchers", "linked_task", "locked_by", "released_by"]
+      })
+      return res.status(200).send(
+        this.i18n.handleSuccess(
+          { actions: "retrived", source: "Document Tasks" },
+          "en",
+          tasksList
+        )
+      );
+    } catch (error) {
+      return res.status(400).send(this.i18n.handleError(error?.message, "en"));
+    }
+  }
+
 }

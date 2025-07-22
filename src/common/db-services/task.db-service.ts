@@ -86,6 +86,7 @@ export class TaskTableDbService {
             .leftJoin("task.status", "status")
             .leftJoin("task.watchers", "watcher")
             .leftJoin("task.folder", "folder")
+            .leftJoin("task.task_master", "task_master")
             .select("status.id", "id")
             .addSelect("status.name", "status")
             .addSelect("COUNT(DISTINCT task.id)", "count")
@@ -102,6 +103,10 @@ export class TaskTableDbService {
           if (filter_input?.division) {
             query.andWhere("task.division = :division", { division: filter_input.division });
           }
+
+          // if (filter_input?.status) {
+          //   query.andWhere("task.status = :status", { status: filter_input.status });
+          // }
       
           if (filter_input?.step) {
             query.andWhere("task.step = :step", { step: filter_input.step });
@@ -148,18 +153,17 @@ export class TaskTableDbService {
             });
           }
           
-          if (filter_input?.search && filter_input?.search_by) {
+          if (filter_input?.search) {
             const searchValue = `%${filter_input.search}%`;
             const searchFields = filter_input.search_by.split(",");
           
             query.andWhere(
               new Brackets(qb => {
                 for (const field of searchFields) {
-                  qb.orWhere(`LOWER(task.${field}) LIKE :search`, {
-                    search: searchValue.toLowerCase(),
-                  });
+                  const [alias, column] = field.includes(".") ? field.split(".") : ["task", field.trim()];
+                  qb.orWhere(`LOWER(${alias}.${column}) LIKE :search`, { search: searchValue });
                 }
-              }) 
+              })
             );
           }
           const result = await query.groupBy("status.id").addGroupBy("status.name").getRawMany();

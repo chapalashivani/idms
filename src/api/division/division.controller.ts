@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
 import { DivisionService } from './division.service';
-import { DivisionActiveOrInactveDto, DivisionCreationDTO } from './dto/division.dto';
+import { DivisionActiveOrInactveDto, DivisionCreationDTO, DivisionUpdateDTO } from './dto/division.dto';
 import { SearchInputDto } from 'src/utility/search/search.input.dto';
 import { AuthGuard } from 'src/guard/auth.guard';
 
@@ -57,4 +57,15 @@ export class DivisionController {
   ) {
     return this.divisionService.listDivision(req, res);
   }
+  
+  @Patch('/:id')
+    async updateDivisionUsers(
+      @Req() req: Request,
+      @Res() res: Response,
+      @Body() body:DivisionUpdateDTO
+    ): Promise<any> {
+      await this.divisionService.editDivisionUsers(req,res,body)
+    }
+    
+  
 }

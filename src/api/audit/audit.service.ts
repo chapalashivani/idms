@@ -371,6 +371,7 @@ export class AuditService implements OnModuleInit {
             id:findMail?.id,
             action:body?.action,
             is_completed: body?.is_completed || false,
+            mail_captured_date:body?.mail_captured_date|| null
           });
        
           await this.outlookMailDbService.save(updateFileInfo);
@@ -379,10 +380,6 @@ export class AuditService implements OnModuleInit {
           const audit = await new OutlookMail().bind({
             action:body?.action,
             file_type:body?.audit_type,
-            page_count: body?.page_count,
-            temp_id: body?.temp_id,
-            file_name:body?.folder_name,
-            file_number:body?.file_number,
             mail_id:body?.mail_id,
             sender:body?.sender,
             cc:body.cc,
