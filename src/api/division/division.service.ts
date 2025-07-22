@@ -333,7 +333,7 @@ export class DivisionService {
          if(!divison){
             throw new CustomError({ code: 11002, source: "Department" });
          }
-         const divisionUserBind=new Division().bind({
+         const divisionUserBind= await new Division().bind({
             ...divison,
             accounts: body?.users.map((d) => {
                 return new DivisionAccountsTable().bind({
@@ -354,7 +354,7 @@ export class DivisionService {
                 );
         }
         catch(e){
-
+            return res.status(400).send(this.i18n.handleError(e?.message, "en"));
         }
     }
 }

@@ -37,12 +37,12 @@ class AtleastOneAdmin implements ValidatorConstraintInterface{
   }
 }
 export class DivisionCreationDTO {
-  @IsNotEmpty({ message: "Division name cannot be empty" })
-  @IsString({ message: "Division name must be a valid string" })
+  @IsNotEmpty({ message: "Department name cannot be empty" })
+  @IsString({ message: "Department name must be a valid string" })
   division_name: string;
 
   @IsOptional()
-  @IsString({ message: "Division description must be a valid string" })
+  @IsString({ message: "Department description must be a valid string" })
   division_description: string;
 
   @IsNotEmpty({ message: "Department cannot be empty" })
