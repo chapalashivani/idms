@@ -99,6 +99,12 @@ export class OutlookMail {
   @OneToMany(()=>MailFileProcessingInfo,(f)=>f.mail)
   attachments:MailFileProcessingInfo[]
 
+  @Column({
+      type: "enum",
+      enum: FileType
+    })
+    file_type: FileType;
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.file_name !== undefined) this.file_name = obj.file_name;
@@ -121,6 +127,7 @@ export class OutlookMail {
     if(obj.attachments !== undefined) this.attachments = obj.attachments;
     if(obj.mail_id !== undefined) this.mail_id = obj.mail_id;
     if(obj.mail_processing_code !== undefined) this.mail_processing_code = obj.mail_processing_code;
+    if(obj.file_type !== undefined) this.file_type = obj.file_type;
     return this;
   }
 }
