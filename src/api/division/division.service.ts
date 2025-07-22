@@ -329,24 +329,24 @@ export class DivisionService {
 
   async listDivision(req, res): Promise<any> {
     try {
-      const adminDivisions = await this.divisionDbService.find({
+      const adminDivisions = await this.divisionDbService.findOne({
         where: {
           accounts: { account: { id: req?.user?.id }, is_admin: true },
-          is_active: true,
+          is_active: true, is_deleted: false
         },
         relations: ["accounts"],
       });
       let listDivisions;
-      if (adminDivisions.length > 0) {
+      if (adminDivisions) {
         listDivisions = await this.divisionDbService.find({
-          where: { is_active: true },
+          where: { is_active: true, is_deleted: false },
           relations: ["accounts", "accounts.account"],
         });
       } else {
         listDivisions = await this.divisionDbService.find({
           where: {
             accounts: { account: { id: req?.user?.id } },
-            is_active: true,
+            is_active: true, is_deleted: false
           },
           relations: ["accounts", "accounts.account"],
         });
