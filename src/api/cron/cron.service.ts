@@ -15,6 +15,7 @@ import { ExceptionDbService } from "src/common/db-services/exception.db-service"
 import { ExceptionType, IssueType } from "src/common/entities/exception.entity";
 import { AuditType } from "src/common/entities/audit.entity";
 import { Status } from "src/utility/constants.utils";
+import { sendNotification } from "../../utility/notification-utility.service";
 
 @Injectable()
 export class CronService {
@@ -48,54 +49,75 @@ export class CronService {
 
     for (const task of overdueTasks) {
       if (task.assigned_to) {
-        const notify_message = await this.i18n.handleNotify(
-          {
-            actions: 'task_overdue_assigned',
-            task_id: task.task_id,
-            task_name: task.task_master?.task_name,
-          },
-          'en',
-        );
+        // const notify_message = await this.i18n.handleNotify(
+        //   {
+        //     actions: 'task_overdue_assigned',
+        //     task_id: task.task_id,
+        //     task_name: task.task_master?.task_name,
+        //   },
+        //   'en',
+        // );
 
-        const notification = new Notifications().bind({
-          type: notificationType.TASK,
-          title: notify_message["subject"],
-          content: notify_message["message"],
-          data: {
-            task_id: task.id,
-          },
-          user: task.assigned_to.id,
-          created_by: superAdminAccount.id, // system user
-        });
+        // const notification = new Notifications().bind({
+        //   type: notificationType.TASK,
+        //   title: notify_message["subject"],
+        //   content: notify_message["message"],
+        //   data: {
+        //     task_id: task.id,
+        //   },
+        //   user: task.assigned_to.id,
+        //   created_by: superAdminAccount.id, // system user
+        // });
 
-        await this.notificationsService.createNotificationTrigger([notification]);
+        // await this.notificationsService.createNotificationTrigger([notification]);
+         await sendNotification({
+                  notifyService: this.notificationsService,
+                  userIds:[task.assigned_to.id],
+                  createdBy: superAdminAccount.id,
+                  i18nService: this.i18n,
+                  action: "task_overdue_assigned",
+                  taskId: task.task_id,
+                  taskName: task.task_master?.task_name,
+                  taskDbId:task.id
+          });
       }
 
       if (task.watchers?.length) {
-        const notify_message = await this.i18n.handleNotify(
-          {
-            actions: 'task_overdue_watcher',
-            task_id: task.task_id,
-            task_name: task.task_master?.task_name,
-            assigned_to: task.assigned_to.account_name
-          },
-          'en',
-        );
+        // const notify_message = await this.i18n.handleNotify(
+        //   {
+        //     actions: 'task_overdue_watcher',
+        //     task_id: task.task_id,
+        //     task_name: task.task_master?.task_name,
+        //     assigned_to: task.assigned_to.account_name
+        //   },
+        //   'en',
+        // );
 
-        const notifications = task.watchers.map((watcher) =>
-          new Notifications().bind({
-            type: notificationType.TASK,
-            title: notify_message["subject"],
-            content: notify_message["message"],
-            data: {
-              task_id: task.id,
-            },
-            user: watcher.id,
-            created_by: superAdminAccount.id,
-          }),
-        );
+        // const notifications = task.watchers.map((watcher) =>
+        //   new Notifications().bind({
+        //     type: notificationType.TASK,
+        //     title: notify_message["subject"],
+        //     content: notify_message["message"],
+        //     data: {
+        //       task_id: task.id,
+        //     },
+        //     user: watcher.id,
+        //     created_by: superAdminAccount.id,
+        //   }),
+        // );
 
-        await this.notificationsService.createNotificationTrigger(notifications);
+        // await this.notificationsService.createNotificationTrigger(notifications);
+        await sendNotification({
+          notifyService: this.notificationsService,
+          userIds:task.watchers.map(w => (w.id)),
+          createdBy: superAdminAccount.id,
+          i18nService: this.i18n,
+          action: "task_overdue_watcher",
+          taskId: task.task_id,
+          taskName: task.task_master?.task_name,
+          assigned_to: task.assigned_to.account_name,
+          taskDbId:task.id
+        });
       }
       const existingException = await this.exceptionDbService.findOne({
         where: {
@@ -199,65 +221,90 @@ export class CronService {
     today.setHours(0, 0, 0, 0);
 
     const dueSoonTasks = await this.taskDbService.getDueSoonTasks();
-
     const superAdminAccount = await this.getAdminAccount();
 
     for (const task of dueSoonTasks){
-      const due_date = task.due_date.toISOString().slice(0,10);
+      const due_date = new Date(task.due_date)
       if(task.assigned_to){
 
-        const notify_message = await this.i18n.handleNotify(
-          {
-            actions: 'task_duedate_assigned',
-            task_id: task.task_id,
-            task_name: task.task_master?.task_name,
-            due_date: due_date
-          },
-          'en',
-        );
+        // const notify_message = await this.i18n.handleNotify(
+        //   {
+        //     actions: 'task_duedate_assigned',
+        //     task_id: task.task_id,
+        //     task_name: task.task_master?.task_name,
+        //     due_date: due_date
+        //   },
+        //   'en',
+        // );
 
-        const notification = new Notifications().bind({
-          type: notificationType.TASK,
-          title: notify_message["subject"],
-          content: notify_message["message"],
-          data: {
-            task_id: task.id,
-          },
-          user: task.assigned_to.id,
-          created_by: superAdminAccount.id, // system user
+        // const notification = new Notifications().bind({
+        //   type: notificationType.TASK,
+        //   title: notify_message["subject"],
+        //   content: notify_message["message"],
+        //   data: {
+        //     task_id: task.id,
+        //   },
+        //   user: task.assigned_to.id,
+        //   created_by: superAdminAccount.id, // system user
+        // });
+
+        // await this.notificationsService.createNotificationTrigger([notification]);
+        
+        await sendNotification({
+          notifyService: this.notificationsService,
+          userIds:[task.assigned_to.id],
+          createdBy: superAdminAccount.id,
+          i18nService: this.i18n,
+          action: "task_duedate_assigned",
+          taskId: task.task_id,
+          taskName: task.task_master?.task_name,
+          assigned_to: task.assigned_to.account_name,
+          due_date:due_date,
+          taskDbId:task.id
         });
-
-        await this.notificationsService.createNotificationTrigger([notification]);
+        
 
       }
 
       if(task.watchers?.length){
 
-        const notify_message = await this.i18n.handleNotify(
-          {
-            actions: 'task_duedate_watcher',
-            task_id: task.task_id,
-            task_name: task.task_master?.task_name,
-            assigned_to: task.assigned_to.account_name,
-            due_date: due_date
-          },
-          'en',
-        );
+        // const notify_message = await this.i18n.handleNotify(
+        //   {
+        //     actions: 'task_duedate_watcher',
+        //     task_id: task.task_id,
+        //     task_name: task.task_master?.task_name,
+        //     assigned_to: task.assigned_to.account_name,
+        //     due_date: due_date
+        //   },
+        //   'en',
+        // );
 
-        const notifications = task.watchers.map((watcher) =>
-          new Notifications().bind({
-            type: notificationType.TASK,
-            title: notify_message["subject"],
-            content: notify_message["message"],
-            data: {
-              task_id: task.id,
-            },
-            user: watcher.id,
-            created_by: superAdminAccount.id,
-          }),
-        );
+        // const notifications = task.watchers.map((watcher) =>
+        //   new Notifications().bind({
+        //     type: notificationType.TASK,
+        //     title: notify_message["subject"],
+        //     content: notify_message["message"],
+        //     data: {
+        //       task_id: task.id,
+        //     },
+        //     user: watcher.id,
+        //     created_by: superAdminAccount.id,
+        //   }),
+        // );
 
-        await this.notificationsService.createNotificationTrigger(notifications);
+        // await this.notificationsService.createNotificationTrigger(notifications);
+        await sendNotification({
+          notifyService: this.notificationsService,
+          userIds:task.watchers.map((w)=>w.id),
+          createdBy: superAdminAccount.id,
+          i18nService: this.i18n,
+          action: "task_duedate_watcher",
+          taskId: task.task_id,
+          taskName: task.task_master?.task_name,
+          assigned_to: task.assigned_to.account_name,
+          due_date:due_date,
+          taskDbId:task.id
+        });
 
       }
     }

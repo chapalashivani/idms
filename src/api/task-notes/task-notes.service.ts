@@ -17,6 +17,7 @@ import { TaskNotesResponseDto } from "./types/task-notesResponse.type";
 import { Account } from "src/common/entities/account.entity";
 import { Notifications, notificationType } from "src/common/entities/notifications.entity";
 import { NotificationsService } from "../notifications/notifications.service";
+import { sendNotification } from "../../utility/notification-utility.service";
 
 
 @Injectable()
@@ -45,85 +46,121 @@ export class TaskNotesService {
       const createTaskNotes = await this.taskNotesDbService.save(taskNotesBind);
 
       if (body?.mentioned_users?.length) {
-        const notify_message = await this.i18n.handleNotify(
-          {
-            actions: "task_note_mentioned",
-            task_id: task?.task_id,
-            task_name: task?.task_master?.task_name,
-            mentioned_by: req?.user?.account_name
-          },
-          "en"
-        );
+        // const notify_message = await this.i18n.handleNotify(
+        //   {
+        //     actions: "task_note_mentioned",
+        //     task_id: task?.task_id,
+        //     task_name: task?.task_master?.task_name,
+        //     mentioned_by: req?.user?.account_name
+        //   },
+        //   "en"
+        // );
   
-        const notifications = body.mentioned_users.map(userId =>
-          new Notifications().bind({
-            type: notificationType.TASK,
-            title: notify_message["subject"],
-            content: notify_message["message"],
-            data: {
-              task_id: task.id,
-              note_id: createTaskNotes?.id
-            },
-            user: userId,
-            created_by: req?.user?.id,
-          })
-        );
+        // const notifications = body.mentioned_users.map(userId =>
+        //   new Notifications().bind({
+        //     type: notificationType.TASK,
+        //     title: notify_message["subject"],
+        //     content: notify_message["message"],
+        //     data: {
+        //       task_id: task.id,
+        //       note_id: createTaskNotes?.id
+        //     },
+        //     user: userId,
+        //     created_by: req?.user?.id,
+        //   })
+        // );
   
-        await this.notificationsService.createNotificationTrigger(notifications);
+        // await this.notificationsService.createNotificationTrigger(notifications);
+           await sendNotification({
+                  notifyService: this.notificationsService,
+                  userIds:body.mentioned_users,
+                  createdBy: req?.user?.id,
+                  i18nService: this.i18n,
+                  action: "task_note_mentioned",
+                  taskId: task.task_id,
+                  taskName: task.task_master?.task_name,
+                  assigned_to: task.assigned_to.account_name,
+                  taskDbId:task.id,
+                  note_id: createTaskNotes?.id,
+                  mentioned_by: req?.user?.account_name
+
+                });
       }
 
 
 
       if (task?.assigned_to) {
-        const notify_message = await this.i18n.handleNotify(
-          {
-            actions: "task_note_created_assigned",
-            task_id: task?.task_id,
-            task_name: task?.task_master?.task_name,
-          },
-          "en"
-        );
+        // const notify_message = await this.i18n.handleNotify(
+        //   {
+        //     actions: "task_note_created_assigned",
+        //     task_id: task?.task_id,
+        //     task_name: task?.task_master?.task_name,
+        //   },
+        //   "en"
+        // );
   
-        const notification = new Notifications().bind({
-          type: notificationType.TASK,
-          title: notify_message["subject"],
-          content: notify_message["message"],
-          data: {
-            task_id: task.id,
-            note_id: createTaskNotes?.id,
-          },
-          user: task.assigned_to.id,
-          created_by: req?.user?.id,
+        // const notification = new Notifications().bind({
+        //   type: notificationType.TASK,
+        //   title: notify_message["subject"],
+        //   content: notify_message["message"],
+        //   data: {
+        //     task_id: task.id,
+        //     note_id: createTaskNotes?.id,
+        //   },
+        //   user: task.assigned_to.id,
+        //   created_by: req?.user?.id,
+        // });
+  
+        // await this.notificationsService.createNotificationTrigger([notification]);
+        await sendNotification({
+          notifyService: this.notificationsService,
+          userIds:[task.assigned_to.id],
+          createdBy: req?.user?.id,
+          i18nService: this.i18n,
+          action: "task_note_created_assigned",
+          taskId: task.task_id,
+          taskName: task.task_master?.task_name,
+          taskDbId:task.id,
+          note_id: createTaskNotes?.id,
         });
-  
-        await this.notificationsService.createNotificationTrigger([notification]);
       }
 
       if (task?.watchers?.length) {
-        const notify_message = await this.i18n.handleNotify(
-          {
-            actions: "task_note_created_watcher",
-            task_id: task?.task_id,
-            task_name: task?.task_master?.task_name,
-          },
-          "en"
-        );
+        // const notify_message = await this.i18n.handleNotify(
+        //   {
+        //     actions: "task_note_created_watcher",
+        //     task_id: task?.task_id,
+        //     task_name: task?.task_master?.task_name,
+        //   },
+        //   "en"
+        // );
   
-        const watcherNotifications = task.watchers.map((watcher) =>
-          new Notifications().bind({
-            type: notificationType.TASK,
-            title: notify_message["subject"],
-            content: notify_message["message"],
-            data: {
-              task_id: task.id,
-              note_id: createTaskNotes?.id,
-            },
-            user: watcher.id,
-            created_by: req?.user?.id,
-          })
-        );
+        // const watcherNotifications = task.watchers.map((watcher) =>
+        //   new Notifications().bind({
+        //     type: notificationType.TASK,
+        //     title: notify_message["subject"],
+        //     content: notify_message["message"],
+        //     data: {
+        //       task_id: task.id,
+        //       note_id: createTaskNotes?.id,
+        //     },
+        //     user: watcher.id,
+        //     created_by: req?.user?.id,
+        //   })
+        // );
   
-        await this.notificationsService.createNotificationTrigger(watcherNotifications);
+        // await this.notificationsService.createNotificationTrigger(watcherNotifications);
+        await sendNotification({
+          notifyService: this.notificationsService,
+          userIds:task.watchers.map((i=>i.id)),
+          createdBy: req?.user?.id,
+          i18nService: this.i18n,
+          action: "task_note_created_watcher",
+          taskId: task.task_id,
+          taskName: task.task_master?.task_name,
+          taskDbId:task.id,
+          note_id: createTaskNotes?.id,
+        });
       }
       let audit_message = await this.i18n.handleAudit(
         {
@@ -224,82 +261,115 @@ export class TaskNotesService {
     const updateTaskNote = await this.taskNotesDbService.save(TaskNotesBind);
 
     if (newlyMentionedIds.length) {
-      const notify_message = await this.i18n.handleNotify(
-        {
-          actions: "task_note_mentioned",
-          task_id: task?.task_id,
-          task_name: task?.task_master?.task_name,
-        },
-        "en"
-      );
+      // const notify_message = await this.i18n.handleNotify(
+      //   {
+      //     actions: "task_note_mentioned",
+      //     task_id: task?.task_id,
+      //     task_name: task?.task_master?.task_name,
+      //   },
+      //   "en"
+      // );
 
-      const notifications = newlyMentionedIds.map(userId =>
-        new Notifications().bind({
-          type: notificationType.TASK,
-          title: notify_message["subject"],
-          content: notify_message["message"],
-          data: {
-            task_id: task?.id,
-            note_id: updateTaskNote?.id,
-          },
-          user: userId,
-          created_by: req?.user?.id,
-        })
-      );
+      // const notifications = newlyMentionedIds.map(userId =>
+      //   new Notifications().bind({
+      //     type: notificationType.TASK,
+      //     title: notify_message["subject"],
+      //     content: notify_message["message"],
+      //     data: {
+      //       task_id: task?.id,
+      //       note_id: updateTaskNote?.id,
+      //     },
+      //     user: userId,
+      //     created_by: req?.user?.id,
+      //   })
+      // );
 
-      await this.notificationsService.createNotificationTrigger(notifications);
+      // await this.notificationsService.createNotificationTrigger(notifications);
+      await sendNotification({
+        notifyService: this.notificationsService,
+        userIds:newlyMentionedIds,
+        createdBy: req?.user?.id,
+        i18nService: this.i18n,
+        action: "task_note_mentioned",
+        taskId: task.task_id,
+        taskName: task.task_master?.task_name,
+        taskDbId:task.id,
+        note_id: updateTaskNote?.id,
+      });
     }
 
     if (task?.assigned_to) {
-      const notify_message = await this.i18n.handleNotify(
-        {
-          actions: "task_note_edited_assigned",
-          task_id: task?.task_id,
-          task_name: task?.task_master?.task_name,
-        },
-        "en"
-      );
+      // const notify_message = await this.i18n.handleNotify(
+      //   {
+      //     actions: "task_note_edited_assigned",
+      //     task_id: task?.task_id,
+      //     task_name: task?.task_master?.task_name,
+      //   },
+      //   "en"
+      // );
 
-      const notification = new Notifications().bind({
-        type: notificationType.TASK,
-        title: notify_message["subject"],
-        content: notify_message["message"],
-        data: {
-          task_id: task.id,
-          note_id: updateTaskNote?.id,
-        },
-        user: task.assigned_to.id,
-        created_by: req?.user?.id,
+      // const notification = new Notifications().bind({
+      //   type: notificationType.TASK,
+      //   title: notify_message["subject"],
+      //   content: notify_message["message"],
+      //   data: {
+      //     task_id: task.id,
+      //     note_id: updateTaskNote?.id,
+      //   },
+      //   user: task.assigned_to.id,
+      //   created_by: req?.user?.id,
+      // });
+
+      // await this.notificationsService.createNotificationTrigger([notification]);
+      await sendNotification({
+        notifyService: this.notificationsService,
+        userIds:[task.assigned_to.id],
+        createdBy: req?.user?.id,
+        i18nService: this.i18n,
+        action: "task_note_edited_assigned",
+        taskId: task.task_id,
+        taskName: task.task_master?.task_name,
+        taskDbId:task.id,
+        note_id: updateTaskNote?.id,
       });
-
-      await this.notificationsService.createNotificationTrigger([notification]);
     }
 
     if (task?.watchers?.length) {
-      const notify_message = await this.i18n.handleNotify(
-        {
-          actions: "task_note_edited_watcher",
-          task_id: task?.task_id,
-          task_name: task?.task_master?.task_name,
-        },
-        "en"
-      );
+      // const notify_message = await this.i18n.handleNotify(
+      //   {
+      //     actions: "task_note_edited_watcher",
+      //     task_id: task?.task_id,
+      //     task_name: task?.task_master?.task_name,
+      //   },
+      //   "en"
+      // );
 
-      const watcherNotifications = task.watchers.map((watcher) =>
-        new Notifications().bind({
-          type: notificationType.TASK,
-          title: notify_message["subject"],
-          content: notify_message["message"],
-          data: {
-            task_id: task.id,
-            note_id: updateTaskNote?.id,
-          },
-          user: watcher.id,
-          created_by: req?.user?.id,
-        })
-      );
+      // const watcherNotifications = task.watchers.map((watcher) =>
+      //   new Notifications().bind({
+      //     type: notificationType.TASK,
+      //     title: notify_message["subject"],
+      //     content: notify_message["message"],
+      //     data: {
+      //       task_id: task.id,
+      //       note_id: updateTaskNote?.id,
+      //     },
+      //     user: watcher.id,
+      //     created_by: req?.user?.id,
+      //   })
+      // );
 
-      await this.notificationsService.createNotificationTrigger(watcherNotifications);
+      // await this.notificationsService.createNotificationTrigger(watcherNotifications);
+      await sendNotification({
+        notifyService: this.notificationsService,
+        userIds:[task.assigned_to.id],
+        createdBy: req?.user?.id,
+        i18nService: this.i18n,
+        action: "task_note_edited_watcher",
+        taskId: task.task_id,
+        taskName: task.task_master?.task_name,
+        taskDbId:task.id,
+        note_id: updateTaskNote?.id,
+      });
     }
     let audit_message = await this.i18n.handleAudit(
       {
