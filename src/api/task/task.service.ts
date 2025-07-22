@@ -1269,7 +1269,7 @@ export class TaskService {
           color_code:audit_message["color_code"]
         });
       }
-      if (body?.priority !== existingData.priority) {
+      if (body?.priority &&(body.priority !== existingData.priority)) {
         let audit_message = await this.i18n.handleAudit(
           {
             actions: "task_priority_updated",
@@ -1285,7 +1285,7 @@ export class TaskService {
           color_code:audit_message["color_code"]
         });
       }
-      if (body?.status !== existingData.status?.id) {
+      if (body?.status && (body?.status !== existingData.status?.id)){
         const status = await this.statusDbService.findOne({
           where: { id: body?.status, is_active: true, is_deleted: false },
         })
