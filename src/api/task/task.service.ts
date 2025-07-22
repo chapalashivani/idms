@@ -999,7 +999,7 @@ export class TaskService {
       const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.is_deleted = false;
-      filter_input.search_by = param.search_by;
+      filter_input.search_by = "file_number,task_master.task_name,task_master.task_description,task_id";
       filter_input.search = param.search;
 
       // if (filter_input?.start_date && filter_input?.end_date) {
