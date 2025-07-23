@@ -76,6 +76,7 @@ export class AccountController {
 
   }
 
+  //By step
   @Post('document/user-list')
   @UseGuards(AuthGuard)
   async listUserByDocumentPermission(

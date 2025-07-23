@@ -81,7 +81,7 @@ export class MailFileProcessingInfo {
 
   @ManyToOne(()=>OutlookMail,{nullable:true})
   @JoinColumn()
-  mail:OutlookMail
+  outlook_mail:OutlookMail
 
   @Column({ nullable: true })
   mail_id: string;
@@ -103,7 +103,7 @@ export class MailFileProcessingInfo {
     if(obj.file_number !== undefined) this.file_number = obj.file_number;
     if(obj.is_exception !== undefined) this.is_exception = obj.is_exception;
     if(obj.mail_id !== undefined) this.mail_id = obj.mail_id;
-    if(obj.mail !== undefined) this.mail= obj.mail;
+    if(obj.outlook_mail !== undefined) this.outlook_mail= obj.outlook_mail;
     return this;
   }
 }

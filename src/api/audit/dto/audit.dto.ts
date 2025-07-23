@@ -77,6 +77,10 @@ export class MailFileProcessingAuditCreationDTO {
 export class MailAuditCreationDTO{
 
   @IsOptional()
+  @IsString()
+  action: string;
+
+  @IsOptional()
   @IsEnum(AuditType)
   audit_type: AuditType;
 

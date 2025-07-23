@@ -32,7 +32,7 @@ export class FolderDbService {
         }
     }
 
-    async findOne(query: any): Promise<Folder> {
+    async findOne(query: any): Promise<any> {
         try {
             let folder = await this.FolderRepository.findOne(query);
             if(folder) {
