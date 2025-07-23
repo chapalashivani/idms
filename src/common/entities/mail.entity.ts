@@ -32,6 +32,9 @@ export class OutlookMail {
   @PrimaryGeneratedColumn("uuid")
   id: string;
 
+  @Column()
+  action: string;
+
   @Column({nullable:true})
   mail_processing_code: string;
 
@@ -81,7 +84,7 @@ export class OutlookMail {
   @Column("json", { nullable: true })
   bcc: string[];
 
-  @OneToMany(()=>MailFileProcessingInfo,(f)=>f.mail)
+  @OneToMany(()=>MailFileProcessingInfo,(f)=>f.outlook_mail)
   attachments:MailFileProcessingInfo[]
 
   @Column({
@@ -115,6 +118,7 @@ export class OutlookMail {
     if(obj.mail_processing_code !== undefined) this.mail_processing_code = obj.mail_processing_code;
     if(obj.file_type !== undefined) this.file_type = obj.file_type;
     if(obj.subject !== undefined) this.subject = obj.subject;
+    if(obj.action !== undefined) this.action = obj.action;
     if(obj.mail_captured_date !== undefined) this.mail_captured_date = obj.mail_captured_date;
     return this;
   }

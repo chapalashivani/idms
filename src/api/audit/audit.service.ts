@@ -288,34 +288,36 @@ export class AuditService implements OnModuleInit {
   async createAuditMailFileProcess(req, res, body) {
     try {
       body.action = body.action.replace(/'([^']+)'/g, (match, p1) => `<b>${p1}</b>`);
+      const outlookMailDetails = await this.outlookMailDbService.findOne({ where: { mail_id: body.mail_id }, relations: ["attachments"] })
       const audit = await new Audit().bind({
         ...body,
+        outlook_mail: new OutlookMail().bind({id:outlookMailDetails?.id})
       });
       const savedAudit = await this.auditDbService.save(audit);
 
-      if(body?.temp_id) {
-        let findFile = await this.mailFileProcssingInfoDbService.findOne({where:{temp_id:body?.temp_id}});
-        if(findFile) {
+      if (body?.temp_id) {
+        let findFile = await this.mailFileProcssingInfoDbService.findOne({ where: { temp_id: body?.temp_id } });
+        if (findFile) {
           const updateFileInfo = await new MailFileProcessingInfo().bind({
-            id:findFile?.id,
-            action:body?.action,
+            id: findFile?.id,
+            action: body?.action,
             is_completed: body?.is_completed || false,
             is_exception: body?.is_exception || false
           });
           await this.mailFileProcssingInfoDbService.save(updateFileInfo);
-        if (body.mail_id){
-            const outlookMailDetails =await this.outlookMailDbService.findOne({where:{mail_id:body.mail_id},relations:["attachments"]})
-            const attachments = outlookMailDetails?.attachments || [];
-             // Create the new FileProcessingInfo instance for the new attachment
-            const newAttachment = await new MailFileProcessingInfo().bind({
-              id: findFile.id,  
-            });
-            const outLookMailBind= await new OutlookMail().bind({
-            id: outlookMailDetails.id,
-            attachments:[...attachments,newAttachment],
-           })
-           await this.outlookMailDbService.save(outLookMailBind)     
-        }
+          // if (body.mail_id) {
+          //   const outlookMailDetails = await this.outlookMailDbService.findOne({ where: { mail_id: body.mail_id }, relations: ["attachments"] })
+          //   const attachments = outlookMailDetails?.attachments || [];
+          //   // Create the new FileProcessingInfo instance for the new attachment
+          //   const newAttachment = await new MailFileProcessingInfo().bind({
+          //     id: findFile.id,
+          //   });
+          //   const outLookMailBind = await new OutlookMail().bind({
+          //     id: outlookMailDetails.id,
+          //     attachments: [...attachments, newAttachment],
+          //   })
+          //   await this.outlookMailDbService.save(outLookMailBind)
+          // }
           if (body?.is_exception) {
             const status = await this.statusDbService.findOne({
               where: { name: Status.UNASSIGNED, is_active: true, is_deleted: false },
@@ -334,14 +336,15 @@ export class AuditService implements OnModuleInit {
           }
         } else {
           const audit = await new MailFileProcessingInfo().bind({
-            action:body?.action,
-            file_type:body?.audit_type,
+            action: body?.action,
+            file_type: body?.audit_type,
             page_count: body?.page_count,
             temp_id: body?.temp_id,
-            file_name:body?.folder_name,
-            file_number:body?.file_number,
+            file_name: body?.folder_name,
+            file_number: body?.file_number,
             is_exception: body?.is_exception || false,
-            mail_id:body?.mail_id
+            mail_id: body?.mail_id,
+            outlook_mail: new OutlookMail().bind({id:outlookMailDetails?.id})
           });
           await this.mailFileProcssingInfoDbService.save(audit);
         }
@@ -359,36 +362,38 @@ export class AuditService implements OnModuleInit {
   async createMailAudit(req, res, body) {
     try {
       body.action = body.action.replace(/'([^']+)'/g, (match, p1) => `<b>${p1}</b>`);
-      const audit = await new Audit().bind({
-        ...body,
-      });
-      const savedAudit = await this.auditDbService.save(audit);
-      let findMail
+      let findMail;
+      let new_mail;
       if(body?.mail_id) {
          findMail = await this.outlookMailDbService.findOne({where:{mail_id:body?.mail_id}});
         if(findMail) {
           const updateFileInfo = await new OutlookMail().bind({
             id:findMail?.id,
             action:body?.action,
+            sender:body?.sender,
+            cc:body.cc,
+            bcc:body.bcc,
+            subject:body?.subject,
+            recipients:body?.recipients,
             is_completed: body?.is_completed || false,
-            mail_captured_date:body?.mail_captured_date|| null
+            is_exception: body?.is_exception || false,
+            mail_captured_date:body?.mail_captured_date || null
           });
-       
           await this.outlookMailDbService.save(updateFileInfo);
-
         } else {
           const audit = await new OutlookMail().bind({
             action:body?.action,
             file_type:body?.audit_type,
-            mail_id:body?.mail_id,
-            sender:body?.sender,
-            cc:body.cc,
-            bcc:body.bcc,
-            recipients:body?.recipients
+            mail_id:body?.mail_id
           });
-         await this.outlookMailDbService.save(audit); 
+          new_mail = await this.outlookMailDbService.save(audit); 
         }
       }
+      const audit = await new Audit().bind({
+        ...body,
+        outlook_mail: new OutlookMail().bind({id: findMail?.id ? findMail?.id : new_mail?.id})
+      });
+      const savedAudit = await this.auditDbService.save(audit);
       return res.status(200).send(
         this.i18n.handleSuccess({ actions: "create", source: "Audit" }, "en", {
           id: savedAudit?.id,

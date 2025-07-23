@@ -299,6 +299,9 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsString()
     folder_type: string;
 
+    @IsString()
+    @IsOptional()
+    division: string;
   }
 
   export class DuplicateFileDto{
