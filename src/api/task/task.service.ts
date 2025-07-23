@@ -25,7 +25,7 @@ import { xlsxExport } from "src/utility/xlsx.report";
 import { generatePDF } from "src/utility/pdfGenerator";
 import { StatusDbService } from "src/common/db-services/status.db-service";
 import { TaskMasterTableDbService } from "src/common/db-services/task-master.db-service";
-import { formatDate, toUTCDateString } from "src/utility/constants.utils";
+import { formatDate, Status, toUTCDateString } from "src/utility/constants.utils";
 import { NotificationsService } from "../notifications/notifications.service";
 import { Notifications, notificationType } from "src/common/entities/notifications.entity";
 import { ExceptionDbService } from "src/common/db-services/exception.db-service";
@@ -222,7 +222,7 @@ export class TaskService {
         const status = await this.statusDbService.findOne({
           where: { id: body?.status, is_active: true, is_deleted: false },
         })
-        if(status?.name?.toLowerCase() === "inprogress"){
+        if(status?.name === Status.IN_PROGRESS){
           isTaskStarted=true
         }
         }
@@ -350,7 +350,7 @@ export class TaskService {
         document_name: folder.folder_name,
         folder_name: folder.parent.folder_name,
         task: createTask.id,
-        due_date: toUTCDateString(createTask.due_date),
+        due_date: createTask.due_date ? toUTCDateString(createTask.due_date):null,
         is_latest: true,
         step: createTask.step,
         file_name: claimFolder?.insured_name ? claimFolder?.insured_name : null,
@@ -1323,10 +1323,10 @@ export class TaskService {
         const status = await this.statusDbService.findOne({
           where: { id: body?.status, is_active: true, is_deleted: false },
         })
-        if(status?.name?.toLowerCase() === "completed"){
+        if(status?.name === Status.COMPLETED){
           isStatusCompleted = true;
         }
-        if(status?.name?.toLowerCase() === "inprogress"){
+        if(status?.name === Status.IN_PROGRESS){
           isTaskStarted=true
         }
         const taskException = await this.exceptionDbService.findOne({
@@ -1533,7 +1533,7 @@ export class TaskService {
         document_name: updatedTask.folder.folder_name,
         folder_name: updatedTask.folder.parent.folder_name,
         task: updatedTask.id,
-        due_date: toUTCDateString(updatedTask.due_date),
+        due_date:updatedTask.due_date ? toUTCDateString(updatedTask.due_date): null,
         is_latest: true,
         step: updatedTask.step,
         file_type: rootFolder.folder_type.name,
@@ -1812,8 +1812,8 @@ export class TaskService {
           step: task?.step,
           operation: body.is_lock === true ? Operation.LOCK : body.is_lock === false ? Operation.UNLOCK : Operation.UPDATE,
           task_master: task?.task_master?.id,
-          start_time:task.updated_at,
-          end_time:task.updated_at
+          start_time:isStatusCompleted? task.updated_at : null,
+          end_time:isTaskStarted ? task.updated_at : null
         }))
       }
 

@@ -135,10 +135,10 @@ export class TaskHistory{
     @Column({ type: "enum",enum: Operation})
     operation: Operation;
 
-    @Column({nullable:true})
+    @Column({type: "timestamp", nullable: true })
     end_time:Date
 
-    @Column({nullable:true})
+    @Column({type: "timestamp", nullable: true})
     start_time:Date
 
     public bind(obj){
