@@ -327,6 +327,46 @@ export class DivisionService {
         }
     }
 
+  async listDivision(req, res): Promise<any> {
+    try {
+      const adminDivisions = await this.divisionDbService.findOne({
+        where: {
+          accounts: { account: { id: req?.user?.id }, is_admin: true },
+          is_active: true, is_deleted: false
+        },
+        relations: ["accounts"],
+      });
+      let listDivisions;
+      if (adminDivisions) {
+        listDivisions = await this.divisionDbService.find({
+          where: { is_active: true, is_deleted: false },
+          relations: ["accounts", "accounts.account"],
+        });
+      } else {
+        listDivisions = await this.divisionDbService.find({
+          where: {
+            accounts: { account: { id: req?.user?.id } },
+            is_active: true, is_deleted: false
+          },
+          relations: ["accounts", "accounts.account"],
+        });
+      }
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Department" },
+            "en",
+            plainToInstance(DivisionListResponseDto, listDivisions, {
+              excludeExtraneousValues: true,
+            })
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+  
     async editDivisionUsers(req,res,body):Promise<any>{
         try{
          const divison=await this.divisionDbService.findOne({where:{id:req?.params.id,is_active:true,is_deleted:false}})
