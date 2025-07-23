@@ -116,4 +116,8 @@ export class MailAuditCreationDTO{
   @IsOptional()
   mail_captured_date:Date
 
+  @IsBoolean()
+  @IsOptional()
+  is_exception: boolean;
+
 }

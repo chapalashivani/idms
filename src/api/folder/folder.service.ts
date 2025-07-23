@@ -1342,8 +1342,8 @@ export class FolderService {
           ? new EntitySettingsTable().bind({ id: tempEntity?.id })
             : null,
           folder_properties: {
-            folder_type: tempEntity?.name,
-            folder_description: tempEntity?.description
+            document_type: tempEntity?.name,
+            document_description: tempEntity?.description
           },
         })
 
@@ -1612,8 +1612,8 @@ export class FolderService {
             ? new EntitySettingsTable().bind({ id: doc_entity?.id })
               : null,
             folder_properties: {
-              folder_type: doc_entity?.name,
-              folder_description: doc_entity?.description
+              document_type: doc_entity?.name,
+              document_description: doc_entity?.description
             },
             division:findDivision?.id ? new Division().bind({ id: findDivision?.id}) : null
           })
@@ -1693,7 +1693,7 @@ export class FolderService {
         }
 
         return {
-          id: savedRootFolder.id,
+          id: savedRootFolder.id ? savedRootFolder.id : existingTempFolder?.id,
         }
       }
     } catch (error) {
@@ -1706,6 +1706,10 @@ export class FolderService {
       const fileList = req.files?.file || [];
       const redactList = req.files?.redact || [];
       const unique_number = body?.unique_number || Math.floor(10000000 + Math.random() * 90000000);
+      if (body.file_number && body.file_name) {
+        req.body.value = {}
+        await this.createFolder(req, res, true);
+      }
       for (let i=0; i < body?.tempIds?.length; i++) {
         const data = {
           ...body,
@@ -1715,11 +1719,7 @@ export class FolderService {
             redact: redactList[i]
           }
         }
-        if (body.file_number && body.file_name) {
-          req.body.value = {}
-          await this.createFolder(req, res, true);
-        }
-        await this.uploadFileTemp(req, res, data, unique_number);
+        this.uploadFileTemp(req, res, data, unique_number);
       }
       return res
         .status(200)
