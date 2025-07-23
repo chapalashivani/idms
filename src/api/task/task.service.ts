@@ -217,6 +217,15 @@ export class TaskService {
         throw new CustomError({ code: 110052, source: "Task master" });
 
       }
+      let isTaskStarted
+      if (body?.status){
+        const status = await this.statusDbService.findOne({
+          where: { id: body?.status, is_active: true, is_deleted: false },
+        })
+        if(status?.name?.toLowerCase() === "inprogress"){
+          isTaskStarted=true
+        }
+        }
 
       const taskBind = new TaskTable().bind({
         ...body,
@@ -330,6 +339,7 @@ export class TaskService {
         date_initiated: toUTCDateString(createTask.created_at),
         document_date_captured: toUTCDateString(folder.created_at),
         document_type: folder.folder_properties?.document_type,
+        document_description: folder.folder_properties?.document_description,
         folder_type: folder.parent?.folder_properties?.folder_type,
         department: step.department.department_name,
         status: createTask.status,
@@ -349,6 +359,7 @@ export class TaskService {
         folder: folder.id,
         task_master: createTask?.task_master,
         created_by: user?.id,
+        start_time:isTaskStarted? createTask.created_at : null
       }
       const taskHistory = await this.taskHistoryService.create(taskHistoryDetails)
       return res.status(200).send(
@@ -1306,10 +1317,18 @@ export class TaskService {
           color_code:audit_message["color_code"]
         });
       }
+      let isStatusCompleted
+      let isTaskStarted
       if (body?.status && (body?.status !== existingData.status?.id)){
         const status = await this.statusDbService.findOne({
           where: { id: body?.status, is_active: true, is_deleted: false },
         })
+        if(status?.name?.toLowerCase() === "completed"){
+          isStatusCompleted = true;
+        }
+        if(status?.name?.toLowerCase() === "inprogress"){
+          isTaskStarted=true
+        }
         const taskException = await this.exceptionDbService.findOne({
           where: { task: { id: updateTask?.id }, issue_type: IssueType.OVER_DUE, status: { id: existingData?.status?.id }, resolved_at: null }
         })
@@ -1503,6 +1522,7 @@ export class TaskService {
         date_initiated: toUTCDateString(updatedTask.created_at),
         document_date_captured: toUTCDateString(updatedTask.folder.created_at),
         document_type: updatedTask.folder.folder_properties?.document_type,
+        document_description: updatedTask.folder.folder_properties?.document_description,
         folder_type: updatedTask.folder.parent?.folder_properties?.folder_type,
         department: updatedTask.step.department.department_name,
         status: updatedTask.status,
@@ -1521,7 +1541,9 @@ export class TaskService {
         folder: updatedTask.folder.id,
         operation: body.is_locked === true ? Operation.LOCK : body.is_locked === false ? Operation.UNLOCK : Operation.UPDATE,
         created_by: req?.user?.id,
-        task_master: updatedTask?.task_master?.id
+        task_master: updatedTask?.task_master?.id,
+        end_time:isStatusCompleted ? updateTask.updated_at : null,
+        start_time:isTaskStarted ? updateTask.updated_at :null
 
       }
       const taskHistory = await this.taskHistoryService.create(taskHistoryDetails)
@@ -1686,10 +1708,19 @@ export class TaskService {
             color_code:audit_message["color_code"]
           });
         }
+        let isStatusCompleted
+        let isTaskStarted
         if (body?.status !== task.status?.id) {
           const status = await this.statusDbService.findOne({
             where: { id: body?.status, is_active: true, is_deleted: false },
           })
+          if(status?.name?.toLowerCase() === "completed"){
+            isStatusCompleted = true;
+            
+          }
+          if(status?.name?.toLowerCase() === "inprogress"){
+            isTaskStarted=true
+          }
           const taskException = await this.exceptionDbService.findOne({
             where: { task: { id: task?.id }, issue_type: IssueType.OVER_DUE, status: { id: task?.status?.id }, resolved_at: null }
           })
@@ -1764,6 +1795,7 @@ export class TaskService {
           date_initiated: toUTCDateString(task?.created_at),
           document_date_captured: toUTCDateString(task?.folder?.created_at),
           document_type: task?.folder?.folder_properties?.document_type,
+          document_description: task?.folder?.folder_properties?.document_description,
           folder_type: task?.folder?.parent?.folder_properties?.folder_type,
           department: task?.department?.department_name,
           status: status ? status : task?.status,
@@ -1779,7 +1811,9 @@ export class TaskService {
           is_latest: true,
           step: task?.step,
           operation: body.is_lock === true ? Operation.LOCK : body.is_lock === false ? Operation.UNLOCK : Operation.UPDATE,
-          task_master: task?.task_master?.id
+          task_master: task?.task_master?.id,
+          start_time:task.updated_at,
+          end_time:task.updated_at
         }))
       }
 
@@ -2105,6 +2139,7 @@ export class TaskService {
         date_initiated: fetchedTask?.created_at,
         document_date_captured: fetchedTask?.folder?.created_at,
         document_type: fetchedTask?.folder?.folder_properties?.document_type,
+        document_description: fetchedTask?.folder?.folder_properties?.document_description,
         folder_type: fetchedTask?.folder.parent?.folder_properties?.folder_type,
         department: fetchedTask?.step.department?.department_name,
         status: fetchedTask?.status?.id,
