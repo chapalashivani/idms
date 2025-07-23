@@ -1088,11 +1088,12 @@ export class TaskService {
         relations: ["accounts", "accounts.account"]
       })
       let assigned_user;
-      if (body.assigned_type === AssignedType.DEPARTMENT) {
-        assigned_user = await this.assignUserWithLeastTasks(division,existingData.folder);
-        body.assigned_to=assigned_user;
-      }
-      else if (!body.assigned_type) {
+      // if (body.assigned_type === AssignedType.DEPARTMENT) {
+      //   assigned_user = await this.assignUserWithLeastTasks(division,existingData.folder);
+      //   body.assigned_to=assigned_user;
+      // }
+      // else
+       if (!body.assigned_type) {
         assigned_user = null;
       }
       if (!body?.task_master && body?.task_name && body.task_description) {
