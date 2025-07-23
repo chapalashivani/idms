@@ -49,13 +49,15 @@ export class DivisionController {
     return this.divisionService.listDivisions(req,res,param, body);
   }
 
-  @Get("user/division-list")
+  @Post("user/division-list")
   @UseGuards(AuthGuard)
   async listUserByDepartment(
     @Req() req: Request,
     @Res() res: Response,
+    @Query() param: SearchInputDto,
+    @Body() body: any,
   ) {
-    return this.divisionService.listDivision(req, res);
+    return this.divisionService.listUserByDivision(req,res,param, body);
   }
   
   @Patch('/:id')
