@@ -1753,7 +1753,7 @@ export class FolderService {
             redact: redactList[i]
           }
         }
-        ids = await this.uploadFileTemp(req, res, data, unique_number);
+        ids.push(await this.uploadFileTemp(req, res, data, unique_number));
       }
       // const id = await Promise.all(body?.tempIds.map(async(temp_id, i) => {
       //   const file = fileList?.[i];
