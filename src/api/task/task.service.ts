@@ -25,7 +25,7 @@ import { xlsxExport } from "src/utility/xlsx.report";
 import { generatePDF } from "src/utility/pdfGenerator";
 import { StatusDbService } from "src/common/db-services/status.db-service";
 import { TaskMasterTableDbService } from "src/common/db-services/task-master.db-service";
-import { formatDate, toUTCDateString } from "src/utility/constants.utils";
+import { formatDate, Status, toUTCDateString } from "src/utility/constants.utils";
 import { NotificationsService } from "../notifications/notifications.service";
 import { Notifications, notificationType } from "src/common/entities/notifications.entity";
 import { ExceptionDbService } from "src/common/db-services/exception.db-service";
@@ -2142,7 +2142,24 @@ export class TaskService {
 
   async killTask(req,res):Promise<any>{
     try{
-    const task=await this.taskTableDbService.findOne({where:{id:req?.params?.id,is_active:true,is_deleted:false},relations:["task_master","watchers","assigned_to"]})
+    const task= await this.taskTableDbService.findOne(
+      {where:{id:req?.params?.id,is_active:true,is_deleted:false},
+      relations:["task_master","watchers","assigned_to","linked_task","linked_task.status"]
+    });
+
+    const hasIncompleteLinkedTask = task?.linked_task?.some(linked => 
+      linked.is_active && 
+      !linked.is_deleted &&
+      linked.status?.name !== Status.COMPLETED
+    );
+
+    if (hasIncompleteLinkedTask) {
+      throw new CustomError({
+        code: 110053,
+        source: "Task"
+      })
+    }
+    
     const TaskBind=new TaskTable().bind({
            id:task.id,
            is_active:false,

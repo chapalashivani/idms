@@ -54,7 +54,7 @@ export class AccountService {
     private mailService: MailService,
     private socketGateway: SocketGateway,
     private taskTableDbService:TaskTableDbService,
-    private divisionDbService:DivisionDbService
+    private divisionDbService:DivisionDbService,
   ) {}
 
   async editAccount(
@@ -66,14 +66,25 @@ export class AccountService {
     try {
       const account = await this.accountDbService.findOne({
         where: { id: accountId },
-        relations: ["departments"],
+        // relations: ["departments"],
       });
 
       if (!account) {
         throw new CustomError({ code: 11002, source: "Account" });
       }
 
+      const isDeactivating = editAccountDTO.is_active === false
       // const wasActive = account.is_active;
+
+      if (isDeactivating) {
+        const hasIncomplete = await this.taskTableDbService.hasIncompleteTasksForAccount(accountId);
+        if (hasIncomplete) {
+        throw new CustomError({
+          code: 110054,
+          source: "Account",
+        });
+        }
+      }
 
       let accountBind = await new Account().bind({
         ...editAccountDTO,
