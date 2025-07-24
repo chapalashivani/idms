@@ -1356,6 +1356,7 @@ export class FolderService {
         this.eventEmitter.emit('event.data.audit', {
           action: audit_message["message"],
           created_by: created_by,
+          temp_id: body?.temp_id,
           audit_type: saveFolder.entity_type,
           folder: saveFolder.id,
           file_number:saveFolder?.file_number,
@@ -1681,6 +1682,7 @@ export class FolderService {
           action: audit_message["message"],
           created_by: created_by,
           audit_type: saveFolder.entity_type,
+          temp_id: body?.temp_id,
           folder: saveFolder.id,
           file_number:saveFolder?.file_number,
           folder_name: saveFolder?.display_folder_name,
