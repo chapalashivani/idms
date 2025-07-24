@@ -1356,6 +1356,7 @@ export class FolderService {
         this.eventEmitter.emit('event.data.audit', {
           action: audit_message["message"],
           created_by: created_by,
+          temp_id: body?.temp_id,
           audit_type: saveFolder.entity_type,
           folder: saveFolder.id,
           file_number:saveFolder?.file_number,
@@ -1429,6 +1430,7 @@ export class FolderService {
           id: saveFolder.id,
         }
       } else {
+        const value = body.value ? JSON.parse(body.value) : null;
         const folderType = await this.folderTypeDbService.findOne({
           where: { name: TempType.TEMP, is_active: true }
         })
@@ -1649,6 +1651,15 @@ export class FolderService {
               document_type: doc_entity?.name,
               document_description: doc_entity?.description
             },
+            reason: {
+              reason: body?.reason || null,
+              file_number: body?.file_number || null,
+              file_name: body?.file_name || null,
+              sub_claim_number: body?.sub_claim_number || null,
+              sub_claimant_name: value ? value[ENTITY_FIELD_LIST?.CLAIMANT] : null,
+              service_provider: value ? value[ENTITY_FIELD_LIST?.SERVICE_PROVIDER] : null,
+              file_type: body?.file_type || null
+            },
             division:findDivision?.id ? new Division().bind({ id: findDivision?.id}) : null
           })
         const saveFolder = await this.folderDbService.save(folder);
@@ -1671,6 +1682,7 @@ export class FolderService {
           action: audit_message["message"],
           created_by: created_by,
           audit_type: saveFolder.entity_type,
+          temp_id: body?.temp_id,
           folder: saveFolder.id,
           file_number:saveFolder?.file_number,
           folder_name: saveFolder?.display_folder_name,
@@ -1697,7 +1709,7 @@ export class FolderService {
               id: findFile?.id,
               action: `<b>${saveFolder?.display_folder_name}</b> file is uploaded in the <b>${parentFolder?.folder_name}</b>`,
               is_completed: true,
-              file_number: body?.file_number || null
+              file_number: body?.file_number || unique_number ||  null
             }));
           }
         } else {

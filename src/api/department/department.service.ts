@@ -156,6 +156,23 @@ export class DepartmentService {
     }
   }
 
+  async listAllDepartmentsForRole(req, res): Promise<any> {
+    try {
+      const result = await this.departmentDbService.find({});
+      return res.status(200).send(
+        this.i18n.handleSuccess(
+          { actions: "retrived", source: "Department" },
+          "en",
+          plainToInstance(DepartmentListResponseDto, result, {
+            excludeExtraneousValues: true,
+          })
+        )
+      );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
   async deleteDepartment(req,res):Promise<any>{
     try{
       const department=await this.departmentDbService.findOne({where:{id:req?.params.id,is_active:true,is_deleted:false}})
