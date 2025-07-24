@@ -52,7 +52,8 @@
     "110049":"Failed to delete {source}",
     "110050":"Task cannot be unlocked as it is locked by someone else",
     "110051":"{source} can be delete only by the user who created it",
-    "110052":"{source} can't be empty"
+    "110052":"{source} can't be empty",
+    "110053" : "{source} is associated with an active task and cannot be deleted"
   },
   "success": {
     "create":"{source} created successfully",
