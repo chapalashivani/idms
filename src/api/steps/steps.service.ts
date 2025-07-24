@@ -182,7 +182,7 @@ export class StepsService {
         });
       }
 
-      const linkedTask = await this.taskTableDbService.findOne({
+      const linkedTasks = await this.taskTableDbService.find({
         where: {
           step: { id: step?.id},
           is_deleted: false,
@@ -191,7 +191,11 @@ export class StepsService {
         relations: ["status"]
       });
 
-      if (linkedTask && linkedTask.status?.name !== Status.COMPLETED) {
+      const hasIncompleteTask = linkedTasks.some(
+          (task: any) => task.status?.name !== Status.COMPLETED
+      );
+
+      if (hasIncompleteTask) {
         throw new CustomError({
           code: 110053,
           source: "Step"

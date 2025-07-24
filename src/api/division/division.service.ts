@@ -159,7 +159,7 @@ export class DivisionService {
                 relations: [ 'department', 'file_type' ]
             });
 
-            const taskWithDivision = await this.taskTableDbService.findOne({
+            const taskWithDivisions = await this.taskTableDbService.find({
                 where: {
                     division: { id: currentlyActiveDivision.id },
                     is_active: true,
@@ -168,7 +168,11 @@ export class DivisionService {
                 relations: ['status']
             });
 
-            if (taskWithDivision && taskWithDivision.status?.name !== Status.COMPLETED) {
+            const hasIncompleteTask = taskWithDivisions.some(
+                (task: any) => task.status?.name !== Status.COMPLETED
+            );
+
+            if (hasIncompleteTask) {
                 throw new CustomError({ code: 110054, source: `Currently active department ${currentlyActiveDivision.division_name} of version: ${currentlyActiveDivision.version}` });
             }
 
@@ -321,7 +325,7 @@ export class DivisionService {
             //     throw new CustomError({ code: 110045});
             // }
 
-            const linkedTask = await this.taskTableDbService.findOne({
+            const linkedTasks = await this.taskTableDbService.find({
                 where: {
                 division: { id: req.params.id },
                 is_deleted: false,
@@ -330,7 +334,11 @@ export class DivisionService {
                 relations: ["status"],
             });
 
-            if (linkedTask && linkedTask.status?.name !== Status.COMPLETED) {
+            const hasIncompleteTask = linkedTasks.some(
+                (task: any) => task.status?.name !== Status.COMPLETED
+            );
+
+            if (hasIncompleteTask) {
                 throw new CustomError({ code: 110053, source: "Department" });
             }
 
