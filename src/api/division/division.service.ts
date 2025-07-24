@@ -248,6 +248,68 @@ export class DivisionService {
             const pagination = PaginationMapper(param);
             const order = OrderMapper(param);
             const filter_input = body?.filter ? { ...body.filter } : {};
+            filter_input.is_active=true;
+            filter_input.is_deleted=false;
+            filter_input.search_by = "division_name";
+            if (filter_input?.department) {
+                filter_input.department = {
+                    id: filter_input?.department
+                }
+                // delete filter_input?.department
+            }
+            if (filter_input?.file_type) {
+                filter_input.file_type = {
+                    id: filter_input?.file_type
+                }
+                // delete filter_input?.department
+            }
+            if (filter_input?.created_by) {
+                filter_input.created_by = {
+                    id: filter_input?.created_by
+                }
+            }
+            if (filter_input?.start_date && filter_input?.end_date) {
+                filter_input.updated_at = Between(startOfDay(new Date(filter_input?.start_date)), endOfDay(new Date(filter_input?.end_date)))
+                delete filter_input.start_date;
+                delete filter_input.end_date;
+            }
+            const filters = FilterMapper(filter_input, param);
+            const { skip, take } = pagination;
+            const searchFilter: any = {
+                where: filters,
+                skip,
+                take,
+                order,
+                relations: filter_input?.id ? ["created_by",'department','file_type','accounts.account'] :["created_by",'department','file_type'] ,
+            };
+            const [data, total] =
+                await this.divisionDbService.findAndCount(searchFilter);
+
+            const transformedData = data.map(division => ({
+                ...plainToInstance(DivisionListResponseDto, division, { excludeExtraneousValues: true }),
+                team_count: division.teams ? division.teams.length : 0  // Count teams for each division
+            }));
+
+            const send_data = { data: transformedData, total, pagination };
+            return res
+                .status(200)
+                .send(
+                    this.i18n.handleSuccess(
+                        { actions: "retrived", source: "Department" },
+                        "en",
+                        PaginationResponse(send_data)
+                    )
+                );
+        } catch (e) {
+            return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+        }
+    }
+
+    async activeInactiveDivisionList(req, res, param: SearchInputDto, body) {
+        try {
+            const pagination = PaginationMapper(param);
+            const order = OrderMapper(param);
+            const filter_input = body?.filter ? { ...body.filter } : {};
             // filter_input.is_active=true;
             filter_input.is_deleted=false;
             filter_input.search_by = "division_name";

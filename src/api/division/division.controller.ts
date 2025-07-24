@@ -49,6 +49,16 @@ export class DivisionController {
     return this.divisionService.listDivisions(req,res,param, body);
   }
 
+  @Post('active-inactive/list')
+  async ActiveInactiveDivisionList(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Query() param: SearchInputDto,
+    @Body() body: any,
+  ) {
+    return this.divisionService.activeInactiveDivisionList(req,res,param, body);
+  }
+
   @Post("user/division-list")
   @UseGuards(AuthGuard)
   async listUserByDepartment(
