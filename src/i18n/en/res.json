@@ -53,7 +53,8 @@
     "110050":"Task cannot be unlocked as it is locked by someone else",
     "110051":"{source} can be delete only by the user who created it",
     "110052":"{source} can't be empty",
-    "110053" : "{source} is associated with an active task and cannot be deleted"
+    "110053":"{source} is associated with active task(s) and cannot be deleted!",
+    "110054":"{source} is associated with active task(s) and cannot be deactivated!"
   },
   "success": {
     "create":"{source} created successfully",

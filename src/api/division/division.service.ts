@@ -19,6 +19,8 @@ import { EntitySettingsTableDbService } from 'src/common/db-services/entity-sett
 import { EntitySettingsTable } from 'src/common/entities/entity-settings.entity';
 import { startOfDay, endOfDay, sub } from 'date-fns';
 import { DivisionAccountsTable } from 'src/common/entities/division-accounts.entity';
+import { Status } from 'src/utility/constants.utils';
+import { TaskTableDbService } from 'src/common/db-services/task.db-service';
 
 @Injectable()
 export class DivisionService {
@@ -27,7 +29,8 @@ export class DivisionService {
         private readonly departmentDbService: DepartmentDbService,
         private readonly i18n: I18nIdmsService,
         private readonly teamDbService: TeamDbService,
-        private readonly entityDbService: EntitySettingsTableDbService
+        private readonly entityDbService: EntitySettingsTableDbService,
+        private readonly taskTableDbService: TaskTableDbService
     ) { }
 
     async createDivision(req, res, body: DivisionCreationDTO): Promise<any> {
@@ -156,7 +159,18 @@ export class DivisionService {
                 relations: [ 'department', 'file_type' ]
             });
 
-            // console.log('currentlyActiveDivision:-', currentlyActiveDivision);  
+            const taskWithDivision = await this.taskTableDbService.findOne({
+                where: {
+                    division: { id: currentlyActiveDivision.id },
+                    is_active: true,
+                    is_deleted: false
+                },
+                relations: ['status']
+            });
+
+            if (taskWithDivision && taskWithDivision.status?.name !== Status.COMPLETED) {
+                throw new CustomError({ code: 110054, source: `Currently active department ${currentlyActiveDivision.division_name} of version: ${currentlyActiveDivision.version}` });
+            }
 
             if(currentlyActiveDivision && currentlyActiveDivision.id !== existingDivision.id){
                 const deactivationBind = await new Division().bind({
@@ -299,13 +313,27 @@ export class DivisionService {
                 throw new CustomError({code: 110048})
             }
 
-            const team = await this.teamDbService.findOne({
-                where: { division: { id: req?.params.id } },
-                relations: ["team_member", "team_member.account", "division"],
+            // const team = await this.teamDbService.findOne({
+            //     where: { division: { id: req?.params.id } },
+            //     relations: ["team_member", "team_member.account", "division"],
+            // });
+            // if (team) {
+            //     throw new CustomError({ code: 110045});
+            // }
+
+            const linkedTask = await this.taskTableDbService.findOne({
+                where: {
+                division: { id: req.params.id },
+                is_deleted: false,
+                is_active: true,
+                },
+                relations: ["status"],
             });
-            if (team) {
-                throw new CustomError({ code: 110045});
+
+            if (linkedTask && linkedTask.status?.name !== Status.COMPLETED) {
+                throw new CustomError({ code: 110053, source: "Department" });
             }
+
             const divisionBind = new Division().bind({
                 id: req.params.id,
                 is_active: false,
