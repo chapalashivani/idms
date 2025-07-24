@@ -4,8 +4,8 @@ import { Brackets, FindManyOptions, FindOneOptions, Repository } from "typeorm";
 import { CustomError, I18nIdmsService } from "src/api/i18n/i18nIdms.service";
 import { TaskTable } from "../entities/task.entity";
 import { endOfDay, startOfDay } from "date-fns";
+import { createQueryBuilder } from "typeorm";
 import { Status } from "src/utility/constants.utils";
-
 
 
 @Injectable()
@@ -322,7 +322,6 @@ export class TaskTableDbService {
       }
     }
     
-
     async getActiveTasksCountUser(user_ids:string[]): Promise<number> {
       try {
         const user = user_ids.map(() => '?').join(', ');
@@ -342,5 +341,25 @@ export class TaskTableDbService {
         throw new CustomError({ code: 11004, error: err?.message });
       }
     }
+
+    async hasIncompleteTasksForAccount(accountId: string): Promise<boolean> {
+      const taskAlias = "task";
+
+      const qb = this.taskRepository
+        .createQueryBuilder(taskAlias)
+        .leftJoin(`${taskAlias}.status`, "status")
+        .leftJoin(`${taskAlias}.watchers`, "watcher")
+        .leftJoin(`${taskAlias}.task_notes`, "task_notes")
+        // .leftJoin("task_notes.mentioned_users", "mentioned_user")
+        .where(`${taskAlias}.is_active = true`)
+        .andWhere(`${taskAlias}.is_deleted = false`)
+        .andWhere(`(task.assigned_to = :accountId OR watcher.id = :accountId )`, { accountId }) // OR mentioned_user.id = :accountId
+        .andWhere(`LOWER(status.name) != '${Status.COMPLETED}'`)
+        .limit(1); // Just need to know if one exists
+
+      const result = await qb.getOne();
+      return !!result;
+    }
+
 
 }

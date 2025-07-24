@@ -15,6 +15,8 @@ import { PaginationResponse } from "src/utility/search/pagination.response";
 import { Not } from "typeorm";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import { AuditType } from "src/common/entities/audit.entity";
+import { Status } from "src/utility/constants.utils";
+import { TaskTableDbService } from "src/common/db-services/task.db-service";
 
 @Injectable()
 export class TaskMasterService {
@@ -22,7 +24,8 @@ export class TaskMasterService {
     private readonly taskMasterTableDbService: TaskMasterTableDbService,
     private readonly i18n: I18nIdmsService,
     private readonly accountDbService: AccountDbService,
-    private eventEmitter: EventEmitter2
+    private eventEmitter: EventEmitter2,
+    private readonly taskTableDbService: TaskTableDbService
   ) {}
 
   async createTaskMaster(req, res, body: CreateTaskMasterDto) {
@@ -84,6 +87,20 @@ export class TaskMasterService {
       if (!validate) {
         throw new CustomError({ code: 11002, source: "Task Master" });
       }
+
+      const linkedTask = await this.taskTableDbService.findOne({
+          where: {
+          task_master: { id: id },
+          is_deleted: false,
+          is_active: true,
+          },
+          relations: ["status"],
+      });
+      
+      if (linkedTask && linkedTask.status?.name !== Status.COMPLETED) {
+          throw new CustomError({ code: 110053, source: "Task Master" });
+      }
+
       const taskMasterbind = new TaskMasterTable().bind({
         ...validate,
         is_deleted: true,
