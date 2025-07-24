@@ -196,6 +196,7 @@ export class TaskService {
           task_name: body?.task_name,
           task_description: body?.task_description,
           division: body.division,
+          created_by:user?.id
         });
         const taskMaster = await this.taskMasterTableDbService.save(taskMasterBody)
         body.task_master = taskMaster.id;
@@ -371,6 +372,9 @@ export class TaskService {
 
       filter_input.search_by = "file_number,task_master.task_name,task_master.task_description,task_id";
 
+      if(filter_input?.id) {
+        filter_input.id = Not(filter_input.id);
+      }
 
       //Date Filter
       if (filter_input?.start_date && filter_input?.end_date) {
@@ -1101,6 +1105,7 @@ export class TaskService {
           task_name: body?.task_name,
           task_description: body?.task_description,
           division: body.division,
+          created_by: req?.user?.id
         });
         const taskMaster = await this.taskMasterTableDbService.save(taskMasterBody)
         body.task_master = taskMaster.id;
