@@ -313,7 +313,7 @@ export class FolderService {
           // const action = `<b>Claim folder ${rootFolder?.folder_name}</b> created for <b>Claim ${rootFolder?.file_number}</b>`
           let audit_message = await this.i18n.handleAudit(
             {
-              actions: "Create Claim Folder", folder_name: rootFolder?.folder_name, file_Number: rootFolder?.file_number
+              actions: "claim_folder_created", folder_name: rootFolder?.folder_name, file_number: rootFolder?.file_number
             }, "en"
           )
 
@@ -432,10 +432,10 @@ export class FolderService {
               }
               
               const savedFolder = await this.folderDbService.save(folder);
-              const action = `<b>Claim folder ${savedFolder.folder_name}</b> created for <b>Claim ${savedFolder.file_number}</b>`
+              // const action = `<b>Claim folder ${savedFolder.folder_name}</b> created for <b>Claim ${savedFolder.file_number}</b>`
               let audit_message = await this.i18n.handleAudit(
                 {
-                  actions: "claim_folder_created", folder_name: savedFolder?.folder_name, file_Number: savedFolder?.file_number
+                  actions: "claim_folder_created", folder_name: savedFolder?.folder_name, file_number: savedFolder?.file_number
                 }, "en"
               )
 
@@ -517,22 +517,22 @@ export class FolderService {
         if(topFolder && topFolder.is_freezed){
           throw new CustomError({code:110047,source:"Folder"})
         }
-        let audit_message = await this.i18n.handleAudit(
-          {
-            actions: "File_uploaded_temp"
-          }, "en"
-        )
+        // let audit_message = await this.i18n.handleAudit(
+        //   {
+        //     actions: "File_uploaded_temp"
+        //   }, "en"
+        // )
 
         if(!topFolder) {
           let data = await this.uploadFileTemp(req,res,body)
           // const action = 'File uploaded in the temp folder'
-          this.eventEmitter.emit('event.data.audit', {
-            action: audit_message["message"],
-            created_by: created_by,
-            audit_type: AuditType.DOCUMENT,
-            folder: data.id,
-            color_code:audit_message["color_code"]
-          });
+          // this.eventEmitter.emit('event.data.audit', {
+          //   action: audit_message["message"],
+          //   created_by: created_by,
+          //   audit_type: AuditType.DOCUMENT,
+          //   folder: data.id,
+          //   color_code:audit_message["color_code"]
+          // });
           return res
             .status(200)
             .send(
@@ -1473,7 +1473,7 @@ export class FolderService {
           );
           let audit_message = await this.i18n.handleAudit(
             {
-              actions: "claim_folder_created", folder_name: rootFolder?.folder_name, file_Number: rootFolder?.file_number
+              actions: "claim_folder_created", folder_name: rootFolder?.folder_name, file_number: rootFolder?.file_number
             }, "en"
           )
 
@@ -1561,7 +1561,7 @@ export class FolderService {
 
               let audit_message = await this.i18n.handleAudit(
                 {
-                  actions: "claim_folder_created", folder_name: savedFolder?.folder_name, file_Number: savedFolder?.file_number
+                  actions: "claim_folder_created", folder_name: savedFolder?.folder_name, file_number: savedFolder?.file_number
                 }, "en"
               )
 
@@ -2815,7 +2815,7 @@ export class FolderService {
         for (const folder of savedFolder) {
           let audit_message = await this.i18n.handleAudit(
             {
-              actions: "documnet_created",
+              actions: "document_created",
               folder_name :folder.folder_name}, "en"
           )     
           // const action = `<b>Document created: ${folder?.display_folder_name}</b>`
