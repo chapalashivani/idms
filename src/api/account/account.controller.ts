@@ -32,7 +32,6 @@ export class AccountController {
     return this.accountService.editIsFirstLogin(req, res, accountId, editFirstLoginDTO);
   }
 
-
   @Get(":id")
   @UseGuards(AuthGuard)
   async getAccount(
