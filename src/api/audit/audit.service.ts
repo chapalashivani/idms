@@ -488,7 +488,7 @@ export class AuditService implements OnModuleInit {
       const pagination = PaginationMapper(param);
       const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
-      filter_input.search_by = "file_name,file_processing_code";
+      filter_input.search_by = "attachments.file_name,mail_processing_code";
       if (filter_input?.start_date && filter_input?.end_date) {
         filter_input.updated_at = Between(startOfDay(new Date(filter_input?.start_date)), endOfDay(new Date(filter_input?.end_date)))
         delete filter_input.start_date;
