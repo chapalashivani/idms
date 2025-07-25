@@ -5158,20 +5158,18 @@ export class FolderService {
                   folder_name: file?.display_folder_name,
                   color_code:audit_message["color_code"]
                 });
-                const findFile = await this.fileProcessingInfoDbService.findOne({where:{temp_id:file?.temp_id}});
+                // const findFile = await this.fileProcessingInfoDbService.findOne({where:{temp_id:file?.temp_id}});
 
-                const existingException = await this.exceptionDbService.findOne({
-                  where: { task_id: findFile.file_processing_code, issue_type: IssueType.MISSING_FILE_NUMBER, resolved_at: null }
-                }) 
-                if (existingException) {
-                  const exceptionBind = new ExceptionTable().bind({
-                    id: existingException.id,
-                    resolved_at: new Date()
-                  });
-                  await this.exceptionDbService.save(exceptionBind);
-                }
-                
-
+                // const existingException = await this.exceptionDbService.findOne({
+                //   where: { task_id: findFile.file_processing_code, issue_type: IssueType.MISSING_FILE_NUMBER, resolved_at: null }
+                // }) 
+                // if (existingException) {
+                //   const exceptionBind = new ExceptionTable().bind({
+                //     id: existingException.id,
+                //     resolved_at: new Date()
+                //   });
+                //   await this.exceptionDbService.save(exceptionBind);
+                // }
               }
               if (savedFolder) {
                 const updateParentCount = new Folder().bind({
