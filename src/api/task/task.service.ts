@@ -25,7 +25,7 @@ import { xlsxExport } from "src/utility/xlsx.report";
 import { generatePDF } from "src/utility/pdfGenerator";
 import { StatusDbService } from "src/common/db-services/status.db-service";
 import { TaskMasterTableDbService } from "src/common/db-services/task-master.db-service";
-import { formatDate, Status, toUTCDateString } from "src/utility/constants.utils";
+import { formatDate, formatDueDate, Status, toUTCDateString } from "src/utility/constants.utils";
 import { NotificationsService } from "../notifications/notifications.service";
 import { Notifications, notificationType } from "src/common/entities/notifications.entity";
 import { ExceptionDbService } from "src/common/db-services/exception.db-service";
@@ -668,6 +668,8 @@ export class TaskService {
   ): Promise<any> {
     try {
       const user = req?.user;
+      console.log(user);
+      
       const { body } = req
       const pagination = PaginationMapper(param)
       const order = OrderMapper(param)
@@ -789,7 +791,7 @@ export class TaskService {
         record?.task_master?.task_description || "-",
         record?.department?.department_name || "-",
         record?.step?.step_name || "-",
-        formatDate(record?.due_date, user),
+        formatDueDate(record?.due_date, user),
         record?.priority || "-",
         // record?.locked_by?.user_name || "-"
       ]);
@@ -946,7 +948,7 @@ export class TaskService {
         record?.task_master?.task_description || "-",
         record?.department?.department_name || "-",
         record?.step?.step_name || "-",
-        formatDate(record?.due_date, user),
+        formatDueDate(record?.due_date, user),
         record?.priority || "-",
         // record?.locked_by?.user_name || "-"
       ]);

@@ -16,7 +16,7 @@ import { Between } from 'typeorm';
 import { endOfDay, startOfDay } from 'date-fns';
 import { generatePDF } from 'src/utility/pdfGenerator';
 import { xlsxExport } from 'src/utility/xlsx.report';
-import { formatDate } from 'src/utility/constants.utils';
+import { formatDate, formatDueDate } from 'src/utility/constants.utils';
 
 @Injectable()
 export class TaskHistoryService {
@@ -426,8 +426,11 @@ export class TaskHistoryService {
       const rows = data.map(record =>
           exportHeaders.map(header => {
               const value = getNestedValue(record, header.fieldname);
+              if (header.fieldname === 'due_date') {
+                return formatDueDate(value, user); 
+              }
               return (
-                  ['date_initiated', 'due_date', 'document_date_captured', 'modified_date', 'created_at', 'updated_at'].includes(header.fieldname)
+                  ['date_initiated', 'document_date_captured', 'modified_date', 'created_at', 'updated_at'].includes(header.fieldname)
                       ? formatDate(value,user)
                       : value ?? '-'
               );
