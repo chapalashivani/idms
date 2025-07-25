@@ -418,8 +418,8 @@ export class FolderController {
   @Post("upload-mail-file")
   @UseInterceptors(
     FileFieldsInterceptor([
-      { name: "file", maxCount: 5 },
-      { name: "redact", maxCount: 5 },
+      { name: "file" },
+      { name: "redact" },
     ])
   )
   async uploadMailFile(
