@@ -668,8 +668,6 @@ export class TaskService {
   ): Promise<any> {
     try {
       const user = req?.user;
-      console.log(user);
-      
       const { body } = req
       const pagination = PaginationMapper(param)
       const order = OrderMapper(param)
