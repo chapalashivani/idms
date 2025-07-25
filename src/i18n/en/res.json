@@ -358,6 +358,10 @@
       "message":"Task is created and assigned to <b>{assigned_to}</b>",
       "color_code":"neutral"
     },
+    "task_created_unassigned" : {
+      "message":"Task is created",
+      "color_code":"neutral"
+    },
     "task_locked_unlocked":{
       "message":"Task <b>{locked_or_unlocked}</b>",
       "color_code":"warning"
