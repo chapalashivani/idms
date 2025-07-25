@@ -313,7 +313,7 @@ export class TaskService {
       }
       let audit_message = await this.i18n.handleAudit(
         {
-          actions: "task_created_and_assigned",
+          actions: createTask.assigned_to ? "task_created_and_assigned" : "task_created_unassigned",
           assigned_to:fullTask?.assigned_to?.user_name
         }, "en"
       )
@@ -1633,6 +1633,7 @@ export class TaskService {
       let updateTasks = []
       let taskHistory = []
       for (let task of tasks) {
+        console.log('task: ', task)
         updateTasks.push(new TaskTable().bind({
           ...task,
           status: status ? status : task.status,
