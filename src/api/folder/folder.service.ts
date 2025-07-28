@@ -307,7 +307,7 @@ export class FolderService {
               created_by: created_by,
               department: new Department().bind({ id: findEntity?.structure?.department?.id }),
               folder_type: folder_type?.id,
-              division:findDivision?.id ? new Division().bind({ id: findDivision?.id}) : null
+              // division:findDivision?.id ? new Division().bind({ id: findDivision?.id}) : null
             })
           );
           // const action = `<b>Claim folder ${rootFolder?.folder_name}</b> created for <b>Claim ${rootFolder?.file_number}</b>`
@@ -416,7 +416,7 @@ export class FolderService {
                 is_root: parent === null, // Root folder if no parent
                 created_by: created_by,
                 structure: new FolderStructure().bind({id:folderData?.id}),
-                // division:findDivision?.id ? new Division().bind({ id: findDivision?.id}) : null
+                division:findDivision?.id ? new Division().bind({ id: findDivision?.id}) : null
               });
 
               if(parent) {
@@ -692,7 +692,7 @@ export class FolderService {
                     parent: new Folder().bind({ id: findParentFolder?.id }),
                     created_by: created_by,
                     structure: new FolderStructure().bind({id:obj?.id}),
-                    // division: findDivision?.id ? new Division().bind({id:findDivision?.id}) : null
+                    division: findDivision?.id ? new Division().bind({id:findDivision?.id}) : null
                   });
                   const updateParentCount = new Folder().bind({
                     id: findParentFolder?.id,
@@ -1545,7 +1545,7 @@ export class FolderService {
                 is_root: parent === null,
                 created_by: created_by,
                 structure: new FolderStructure().bind({id:folderData?.id}),
-                // division:findDivision?.id ? new Division().bind({ id: findDivision?.id}) : null
+                division:findDivision?.id ? new Division().bind({ id: findDivision?.id}) : null
               });
               
               if(parent) {
