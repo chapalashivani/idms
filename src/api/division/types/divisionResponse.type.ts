@@ -64,5 +64,8 @@ export class DivisionListResponseDto {
 
   @Expose()
   is_active: boolean;
+
+  @Expose()
+  is_common: boolean;
   
 }
