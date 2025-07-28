@@ -62,6 +62,10 @@ export class DivisionCreationDTO {
   @Type(() => UserDto)
   @Validate(AtleastOneAdmin)
   users: UserDto[];
+
+  @IsOptional()
+  @IsBoolean()
+  is_common:boolean
   
 }
 
