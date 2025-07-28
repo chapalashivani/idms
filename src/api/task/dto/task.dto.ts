@@ -83,6 +83,10 @@ export class CreateTaskDto {
   @IsString()
   assigned_type: string;
 
+  @IsOptional()
+  @IsBoolean()
+  is_temp: boolean;
+
 }
 
 export class UpdateTaskDto {

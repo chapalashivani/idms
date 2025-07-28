@@ -84,9 +84,13 @@ export class TaskService {
       // console.log("folder",filterAccount);
       if(filterAccount) {
         let user = await this.taskTableDbService.getActiveTasksCountUser(filterAccount.map((d) => d?.id));
-        return user ? user : division?.accounts?.find((d) => d?.is_admin == true);
+        let adminAccounts = division?.accounts?.filter((d) => d?.is_admin == true)
+        const randomAdmin = adminAccounts?.length ? adminAccounts[Math.floor(Math.random() * adminAccounts.length)] : null;
+        return user ? user : randomAdmin;
       } else {
-        return division?.accounts?.find((d) => d?.is_admin == true);
+        let adminAccounts = division?.accounts?.filter((d) => d?.is_admin == true)
+        const randomAdmin = adminAccounts?.length ? adminAccounts[Math.floor(Math.random() * adminAccounts.length)] : null;
+        return randomAdmin;
       }
       
       // console.log("folder",user);
