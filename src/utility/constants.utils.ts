@@ -110,6 +110,22 @@ export const formatDate = (date: any,user) => {
     .replace(/(\d{2})\/(\d{2})\/(\d{4})/, "$1-$2-$3");
 };
 
+
+export const formatDueDate = (date: any,user) => {
+  if (!date) return "-";
+  return new Date(date)
+    .toLocaleString("en-US", {
+      timeZone: user?.time_zone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour12: false,
+    })
+    .replace(",", "")
+    .replace(/(\d{2})\/(\d{2})\/(\d{4})/, "$1-$2-$3");
+};
+
+
 export const toUTCDateString = (date: any): string => {
   if (!(date instanceof Date)) {
     try {
