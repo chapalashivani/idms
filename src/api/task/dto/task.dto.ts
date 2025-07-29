@@ -83,6 +83,10 @@ export class CreateTaskDto {
   @IsString()
   assigned_type: string;
 
+  @IsOptional()
+  @IsBoolean()
+  is_temp: boolean;
+
 }
 
 export class UpdateTaskDto {
@@ -164,6 +168,11 @@ export class UpdateTaskDto {
   @IsOptional()
   @IsString()
   assigned_type: string;
+
+  @IsOptional()
+  @IsString()
+  file_type: string;
+
 }
 
 export class BulkUpdateTaskDto {
@@ -177,8 +186,8 @@ export class BulkUpdateTaskDto {
   priority: PriorityType;
 
   @IsOptional()
-  @IsEnum(StatusType)
-  status: StatusType;
+  @IsString()
+  status: string;
 
   @IsOptional()
   @IsString()

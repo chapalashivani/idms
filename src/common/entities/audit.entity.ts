@@ -9,6 +9,7 @@ import {
 } from "typeorm";
 import { Account } from "./account.entity";
 import { Folder } from "./folder.entity";
+import { OutlookMail } from "./mail.entity";
 
 export enum AuditType {
   DOCUMENT = "document",
@@ -92,6 +93,9 @@ export class Audit {
   @Column({ nullable: true })
   color_code: string;
 
+  @ManyToOne(() => OutlookMail, { onDelete: "SET NULL" })
+  outlook_mail: OutlookMail;
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.action !== undefined) this.action = obj.action;
@@ -110,6 +114,7 @@ export class Audit {
     if(obj.file_number !== undefined) this.file_number = obj.file_number;
     if(obj.folder_name !== undefined) this.folder_name = obj.folder_name;
     if(obj.color_code !== undefined) this.color_code = obj.color_code;
+    if(obj.outlook_mail !== undefined) this.outlook_mail = obj.outlook_mail;
     return this;
   }
 }

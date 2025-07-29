@@ -76,6 +76,11 @@ export class MailFileProcessingAuditCreationDTO {
 
 export class MailAuditCreationDTO{
 
+  @IsOptional()
+  @IsString()
+  action: string;
+
+  @IsOptional()
   @IsEnum(AuditType)
   @IsOptional()
   audit_type: AuditType;
@@ -100,20 +105,20 @@ export class MailAuditCreationDTO{
   @IsArray()
   cc:string[]
 
-  @IsString()
-  @IsOptional()
-  file_number: string;
-
-  @IsString()
-  @IsOptional()
-  folder_name: string;
-
-  @IsString()
-  @IsOptional()
-  action: string;
 
   @IsBoolean()
   @IsOptional()
   is_completed: boolean;
+
+  @IsOptional()
+  @IsString()
+  subject:string
+
+  @IsOptional()
+  mail_captured_date:Date
+
+  @IsBoolean()
+  @IsOptional()
+  is_exception: boolean;
 
 }

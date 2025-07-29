@@ -52,7 +52,9 @@
     "110049":"Failed to delete {source}",
     "110050":"Task cannot be unlocked as it is locked by someone else",
     "110051":"{source} can be delete only by the user who created it",
-    "110052":"{source} can't be empty"
+    "110052":"{source} can't be empty",
+    "110053":"{source} is associated with active task(s) and cannot be deleted!",
+    "110054":"{source} is associated with active task(s) and cannot be deactivated!"
   },
   "success": {
     "create":"{source} created successfully",
@@ -137,7 +139,7 @@
   },
   "audit":{
     "claim_folder_created":{
-      "message":"Claim Folder {folder_name} created for claim {file_number}",
+      "message":"Folder {folder_name} created for file number {file_number}",
       "color_code":"success"
     },
     "File_uploaded_temp":{
@@ -169,19 +171,19 @@
       "color_code":"info"
     },
     "doc_or_folder_copied":{
-      "message":"{folder_name} copied to {dest_folder} ",
+      "message":"<b>{folder_name} {entity_name}</b> is copied to <b>{dest_folder}</b> ",
       "color_code":"info"
     },
     "doc_or_folder_shared":{
-      "message":"{entity_type} {folder_name} shared ",
+      "message":"<b>{folder_name} {entity_type}</b> shared ",
       "color_code":"info"
     },
     "doc_or_folder_downloaded":{
-      "message":"{entity_type} {folder_name} shared ",
+      "message":"<b>{folder_name} {entity_type}</b> shared ",
       "color_code":"info"
     },
     "claim_folder_frozen_or_unfrozen":{
-      "message":"{folder_name} is {is_freezed}",
+      "message":"<b>Folder {folder_name}</b> is {is_freezed}",
       "color_code":"warning"
     },
     "task_reassigned":{
@@ -356,6 +358,10 @@
       "message":"Task is created and assigned to <b>{assigned_to}</b>",
       "color_code":"neutral"
     },
+    "task_created_unassigned" : {
+      "message":"Task is created",
+      "color_code":"neutral"
+    },
     "task_locked_unlocked":{
       "message":"Task <b>{locked_or_unlocked}</b>",
       "color_code":"warning"
@@ -391,6 +397,10 @@
     "tasks_unlinked":{
       "message":"<b>${tasks}</b> are unlinked",
       "color_code":"warning"
+    },
+    "properties_updated":{
+      "message":"<b>{folderOrDocument} properties updated</b> for <b>{folder_name}</b>",
+      "color_code":"info"
     }
   }
 }

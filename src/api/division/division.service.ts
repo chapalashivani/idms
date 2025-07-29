@@ -19,6 +19,8 @@ import { EntitySettingsTableDbService } from 'src/common/db-services/entity-sett
 import { EntitySettingsTable } from 'src/common/entities/entity-settings.entity';
 import { startOfDay, endOfDay, sub } from 'date-fns';
 import { DivisionAccountsTable } from 'src/common/entities/division-accounts.entity';
+import { Status } from 'src/utility/constants.utils';
+import { TaskTableDbService } from 'src/common/db-services/task.db-service';
 
 @Injectable()
 export class DivisionService {
@@ -27,7 +29,8 @@ export class DivisionService {
         private readonly departmentDbService: DepartmentDbService,
         private readonly i18n: I18nIdmsService,
         private readonly teamDbService: TeamDbService,
-        private readonly entityDbService: EntitySettingsTableDbService
+        private readonly entityDbService: EntitySettingsTableDbService,
+        private readonly taskTableDbService: TaskTableDbService
     ) { }
 
     async createDivision(req, res, body: DivisionCreationDTO): Promise<any> {
@@ -156,7 +159,22 @@ export class DivisionService {
                 relations: [ 'department', 'file_type' ]
             });
 
-            // console.log('currentlyActiveDivision:-', currentlyActiveDivision);  
+            const taskWithDivisions = await this.taskTableDbService.find({
+                where: {
+                    division: { id: currentlyActiveDivision.id },
+                    is_active: true,
+                    is_deleted: false
+                },
+                relations: ['status']
+            });
+
+            const hasIncompleteTask = taskWithDivisions.some(
+                (task: any) => task.status?.name !== Status.COMPLETED
+            );
+
+            if (hasIncompleteTask) {
+                throw new CustomError({ code: 110054, source: `Currently active department ${currentlyActiveDivision.division_name} of version: ${currentlyActiveDivision.version}` });
+            }
 
             if(currentlyActiveDivision && currentlyActiveDivision.id !== existingDivision.id){
                 const deactivationBind = await new Division().bind({
@@ -230,6 +248,68 @@ export class DivisionService {
             const pagination = PaginationMapper(param);
             const order = OrderMapper(param);
             const filter_input = body?.filter ? { ...body.filter } : {};
+            filter_input.is_active=true;
+            filter_input.is_deleted=false;
+            filter_input.search_by = "division_name";
+            if (filter_input?.department) {
+                filter_input.department = {
+                    id: filter_input?.department
+                }
+                // delete filter_input?.department
+            }
+            if (filter_input?.file_type) {
+                filter_input.file_type = {
+                    id: filter_input?.file_type
+                }
+                // delete filter_input?.department
+            }
+            if (filter_input?.created_by) {
+                filter_input.created_by = {
+                    id: filter_input?.created_by
+                }
+            }
+            if (filter_input?.start_date && filter_input?.end_date) {
+                filter_input.updated_at = Between(startOfDay(new Date(filter_input?.start_date)), endOfDay(new Date(filter_input?.end_date)))
+                delete filter_input.start_date;
+                delete filter_input.end_date;
+            }
+            const filters = FilterMapper(filter_input, param);
+            const { skip, take } = pagination;
+            const searchFilter: any = {
+                where: filters,
+                skip,
+                take,
+                order,
+                relations: filter_input?.id ? ["created_by",'department','file_type','accounts.account'] :["created_by",'department','file_type'] ,
+            };
+            const [data, total] =
+                await this.divisionDbService.findAndCount(searchFilter);
+
+            const transformedData = data.map(division => ({
+                ...plainToInstance(DivisionListResponseDto, division, { excludeExtraneousValues: true }),
+                team_count: division.teams ? division.teams.length : 0  // Count teams for each division
+            }));
+
+            const send_data = { data: transformedData, total, pagination };
+            return res
+                .status(200)
+                .send(
+                    this.i18n.handleSuccess(
+                        { actions: "retrived", source: "Department" },
+                        "en",
+                        PaginationResponse(send_data)
+                    )
+                );
+        } catch (e) {
+            return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+        }
+    }
+
+    async activeInactiveDivisionList(req, res, param: SearchInputDto, body) {
+        try {
+            const pagination = PaginationMapper(param);
+            const order = OrderMapper(param);
+            const filter_input = body?.filter ? { ...body.filter } : {};
             // filter_input.is_active=true;
             filter_input.is_deleted=false;
             filter_input.search_by = "division_name";
@@ -299,13 +379,31 @@ export class DivisionService {
                 throw new CustomError({code: 110048})
             }
 
-            const team = await this.teamDbService.findOne({
-                where: { division: { id: req?.params.id } },
-                relations: ["team_member", "team_member.account", "division"],
+            // const team = await this.teamDbService.findOne({
+            //     where: { division: { id: req?.params.id } },
+            //     relations: ["team_member", "team_member.account", "division"],
+            // });
+            // if (team) {
+            //     throw new CustomError({ code: 110045});
+            // }
+
+            const linkedTasks = await this.taskTableDbService.find({
+                where: {
+                division: { id: req.params.id },
+                is_deleted: false,
+                is_active: true,
+                },
+                relations: ["status"],
             });
-            if (team) {
-                throw new CustomError({ code: 110045});
+
+            const hasIncompleteTask = linkedTasks.some(
+                (task: any) => task.status?.name !== Status.COMPLETED
+            );
+
+            if (hasIncompleteTask) {
+                throw new CustomError({ code: 110053, source: "Department" });
             }
+
             const divisionBind = new Division().bind({
                 id: req.params.id,
                 is_active: false,
@@ -323,6 +421,120 @@ export class DivisionService {
                 );
         }
         catch (e) {
+            return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+        }
+    }
+
+  async listUserByDivision(req, res, param: SearchInputDto, body): Promise<any> {
+    try {
+        const pagination = PaginationMapper(param);
+        const order = OrderMapper(param);
+        const filter_input = body?.filter ? { ...body.filter } : {};
+        filter_input.is_active=true;
+        filter_input.is_deleted=false;
+        filter_input.search_by = "division_name";
+
+        const adminDivisions = await this.divisionDbService.findOne({
+            where: {
+              accounts: { 
+                account: { 
+                    id: req?.user?.id 
+                },
+                is_admin: true 
+             },
+              is_active: true, 
+              is_deleted: false
+            },
+            relations: ["accounts"],
+        });
+        if (!adminDivisions) {
+            filter_input.accounts = { 
+                account: { 
+                    id: req?.user?.id 
+                } 
+            }
+        }
+        if (filter_input?.department) {
+            filter_input.department = {
+                id: filter_input?.department
+            }
+            // delete filter_input?.department
+        }
+        if (filter_input?.file_type) {
+            filter_input.file_type = {
+                id: filter_input?.file_type
+            }
+            // delete filter_input?.department
+        }
+        if (filter_input?.created_by) {
+            filter_input.created_by = {
+                id: filter_input?.created_by
+            }
+        }
+        if (filter_input?.start_date && filter_input?.end_date) {
+            filter_input.updated_at = Between(startOfDay(new Date(filter_input?.start_date)), endOfDay(new Date(filter_input?.end_date)))
+            delete filter_input.start_date;
+            delete filter_input.end_date;
+        }
+        const filters = FilterMapper(filter_input, param);
+        const { skip, take } = pagination;
+        const searchFilter: any = {
+            where: filters,
+            skip,
+            take,
+            order,
+            relations: filter_input?.id ? ["created_by",'department','file_type','accounts.account'] :["created_by",'department','file_type'] ,
+        };
+        const [data, total] =
+            await this.divisionDbService.findAndCount(searchFilter);
+
+        const transformedData = data.map(division => ({
+            ...plainToInstance(DivisionListResponseDto, division, { excludeExtraneousValues: true }),
+            team_count: division.teams ? division.teams.length : 0  // Count teams for each division
+        }));
+
+        const send_data = { data: transformedData, total, pagination };
+        return res
+            .status(200)
+            .send(
+                this.i18n.handleSuccess(
+                    { actions: "retrived", source: "Department" },
+                    "en",
+                    PaginationResponse(send_data)
+                )
+            );
+    } catch (e) {
+        return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+  
+    async editDivisionUsers(req,res,body):Promise<any>{
+        try{
+         const divison=await this.divisionDbService.findOne({where:{id:req?.params.id,is_active:true,is_deleted:false}})
+         if(!divison){
+            throw new CustomError({ code: 11002, source: "Department" });
+         }
+         const divisionUserBind= await new Division().bind({
+            ...divison,
+            accounts: body?.users.map((d) => {
+                return new DivisionAccountsTable().bind({
+                  account: d.id,
+                  is_admin: d.is_admin,
+                  created_by: req?.user?.id,
+                });
+            }),
+         })
+
+         const savedDivision=await this.divisionDbService.save(divisionUserBind)
+         return res
+                .status(200)
+                .send(
+                    this.i18n.handleSuccess({ actions: "update", source: 'Department users' }, "en", {
+                        id: savedDivision?.id,
+                    })
+                );
+        }
+        catch(e){
             return res.status(400).send(this.i18n.handleError(e?.message, "en"));
         }
     }

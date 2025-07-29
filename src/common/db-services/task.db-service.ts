@@ -4,6 +4,8 @@ import { Brackets, FindManyOptions, FindOneOptions, Repository } from "typeorm";
 import { CustomError, I18nIdmsService } from "src/api/i18n/i18nIdms.service";
 import { TaskTable } from "../entities/task.entity";
 import { endOfDay, startOfDay } from "date-fns";
+import { createQueryBuilder } from "typeorm";
+import { Status } from "src/utility/constants.utils";
 
 
 @Injectable()
@@ -86,6 +88,7 @@ export class TaskTableDbService {
             .leftJoin("task.status", "status")
             .leftJoin("task.watchers", "watcher")
             .leftJoin("task.folder", "folder")
+            .leftJoin("task.task_master", "task_master")
             .select("status.id", "id")
             .addSelect("status.name", "status")
             .addSelect("COUNT(DISTINCT task.id)", "count")
@@ -102,6 +105,10 @@ export class TaskTableDbService {
           if (filter_input?.division) {
             query.andWhere("task.division = :division", { division: filter_input.division });
           }
+
+          // if (filter_input?.status) {
+          //   query.andWhere("task.status = :status", { status: filter_input.status });
+          // }
       
           if (filter_input?.step) {
             query.andWhere("task.step = :step", { step: filter_input.step });
@@ -121,6 +128,10 @@ export class TaskTableDbService {
 
           if (filter_input?.watchers) {
             query.andWhere("watcher.id IN (:watcherId)", { watcherId: filter_input.watchers });
+          }
+
+          if (filter_input?.file_type) {
+            query.andWhere("task.file_type = :file_type", { file_type: filter_input.file_type });
           }
       
           if (filter_input?.due_start_date && filter_input?.due_end_date) {
@@ -144,18 +155,17 @@ export class TaskTableDbService {
             });
           }
           
-          if (filter_input?.search && filter_input?.search_by) {
+          if (filter_input?.search) {
             const searchValue = `%${filter_input.search}%`;
             const searchFields = filter_input.search_by.split(",");
           
             query.andWhere(
               new Brackets(qb => {
                 for (const field of searchFields) {
-                  qb.orWhere(`LOWER(task.${field}) LIKE :search`, {
-                    search: searchValue.toLowerCase(),
-                  });
+                  const [alias, column] = field.includes(".") ? field.split(".") : ["task", field.trim()];
+                  qb.orWhere(`LOWER(${alias}.${column}) LIKE :search`, { search: searchValue });
                 }
-              }) 
+              })
             );
           }
           const result = await query.groupBy("status.id").addGroupBy("status.name").getRawMany();
@@ -312,23 +322,17 @@ export class TaskTableDbService {
       }
     }
     
-
     async getActiveTasksCountUser(user_ids:string[]): Promise<number> {
       try {
         const user = user_ids.map(() => '?').join(', ');
-        let query = `SELECT 
-            task.assignedToId AS user_id, 
-            COUNT(*) AS count
-          FROM tbl_task task
-          LEFT JOIN tbl_status status ON task.statusId = status.id
-          WHERE 
-            task.is_deleted = false
-            AND task.is_active = true
-            AND status.name IN ('Todo', 'Inprogress', 'Inreview')
-            AND task.assignedToId IN (${user})
-          GROUP BY task.assignedToId
-          ORDER BY count ASC
-          LIMIT 1`;
+        let query = `SELECT u.id AS user_id,Count(t.id) AS task_count  FROM   tbl_account u
+          LEFT JOIN tbl_task t ON t.assignedToId  = u.id AND t.is_deleted = false AND t.is_active = true
+          LEFT JOIN tbl_status ts ON ts.id = t.statusId AND ts.name Not In ('${Status.COMPLETED}', '${Status.UNASSIGNED}')
+          WHERE  u.id IN (${user})
+          GROUP  BY u.id
+          ORDER  BY task_count ASC
+          limit 1;`
+      
     
         const params = [...user_ids];
         const data = await this.taskRepository.query(query, params);
@@ -337,5 +341,25 @@ export class TaskTableDbService {
         throw new CustomError({ code: 11004, error: err?.message });
       }
     }
+
+    async hasIncompleteTasksForAccount(accountId: string): Promise<boolean> {
+      const taskAlias = "task";
+
+      const qb = this.taskRepository
+        .createQueryBuilder(taskAlias)
+        .leftJoin(`${taskAlias}.status`, "status")
+        .leftJoin(`${taskAlias}.watchers`, "watcher")
+        .leftJoin(`${taskAlias}.task_notes`, "task_notes")
+        // .leftJoin("task_notes.mentioned_users", "mentioned_user")
+        .where(`${taskAlias}.is_active = true`)
+        .andWhere(`${taskAlias}.is_deleted = false`)
+        .andWhere(`(task.assigned_to = :accountId OR watcher.id = :accountId )`, { accountId }) // OR mentioned_user.id = :accountId
+        .andWhere(`LOWER(status.name) != '${Status.COMPLETED}'`)
+        .limit(1); // Just need to know if one exists
+
+      const result = await qb.getOne();
+      return !!result;
+    }
+
 
 }

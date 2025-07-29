@@ -25,7 +25,7 @@ import { xlsxExport } from "src/utility/xlsx.report";
 import { generatePDF } from "src/utility/pdfGenerator";
 import { StatusDbService } from "src/common/db-services/status.db-service";
 import { TaskMasterTableDbService } from "src/common/db-services/task-master.db-service";
-import { formatDate, toUTCDateString } from "src/utility/constants.utils";
+import { formatDate, formatDueDate, Status, toUTCDateString } from "src/utility/constants.utils";
 import { NotificationsService } from "../notifications/notifications.service";
 import { Notifications, notificationType } from "src/common/entities/notifications.entity";
 import { ExceptionDbService } from "src/common/db-services/exception.db-service";
@@ -34,7 +34,7 @@ import { DivisionDbService } from "src/common/db-services/division.db-service";
 import { TaskMasterService } from "../task-master/task-master.service";
 import { TaskMasterTable } from "src/common/entities/task-master.entity";
 import { Division } from "src/common/entities/division.entity";
-import { Status } from "src/common/entities/status.entity";
+import { sendNotification } from "../../utility/notification-utility.service";
 
 @Injectable()
 export class TaskService {
@@ -83,9 +83,13 @@ export class TaskService {
       });
       if(filterAccount) {
         let user = await this.taskTableDbService.getActiveTasksCountUser(filterAccount.map((d) => d?.id));
-        return user ? user : division?.accounts?.find((d) => d?.is_admin == true);
+        let adminAccounts = division?.accounts?.filter((d) => d?.is_admin == true)
+        const randomAdmin = adminAccounts?.length ? adminAccounts[Math.floor(Math.random() * adminAccounts.length)] : null;
+        return user ? user : randomAdmin;
       } else {
-        return division?.accounts?.find((d) => d?.is_admin == true);
+        let adminAccounts = division?.accounts?.filter((d) => d?.is_admin == true)
+        const randomAdmin = adminAccounts?.length ? adminAccounts[Math.floor(Math.random() * adminAccounts.length)] : null;
+        return randomAdmin;
       }
       
       // console.log("folder",user);
@@ -195,6 +199,7 @@ export class TaskService {
           task_name: body?.task_name,
           task_description: body?.task_description,
           division: body.division,
+          created_by:user?.id
         });
         const taskMaster = await this.taskMasterTableDbService.save(taskMasterBody)
         body.task_master = taskMaster.id;
@@ -216,6 +221,15 @@ export class TaskService {
         throw new CustomError({ code: 110052, source: "Task master" });
 
       }
+      let isTaskStarted
+      if (body?.status){
+        const status = await this.statusDbService.findOne({
+          where: { id: body?.status, is_active: true, is_deleted: false },
+        })
+        if(status?.name === Status.IN_PROGRESS){
+          isTaskStarted=true
+        }
+        }
 
       const taskBind = new TaskTable().bind({
         ...body,
@@ -239,48 +253,35 @@ export class TaskService {
 
       //Watcher Notification
       if (fullTask?.watchers) {
-        let notify_message = await this.i18n.handleNotify(
-          {
-            actions: "task_created_with_watcher", task_id: fullTask?.task_id, task_name: fullTask?.task_master?.task_name
-          }, "en"
-        )
-        const notificationContent = {
-          type: notificationType.TASK,
-          title: notify_message["subject"],
-          content: notify_message["message"],
-          data: {
-            task_id: fullTask?.id
-          }
-        };
-
-        const notifications = fullTask?.watchers.map(i =>
-          new Notifications().bind({
-            ...notificationContent,
-            user: i.id,
-            created_by: user?.id,
-          })
-        );
-        await this.notificationsService.createNotificationTrigger(notifications);
+        
+        await sendNotification({
+          notifyService: this.notificationsService,
+          userIds: fullTask?.watchers.map(w=>w.id),
+          createdBy: req?.user?.id,
+          i18nService: this.i18n,
+          action: "task_created_with_watcher",
+          taskId: fullTask?.task_id,
+          taskName: fullTask?.task_master?.task_name,
+          taskDbId:fullTask.id
+        });
+        
       }
 
       //Assigned Notification
       if (fullTask?.assigned_to) {
-        let notify_message = await this.i18n.handleNotify(
-          {
-            actions: "task_assigned", task_id: fullTask?.task_id, task_name: fullTask?.task_master?.task_name
-          }, "en"
-        )
-        const notificationContent = new Notifications().bind({
-          type: notificationType.TASK,
-          title: notify_message["subject"],
-          content: notify_message["message"],
-          data: {
-            task_id: fullTask?.id
-          },
-          user: fullTask?.assigned_to.id,
-          created_by: user?.id,
+        
+        await sendNotification({
+          notifyService: this.notificationsService,
+          userIds: [fullTask?.assigned_to.id],
+          createdBy: req?.user?.id,
+          i18nService: this.i18n,
+          action: "task_assigned",
+          taskId: fullTask?.task_id,
+          taskName: fullTask?.task_master?.task_name,
+          user:req?.user.user_name,
+          taskDbId:fullTask.id
         });
-        await this.notificationsService.createNotificationTrigger([notificationContent]);
+        
       }
 
 
@@ -324,7 +325,7 @@ export class TaskService {
       }
       let audit_message = await this.i18n.handleAudit(
         {
-          actions: "task_created_and_assigned",
+          actions: createTask.assigned_to ? "task_created_and_assigned" : "task_created_unassigned",
           assigned_to:fullTask?.assigned_to?.user_name
         }, "en"
       )
@@ -342,6 +343,7 @@ export class TaskService {
         date_initiated: toUTCDateString(createTask.created_at),
         document_date_captured: toUTCDateString(folder.created_at),
         document_type: folder.folder_properties?.document_type,
+        document_description: folder.folder_properties?.document_description,
         folder_type: folder.parent?.folder_properties?.folder_type,
         department: step.department.department_name,
         status: createTask.status,
@@ -352,15 +354,16 @@ export class TaskService {
         document_name: folder.folder_name,
         folder_name: folder.parent.folder_name,
         task: createTask.id,
-        due_date: toUTCDateString(createTask.due_date),
+        due_date: createTask.due_date ? toUTCDateString(createTask.due_date):null,
         is_latest: true,
         step: createTask.step,
         file_name: claimFolder?.insured_name ? claimFolder?.insured_name : null,
-        file_type: claimFolder?.folder_type.name ? claimFolder?.folder_type.name : null,
+        file_type: claimFolder?.folder_type?.name ? claimFolder?.folder_type?.name : null,
         operation: Operation.CREATE,
         folder: folder.id,
         task_master: createTask?.task_master,
         created_by: user?.id,
+        start_time:isTaskStarted? createTask.created_at : null
       }
       const taskHistory = await this.taskHistoryService.create(taskHistoryDetails)
       return res.status(200).send(
@@ -383,6 +386,9 @@ export class TaskService {
 
       filter_input.search_by = "file_number,task_master.task_name,task_master.task_description,task_id";
 
+      if(filter_input?.id) {
+        filter_input.id = Not(filter_input.id);
+      }
 
       //Date Filter
       if (filter_input?.start_date && filter_input?.end_date) {
@@ -743,6 +749,10 @@ export class TaskService {
         };
       }
 
+      if (filter_input.file_type) {
+        filter_input["file_type"] = filter_input.file_type;
+      }
+
       if (filter_input.division) {
         filter_input["division"] = {
           id: filter_input.division,
@@ -793,7 +803,7 @@ export class TaskService {
         record?.task_master?.task_description || "-",
         record?.department?.department_name || "-",
         record?.step?.step_name || "-",
-        formatDate(record?.due_date, user),
+        formatDueDate(record?.due_date, user),
         record?.priority || "-",
         // record?.locked_by?.user_name || "-"
       ]);
@@ -890,6 +900,10 @@ export class TaskService {
         filter_input["priority"] = filter_input.priority;
       }
 
+      if (filter_input.file_type) {
+        filter_input["file_type"] = filter_input.file_type;
+      }
+
       if (filter_input.watchers) {
         filter_input["watchers"] = {
           id: filter_input.watchers,
@@ -946,7 +960,7 @@ export class TaskService {
         record?.task_master?.task_description || "-",
         record?.department?.department_name || "-",
         record?.step?.step_name || "-",
-        formatDate(record?.due_date, user),
+        formatDueDate(record?.due_date, user),
         record?.priority || "-",
         // record?.locked_by?.user_name || "-"
       ]);
@@ -991,7 +1005,7 @@ export class TaskService {
       const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.is_deleted = false;
-      filter_input.search_by = param.search_by;
+      filter_input.search_by = "file_number,task_master.task_name,task_master.task_description,task_id";
       filter_input.search = param.search;
 
       // if (filter_input?.start_date && filter_input?.end_date) {
@@ -1093,11 +1107,12 @@ export class TaskService {
       })
       let assigned_user;
       let task_reassign_count = existingData?.task_reassign_count
-      if (body.assigned_type === AssignedType.DEPARTMENT) {
-        assigned_user = await this.assignUserWithLeastTasks(division,existingData.folder);
-        body.assigned_to=assigned_user
-      }
-      else if (!body.assigned_type) {
+      // if (body.assigned_type === AssignedType.DEPARTMENT) {
+      //   assigned_user = await this.assignUserWithLeastTasks(division,existingData.folder);
+      //   body.assigned_to=assigned_user;
+      // }
+      // else
+       if (!body.assigned_type) {
         assigned_user = null;
       }
       if (!body?.task_master && body?.task_name && body.task_description) {
@@ -1105,6 +1120,7 @@ export class TaskService {
           task_name: body?.task_name,
           task_description: body?.task_description,
           division: body.division,
+          created_by: req?.user?.id
         });
         const taskMaster = await this.taskMasterTableDbService.save(taskMasterBody)
         body.task_master = taskMaster.id;
@@ -1121,6 +1137,7 @@ export class TaskService {
           color_code:audit_message["color_code"]
         });
       }
+      console.log("assigned_user", assigned_user);
       const taskBind = new TaskTable().bind({
         ...existingData,
         ...body,
@@ -1129,9 +1146,9 @@ export class TaskService {
         watchers: (body.watchersId || []).map((d) => {
           return new Account().bind({ id: d })
         }),
-        assigned_to: assigned_user ? new Account().bind({ id: assigned_user.id }) : body?.assigned_to,
-        task_reassign_count: task_reassign_count,
+        assigned_to: body?.assigned_to ? body?.assigned_to : new Account().bind({ id: assigned_user }),
         linked_task: prevLinkedTasks && prevLinkedTasks.length ? prevLinkedTasks.map(id => new TaskTable().bind({ id })) : [],
+        task_reassign_count: task_reassign_count,
       });
       
       const updateTask = await this.taskTableDbService.save(taskBind);
@@ -1155,47 +1172,79 @@ export class TaskService {
 
       // Notify watchers and assigned_to about the task edit
       if (fullTask) {
-        let notify_message = await this.i18n.handleNotify(
-          {
-            actions: "task_edited", 
-            task_id: fullTask?.task_id, 
-            task_name: fullTask?.task_master?.task_name,
-            updated_by: fullTask?.updated_by?.account_name
-          }, "en"
-        )
-        const baseNotificationData = {
-          type: notificationType.TASK,
-          title: notify_message["subject"],
-          content: notify_message["message"],
-          data: { task_id: fullTask.id },
-          created_by: req?.user?.id,
-        };
+        // let notify_message = await this.i18n.handleNotify(
+        //   {
+        //     actions: "task_edited", 
+        //     task_id: fullTask?.task_id, 
+        //     task_name: fullTask?.task_master?.task_name,
+        //     updated_by: fullTask?.updated_by?.account_name
+        //   }, "en"
+        // )
+        // const baseNotificationData = {
+        //   type: notificationType.TASK,
+        //   title: notify_message["subject"],
+        //   content: notify_message["message"],
+        //   data: { task_id: fullTask.id },
+        //   created_by: req?.user?.id,
+        // };
 
-        const notifications: Notifications[] = [];
+        // const notifications: Notifications[] = [];
 
-        if (fullTask?.assigned_to) {
-          notifications.push(
-            new Notifications().bind({
-              ...baseNotificationData,
-              user: fullTask.assigned_to.id,
-            })
-          );
+        // if (fullTask?.assigned_to) {
+        //   notifications.push(
+        //     new Notifications().bind({
+        //       ...baseNotificationData,
+        //       user: fullTask.assigned_to.id,
+        //     })
+        //   );
+        // }
+
+        // if (fullTask?.watchers?.length) {
+        //   notifications.push(
+        //     ...fullTask.watchers.map((watcher) =>
+        //       new Notifications().bind({
+        //         ...baseNotificationData,
+        //         user: watcher.id,
+        //       })
+        //     )
+        //   );
+        // }
+
+        // if (notifications.length) {
+        //   await this.notificationsService.createNotificationTrigger(notifications);
+        // }
+    
+        const watcherIds = fullTask?.watchers?.map(w => w.id) || [];
+      
+        if (watcherIds.length) {
+          await sendNotification({
+            notifyService: this.notificationsService,
+            userIds: watcherIds,
+            createdBy: req?.user?.id,
+            i18nService: this.i18n,
+            action: "task_edited",
+            taskId: fullTask?.task_id,
+            taskName: fullTask?.task_master?.task_name,
+            updated_by: fullTask?.updated_by?.account_name,
+            taskDbId: fullTask.id
+          });
         }
 
-        if (fullTask?.watchers?.length) {
-          notifications.push(
-            ...fullTask.watchers.map((watcher) =>
-              new Notifications().bind({
-                ...baseNotificationData,
-                user: watcher.id,
-              })
-            )
-          );
-        }
+        if(fullTask?.assigned_to){
+          await sendNotification({
+            notifyService: this.notificationsService,
+            userIds: [fullTask.assigned_to.id],
+            createdBy: req?.user?.id,
+            i18nService: this.i18n,
+            action: "task_assigned",
+            taskId: fullTask?.task_id,
+            taskName: fullTask?.task_master?.task_name,
+            user: req?.user?.user_name,
+            taskDbId: fullTask.id
+          })
 
-        if (notifications.length) {
-          await this.notificationsService.createNotificationTrigger(notifications);
         }
+        
       }
 
 
@@ -1264,7 +1313,7 @@ export class TaskService {
           color_code:audit_message["color_code"]
         });
       }
-      if (body?.priority !== existingData.priority) {
+      if (body?.priority &&(body.priority !== existingData.priority)) {
         let audit_message = await this.i18n.handleAudit(
           {
             actions: "task_priority_updated",
@@ -1280,10 +1329,18 @@ export class TaskService {
           color_code:audit_message["color_code"]
         });
       }
-      if (body?.status !== existingData.status?.id) {
+      let isStatusCompleted
+      let isTaskStarted
+      if (body?.status && (body?.status !== existingData.status?.id)){
         const status = await this.statusDbService.findOne({
           where: { id: body?.status, is_active: true, is_deleted: false },
         })
+        if(status?.name === Status.COMPLETED){
+          isStatusCompleted = true;
+        }
+        if(status?.name === Status.IN_PROGRESS){
+          isTaskStarted=true
+        }
         const taskException = await this.exceptionDbService.findOne({
           where: { task: { id: updateTask?.id }, issue_type: IssueType.OVER_DUE, status: { id: existingData?.status?.id }, resolved_at: null }
         })
@@ -1486,6 +1543,7 @@ export class TaskService {
         date_initiated: toUTCDateString(updatedTask.created_at),
         document_date_captured: toUTCDateString(updatedTask.folder.created_at),
         document_type: updatedTask.folder.folder_properties?.document_type,
+        document_description: updatedTask.folder.folder_properties?.document_description,
         folder_type: updatedTask.folder.parent?.folder_properties?.folder_type,
         department: updatedTask.step.department.department_name,
         status: updatedTask.status,
@@ -1496,19 +1554,20 @@ export class TaskService {
         document_name: updatedTask.folder.folder_name,
         folder_name: updatedTask.folder.parent.folder_name,
         task: updatedTask.id,
-        due_date: updateTask.due_date? toUTCDateString(updatedTask.due_date):null,
+        due_date:updatedTask.due_date ? toUTCDateString(updatedTask.due_date): null,
         is_latest: true,
         step: updatedTask.step,
-        file_type: rootFolder.folder_type.name,
-        file_name: rootFolder.insured_name,
+        file_type: rootFolder.folder_type?.name ? rootFolder.folder_type?.name: null,
+        file_name: rootFolder ? rootFolder.insured_name : null,
         folder: updatedTask.folder.id,
         operation: body?.assigned_to ? Operation.REASSIGN 
         : body.is_locked === true ? Operation.LOCK 
         : body.is_locked === false ? Operation.UNLOCK 
         : Operation.UPDATE,
         created_by: req?.user?.id,
-        task_master:updatedTask?.task_master?.id,
-        assigned_from:existingData.assigned_to?.id
+        task_master: updatedTask?.task_master?.id,
+        end_time:isStatusCompleted ? updateTask.updated_at : null,
+        start_time:isTaskStarted ? updateTask.updated_at :null
 
       }
       const taskHistory = await this.taskHistoryService.create(taskHistoryDetails)
@@ -1615,17 +1674,14 @@ export class TaskService {
       let updateTasks = []
       let taskHistory = []
       for (let task of tasks) {
+        console.log('task: ', task)
         updateTasks.push(new TaskTable().bind({
           ...task,
           status: status ? status : task.status,
           priority: priority ? priority : task.priority,
           due_date: due_date ? due_date : task.due_date,
           assigned_to: assigned_to ? new Account().bind({ id: assigned_to }) : task.assigned_to,
-          updated_by: user?.id,
-          watchers: (body.watchersId || []).map((d) => {
-            return new Account().bind({ id: d })
-          }),
-          linked_task: (body?.linked_task_ids ?? []).map(id => new TaskTable().bind({ id })),
+          updated_by: user?.id
         }));
 
         const taskException = await this.exceptionDbService.findOne({
@@ -1673,10 +1729,19 @@ export class TaskService {
             color_code:audit_message["color_code"]
           });
         }
+        let isStatusCompleted
+        let isTaskStarted
         if (body?.status !== task.status?.id) {
           const status = await this.statusDbService.findOne({
             where: { id: body?.status, is_active: true, is_deleted: false },
           })
+          if(status?.name?.toLowerCase() === "completed"){
+            isStatusCompleted = true;
+            
+          }
+          if(status?.name?.toLowerCase() === "inprogress"){
+            isTaskStarted=true
+          }
           const taskException = await this.exceptionDbService.findOne({
             where: { task: { id: task?.id }, issue_type: IssueType.OVER_DUE, status: { id: task?.status?.id }, resolved_at: null }
           })
@@ -1738,7 +1803,7 @@ export class TaskService {
           });
         }
         const existingHistory = await this.taskHistoryDbService.findOne({
-          where: { task: { id: tasks.id }, is_latest: true },
+          where: { task: { id: task.id }, is_latest: true },
         });
 
         taskHistory.push(new TaskHistory().bind({
@@ -1751,6 +1816,7 @@ export class TaskService {
           date_initiated: toUTCDateString(task?.created_at),
           document_date_captured: toUTCDateString(task?.folder?.created_at),
           document_type: task?.folder?.folder_properties?.document_type,
+          document_description: task?.folder?.folder_properties?.document_description,
           folder_type: task?.folder?.parent?.folder_properties?.folder_type,
           department: task?.department?.department_name,
           status: status ? status : task?.status,
@@ -1766,7 +1832,9 @@ export class TaskService {
           is_latest: true,
           step: task?.step,
           operation: body.is_lock === true ? Operation.LOCK : body.is_lock === false ? Operation.UNLOCK : Operation.UPDATE,
-          task_master: task?.task_master?.id
+          task_master: task?.task_master?.id,
+          start_time:isTaskStarted? task.updated_at : null,
+          end_time:isStatusCompleted ? task.updated_at : null
         }))
       }
 
@@ -1944,6 +2012,16 @@ export class TaskService {
       await this.taskTableDbService.save(reassignedTask);
       const assignedToUser = await this.accountDbService.findOne({ where: { id: body.assigned_to } });
 
+      const existingHistory = await this.taskHistoryDbService.findOne({
+        where: { task: { id: task.id }, is_latest: true },
+      });
+
+      const taskHistoryBind = new TaskHistory().bind({
+        ...existingHistory,
+        is_latest: false
+      })
+      await this.taskHistoryDbService.save(taskHistoryBind)
+
       const taskHistoryDetails = {
         assigned_to: body?.assigned_to,
         date_initiated: task.created_at,
@@ -2066,36 +2144,46 @@ export class TaskService {
 
       }
       await this.taskTableDbService.save(updatedTask);
+
+      const existingHistory = await this.taskHistoryDbService.findOne({
+        where: { task: { id: fetchedTask.id }, is_latest: true },
+      });
+
+      const taskHistoryBind = new TaskHistory().bind({
+        ...existingHistory,
+        is_latest: false
+      })
+      await this.taskHistoryDbService.save(taskHistoryBind)
       
       const taskHistoryDetails = {
         assigned_to: fetchedTask?.assigned_to,
-        date_initiated: fetchedTask.created_at,
-        document_date_captured: fetchedTask?.folder.created_at,
-        document_type: fetchedTask?.folder.folder_properties?.document_type,
+        date_initiated: fetchedTask?.created_at,
+        document_date_captured: fetchedTask?.folder?.created_at,
+        document_type: fetchedTask?.folder?.folder_properties?.document_type,
+        document_description: fetchedTask?.folder?.folder_properties?.document_description,
         folder_type: fetchedTask?.folder.parent?.folder_properties?.folder_type,
         department: fetchedTask?.step.department?.department_name,
-        status: fetchedTask.status.id,
-        priority: fetchedTask.priority,
-        file_number: fetchedTask.file_number,
-        sub_claim_number: fetchedTask.sub_claim_number,
-        modified_date: fetchedTask.updated_at,
-        document_name: fetchedTask?.folder.folder_name,
+        status: fetchedTask?.status?.id,
+        priority: fetchedTask?.priority,
+        file_number: fetchedTask?.file_number,
+        sub_claim_number: fetchedTask?.sub_claim_number,
+        modified_date: fetchedTask?.updated_at,
+        document_name: fetchedTask?.folder?.folder_name,
         folder_name: fetchedTask?.folder?.parent?.folder_name,
-        task: fetchedTask.id,
-        due_date: fetchedTask.due_date,
+        task: fetchedTask?.id,
+        due_date: fetchedTask?.due_date,
         is_latest: true,
-        step: fetchedTask.step.id,
+        step: fetchedTask?.step?.id,
         file_name: claimFolder?.insured_name ? claimFolder?.insured_name : null,
-        file_type: fetchedTask?.folder?.folder_type?.name ? claimFolder?.folder_type?.name : null,
+        file_type: claimFolder?.folder_type?.name ? claimFolder?.folder_type?.name : null,
         operation: isCurrentlyLocked ? Operation.UNLOCK : Operation.LOCK,
-        folder: fetchedTask?.folder.id,
-        task_master: fetchedTask?.task_master.id,
+        folder: fetchedTask?.folder?.id,
+        task_master: fetchedTask?.task_master?.id,
         created_by: req?.user?.id,
-        assigned_from:fetchedTask?.assigned_to.id
+        assigned_from:fetchedTask?.assigned_to?.id
       }
 
       const taskHistory = await this.taskHistoryService.create(taskHistoryDetails)
-
 
       return res.status(200).send({
         success: true,
@@ -2103,13 +2191,31 @@ export class TaskService {
       });
 
     }catch(e){
+      console.log('error:--- ', e)
       return res.status(400).send(this.i18n.handleError(e?.message,"en"));
     }
   }
 
   async killTask(req,res):Promise<any>{
     try{
-    const task=await this.taskTableDbService.findOne({where:{id:req?.params?.id,is_active:true,is_deleted:false},relations:["task_master","watchers","assigned_to"]})
+    const task= await this.taskTableDbService.findOne(
+      {where:{id:req?.params?.id,is_active:true,is_deleted:false},
+      relations:["task_master","watchers","assigned_to","linked_task","linked_task.status"]
+    });
+
+    const hasIncompleteLinkedTask = task?.linked_task?.some(linked => 
+      linked.is_active && 
+      !linked.is_deleted &&
+      linked.status?.name !== Status.COMPLETED
+    );
+
+    if (hasIncompleteLinkedTask) {
+      throw new CustomError({
+        code: 110053,
+        source: "Task"
+      })
+    }
+    
     const TaskBind=new TaskTable().bind({
            id:task.id,
            is_active:false,
@@ -2117,30 +2223,20 @@ export class TaskService {
     })
     
     await this.taskTableDbService.save(TaskBind)
-    let notify_message = await this.i18n.handleNotify(
-      {
-        actions: "task_deleted", task_id: task?.task_id, task_name: task?.task_master?.task_name,user:req?.user.user_name
-      }, "en"
-    )
     
-    const notificationContent = {
-      type: notificationType.TASK,
-      title: notify_message["subject"],
-      content: notify_message["message"],
-      data: {
-        task_id: task?.id
-      }
-    };
 
-    const notifications = [
-      new Notifications().bind({
-        ...notificationContent,
-        user: task?.assigned_to?.id,
-        created_by: req?.user?.id,
-      }),
-    ];
+   await sendNotification({
+      notifyService: this.notificationsService,
+      userIds: task?.assigned_to?.id ? [task?.assigned_to?.id] : [],
+      createdBy: req?.user?.id,
+      i18nService: this.i18n,
+      action: "task_deleted",
+      taskId: task?.task_id,
+      taskName: task?.task_master?.task_name,
+      taskDbId:task.id
+    });
     
-    await this.notificationsService.createNotificationTrigger(notifications);
+
     return res.status(200).send(
       this.i18n.handleSuccess(
         {actions:"deleted",source:"Task"},

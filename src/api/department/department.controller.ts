@@ -27,6 +27,14 @@ export class DepartmentController {
     return this.departmentService.listAllDepartments(req,res)
   }
 
+  @Get('role/list-all')
+  async listDepartmentsForRole(
+    @Req() req: Request,
+    @Res() res: Response,
+  ): Promise<any> {
+    return this.departmentService.listAllDepartmentsForRole(req,res)
+  }
+
   @Get("/:id")
   async getDepartment(
     @Req() req: Request,

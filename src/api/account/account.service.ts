@@ -38,6 +38,7 @@ import { v4 as uuidv4 } from "uuid";
 import { xlsxExport } from "src/utility/xlsx.report";
 import { TaskTableDbService } from "src/common/db-services/task.db-service";
 import { TaskTable } from "src/common/entities/task.entity";
+import { DivisionDbService } from "src/common/db-services/division.db-service";
 
 @Injectable()
 export class AccountService {
@@ -52,7 +53,8 @@ export class AccountService {
     private readonly groupDbService: GroupDbService,
     private mailService: MailService,
     private socketGateway: SocketGateway,
-    private taskTableDbService:TaskTableDbService
+    private taskTableDbService:TaskTableDbService,
+    private divisionDbService:DivisionDbService,
   ) {}
 
   async editAccount(
@@ -64,14 +66,25 @@ export class AccountService {
     try {
       const account = await this.accountDbService.findOne({
         where: { id: accountId },
-        relations: ["departments"],
+        // relations: ["departments"],
       });
 
       if (!account) {
         throw new CustomError({ code: 11002, source: "Account" });
       }
 
+      const isDeactivating = editAccountDTO.is_active === false
       // const wasActive = account.is_active;
+
+      if (isDeactivating) {
+        const hasIncomplete = await this.taskTableDbService.hasIncompleteTasksForAccount(accountId);
+        if (hasIncomplete) {
+        throw new CustomError({
+          code: 110054,
+          source: "Account",
+        });
+        }
+      }
 
       let accountBind = await new Account().bind({
         ...editAccountDTO,
@@ -261,6 +274,18 @@ export class AccountService {
           }
         }
         delete filter_input.document;
+      } 
+
+      if(filter_input.division) {
+        const division = await this.divisionDbService.findOne({
+          where: { 
+            id: filter_input.division, is_active: true, is_deleted: false 
+          },
+          relations: ["accounts", "accounts.account"]
+        })
+        let assigned_users = division?.accounts?.map((d) => d.account?.id);
+        filter_input.id = In(assigned_users)
+        delete filter_input.division;
       }
 
       if(filter_input.step) {

@@ -15,6 +15,8 @@ import { AuditType } from "src/common/entities/audit.entity";
 import { In, IsNull, Not } from "typeorm";
 import { Account } from "src/common/entities/account.entity";
 import { GroupDbService } from "src/common/db-services/group.db-service";
+import { TaskTableDbService } from "src/common/db-services/task.db-service";
+import { Status } from "src/utility/constants.utils";
 
 @Injectable()
 export class StepsService {
@@ -24,6 +26,7 @@ export class StepsService {
     private readonly i18n: I18nIdmsService,
     private eventEmitter: EventEmitter2,
     private readonly groupDbService: GroupDbService,
+    private readonly taskTableDbService: TaskTableDbService
   ) { }
 
   // Create step
@@ -175,6 +178,26 @@ export class StepsService {
       if (!step) {
         throw new CustomError({
           code: 11002,
+          source: "Step"
+        });
+      }
+
+      const linkedTasks = await this.taskTableDbService.find({
+        where: {
+          step: { id: step?.id},
+          is_deleted: false,
+          is_active: true,
+        },
+        relations: ["status"]
+      });
+
+      const hasIncompleteTask = linkedTasks.some(
+          (task: any) => task.status?.name !== Status.COMPLETED
+      );
+
+      if (hasIncompleteTask) {
+        throw new CustomError({
+          code: 110053,
           source: "Step"
         });
       }

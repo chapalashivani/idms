@@ -158,8 +158,11 @@ export class TaskTable {
   @Column({ type: "int", default: 0 })
   task_reassign_count: number;
 
-  @Column({ type: "enum", enum: AssignedType, nullable: false })
+  @Column({ type: "enum", enum: AssignedType, nullable: true })
   assigned_type?: AssignedType;
+
+  @Column({ type: "boolean", default: false })
+  is_temp: boolean;
 
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
@@ -196,6 +199,7 @@ export class TaskTable {
     if (obj.released_by !== undefined) this.released_by = obj.released_by;
     if (obj.assigned_type !== undefined) this.assigned_type = obj.assigned_type;
     if (obj.locked_by !== undefined) this.locked_by = obj.locked_by;
+    if (obj.is_temp !== undefined) this.is_temp = obj.is_temp;
     return this;
   }
 }
