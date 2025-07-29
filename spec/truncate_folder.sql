@@ -53,4 +53,13 @@ SET FOREIGN_KEY_CHECKS = 1;
 SET FOREIGN_KEY_CHECKS = 0;
 TRUNCATE TABLE idms_backend.tbl_task_master;
 SET FOREIGN_KEY_CHECKS = 1;
+SET FOREIGN_KEY_CHECKS = 0;
+TRUNCATE TABLE idms_backend.tbl_mail_info;
+SET FOREIGN_KEY_CHECKS = 1;
+SET FOREIGN_KEY_CHECKS = 0;
+TRUNCATE TABLE idms_backend.tbl_mail_file_processing_info;
+SET FOREIGN_KEY_CHECKS = 1;
+SET FOREIGN_KEY_CHECKS = 0;
+TRUNCATE TABLE idms_backend.tbl_file_processing_info;
+SET FOREIGN_KEY_CHECKS = 1;
 
