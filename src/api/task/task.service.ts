@@ -1666,11 +1666,7 @@ export class TaskService {
           priority: priority ? priority : task.priority,
           due_date: due_date ? due_date : task.due_date,
           assigned_to: assigned_to ? new Account().bind({ id: assigned_to }) : task.assigned_to,
-          updated_by: user?.id,
-          watchers: (body.watchersId || []).map((d) => {
-            return new Account().bind({ id: d })
-          }),
-          linked_task: (body?.linked_task_ids ?? []).map(id => new TaskTable().bind({ id })),
+          updated_by: user?.id
         }));
 
         const taskException = await this.exceptionDbService.findOne({
@@ -1792,7 +1788,7 @@ export class TaskService {
           });
         }
         const existingHistory = await this.taskHistoryDbService.findOne({
-          where: { task: { id: tasks.id }, is_latest: true },
+          where: { task: { id: task.id }, is_latest: true },
         });
 
         taskHistory.push(new TaskHistory().bind({
@@ -1822,8 +1818,8 @@ export class TaskService {
           step: task?.step,
           operation: body.is_lock === true ? Operation.LOCK : body.is_lock === false ? Operation.UNLOCK : Operation.UPDATE,
           task_master: task?.task_master?.id,
-          start_time:isStatusCompleted? task.updated_at : null,
-          end_time:isTaskStarted ? task.updated_at : null
+          start_time:isTaskStarted? task.updated_at : null,
+          end_time:isStatusCompleted ? task.updated_at : null
         }))
       }
 
