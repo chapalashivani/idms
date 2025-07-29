@@ -26,7 +26,7 @@ import { TaskMasterTable } from "./task-master.entity";
     CREATE = "create",
     UPDATE = "update",
     LOCK = "lock",
-    UNLOCK = "un_lock",
+    UNLOCK = "unlock",
     REASSIGN="reassign"
   }
 
@@ -66,6 +66,9 @@ export class TaskHistory{
 
     @Column({ nullable:true})
     document_type: string;
+
+    @Column({ nullable:true})
+    document_description: string;
 
     @Column({ nullable:true})
     folder_type: string;
@@ -132,6 +135,12 @@ export class TaskHistory{
     @Column({ type: "enum",enum: Operation})
     operation: Operation;
 
+    @Column({type: "timestamp", nullable: true })
+    end_time:Date
+
+    @Column({type: "timestamp", nullable: true})
+    start_time:Date
+
     public bind(obj){
         if (obj.id !== undefined) this.id = obj.id;
         if (obj.assigned_to !== undefined) this.assigned_to = obj.assigned_to;
@@ -163,7 +172,10 @@ export class TaskHistory{
         if (obj.operation !== undefined) this.operation = obj.operation;
         if(obj.file_type!==undefined) this.file_type=obj.file_type;
         if(obj.task_master!==undefined) this.task_master=obj.task_master;
-       if (obj.assigned_from!==undefined) this.assigned_from=obj.assigned_from;
+        if (obj.assigned_from!==undefined) this.assigned_from=obj.assigned_from;
+        if (obj.document_description!==undefined) this.document_description=obj.document_description;
+        if (obj.end_time!==undefined) this.end_time=obj.end_time;
+        if (obj.start_time!==undefined) this.start_time=obj.start_time;
         return this; 
     }
 

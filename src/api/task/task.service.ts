@@ -25,7 +25,7 @@ import { xlsxExport } from "src/utility/xlsx.report";
 import { generatePDF } from "src/utility/pdfGenerator";
 import { StatusDbService } from "src/common/db-services/status.db-service";
 import { TaskMasterTableDbService } from "src/common/db-services/task-master.db-service";
-import { formatDate, Status, toUTCDateString } from "src/utility/constants.utils";
+import { formatDate, formatDueDate, Status, toUTCDateString } from "src/utility/constants.utils";
 import { NotificationsService } from "../notifications/notifications.service";
 import { Notifications, notificationType } from "src/common/entities/notifications.entity";
 import { ExceptionDbService } from "src/common/db-services/exception.db-service";
@@ -222,6 +222,15 @@ export class TaskService {
         throw new CustomError({ code: 110052, source: "Task master" });
 
       }
+      let isTaskStarted
+      if (body?.status){
+        const status = await this.statusDbService.findOne({
+          where: { id: body?.status, is_active: true, is_deleted: false },
+        })
+        if(status?.name === Status.IN_PROGRESS){
+          isTaskStarted=true
+        }
+        }
 
       const taskBind = new TaskTable().bind({
         ...body,
@@ -317,7 +326,7 @@ export class TaskService {
       }
       let audit_message = await this.i18n.handleAudit(
         {
-          actions: "task_created_and_assigned",
+          actions: createTask.assigned_to ? "task_created_and_assigned" : "task_created_unassigned",
           assigned_to:fullTask?.assigned_to?.user_name
         }, "en"
       )
@@ -335,6 +344,7 @@ export class TaskService {
         date_initiated: toUTCDateString(createTask.created_at),
         document_date_captured: toUTCDateString(folder.created_at),
         document_type: folder.folder_properties?.document_type,
+        document_description: folder.folder_properties?.document_description,
         folder_type: folder.parent?.folder_properties?.folder_type,
         department: step.department.department_name,
         status: createTask.status,
@@ -345,15 +355,16 @@ export class TaskService {
         document_name: folder.folder_name,
         folder_name: folder.parent.folder_name,
         task: createTask.id,
-        due_date: toUTCDateString(createTask.due_date),
+        due_date: createTask.due_date ? toUTCDateString(createTask.due_date):null,
         is_latest: true,
         step: createTask.step,
         file_name: claimFolder?.insured_name ? claimFolder?.insured_name : null,
-        file_type: claimFolder?.folder_type.name ? claimFolder?.folder_type.name : null,
+        file_type: claimFolder?.folder_type?.name ? claimFolder?.folder_type?.name : null,
         operation: Operation.CREATE,
         folder: folder.id,
         task_master: createTask?.task_master,
         created_by: user?.id,
+        start_time:isTaskStarted? createTask.created_at : null
       }
       const taskHistory = await this.taskHistoryService.create(taskHistoryDetails)
       return res.status(200).send(
@@ -793,7 +804,7 @@ export class TaskService {
         record?.task_master?.task_description || "-",
         record?.department?.department_name || "-",
         record?.step?.step_name || "-",
-        formatDate(record?.due_date, user),
+        formatDueDate(record?.due_date, user),
         record?.priority || "-",
         // record?.locked_by?.user_name || "-"
       ]);
@@ -950,7 +961,7 @@ export class TaskService {
         record?.task_master?.task_description || "-",
         record?.department?.department_name || "-",
         record?.step?.step_name || "-",
-        formatDate(record?.due_date, user),
+        formatDueDate(record?.due_date, user),
         record?.priority || "-",
         // record?.locked_by?.user_name || "-"
       ]);
@@ -1315,10 +1326,18 @@ export class TaskService {
           color_code:audit_message["color_code"]
         });
       }
+      let isStatusCompleted
+      let isTaskStarted
       if (body?.status && (body?.status !== existingData.status?.id)){
         const status = await this.statusDbService.findOne({
           where: { id: body?.status, is_active: true, is_deleted: false },
         })
+        if(status?.name === Status.COMPLETED){
+          isStatusCompleted = true;
+        }
+        if(status?.name === Status.IN_PROGRESS){
+          isTaskStarted=true
+        }
         const taskException = await this.exceptionDbService.findOne({
           where: { task: { id: updateTask?.id }, issue_type: IssueType.OVER_DUE, status: { id: existingData?.status?.id }, resolved_at: null }
         })
@@ -1512,6 +1531,7 @@ export class TaskService {
         date_initiated: toUTCDateString(updatedTask.created_at),
         document_date_captured: toUTCDateString(updatedTask.folder.created_at),
         document_type: updatedTask.folder.folder_properties?.document_type,
+        document_description: updatedTask.folder.folder_properties?.document_description,
         folder_type: updatedTask.folder.parent?.folder_properties?.folder_type,
         department: updatedTask.step.department.department_name,
         status: updatedTask.status,
@@ -1522,15 +1542,17 @@ export class TaskService {
         document_name: updatedTask.folder.folder_name,
         folder_name: updatedTask.folder.parent.folder_name,
         task: updatedTask.id,
-        due_date: toUTCDateString(updatedTask.due_date),
+        due_date:updatedTask.due_date ? toUTCDateString(updatedTask.due_date): null,
         is_latest: true,
         step: updatedTask.step,
-        file_type: rootFolder.folder_type.name,
-        file_name: rootFolder.insured_name,
+        file_type: rootFolder.folder_type?.name ? rootFolder.folder_type?.name: null,
+        file_name: rootFolder ? rootFolder.insured_name : null,
         folder: updatedTask.folder.id,
         operation: body.is_locked === true ? Operation.LOCK : body.is_locked === false ? Operation.UNLOCK : Operation.UPDATE,
         created_by: req?.user?.id,
-        task_master: updatedTask?.task_master?.id
+        task_master: updatedTask?.task_master?.id,
+        end_time:isStatusCompleted ? updateTask.updated_at : null,
+        start_time:isTaskStarted ? updateTask.updated_at :null
 
       }
       const taskHistory = await this.taskHistoryService.create(taskHistoryDetails)
@@ -1637,6 +1659,7 @@ export class TaskService {
       let updateTasks = []
       let taskHistory = []
       for (let task of tasks) {
+        console.log('task: ', task)
         updateTasks.push(new TaskTable().bind({
           ...task,
           status: status ? status : task.status,
@@ -1695,10 +1718,19 @@ export class TaskService {
             color_code:audit_message["color_code"]
           });
         }
+        let isStatusCompleted
+        let isTaskStarted
         if (body?.status !== task.status?.id) {
           const status = await this.statusDbService.findOne({
             where: { id: body?.status, is_active: true, is_deleted: false },
           })
+          if(status?.name?.toLowerCase() === "completed"){
+            isStatusCompleted = true;
+            
+          }
+          if(status?.name?.toLowerCase() === "inprogress"){
+            isTaskStarted=true
+          }
           const taskException = await this.exceptionDbService.findOne({
             where: { task: { id: task?.id }, issue_type: IssueType.OVER_DUE, status: { id: task?.status?.id }, resolved_at: null }
           })
@@ -1773,6 +1805,7 @@ export class TaskService {
           date_initiated: toUTCDateString(task?.created_at),
           document_date_captured: toUTCDateString(task?.folder?.created_at),
           document_type: task?.folder?.folder_properties?.document_type,
+          document_description: task?.folder?.folder_properties?.document_description,
           folder_type: task?.folder?.parent?.folder_properties?.folder_type,
           department: task?.department?.department_name,
           status: status ? status : task?.status,
@@ -1788,7 +1821,9 @@ export class TaskService {
           is_latest: true,
           step: task?.step,
           operation: body.is_lock === true ? Operation.LOCK : body.is_lock === false ? Operation.UNLOCK : Operation.UPDATE,
-          task_master: task?.task_master?.id
+          task_master: task?.task_master?.id,
+          start_time:isStatusCompleted? task.updated_at : null,
+          end_time:isTaskStarted ? task.updated_at : null
         }))
       }
 
@@ -2114,6 +2149,7 @@ export class TaskService {
         date_initiated: fetchedTask?.created_at,
         document_date_captured: fetchedTask?.folder?.created_at,
         document_type: fetchedTask?.folder?.folder_properties?.document_type,
+        document_description: fetchedTask?.folder?.folder_properties?.document_description,
         folder_type: fetchedTask?.folder.parent?.folder_properties?.folder_type,
         department: fetchedTask?.step.department?.department_name,
         status: fetchedTask?.status?.id,
@@ -2128,7 +2164,7 @@ export class TaskService {
         is_latest: true,
         step: fetchedTask?.step?.id,
         file_name: claimFolder?.insured_name ? claimFolder?.insured_name : null,
-        file_type: fetchedTask?.folder?.folder_type?.name ? claimFolder?.folder_type?.name : null,
+        file_type: claimFolder?.folder_type?.name ? claimFolder?.folder_type?.name : null,
         operation: isCurrentlyLocked ? Operation.UNLOCK : Operation.LOCK,
         folder: fetchedTask?.folder?.id,
         task_master: fetchedTask?.task_master?.id,

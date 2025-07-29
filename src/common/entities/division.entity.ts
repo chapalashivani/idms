@@ -59,7 +59,9 @@ export class Division {
   @OneToMany(() => DivisionAccountsTable, (user) => user.division, { cascade: true })
   accounts: DivisionAccountsTable[];
 
-  
+  @Column({ type: 'boolean', default: false })
+  is_common: boolean;
+
   public bind(obj) {
     if (obj.id !== undefined) this.id = obj.id;
     if (obj.division_name !== undefined) this.division_name = obj.division_name;
@@ -76,6 +78,7 @@ export class Division {
     if (obj.file_type !== undefined) this.file_type = obj.file_type;
     if (obj.version !== undefined) this.version = obj.version;
     if (obj.accounts !== undefined) this.accounts = obj.accounts;
+    if (obj.is_common !== undefined) this.is_common = obj.is_common;
     return this;
   }
 }

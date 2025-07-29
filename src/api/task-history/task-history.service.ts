@@ -16,7 +16,7 @@ import { Between } from 'typeorm';
 import { endOfDay, startOfDay } from 'date-fns';
 import { generatePDF } from 'src/utility/pdfGenerator';
 import { xlsxExport } from 'src/utility/xlsx.report';
-import { formatDate } from 'src/utility/constants.utils';
+import { formatDate, formatDueDate } from 'src/utility/constants.utils';
 
 @Injectable()
 export class TaskHistoryService {
@@ -93,6 +93,13 @@ export class TaskHistoryService {
         };
       }
 
+       //status filter
+       if (filter_input.status) {
+        filter_input["status"] = {
+          id: filter_input.status,
+        };
+      }
+
       if (filter_input.document_name) {
         filter_input.document_name = filter_input.document_name;
       }
@@ -140,7 +147,7 @@ export class TaskHistoryService {
         const order = OrderMapper(param);
         const filter_input = body?.filter ? { ...body.filter } : {};
         filter_input.is_latest = true;
-        filter_input.search_by = "file_number,task_master.task_name,step.step_name,task_master.task_description,assigned_to.account_name,created_by.account_name"
+        filter_input.search_by = "file_number,task_master.task_name,step.step_name,task_master.task_description,assigned_to.account_name,created_by.account_name,task.task_id"
         //Date Filter
         if (filter_input?.date_initiated) {
           filter_input.date_initiated = Between(startOfDay(new Date(filter_input?.date_initiated)), endOfDay(new Date(filter_input?.date_initiated)))
@@ -167,6 +174,12 @@ export class TaskHistoryService {
       if (filter_input.assigned_to) {
         filter_input["assigned_to"] = {
           id: filter_input.assigned_to,
+        };
+      }
+      //status filter
+      if (filter_input.status) {
+        filter_input["status"] = {
+          id: filter_input.status,
         };
       }
 
@@ -426,8 +439,11 @@ export class TaskHistoryService {
       const rows = data.map(record =>
           exportHeaders.map(header => {
               const value = getNestedValue(record, header.fieldname);
+              if (header.fieldname === 'due_date') {
+                return formatDueDate(value, user); 
+              }
               return (
-                  ['date_initiated', 'due_date', 'document_date_captured', 'modified_date', 'created_at', 'updated_at'].includes(header.fieldname)
+                  ['date_initiated', 'document_date_captured', 'modified_date', 'created_at', 'updated_at'].includes(header.fieldname)
                       ? formatDate(value,user)
                       : value ?? '-'
               );
