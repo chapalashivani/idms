@@ -1107,12 +1107,12 @@ export class TaskService {
       })
       let assigned_user;
       let task_reassign_count = existingData?.task_reassign_count
+
       // if (body.assigned_type === AssignedType.DEPARTMENT) {
       //   assigned_user = await this.assignUserWithLeastTasks(division,existingData.folder);
       //   body.assigned_to=assigned_user;
       // }
-      // else
-       if (!body.assigned_type) {
+     if (!body.assigned_type) {
         assigned_user = null;
       }
       if (!body?.task_master && body?.task_name && body.task_description) {
@@ -1146,9 +1146,9 @@ export class TaskService {
         watchers: (body.watchersId || []).map((d) => {
           return new Account().bind({ id: d })
         }),
+        task_reassign_count: task_reassign_count,
         assigned_to: body?.assigned_to ? body?.assigned_to : new Account().bind({ id: assigned_user }),
         linked_task: prevLinkedTasks && prevLinkedTasks.length ? prevLinkedTasks.map(id => new TaskTable().bind({ id })) : [],
-        task_reassign_count: task_reassign_count,
       });
       
       const updateTask = await this.taskTableDbService.save(taskBind);
