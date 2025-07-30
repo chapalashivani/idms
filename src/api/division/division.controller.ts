@@ -69,6 +69,17 @@ export class DivisionController {
   ) {
     return this.divisionService.listUserByDivision(req,res,param, body);
   }
+
+  @Post('document/user-list')
+  @UseGuards(AuthGuard)
+  async listUserByDocumentPermission(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Query() param: SearchInputDto,
+    @Body() body: any,
+  ) {
+    return this.divisionService.DocumentAccountsList(req, res, param, body);
+  }
   
   @Patch('/:id')
     async updateDivisionUsers(

@@ -85,6 +85,8 @@ import { OutlookMail } from "../entities/mail.entity";
 import { OutLookMailDbService } from "./outlook-mail.db-service";
 import { MailFileProcessingDbService } from "./mail-file-processing.db-service";
 import { MailFileProcessingInfo } from "../entities/mail-file-processing-info.entity";
+import { DivisionAccountsTable } from "../entities/division-accounts.entity";
+import { DivisionAccountsTableDbService } from "./division-account.db-service";
 
 @Module({
     imports: [
@@ -130,7 +132,8 @@ import { MailFileProcessingInfo } from "../entities/mail-file-processing-info.en
           Notifications,
           ExceptionTable,
           OutlookMail,
-          MailFileProcessingInfo
+          MailFileProcessingInfo,
+          DivisionAccountsTable
         ])],
     providers: [
         I18nIdmsService,
@@ -177,7 +180,8 @@ import { MailFileProcessingInfo } from "../entities/mail-file-processing-info.en
         DashboardDbService,
         ExceptionDbService,
         OutLookMailDbService,
-        MailFileProcessingDbService
+        MailFileProcessingDbService,
+        DivisionAccountsTableDbService
     ],
     exports: [
         I18nIdmsService,
@@ -223,7 +227,8 @@ import { MailFileProcessingInfo } from "../entities/mail-file-processing-info.en
         DashboardDbService,
         ExceptionDbService,
         OutLookMailDbService,
-        MailFileProcessingDbService
+        MailFileProcessingDbService,
+        DivisionAccountsTableDbService
     ],
 })
 export class DbServicesModule { }
