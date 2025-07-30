@@ -1787,6 +1787,10 @@ export class TaskService {
             color_code:audit_message["color_code"]
           });
         }
+        let rootFolder
+        rootFolder = await this.folderDbService.findOne({
+          where: { file_number: task.folder.file_number, is_active: true, is_deleted: false, is_root: true }, relations: ["folder_type"]
+        });
         const existingHistory = await this.taskHistoryDbService.findOne({
           where: { task: { id: task.id }, is_latest: true },
         });
@@ -1819,7 +1823,9 @@ export class TaskService {
           operation: body.is_lock === true ? Operation.LOCK : body.is_lock === false ? Operation.UNLOCK : Operation.UPDATE,
           task_master: task?.task_master?.id,
           start_time:isTaskStarted? task.updated_at : null,
-          end_time:isStatusCompleted ? task.updated_at : null
+          end_time:isStatusCompleted ? task.updated_at : null,
+          file_type: rootFolder.folder_type?.name ? rootFolder.folder_type.name: null,
+          file_name: rootFolder ? rootFolder.insured_name : null,
         }))
       }
 
