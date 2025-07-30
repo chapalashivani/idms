@@ -1539,7 +1539,7 @@ export class TaskService {
 
 
       const taskHistoryDetails = {
-        assigned_to: updatedTask.assigned_to ? updatedTask.assigned_to.id : null,
+        assigned_to: updatedTask.assigned_to,
         date_initiated: toUTCDateString(updatedTask.created_at),
         document_date_captured: toUTCDateString(updatedTask.folder.created_at),
         document_type: updatedTask.folder.folder_properties?.document_type,
@@ -1567,7 +1567,8 @@ export class TaskService {
         created_by: req?.user?.id,
         task_master: updatedTask?.task_master?.id,
         end_time:isStatusCompleted ? updateTask.updated_at : null,
-        start_time:isTaskStarted ? updateTask.updated_at :null
+        start_time:isTaskStarted ? updateTask.updated_at :null,
+        assigned_from:existingData.assigned_to
 
       }
       const taskHistory = await this.taskHistoryService.create(taskHistoryDetails)
@@ -1674,14 +1675,40 @@ export class TaskService {
       let updateTasks = []
       let taskHistory = []
       for (let task of tasks) {
-        console.log('task: ', task)
+        // console.log('task: ', task)
+        let task_reassign_count = task?.task_reassign_count
+        let isAssignedChanged = false;
+        if (body?.assigned_to && body?.assigned_to !== task.assigned_to?.id) {
+          task_reassign_count += 1;
+  
+          const assignedUser = await this.accountDbService.findOne({
+            where: { id: body?.assigned_to, is_active: true, is_deleted: false },
+          });
+  
+          let audit_message = await this.i18n.handleAudit(
+            {
+              actions: "task_assigned",
+              user_name: assignedUser?.user_name
+            }, "en"
+          );
+  
+          this.eventEmitter.emit("event.data.task_audit", {
+            action: audit_message["message"],
+            created_by: req?.user?.id,
+            task: task.id,
+            old_value: task.assigned_to?.user_name,
+            new_value: assignedUser?.user_name,
+            color_code: audit_message["color_code"]
+          });
+        }
         updateTasks.push(new TaskTable().bind({
           ...task,
           status: status ? status : task.status,
           priority: priority ? priority : task.priority,
           due_date: due_date ? due_date : task.due_date,
           assigned_to: assigned_to ? new Account().bind({ id: assigned_to }) : task.assigned_to,
-          updated_by: user?.id
+          updated_by: user?.id,
+          task_reassign_count:task_reassign_count
         }));
 
         const taskException = await this.exceptionDbService.findOne({
@@ -1783,25 +1810,25 @@ export class TaskService {
             color_code:audit_message["color_code"]
           });
         }
-        if (body?.assigned_to && body?.assigned_to !== task.assigned_to?.id) {
-          const assignedUser = await this.accountDbService.findOne({
-            where: { id: body?.assigned_to, is_active: true, is_deleted: false },
-          });
-          let audit_message = await this.i18n.handleAudit(
-            {
-              actions: "task_assigned",
-              user_name:assignedUser?.user_name
-            }, "en"
-          )
-          this.eventEmitter.emit("event.data.task_audit", {
-            action: audit_message["message"],
-            created_by: req?.user?.id,
-            task: task.id,
-            old_value: task.assigned_to?.user_name,
-            new_value: assignedUser?.user_name,
-            color_code:audit_message["color_code"]
-          });
-        }
+        // if (body?.assigned_to && body?.assigned_to !== task.assigned_to?.id) {
+        //   const assignedUser = await this.accountDbService.findOne({
+        //     where: { id: body?.assigned_to, is_active: true, is_deleted: false },
+        //   });
+        //   let audit_message = await this.i18n.handleAudit(
+        //     {
+        //       actions: "task_assigned",
+        //       user_name:assignedUser?.user_name
+        //     }, "en"
+        //   )
+        //   this.eventEmitter.emit("event.data.task_audit", {
+        //     action: audit_message["message"],
+        //     created_by: req?.user?.id,
+        //     task: task.id,
+        //     old_value: task.assigned_to?.user_name,
+        //     new_value: assignedUser?.user_name,
+        //     color_code:audit_message["color_code"]
+        //   });
+        // }
         const existingHistory = await this.taskHistoryDbService.findOne({
           where: { task: { id: task.id }, is_latest: true },
         });
@@ -1831,10 +1858,11 @@ export class TaskService {
           due_date: due_date ? toUTCDateString(due_date) : toUTCDateString(task?.due_date),
           is_latest: true,
           step: task?.step,
-          operation: body.is_lock === true ? Operation.LOCK : body.is_lock === false ? Operation.UNLOCK : Operation.UPDATE,
+          operation: body?.assigned_to ? Operation.REASSIGN  : body.is_locked === true ? Operation.LOCK  : body.is_locked === false ? Operation.UNLOCK : Operation.UPDATE,
           task_master: task?.task_master?.id,
           start_time:isTaskStarted? task.updated_at : null,
-          end_time:isStatusCompleted ? task.updated_at : null
+          end_time:isStatusCompleted ? task.updated_at : null,
+          assigned_from: task?.assigned_to,
         }))
       }
 
