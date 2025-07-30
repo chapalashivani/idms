@@ -3,7 +3,7 @@ import { DivisionDbService } from 'src/common/db-services/division.db-service';
 import { CustomError, I18nIdmsService } from '../i18n/i18nIdms.service';
 import { DivisionActiveOrInactveDto, DivisionCreationDTO } from './dto/division.dto';
 import { Division } from 'src/common/entities/division.entity';
-import { DivisionListResponseDto } from './types/divisionResponse.type';
+import { DivisionAccountsDto, DivisionListResponseDto } from './types/divisionResponse.type';
 import { plainToInstance } from 'class-transformer';
 import { SearchInputDto } from 'src/utility/search/search.input.dto';
 import { PaginationMapper } from 'src/utility/search/pagination.mapper';
@@ -11,7 +11,7 @@ import { OrderMapper } from 'src/utility/search/order.mapper';
 import { FilterMapper } from 'src/utility/filter.mapper';
 import { PaginationResponse } from 'src/utility/search/pagination.response';
 import { DepartmentDbService } from 'src/common/db-services/department.db-service';
-import { Between, In, Not } from 'typeorm';
+import { Between, In, Like, Not } from 'typeorm';
 import { Department } from 'src/common/entities/department.entity';
 import { TeamDbService } from 'src/common/db-services/team.db-service';
 import { FolderType } from 'src/common/entities/folder-type.entity';
@@ -21,7 +21,7 @@ import { startOfDay, endOfDay, sub } from 'date-fns';
 import { DivisionAccountsTable } from 'src/common/entities/division-accounts.entity';
 import { Status } from 'src/utility/constants.utils';
 import { TaskTableDbService } from 'src/common/db-services/task.db-service';
-
+import { DivisionAccountsTableDbService } from 'src/common/db-services/division-account.db-service';
 @Injectable()
 export class DivisionService {
     constructor(
@@ -30,7 +30,8 @@ export class DivisionService {
         private readonly i18n: I18nIdmsService,
         private readonly teamDbService: TeamDbService,
         private readonly entityDbService: EntitySettingsTableDbService,
-        private readonly taskTableDbService: TaskTableDbService
+        private readonly taskTableDbService: TaskTableDbService,
+        private readonly divisionAccountsTableDbService: DivisionAccountsTableDbService
     ) { }
 
     async createDivision(req, res, body: DivisionCreationDTO): Promise<any> {
@@ -535,6 +536,69 @@ export class DivisionService {
                 );
         }
         catch(e){
+            return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+        }
+    }
+
+    async DocumentAccountsList(req, res, param: SearchInputDto, body) {
+        try {
+            const pagination = PaginationMapper(param);
+            const order = OrderMapper(param);
+            const filter_input = body?.filter ? { ...body.filter } : {};
+              filter_input.search_by = "account.account_name";
+
+            if (filter_input.division) {
+                filter_input.division = {
+                    id: filter_input.division,
+                    is_active: true,
+                    is_deleted:false
+                }
+            }
+
+            if (filter_input.document) {
+                filter_input.account = {
+                    groups: {
+                        is_deleted:false,
+                        roles: {
+                            is_active: true,
+                            is_deleted:false,
+                            permissions: {
+                                entity_setting: {
+                                    id: filter_input.document
+                                },
+                                permission_name: Like('%:view%')
+                            }
+                        }
+                    }
+                }
+                delete filter_input.document;
+            } 
+            const filters = FilterMapper(filter_input, param);
+            const { skip, take } = pagination;
+
+            const searchFilter: any = {
+                where: filters,
+                skip,
+                take,
+                order,
+                relations:["division","account"]
+            };
+            const [data, total] =
+                await this.divisionAccountsTableDbService.findAndCount(searchFilter);
+              const transformedData = plainToInstance(DivisionAccountsDto, data, {
+                excludeExtraneousValues: true,
+              });
+            const send_data = { data: transformedData, total, pagination };
+            return res
+                .status(200)
+                .send(
+                    this.i18n.handleSuccess(
+                        { actions: "retrived", source: "Account" },
+                        "en",
+                        PaginationResponse(send_data)
+                    )
+                );
+        } catch (e) {
             return res.status(400).send(this.i18n.handleError(e?.message, "en"));
         }
     }

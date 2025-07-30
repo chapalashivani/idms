@@ -264,7 +264,10 @@ export class AccountService {
       filter_input.is_deleted = false;
       if(filter_input.document) {
         filter_input.groups = {
+          is_deleted:false,
           roles:{
+            is_active: true,
+            is_deleted:false,
             permissions:{
               entity_setting:{
                 id:filter_input.document

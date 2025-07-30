@@ -57,10 +57,12 @@ export class TaskService {
   ) { }
 
   //ROUND ROBIN
-  async assignUserWithLeastTasks(division:Division,folder:Folder): Promise<any> {
+  async assignUserWithLeastTasks(division:Division,folder:Folder,user:any): Promise<any> {
     try {
       // console.log("division",division)
       // console.log("folder",folder)
+     let checkdivision = division?.accounts.find((d) => d.account?.id == user?.id);
+     if(checkdivision) {
       let assigned_users = division?.accounts?.map((d) => d.account?.id);
       // console.log("folder",folder?.entity_setting?.id)
       // console.log("folder",assigned_users);
@@ -86,12 +88,18 @@ export class TaskService {
         let user = await this.taskTableDbService.getActiveTasksCountUser(filterAccount.map((d) => d?.id));
         let adminAccounts = division?.accounts?.filter((d) => d?.is_admin == true)
         const randomAdmin = adminAccounts?.length ? adminAccounts[Math.floor(Math.random() * adminAccounts.length)] : null;
-        return user ? user : randomAdmin;
+        return user ? user : randomAdmin?.account?.id;
       } else {
         let adminAccounts = division?.accounts?.filter((d) => d?.is_admin == true)
         const randomAdmin = adminAccounts?.length ? adminAccounts[Math.floor(Math.random() * adminAccounts.length)] : null;
-        return randomAdmin;
+        return randomAdmin?.account?.id;
       }
+     } else {
+        let adminAccounts = division?.accounts?.filter((d) => d?.is_admin == true)
+        const randomAdmin = adminAccounts?.length ? adminAccounts[Math.floor(Math.random() * adminAccounts.length)] : null;
+        return randomAdmin?.account?.id;
+     }
+      
       
       // console.log("folder",user);
       
@@ -176,7 +184,7 @@ export class TaskService {
         }
         assigned_user = checkUser?.id;
       } else if(body.assigned_type === AssignedType.DEPARTMENT) {
-        assigned_user = await this.assignUserWithLeastTasks(division,folder);
+        assigned_user = await this.assignUserWithLeastTasks(division,folder,user);
       } else if (!body.assigned_type) {
         assigned_user = null;
       }
@@ -1001,6 +1009,7 @@ export class TaskService {
 
 
   async getTaskCount(req, res, param: SearchInputDto, body: any) {
+    const user = req?.user;
     try {
       const pagination = PaginationMapper(param);
       const order = OrderMapper(param);
@@ -1052,6 +1061,27 @@ export class TaskService {
       //     id: In(filter_input.status),
       //   };
       // }
+      if (filter_input.division) {
+        filter_input.division = [filter_input.division]
+      } else {
+        //If the user has access to all tasks, the task list should display only those tasks that belong to departments where the user is an admin.
+        const division = await this.divisionDbService.find({
+          where: { 
+            accounts:{
+              account:{
+                id: user?.id
+              },
+              is_admin:true
+            }, 
+            is_active: true, 
+            is_deleted: false
+          },
+          relations: ["accounts", "accounts.account"]
+        })
+        if(division.length) {
+          filter_input["division"] = division.map(i=>i.id);
+        }
+      }
 
       const data = await this.taskTableDbService.getFilteredStatusCounts(filter_input);
 
@@ -1845,6 +1875,7 @@ export class TaskService {
   }
 
   async getAllTaskList(req, res, param): Promise<any> {
+    const user = req?.user;
     try {
       const { body } = req
       const pagination = PaginationMapper(param)
@@ -1903,6 +1934,26 @@ export class TaskService {
         filter_input["division"] = {
           id: filter_input.division,
         };
+      } else {
+        //If the user has access to all tasks, the task list should display only those tasks that belong to departments where the user is an admin.
+        const division = await this.divisionDbService.find({
+          where: { 
+            accounts:{
+              account:{
+                id: user?.id
+              },
+              is_admin:true
+            }, 
+            is_active: true, 
+            is_deleted: false
+          },
+          relations: ["accounts", "accounts.account"]
+        })
+        if(division.length) {
+          filter_input["division"] = {
+            id: In(division.map(i=>i.id)),
+          };
+        }
       }
 
       if (filter_input.file_number) {
