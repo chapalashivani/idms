@@ -25,7 +25,7 @@ import { xlsxExport } from "src/utility/xlsx.report";
 import { generatePDF } from "src/utility/pdfGenerator";
 import { StatusDbService } from "src/common/db-services/status.db-service";
 import { TaskMasterTableDbService } from "src/common/db-services/task-master.db-service";
-import { formatDate, formatDueDate, Status, toUTCDateString } from "src/utility/constants.utils";
+import { formatDate, formatDueDate, Status, toUTCDateString, toUTCDueDateString } from "src/utility/constants.utils";
 import { NotificationsService } from "../notifications/notifications.service";
 import { Notifications, notificationType } from "src/common/entities/notifications.entity";
 import { ExceptionDbService } from "src/common/db-services/exception.db-service";
@@ -360,10 +360,10 @@ export class TaskService {
         file_number: createTask.file_number,
         sub_claim_number: createTask.sub_claim_number,
         modified_date: toUTCDateString(createTask.updated_at),
-        document_name: folder.folder_name,
+        document_name: folder.display_folder_name,
         folder_name: folder.parent.folder_name,
         task: createTask.id,
-        due_date: createTask.due_date ? toUTCDateString(createTask.due_date):null,
+        due_date: createTask.due_date ? toUTCDueDateString(createTask.due_date):null,
         is_latest: true,
         step: createTask.step,
         file_name: claimFolder?.insured_name ? claimFolder?.insured_name : null,
@@ -1569,10 +1569,10 @@ export class TaskService {
         file_number: updatedTask.file_number,
         sub_claim_number: updatedTask.sub_claim_number,
         modified_date: toUTCDateString(updatedTask.updated_at),
-        document_name: updatedTask.folder.folder_name,
+        document_name: updatedTask.folder.display_folder_name,
         folder_name: updatedTask.folder.parent.folder_name,
         task: updatedTask.id,
-        due_date:updatedTask.due_date ? toUTCDateString(updatedTask.due_date): null,
+        due_date:updatedTask.due_date ? toUTCDueDateString(updatedTask.due_date): null,
         is_latest: true,
         step: updatedTask.step,
         file_type: rootFolder.folder_type?.name ? rootFolder.folder_type?.name: null,
@@ -1688,14 +1688,26 @@ export class TaskService {
       }
       let updateTasks = []
       let taskHistory = []
+      
       for (let task of tasks) {
-        console.log('task: ', task)
+        // console.log('task: ', task)
+        let isUnassignedStatus = false;
+        if (body?.status !== task.status?.id) {
+          const status = await this.statusDbService.findOne({
+            where: { id: body?.status, is_active: true, is_deleted: false },
+          });
+          
+          if (status?.name === Status.UNASSIGNED) {
+            isUnassignedStatus = true;
+            
+          } 
+        } 
         updateTasks.push(new TaskTable().bind({
           ...task,
           status: status ? status : task.status,
           priority: priority ? priority : task.priority,
           due_date: due_date ? due_date : task.due_date,
-          assigned_to: assigned_to ? new Account().bind({ id: assigned_to }) : task.assigned_to,
+          assigned_to: isUnassignedStatus ? null : (assigned_to ? new Account().bind({ id: assigned_to }) : task.assigned_to),
           updated_by: user?.id
         }));
 
@@ -1830,7 +1842,7 @@ export class TaskService {
           is_latest: false
         }))
         taskHistory.push(new TaskHistory().bind({
-          assigned_to: assigned_to ? new Account().bind({ id: assigned_to }) : task?.assigned_to,
+          assigned_to: isUnassignedStatus ? null : (assigned_to ? new Account().bind({ id: assigned_to }) : task.assigned_to),
           folder: task?.folder?.id,
           date_initiated: toUTCDateString(task?.created_at),
           document_date_captured: toUTCDateString(task?.folder?.created_at),
@@ -1843,11 +1855,11 @@ export class TaskService {
           file_number: task?.file_number,
           sub_claim_number: task?.sub_claim_number,
           modified_date: new Date(),
-          document_name: task?.folder?.folder_name,
+          document_name: task?.folder?.display_folder_name,
           folder_name: task?.folder?.parent?.folder_name,
           task: task?.id,
           created_by: user?.id,
-          due_date: due_date ? toUTCDateString(due_date) : toUTCDateString(task?.due_date),
+          due_date: due_date ? toUTCDueDateString(due_date) : toUTCDueDateString(task?.due_date),
           is_latest: true,
           step: task?.step,
           operation: body.is_lock === true ? Operation.LOCK : body.is_lock === false ? Operation.UNLOCK : Operation.UPDATE,
@@ -2131,7 +2143,7 @@ export class TaskService {
       });
 
       const claimFolder = await this.folderDbService.findOne({
-        where: { file_number: fetchedTask.file_number, is_active: true, is_deleted: false, is_root: true }
+        where: { file_number: fetchedTask.file_number, is_active: true, is_deleted: false, is_root: true },relations:['folder_type']
       });
 
       if (!fetchedTask) {
@@ -2210,10 +2222,10 @@ export class TaskService {
         file_number: fetchedTask?.file_number,
         sub_claim_number: fetchedTask?.sub_claim_number,
         modified_date: fetchedTask?.updated_at,
-        document_name: fetchedTask?.folder?.folder_name,
+        document_name: fetchedTask?.folder?.display_folder_name,
         folder_name: fetchedTask?.folder?.parent?.folder_name,
         task: fetchedTask?.id,
-        due_date: fetchedTask?.due_date,
+        due_date: formatDueDate(fetchedTask?.due_date,req?.user),
         is_latest: true,
         step: fetchedTask?.step?.id,
         file_name: claimFolder?.insured_name ? claimFolder?.insured_name : null,
