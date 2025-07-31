@@ -165,7 +165,7 @@ export class TaskNotesService {
       let audit_message = await this.i18n.handleAudit(
         {
           actions: "task_note_created",
-          folder_name:task?.folder?.folder_name
+          folder_name:task?.folder?.display_folder_name
         }, "en"
       )
 
@@ -176,7 +176,7 @@ export class TaskNotesService {
         audit_type: AuditType.TASK,
         folder: task?.folder,
         file_number:task?.folder?.file_number,
-        folder_name:  task?.folder?.folder_name,
+        folder_name:  task?.folder?.display_folder_name,
         color_code:audit_message["color_code"]
       });
       return res
@@ -374,7 +374,7 @@ export class TaskNotesService {
     let audit_message = await this.i18n.handleAudit(
       {
         actions: "task_note_edited",
-        folder_name:task?.folder?.folder_name
+        folder_name:task?.folder?.display_folder_name
       }, "en"
     )
 
@@ -386,7 +386,7 @@ export class TaskNotesService {
       audit_type: AuditType.TASK,
       folder: task?.folder,
       file_number:task?.folder?.file_number,
-      folder_name: task?.folder?.folder_name,
+      folder_name: task?.folder?.display_folder_name,
       color_code:audit_message["color_code"]
     });
     return res.status(200).send(
@@ -453,7 +453,7 @@ async deleteTaskNotes(req, res): Promise<any> {
       let audit_message = await this.i18n.handleAudit(
       {
         actions: "task_note_deleted",
-        folder_name:findTaskNotes?.task?.folder?.folder_name
+        folder_name:findTaskNotes?.task?.folder?.display_folder_name
       }, "en"
     )
 
@@ -464,7 +464,7 @@ async deleteTaskNotes(req, res): Promise<any> {
       audit_type: AuditType.TASK,
       folder: findTaskNotes?.task.folder,
       file_number:findTaskNotes?.task?.folder?.file_number,
-      folder_name: findTaskNotes?.task?.folder?.folder_name,
+      folder_name: findTaskNotes?.task?.folder?.display_folder_name,
       color_code:audit_message["color_code"]
     });
     return res.status(200).send(
