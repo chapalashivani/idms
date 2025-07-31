@@ -511,10 +511,29 @@ export class DivisionService {
   
     async editDivisionUsers(req,res,body):Promise<any>{
         try{
-         const divison=await this.divisionDbService.findOne({where:{id:req?.params.id,is_active:true,is_deleted:false}})
+         const divison=await this.divisionDbService.findOne({where:{id:req?.params.id,is_active:true,is_deleted:false},relations:["accounts","accounts.account"]})
          if(!divison){
             throw new CustomError({ code: 11002, source: "Department" });
          }
+
+         const existingUserIds = divison?.accounts?.map((acc) => acc.account.id);
+         const incomingUserIds = body?.users?.map((u) => u.id);
+         const usersBeingRemoved = existingUserIds.filter(id => !incomingUserIds.includes(id));
+
+         const usersWithTasks = await this.taskTableDbService.find({
+            where: {
+              assigned_to: In(usersBeingRemoved),
+              is_active: true, is_deleted:false
+            },
+          });
+
+          if (usersWithTasks.length > 0) {
+            throw new CustomError({
+              code: 110056,
+              source: 'Department',
+            });
+          }
+
          const divisionUserBind= await new Division().bind({
             ...divison,
             accounts: body?.users.map((d) => {

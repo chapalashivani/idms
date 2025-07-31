@@ -2292,4 +2292,108 @@ export class TaskService {
    
   }
 
+
+  async returnToCreator(req,res):Promise<any>{
+    try{
+     const {params}=req
+     const task=await this.taskTableDbService.findOne({where:{id:params.id,is_active:true,is_deleted:false},relations:["user","task_master","assigned_to"]})
+     const assignedUser = await this.accountDbService.findOne({
+       where: { id: task.user.id, is_active: true, is_deleted: false },
+     });
+
+     if(task.assigned_to.id===assignedUser.id){
+      throw new CustomError({ code: 110055, message: 'Task' });
+     }
+
+     let task_reassign_count = task?.task_reassign_count
+     task_reassign_count += 1;
+
+     let audit_message = await this.i18n.handleAudit(
+       {
+         actions: "task_reassigned",
+         task_name:task.task_master.task_name,
+         reassigned_user:assignedUser.user_name,
+         from: task?.assigned_to.user_name
+       }, "en"
+     );
+
+     this.eventEmitter.emit("event.data.task_audit", {
+      action: audit_message["message"],
+      created_by: req?.user?.id,
+      task: task.id,
+      old_value: task.assigned_to?.user_name,
+      new_value: assignedUser?.user_name,
+      color_code: audit_message["color_code"]
+    });
+    
+     const taskBind=await new TaskTable().bind({
+       ...task,
+       assigned_to:task.user.id,
+       task_reassign_count:task_reassign_count,
+       updated_by:req.user.id
+     })
+
+     await this.taskTableDbService.save(taskBind)
+
+    const updatedTask = await this.taskTableDbService.findOne({
+      where: { id: params.id, is_active: true, is_deleted: false },
+      relations: ["folder", "folder.parent", "step", "step.department", "user", "assigned_to", "department", "task_master", "status", "division"],
+    });
+    const existingHistory = await this.taskHistoryDbService.findOne({
+      where: { task: { id: params.id }, is_latest: true },
+    });
+
+    const rootFolder = await this.folderDbService.findOne({
+      where: { file_number: task.file_number, is_active: true, is_deleted: false, is_root: true }, relations: ["folder_type"]
+    });
+
+    const taskHistoryBind = new TaskHistory().bind({
+      ...existingHistory,
+      is_latest: false
+    })
+    const updateTaskHistory = await this.taskHistoryDbService.save(taskHistoryBind)
+
+    const taskHistoryDetails = {
+      assigned_to: updatedTask.assigned_to,
+      date_initiated: toUTCDateString(updatedTask.created_at),
+      document_date_captured: toUTCDateString(updatedTask.folder.created_at),
+      document_type: updatedTask.folder.folder_properties?.document_type,
+      document_description: updatedTask.folder.folder_properties?.document_description,
+      folder_type: updatedTask.folder.parent?.folder_properties?.folder_type,
+      department: updatedTask.step.department.department_name,
+      status: updatedTask.status,
+      priority: updatedTask.priority,
+      file_number: updatedTask.file_number,
+      sub_claim_number: updatedTask.sub_claim_number,
+      modified_date: toUTCDateString(updatedTask.updated_at),
+      document_name: updatedTask.folder.folder_name,
+      folder_name: updatedTask.folder.parent.folder_name,
+      task: updatedTask.id,
+      due_date:updatedTask.due_date ? toUTCDateString(updatedTask.due_date): null,
+      is_latest: true,
+      step: updatedTask.step,
+      file_type: rootFolder.folder_type?.name ? rootFolder.folder_type?.name: null,
+      file_name: rootFolder ? rootFolder.insured_name : null,
+      folder: updatedTask.folder.id,
+      operation: Operation.REASSIGN,
+      created_by: req?.user?.id,
+      task_master: updatedTask?.task_master?.id,
+      
+    }
+    const taskHistory = await this.taskHistoryService.create(taskHistoryDetails)
+
+    return res.status(200).send(
+      this.i18n.handleSuccess(
+        {actions:"returned_to_Creator",source:"Task"},
+        "en",
+        {id:task.id}
+      )
+    )
+    
+  }catch(e){
+    return res.status(400).send(this.i18n.handleError(e?.message,"en"));
+  }
+
+}
+
 }
