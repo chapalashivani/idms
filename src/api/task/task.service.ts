@@ -1762,11 +1762,11 @@ export class TaskService {
           const status = await this.statusDbService.findOne({
             where: { id: body?.status, is_active: true, is_deleted: false },
           })
-          if(status?.name?.toLowerCase() === "completed"){
+          if(status?.name === Status.COMPLETED){
             isStatusCompleted = true;
             
           }
-          if(status?.name?.toLowerCase() === "inprogress"){
+          if(status?.name === Status.IN_PROGRESS){
             isTaskStarted=true
           }
           const taskException = await this.exceptionDbService.findOne({
@@ -1831,7 +1831,7 @@ export class TaskService {
         }
         let rootFolder
         rootFolder = await this.folderDbService.findOne({
-          where: { file_number: task.folder.file_number, is_active: true, is_deleted: false, is_root: true }, relations: ["folder_type"]
+          where: { file_number: task.file_number, is_active: true, is_deleted: false, is_root: true }, relations: ["folder_type"]
         });
         const existingHistory = await this.taskHistoryDbService.findOne({
           where: { task: { id: task.id }, is_latest: true },
@@ -2211,8 +2211,8 @@ export class TaskService {
       
       const taskHistoryDetails = {
         assigned_to: fetchedTask?.assigned_to,
-        date_initiated: fetchedTask?.created_at,
-        document_date_captured: fetchedTask?.folder?.created_at,
+        date_initiated: toUTCDateString(fetchedTask?.created_at),
+        document_date_captured: toUTCDateString(fetchedTask?.folder?.created_at),
         document_type: fetchedTask?.folder?.folder_properties?.document_type,
         document_description: fetchedTask?.folder?.folder_properties?.document_description,
         folder_type: fetchedTask?.folder.parent?.folder_properties?.folder_type,
@@ -2221,11 +2221,11 @@ export class TaskService {
         priority: fetchedTask?.priority,
         file_number: fetchedTask?.file_number,
         sub_claim_number: fetchedTask?.sub_claim_number,
-        modified_date: fetchedTask?.updated_at,
+        modified_date: toUTCDateString(fetchedTask?.updated_at),
         document_name: fetchedTask?.folder?.display_folder_name,
         folder_name: fetchedTask?.folder?.parent?.folder_name,
         task: fetchedTask?.id,
-        due_date: formatDueDate(fetchedTask?.due_date,req?.user),
+        due_date: toUTCDateString(fetchedTask?.due_date),
         is_latest: true,
         step: fetchedTask?.step?.id,
         file_name: claimFolder?.insured_name ? claimFolder?.insured_name : null,
