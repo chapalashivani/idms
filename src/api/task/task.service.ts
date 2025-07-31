@@ -1720,8 +1720,10 @@ export class TaskService {
   
           let audit_message = await this.i18n.handleAudit(
             {
-              actions: "task_assigned",
-              user_name: assignedUser?.user_name
+              actions: "task_reassigned",
+              task_name:task.task_master.task_name,
+              new_user:assignedUser?.user_name,
+              old_user: task.assigned_to?.user_name
             }, "en"
           );
   
