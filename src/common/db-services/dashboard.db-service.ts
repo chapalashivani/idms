@@ -222,7 +222,7 @@ export class DashboardDbService {
           SUM(
               CASE 
                   WHEN completed_history.completed_at IS NOT NULL 
-                    AND completed_history.completed_at <= t.due_date 
+                    AND DATE(completed_history.completed_at) <= DATE(t.due_date )
                   THEN 1 ELSE 0 
               END
           ) AS completed_within_due_date,
@@ -230,9 +230,9 @@ export class DashboardDbService {
           SUM(
               CASE 
                   WHEN (
-                      (completed_history.completed_at IS NULL AND t.due_date < CURRENT_TIMESTAMP)
-                      OR (completed_history.completed_at > t.due_date)
-                      OR (completed_history.completed_at IS NULL AND status_history.latest_status_time > t.due_date)
+                      (completed_history.completed_at IS NULL AND DATE(t.due_date) < CURRENT_DATE)
+                      OR (completed_history.completed_at > DATE(t.due_date))
+                      OR (completed_history.completed_at IS NULL AND status_history.latest_status_time > DATE(t.due_date))
                   ) 
                   THEN 1 ELSE 0 
               END
@@ -302,7 +302,7 @@ export class DashboardDbService {
           SUM(
               CASE 
                   WHEN (
-                      (completed_history.completed_at IS NULL AND t.due_date < CURRENT_TIMESTAMP)
+                      (completed_history.completed_at IS NULL AND DATE(t.due_date) < CURRENT_DATE)
                       OR (completed_history.completed_at > t.due_date)
                       OR (completed_history.completed_at IS NULL AND status_history.latest_status_time > t.due_date)
                   ) 
@@ -389,9 +389,9 @@ export class DashboardDbService {
         SUM(CASE WHEN (? IS NULL OR (t.created_at BETWEEN ? AND ?)) THEN 1 ELSE 0 END) AS total_tasks,
         SUM(CASE WHEN (? IS NULL OR (t.created_at BETWEEN ? AND ?)) AND t2.name = '${Status.COMPLETED}' THEN 1 ELSE 0 END) AS completed_tasks,
         SUM(CASE WHEN (? IS NULL OR (t.created_at BETWEEN ? AND ?)) AND t2.name NOT IN ( '${Status.COMPLETED}') THEN 1 ELSE 0 END) AS in_progress_tasks,
-        SUM(CASE WHEN (? IS NULL AND t2.name != ' ${Status.COMPLETED}' AND t.due_date < ?)
+        SUM(CASE WHEN (? IS NULL AND t2.name != '${Status.COMPLETED}' AND DATE(t.due_date) < DATE(?))
               OR (? IS NOT NULL AND t.created_at BETWEEN DATE_SUB(?, INTERVAL 1 DAY) AND ?
-                  AND t2.name != 'Completed' AND t.due_date < ?) THEN 1 ELSE 0 END) AS overdue_tasks,
+             AND t2.name != '${Status.COMPLETED}' AND DATE(t.due_date) < DATE(?)) THEN 1 ELSE 0 END) AS overdue_tasks,
         MAX(CASE WHEN (? IS NULL OR t.updated_at <= ?) THEN t.updated_at ELSE NULL END) AS last_updated
       FROM tbl_task t
       LEFT JOIN tbl_division t1 ON t1.id = t.divisionId

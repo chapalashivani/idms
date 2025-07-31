@@ -36,6 +36,16 @@ export const SOCKET_MESSAGE = {
    "LOG_OUT":"Log Out"
 }
 
+
+export const SHOW_TASK_STATUS = {
+  "Creation":["Unassigned","Todo"],
+  "Unassigned": ["Unassigned","Todo"],
+  "Todo": ["Todo","Inprogress", "Unassigned"],
+  "Inprogress": ["Inprogress","Inreview","Todo"],
+  "Inreview": ["Todo","Inprogress","Inreview","Completed"],
+  "Completed": ["Completed"]
+};
+
 export const LOSS_TYPES= [
     {
       key: "New mail",

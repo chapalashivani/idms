@@ -103,7 +103,7 @@ export class TaskTableDbService {
           }
 
           if (filter_input?.division) {
-            query.andWhere("task.division = :division", { division: filter_input.division });
+            query.andWhere("task.division IN (:division)", { division: filter_input.division });
           }
 
           // if (filter_input?.status) {

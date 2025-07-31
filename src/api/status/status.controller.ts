@@ -1,7 +1,8 @@
-import { Body, Controller, Get, Post, Query, Req, Res } from "@nestjs/common";
+import { Body, Controller, Get, Param, Post, Query, Req, Res } from "@nestjs/common";
 import { StatusDbService } from "src/common/db-services/status.db-service";
 import { SearchInputDto } from "src/utility/search/search.input.dto";
 import { StatusService } from "./status.service";
+import { StatusDTO } from "./dto/status.dto";
 
 @Controller('status')
 export class StatusController {
@@ -22,6 +23,15 @@ export class StatusController {
     @Res() res: Response
   ): Promise<any> {
     return this.statusService.allStatus(req, res);
+  }
+
+  @Post("/task-status")
+  public async taskStatus(
+    @Res() res: Response,
+    @Req() req: Request,
+    @Body() body: StatusDTO
+  ): Promise<any> {
+    return this.statusService.getTaskStatus(req, res);
   }
 
 }

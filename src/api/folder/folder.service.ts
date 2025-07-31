@@ -1802,6 +1802,7 @@ export class FolderService {
       const findFolder = await this.folderDbService.findOne({
         where: { id: req?.params.id, is_active: true, is_deleted: false },
         relations: [
+          "division",
           "created_by",
           "folder_type",
           "entity_setting",
@@ -2023,7 +2024,8 @@ export class FolderService {
           "folder_type", 
           "department",
           'file_marks',
-          "structure"
+          "structure",
+          "division"
         ],
       };
       const [data, total] =await this.folderDbService.findAndCount(searchFilter);
