@@ -286,7 +286,7 @@ export class StepsService {
   async updateStep(req, res) {
     try {
       const { body } = req
-      const step = await this.stepsTableDbService.findOne({ where: { id: req?.params?.id, is_active: true, is_deleted: false } })
+      const step = await this.stepsTableDbService.findOne({ where: { id: req?.params?.id, is_active: true, is_deleted: false },relations:["accounts"] })
       if (!step) {
         throw new CustomError({ code: 11002, source: "step" })
       }
@@ -296,6 +296,25 @@ export class StepsService {
         if (checkStepName) {
           throw new CustomError({ code: 11015, source: body?.step_name })
         }
+      }
+
+      const existingUserIds = step?.accounts?.map((acc) => acc.id);
+      
+      const incomingUserIds = body?.users
+      
+      const usersBeingRemoved = existingUserIds.filter(id => !incomingUserIds.includes(id));
+
+      const usersWithTasks = await this.taskTableDbService.find({
+        where: {
+          assigned_to: In(usersBeingRemoved),
+          is_active: true, is_deleted:false
+        },
+      });
+          
+      if (usersWithTasks.length > 0) {
+        throw new CustomError({
+          code: 110057,
+        });
       }
 
       let stepBind = await new StepsTable().bind({

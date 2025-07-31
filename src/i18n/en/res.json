@@ -56,7 +56,8 @@
     "110053":"{source} is associated with active task(s) and cannot be deleted!",
     "110054":"{source} is associated with active task(s) and cannot be deactivated!",
     "110055":"{source} can not be returned to the same user",
-    "110056":"Cannot remove users with active or linked tasks in a department"
+    "110056":"Cannot remove users with active or linked tasks in a department",
+    "110057":"Cannot remove user from step. Tasks assigned to this user must be reassigned first."
   },
   "success": {
     "create":"{source} created successfully",
