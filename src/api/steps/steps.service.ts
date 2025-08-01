@@ -307,7 +307,8 @@ export class StepsService {
       const usersWithTasks = await this.taskTableDbService.find({
         where: {
           assigned_to: In(usersBeingRemoved),
-          is_active: true, is_deleted:false
+          is_active: true, is_deleted:false,
+          step:{id:req?.params.id}
         },
       });
           
