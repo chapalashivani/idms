@@ -37,17 +37,17 @@ export class DeleteStepDto {
 
 
 export class UpdateStepDto{
-   @IsOptional()
-   @IsString()
-   step_name:string
+  //  @IsOptional()
+  //  @IsString()
+  //  step_name:string
 
-   @IsOptional()
-   @IsString()
-   department:string
+  //  @IsOptional()
+  //  @IsString()
+  //  department:string
 
-   @IsOptional()
-   @IsString()
-   division:string
+  //  @IsOptional()
+  //  @IsString()
+  //  division:string
 
   @IsArray({message: 'Account must be an array'})
   @ArrayNotEmpty({ message: 'At least one user must be provided'})
