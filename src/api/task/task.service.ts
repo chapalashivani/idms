@@ -2302,7 +2302,7 @@ export class TaskService {
      });
 
      if(task.assigned_to.id===assignedUser.id){
-      throw new CustomError({ code: 110055, message: 'Task' });
+      throw new CustomError({ code: 110055,source:"Task"});
      }
 
      let task_reassign_count = task?.task_reassign_count
