@@ -291,33 +291,6 @@ export class StepsService {
         throw new CustomError({ code: 11002, source: "step" })
       }
 
-      // if (body?.step_name) {
-      //   const checkStepName = await this.stepsTableDbService.findOne({ where: { step_name: body?.step_name, id: Not(req?.params?.id), department: { id: body?.department }, is_active: true, is_deleted: false } })
-      //   if (checkStepName) {
-      //     throw new CustomError({ code: 11015, source: body?.step_name })
-      //   }
-      // }
-
-      const existingUserIds = step?.accounts?.map((acc) => acc.id);
-      
-      const incomingUserIds = body?.users
-      
-      const usersBeingRemoved = existingUserIds.filter(id => !incomingUserIds.includes(id));
-
-      const usersWithTasks = await this.taskTableDbService.find({
-        where: {
-          assigned_to: In(usersBeingRemoved),
-          is_active: true, is_deleted:false,
-          step:{id:req?.params.id}
-        },
-      });
-          
-      if (usersWithTasks.length > 0) {
-        throw new CustomError({
-          code: 110057,
-        });
-      }
-
       let stepBind = await new StepsTable().bind({
         ...body,
         id: req?.params.id,

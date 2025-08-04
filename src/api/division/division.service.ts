@@ -513,44 +513,44 @@ export class DivisionService {
   
     async editDivisionUsers(req,res,body):Promise<any>{
         try{
-         const divison=await this.divisionDbService.findOne({where:{id:req?.params.id,is_active:true,is_deleted:false},relations:["accounts","accounts.account"]})
+         const divison=await this.divisionDbService.findOne({where:{id:req?.params.id,is_active:true,is_deleted:false}})
          if(!divison){
             throw new CustomError({ code: 11002, source: "Department" });
          }
-         const step=await this.stepDbService.findOne({where:{division:{id:divison.id},is_active:true,is_deleted:false},relations:["accounts"]})
+        //  const step=await this.stepDbService.findOne({where:{division:{id:divison.id},is_active:true,is_deleted:false},relations:["accounts"]})
 
-         if(!step){
-            throw new CustomError({ code: 11002, source: "Step" });
-         }
+        //  if(!step){
+        //     throw new CustomError({ code: 11002, source: "Step" });
+        //  }
 
-         const stepUsers = step?.accounts?.map((acc) => acc.id);
+        //  const stepUsers = step?.accounts?.map((acc) => acc.id);
 
-         const existingUserIds = divison?.accounts?.map((acc) => acc.account.id);
-         const incomingUserIds = body?.users?.map((u) => u.id);
-         const usersBeingRemoved = existingUserIds.filter(id => !incomingUserIds.includes(id));
+        //  const existingUserIds = divison?.accounts?.map((acc) => acc.account.id);
+        //  const incomingUserIds = body?.users?.map((u) => u.id);
+        //  const usersBeingRemoved = existingUserIds.filter(id => !incomingUserIds.includes(id));
          
-         const usersAlsoInStep = usersBeingRemoved.filter(id => stepUsers.includes(id));
+        //  const usersAlsoInStep = usersBeingRemoved.filter(id => stepUsers.includes(id));
 
-         if (usersAlsoInStep.length > 0) {
-            throw new CustomError({
-              code: 110058
-            });
-          }
+        //  if (usersAlsoInStep.length > 0) {
+        //     throw new CustomError({
+        //       code: 110058
+        //     });
+        //   }
 
-         const usersWithTasks = await this.taskTableDbService.find({
-            where: {
-              assigned_to: In(usersBeingRemoved),
-              is_active: true, is_deleted:false,
-              division:{id:req?.params.id}
-            },
-          });
+        //  const usersWithTasks = await this.taskTableDbService.find({
+        //     where: {
+        //       assigned_to: In(usersBeingRemoved),
+        //       is_active: true, is_deleted:false,
+        //       division:{id:req?.params.id}
+        //     },
+        //   });
 
-          if (usersWithTasks.length > 0) {
-            throw new CustomError({
-              code: 110056,
-              source: 'Department',
-            });
-          }
+        //   if (usersWithTasks.length > 0) {
+        //     throw new CustomError({
+        //       code: 110056,
+        //       source: 'Department',
+        //     });
+        //   }
 
          const divisionUserBind= await new Division().bind({
             ...divison,
