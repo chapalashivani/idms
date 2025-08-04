@@ -54,7 +54,11 @@
     "110051":"{source} can be delete only by the user who created it",
     "110052":"{source} can't be empty",
     "110053":"{source} is associated with active task(s) and cannot be deleted!",
-    "110054":"{source} is associated with active task(s) and cannot be deactivated!"
+    "110054":"{source} is associated with active task(s) and cannot be deactivated!",
+    "110055":"{source} can not be returned to the same user",
+    "110056":"Cannot remove users with active tasks in a department",
+    "110057":"Cannot remove user from step. Tasks assigned to this user must be reassigned first.",
+    "110058":"Cannot remove user  as they exist in step."
   },
   "success": {
     "create":"{source} created successfully",
@@ -81,7 +85,8 @@
     "frozen":"{source} frozen successfully",
     "unfrozen":"{source} unfrozen successfully",
     "duplicate":"File {source} is marked as duplicate",
-    "reassigned":"{source} reassigned successfully"
+    "reassigned":"{source} reassigned successfully",
+    "returned_to_Creator":"{source} reassigned to the creator"
   },
   "notify": {
     "task_created_with_watcher":{

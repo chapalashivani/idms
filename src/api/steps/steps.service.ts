@@ -286,16 +286,9 @@ export class StepsService {
   async updateStep(req, res) {
     try {
       const { body } = req
-      const step = await this.stepsTableDbService.findOne({ where: { id: req?.params?.id, is_active: true, is_deleted: false } })
+      const step = await this.stepsTableDbService.findOne({ where: { id: req?.params?.id, is_active: true, is_deleted: false },relations:["accounts"] })
       if (!step) {
         throw new CustomError({ code: 11002, source: "step" })
-      }
-
-      if (body?.step_name) {
-        const checkStepName = await this.stepsTableDbService.findOne({ where: { step_name: body?.step_name, id: Not(req?.params?.id), department: { id: body?.department }, is_active: true, is_deleted: false } })
-        if (checkStepName) {
-          throw new CustomError({ code: 11015, source: body?.step_name })
-        }
       }
 
       let stepBind = await new StepsTable().bind({

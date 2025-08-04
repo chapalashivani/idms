@@ -195,4 +195,15 @@ export class TaskController {
     return await this.taskService.killTask(req, res);
   }
 
+
+  @Patch('/return-to-creator/:id')
+  async ReturToCreator(
+    @Req() req:Request,
+    @Res() res:Response,
+    @Param('id') id:string
+  ):Promise<any>{
+    return await this.taskService.returnToCreator(req, res);
+  }
+  
+
 }
