@@ -25,7 +25,8 @@ export enum AuditType {
   ENTITY_SETTING="entity setting",
   FOLDER_STRUCTURE="folder structure",
   PAGE_MARKER="page marker",
-  MARKED_PAGE="marked page"
+  MARKED_PAGE="marked page",
+  DEPARTMENT = "department",
 }
 
 @Entity("tbl_audit")

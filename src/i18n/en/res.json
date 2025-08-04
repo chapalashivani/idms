@@ -56,9 +56,9 @@
     "110053":"{source} is associated with active task(s) and cannot be deleted!",
     "110054":"{source} is associated with active task(s) and cannot be deactivated!",
     "110055":"{source} can not be returned to the same user",
-    "110056":"Cannot remove users with active tasks in a department",
-    "110057":"Cannot remove user from step. Tasks assigned to this user must be reassigned first.",
-    "110058":"Cannot remove user  as they exist in step.",
+    "110056":"Users with active tasks in a department cannot be removed.",
+    "110057":"This user cannot be removed from the step while they still have active tasks.",
+    "110058":"This user cannot be removed because they are linked to a step.",
     "110059": "Invalid file number"
   },
   "success": {
@@ -144,6 +144,34 @@
     }
   },
   "audit":{
+    "division_created":{
+      "message":"Department {division_name} created",
+      "color_code":"success"
+    },
+    "division_deactivated":{
+      "message":"Department {division_name} is deactivated",
+      "color_code":"info"
+    },
+    "division_activated":{
+      "message":"Department {division_name} is activated",
+      "color_code":"info"
+    },
+    "division_updated":{
+      "message":"<b>Department updated</b>: {division_name}.",
+      "color_code":"info"
+    },
+    "division_updated_added_user":{
+      "message":"<b>Added users</b>: {usersAdded}.",
+      "color_code":"info"
+    },
+    "division_updated_removed_user":{
+      "message":"<b>Removed users</b>: {usersRemoved}.",
+      "color_code":"info"
+    },
+    "division_deleted":{
+      "message":"Department {division_name} deleted",
+      "color_code":"error"
+    },
     "claim_folder_created":{
       "message":"Folder {folder_name} created for file number {file_number}",
       "color_code":"success"
@@ -198,7 +226,7 @@
     },
     "file_marker_created":{
       "message":"File Marker {marker_label} created",
-      ":color_code":"success"
+      "color_code":"success"
     },
     "file_marker_updated":{
       "message":"File Marker {marker_label} updated",
