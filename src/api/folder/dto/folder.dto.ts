@@ -59,6 +59,16 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     folder_type: string;
   }
 
+  export class checkFileNumberExistDto {
+    @IsString()
+    @IsNotEmpty()
+    folder_type: string;
+
+    @IsString()
+    @IsNotEmpty()
+    file_number: string;
+  }
+
 
   export class FileUploadDTO {
 

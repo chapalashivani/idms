@@ -7,7 +7,7 @@ export class TaskAudit {
   @PrimaryGeneratedColumn("uuid")
   id: string;
 
-  @Column()
+  @Column({type:'text'})
   action: string;
 
   @Column({ nullable: true })

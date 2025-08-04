@@ -33,7 +33,8 @@ import {
   SubClaimantListDto,
   FullTreeListDto,
   DuplicateFileDto,
-  MailFileUploadDTO
+  MailFileUploadDTO,
+  checkFileNumberExistDto
 } from "./dto/folder.dto";
 import { UpdateFolderPropertiesDTO } from "./dto/folder.dto";
 import { ConfigService } from "@nestjs/config";
@@ -71,6 +72,15 @@ export class FolderController {
     @Body() body: any
   ): Promise<any> {
     return this.folderService.findDivisionNames(req, res);
+  }
+
+  @Post("check-file-number")
+  async checkFileNumberExist(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Body() body: checkFileNumberExistDto
+  ): Promise<any> {
+    return this.folderService.checkFileNumberExist(req, res);
   }
 
   @Get("marked-page/:id")
