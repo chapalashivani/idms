@@ -231,8 +231,8 @@ export class DashboardDbService {
               CASE 
                   WHEN (
                       (completed_history.completed_at IS NULL AND DATE(t.due_date) < CURRENT_DATE)
-                      OR (completed_history.completed_at > DATE(t.due_date))
-                      OR (completed_history.completed_at IS NULL AND status_history.latest_status_time > DATE(t.due_date))
+                      OR (DATE(completed_history.completed_at) > DATE(t.due_date))
+                      OR (DATE(completed_history.completed_at) IS NULL AND DATE(status_history.latest_status_time) > DATE(t.due_date))
                   ) 
                   THEN 1 ELSE 0 
               END
@@ -292,7 +292,7 @@ export class DashboardDbService {
           SUM(
               CASE 
                   WHEN completed_history.completed_at IS NOT NULL 
-                    AND completed_history.completed_at <= t.due_date 
+                    AND DATE(completed_history.completed_at) <= DATE(t.due_date)
                   THEN 1 ELSE 0 
               END
           ),0
@@ -303,8 +303,8 @@ export class DashboardDbService {
               CASE 
                   WHEN (
                       (completed_history.completed_at IS NULL AND DATE(t.due_date) < CURRENT_DATE)
-                      OR (completed_history.completed_at > t.due_date)
-                      OR (completed_history.completed_at IS NULL AND status_history.latest_status_time > t.due_date)
+                      OR (DATE(completed_history.completed_at) > DATE(t.due_date))
+                      OR (DATE(completed_history.completed_at) IS NULL AND DATE(status_history.latest_status_time) > DATE(t.due_date))
                   ) 
                   THEN 1 ELSE 0 
               END
