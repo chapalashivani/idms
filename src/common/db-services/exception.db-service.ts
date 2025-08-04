@@ -60,7 +60,6 @@ export class ExceptionDbService {
   }) {
     try {
       const { filters = {}, order = {}, search = "" } = options;
-
       const whereClauses: string[] = [
         "exception.is_active = true",
         "exception.is_deleted = false",
@@ -101,30 +100,55 @@ export class ExceptionDbService {
         }
       }
 
+      // if (search) {
+      //   const searchFields = [
+      //     "exception.document_name",
+      //     "exception.task_id",
+      //     // "exception.issue_type",
+      //   ];
+      //   const likeClause = searchFields
+      //     .map((field) => `${field} LIKE ?`)
+      //     .join(" OR ");
+      //   whereClauses.push(`(${likeClause})`);
+      //   searchFields.forEach(() => params.push(`%${search}%`));
+      // }
+
+      // const whereSQL = whereClauses.length
+      //   ? `WHERE ${whereClauses.join(" AND ")}`
+      //   : "";
+
+      // const orderClause = Object.entries(order)
+      //   .map(
+      //     ([col, dir]) =>
+      //       `${col} ${dir.toUpperCase() === "DESC" ? "DESC" : "ASC"}`
+      //   )
+      //   .join(", ");
+      // const orderSQL = orderClause ? `ORDER BY ${orderClause}` : "";
+
       if (search) {
-        const searchFields = [
-          "exception.document_name",
-          "exception.task_id",
-          "exception.issue_type",
-        ];
-        const likeClause = searchFields
-          .map((field) => `${field} LIKE ?`)
-          .join(" OR ");
-        whereClauses.push(`(${likeClause})`);
-        searchFields.forEach(() => params.push(`%${search}%`));
-      }
+      const searchFields = [
+        "exception.document_name",
+        "exception.task_id"
+      ];
+      const likeClause = searchFields
+        .map((field) => `${field} LIKE ?`)
+        .join(" OR ");
+      whereClauses.push(`(${likeClause})`);
+      searchFields.forEach(() => params.push(`%${search}%`));
+    }
 
-      const whereSQL = whereClauses.length
-        ? `WHERE ${whereClauses.join(" AND ")}`
-        : "";
+    const whereSQL = whereClauses.length
+      ? `WHERE ${whereClauses.join(" AND ")}`
+      : "";
 
-      const orderClause = Object.entries(order)
-        .map(
-          ([col, dir]) =>
-            `${col} ${dir.toUpperCase() === "DESC" ? "DESC" : "ASC"}`
-        )
-        .join(", ");
-      const orderSQL = orderClause ? `ORDER BY ${orderClause}` : "";
+    const orderClause = Object.entries(order)
+      .map(
+        ([col, dir]) =>
+          `${col} ${dir.toUpperCase() === "DESC" ? "DESC" : "ASC"}`
+      )
+      .join(", ");
+    const orderSQL = orderClause ? `ORDER BY ${orderClause}` : "";
+
 
       const sql = `
       SELECT

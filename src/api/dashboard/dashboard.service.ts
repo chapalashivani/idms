@@ -266,7 +266,7 @@ export class DashboardService {
       const user = req?.user;
       const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
-      filter_input.search_by = "document_name,task_id,issue_type";
+      filter_input.search_by = "document_name,task_id";
       if (filter_input?.task) {
         filter_input.task = {
           id: filter_input?.task,
@@ -274,16 +274,26 @@ export class DashboardService {
       }
       if (filter_input?.start_date && filter_input?.end_date) {
         filter_input.created_at = Between(
-          startOfDay(new Date(filter_input?.due_date)),
-          endOfDay(new Date(filter_input?.due_date))
+          startOfDay(new Date(filter_input?.start_date)),
+          endOfDay(new Date(filter_input?.end_date))
         );
+
+        delete filter_input.start_date
+        delete filter_input.end_date
+      }
+      if (filter_input?.assigned_to) {
+        filter_input.assignedToId = filter_input.assigned_to;
+        delete filter_input.assigned_to;
+      }
+      if (filter_input?.issue_type) {
+        filter_input.issue_type = In(filter_input.issue_type)
       }
       filter_input.is_active = true;
       filter_input.is_deleted = false;
-      const filters = FilterMapper(filter_input, param);
+      const filters = FilterMapperRaw(filter_input, param);
       const searchFilter: any = {
-        where: filters,
-        order,
+        filters,
+        search: param?.search,
       };
 
       const data =
