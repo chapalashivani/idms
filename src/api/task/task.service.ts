@@ -83,7 +83,6 @@ export class TaskService {
           }
         },
       });
-      // console.log("folder",filterAccount);
       if(filterAccount) {
         let user = await this.taskTableDbService.getActiveTasksCountUser(filterAccount.map((d) => d?.id));
         let adminAccounts = division?.accounts?.filter((d) => d?.is_admin == true)
@@ -1137,12 +1136,13 @@ export class TaskService {
         relations: ["accounts", "accounts.account"]
       })
       let assigned_user;
+      let task_reassign_count = existingData?.task_reassign_count
+
       // if (body.assigned_type === AssignedType.DEPARTMENT) {
       //   assigned_user = await this.assignUserWithLeastTasks(division,existingData.folder);
       //   body.assigned_to=assigned_user;
       // }
-      // else
-       if (!body.assigned_type) {
+     if (!body.assigned_type) {
         assigned_user = null;
       }
       if (!body?.task_master && body?.task_name && body.task_description) {
@@ -1176,10 +1176,13 @@ export class TaskService {
         watchers: (body.watchersId || []).map((d) => {
           return new Account().bind({ id: d })
         }),
+        task_reassign_count: task_reassign_count,
         assigned_to: body?.assigned_to ? body?.assigned_to : new Account().bind({ id: assigned_user }),
         linked_task: prevLinkedTasks && prevLinkedTasks.length ? prevLinkedTasks.map(id => new TaskTable().bind({ id })) : [],
       });
+      
       const updateTask = await this.taskTableDbService.save(taskBind);
+      
 
       const taskException = await this.exceptionDbService.findOne({
         where: { task: { id: updateTask?.id}, issue_type: IssueType.DELAYED, status: { id: existingData?.status?.id }, resolved_at: null }
@@ -1409,16 +1412,21 @@ export class TaskService {
           color_code:audit_message["color_code"]
         });
       }
+      let isAssignedChanged=false
       if (body?.assigned_to && body?.assigned_to !== existingData.assigned_to?.id) {
+        isAssignedChanged=true
+        task_reassign_count += 1
         const assignedUser = await this.accountDbService.findOne({
           where: { id: body?.assigned_to, is_active: true, is_deleted: false },
         });
         let audit_message = await this.i18n.handleAudit(
           {
-            actions: "task_assigned",
-            user_name:assignedUser?.user_name
+            actions: "task_reassigned",
+            old_user: existingData.assigned_to?.user_name,
+            new_user: assignedUser?.user_name,
           }, "en"
         )
+        
         this.eventEmitter.emit("event.data.task_audit", {
           action: audit_message["message"],
           created_by: req?.user?.id,
@@ -1545,6 +1553,12 @@ export class TaskService {
           });
         }
       }
+      const reassignBind=new TaskTable().bind({
+        ...updateTask,
+        task_reassign_count:task_reassign_count
+      })
+
+      await this.taskTableDbService.save(reassignBind)
       const existingHistory = await this.taskHistoryDbService.findOne({
         where: { task: { id: id }, is_latest: true },
       });
@@ -1578,11 +1592,15 @@ export class TaskService {
         file_type: rootFolder.folder_type?.name ? rootFolder.folder_type?.name: null,
         file_name: rootFolder ? rootFolder.insured_name : null,
         folder: updatedTask.folder.id,
-        operation: body.is_locked === true ? Operation.LOCK : body.is_locked === false ? Operation.UNLOCK : Operation.UPDATE,
+        operation: body?.assigned_to ? Operation.REASSIGN 
+        : body.is_locked === true ? Operation.LOCK 
+        : body.is_locked === false ? Operation.UNLOCK 
+        : Operation.UPDATE,
         created_by: req?.user?.id,
         task_master: updatedTask?.task_master?.id,
         end_time:isStatusCompleted ? updateTask.updated_at : null,
-        start_time:isTaskStarted ? updateTask.updated_at :null
+        start_time:isTaskStarted ? updateTask.updated_at :null,
+        assigned_from:isAssignedChanged ? existingData.assigned_to : null
 
       }
       const taskHistory = await this.taskHistoryService.create(taskHistoryDetails)
@@ -1691,6 +1709,34 @@ export class TaskService {
       
       for (let task of tasks) {
         // console.log('task: ', task)
+        let task_reassign_count = task?.task_reassign_count
+        let isAssignedChanged = false;
+        if (body?.assigned_to && body?.assigned_to !== task.assigned_to?.id) {
+          isAssignedChanged=true
+          task_reassign_count += 1;
+  
+          const assignedUser = await this.accountDbService.findOne({
+            where: { id: body?.assigned_to, is_active: true, is_deleted: false },
+          });
+  
+          let audit_message = await this.i18n.handleAudit(
+            {
+              actions: "task_reassigned",
+              task_name:task.task_master.task_name,
+              new_user:assignedUser?.user_name,
+              old_user: task.assigned_to?.user_name
+            }, "en"
+          );
+  
+          this.eventEmitter.emit("event.data.task_audit", {
+            action: audit_message["message"],
+            created_by: req?.user?.id,
+            task: task.id,
+            old_value: task.assigned_to?.user_name,
+            new_value: assignedUser?.user_name,
+            color_code: audit_message["color_code"]
+          });
+        }
         let isUnassignedStatus = false;
         if (body?.status !== task.status?.id) {
           const status = await this.statusDbService.findOne({
@@ -1708,7 +1754,8 @@ export class TaskService {
           priority: priority ? priority : task.priority,
           due_date: due_date ? due_date : task.due_date,
           assigned_to: isUnassignedStatus ? null : (assigned_to ? new Account().bind({ id: assigned_to }) : task.assigned_to),
-          updated_by: user?.id
+          updated_by: user?.id,
+          task_reassign_count:task_reassign_count
         }));
 
         const taskException = await this.exceptionDbService.findOne({
@@ -1810,29 +1857,31 @@ export class TaskService {
             color_code:audit_message["color_code"]
           });
         }
-        if (body?.assigned_to && body?.assigned_to !== task.assigned_to?.id) {
-          const assignedUser = await this.accountDbService.findOne({
-            where: { id: body?.assigned_to, is_active: true, is_deleted: false },
-          });
-          let audit_message = await this.i18n.handleAudit(
-            {
-              actions: "task_assigned",
-              user_name:assignedUser?.user_name
-            }, "en"
-          )
-          this.eventEmitter.emit("event.data.task_audit", {
-            action: audit_message["message"],
-            created_by: req?.user?.id,
-            task: task.id,
-            old_value: task.assigned_to?.user_name,
-            new_value: assignedUser?.user_name,
-            color_code:audit_message["color_code"]
-          });
-        }
+        // if (body?.assigned_to && body?.assigned_to !== task.assigned_to?.id) {
+        //   const assignedUser = await this.accountDbService.findOne({
+        //     where: { id: body?.assigned_to, is_active: true, is_deleted: false },
+        //   });
+        //   let audit_message = await this.i18n.handleAudit(
+        //     {
+        //       actions: "task_assigned",
+        //       user_name:assignedUser?.user_name
+        //     }, "en"
+        //   )
+        //   this.eventEmitter.emit("event.data.task_audit", {
+        //     action: audit_message["message"],
+        //     created_by: req?.user?.id,
+        //     task: task.id,
+        //     old_value: task.assigned_to?.user_name,
+        //     new_value: assignedUser?.user_name,
+        //     color_code:audit_message["color_code"]
+        //   });
+        // }
+    
         let rootFolder
         rootFolder = await this.folderDbService.findOne({
           where: { file_number: task.file_number, is_active: true, is_deleted: false, is_root: true }, relations: ["folder_type"]
         });
+
         const existingHistory = await this.taskHistoryDbService.findOne({
           where: { task: { id: task.id }, is_latest: true },
         });
@@ -1862,10 +1911,11 @@ export class TaskService {
           due_date: due_date ? toUTCDueDateString(due_date) : toUTCDueDateString(task?.due_date),
           is_latest: true,
           step: task?.step,
-          operation: body.is_lock === true ? Operation.LOCK : body.is_lock === false ? Operation.UNLOCK : Operation.UPDATE,
+          operation: body?.assigned_to ? Operation.REASSIGN  : body.is_locked === true ? Operation.LOCK  : body.is_locked === false ? Operation.UNLOCK : Operation.UPDATE,
           task_master: task?.task_master?.id,
           start_time:isTaskStarted? task.updated_at : null,
           end_time:isStatusCompleted ? task.updated_at : null,
+          assigned_from: isAssignedChanged? task?.assigned_to : null ,
           file_type: rootFolder.folder_type?.name ? rootFolder.folder_type.name: null,
           file_name: rootFolder ? rootFolder.insured_name : null,
         }))

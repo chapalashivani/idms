@@ -82,6 +82,7 @@ export class MailAuditCreationDTO{
 
   @IsOptional()
   @IsEnum(AuditType)
+  @IsOptional()
   audit_type: AuditType;
 
   @IsString()
@@ -100,8 +101,8 @@ export class MailAuditCreationDTO{
   @IsOptional()
   bcc:string[]
 
-  @IsArray()
   @IsOptional()
+  @IsArray()
   cc:string[]
 
 
