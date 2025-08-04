@@ -33,7 +33,7 @@ export class Audit {
   @PrimaryGeneratedColumn("uuid")
   id: string;
 
-  @Column()
+  @Column({type:'text'})
   action: string;
 
 

@@ -187,6 +187,37 @@ export class FolderService {
     }
   }
 
+  async checkFileNumberExist(req, res): Promise<any> {
+    try {
+      const body = req?.body;
+      const findFolder = await this.folderDbService.findOne({
+        where: { 
+          file_number: body?.file_number,
+          folder_type:{
+            id: body?.folder_type
+          },
+          is_active: true, 
+          is_deleted: false,
+          is_root:true 
+        }
+      });
+      if (!findFolder) {
+        throw new CustomError({ code: 110059});
+      }
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Folder" },
+            "en",
+            findFolder
+          )
+        );
+    } catch (err) {
+      return res.status(400).send(this.i18n.handleError(err?.message, "en"));
+    }
+  }
+
 
   async createFolder(req, res, is_mail?): Promise<any> {
     try {
