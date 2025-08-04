@@ -10,7 +10,7 @@ import { ExceptionDbService } from "src/common/db-services/exception.db-service"
 import { PaginationResponse } from "src/utility/search/pagination.response";
 import { PaginationMapper } from "src/utility/search/pagination.mapper";
 import { OrderMapper } from "src/utility/search/order.mapper";
-import { FilterMapper } from "src/utility/filter.mapper";
+import { FilterMapper, FilterMapperRaw } from "src/utility/filter.mapper";
 import { Between, In } from "typeorm";
 import { formatDate } from "src/utility/constants.utils";
 import { xlsxExport } from "src/utility/xlsx.report";
@@ -80,7 +80,7 @@ export class DashboardService {
       const pagination = PaginationMapper(param);
       const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
-      filter_input.search_by = "document_name,task_id,issue_type";
+      filter_input.search_by = "document_name,task_id";
       if (filter_input?.task) {
         filter_input.task = { id: filter_input.task };
       }
@@ -99,7 +99,7 @@ export class DashboardService {
       if (filter_input?.issue_type) {
         filter_input.issue_type = In(filter_input.issue_type)
       }
-      const filters = FilterMapper(filter_input, param);
+      const filters = FilterMapperRaw(filter_input, param);
 
       const [data, total] = await this.exceptionDbService.findAndCount({
         pagination,
