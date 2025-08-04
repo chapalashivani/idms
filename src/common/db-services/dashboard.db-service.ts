@@ -28,9 +28,16 @@ export class DashboardDbService {
 
 				UNION ALL
 
+        SELECT 'mail_document_under_process' AS type, COUNT(*) AS count
+				FROM tbl_mail_file_processing_info
+				WHERE is_completed = false
+					AND created_at BETWEEN ? AND ?
+
+        UNION ALL
+
 				SELECT 'total_exceptions' AS type, COUNT(*) AS count
 				FROM tbl_exception
-				WHERE is_active = true
+				WHERE is_active = true AND is_deleted = false
 					AND created_at BETWEEN ? AND ?
 
 				UNION ALL
@@ -38,7 +45,9 @@ export class DashboardDbService {
 				SELECT 'pending_tasks' AS type, COUNT(*) AS count
 				FROM tbl_task t
 				JOIN tbl_status s ON t.statusID = s.id
-				WHERE s.name IN ('${Status.TODO}', '${Status.IN_PROGRESS}')
+				WHERE t.is_active = true
+          AND t.is_deleted = false
+          AND s.name IN ('${Status.TODO}', '${Status.IN_PROGRESS}','${Status.IN_REVIEW}')
 					AND t.created_at BETWEEN ? AND ?
 
 				UNION ALL
@@ -46,12 +55,16 @@ export class DashboardDbService {
 				SELECT 'unassigned_tasks' AS type, COUNT(*) AS count
 				FROM tbl_task t
 				JOIN tbl_status s ON t.statusID = s.id
-				WHERE s.name = '${Status.UNASSIGNED}'
+				WHERE t.is_active = true
+          AND t.is_deleted = false
+          AND s.name = '${Status.UNASSIGNED}'
 					AND t.created_at BETWEEN ? AND ?
 			`,
       [
         startDate,
         endDate, // for doc_process
+        startDate,
+        endDate,// for mail_process
         startDate,
         endDate, // for total_exception
         startDate,
@@ -355,9 +368,11 @@ export class DashboardDbService {
     return result;
   }
 
-  async divisionWiseSummary(filter_input: any, limit: number, offset: number): Promise<any> {
-    const startDate = filter_input?.start_date || null;
-    const endDate = filter_input?.end_date || null;
+  async divisionWiseSummary(filter_input: any, limit: number, offset: number,start_date,end_date): Promise<any> {
+    const startDate = start_date
+    const endDate =end_date
+    // const startDate = filter_input?.start_date || null;
+    // const endDate = filter_input?.end_date || null;
     const division = filter_input?.division || null;
   
     const today = new Date();
@@ -388,11 +403,13 @@ export class DashboardDbService {
         t1.division_name,
         SUM(CASE WHEN (? IS NULL OR (t.created_at BETWEEN ? AND ?)) THEN 1 ELSE 0 END) AS total_tasks,
         SUM(CASE WHEN (? IS NULL OR (t.created_at BETWEEN ? AND ?)) AND t2.name = '${Status.COMPLETED}' THEN 1 ELSE 0 END) AS completed_tasks,
-        SUM(CASE WHEN (? IS NULL OR (t.created_at BETWEEN ? AND ?)) AND t2.name NOT IN ( '${Status.COMPLETED}') THEN 1 ELSE 0 END) AS in_progress_tasks,
-        SUM(CASE WHEN (? IS NULL AND t2.name != '${Status.COMPLETED}' AND DATE(t.due_date) < DATE(?))
-              OR (? IS NOT NULL AND t.created_at BETWEEN DATE_SUB(?, INTERVAL 1 DAY) AND ?
-             AND t2.name != '${Status.COMPLETED}' AND DATE(t.due_date) < DATE(?)) THEN 1 ELSE 0 END) AS overdue_tasks,
-        MAX(CASE WHEN (? IS NULL OR t.updated_at <= ?) THEN t.updated_at ELSE NULL END) AS last_updated
+        SUM(CASE WHEN (? IS NULL OR (t.created_at BETWEEN ? AND ?)) AND t2.name IN ('${Status.IN_PROGRESS}','${Status.IN_REVIEW}') THEN 1 ELSE 0 END) AS in_progress_tasks,
+        SUM(CASE 
+        WHEN (? IS NULL OR (t.created_at BETWEEN ? AND ?)) 
+          AND t2.name != '${Status.COMPLETED}'
+          AND DATE(t.due_date) < CURRENT_DATE() 
+        THEN 1 ELSE 0 
+      END) AS overdue_tasks
       FROM tbl_task t
       LEFT JOIN tbl_division t1 ON t1.id = t.divisionId
       LEFT JOIN tbl_status t2 ON t2.id = t.statusId
@@ -404,11 +421,8 @@ export class DashboardDbService {
       finalStartDate, finalStartDate, finalEndDate,
       finalStartDate, finalStartDate, finalEndDate,
       finalStartDate, finalStartDate, finalEndDate,
-      finalStartDate, todayStr,
-      finalStartDate, finalStartDate, finalEndDate, finalEndDate,
-      finalEndDate, finalEndDate
+      finalStartDate, finalStartDate, finalEndDate
     ];
-  
     if (division) {
       query += ` AND t1.id = ? `;
       params.push(division);
@@ -631,13 +645,12 @@ export class DashboardDbService {
         SELECT 
             s.id AS step_id,
             s.step_name,
-            s.updated_at AS updated_at,
             COUNT(t.id) AS total_tasks,
-            SUM(CASE WHEN st.name = '${Status.TODO}' THEN 1 ELSE 0 END) AS completed,
-            SUM(CASE WHEN st.name = '${Status.IN_PROGRESS}' THEN 1 ELSE 0 END) AS in_progress,
+            SUM(CASE WHEN st.name = '${Status.COMPLETED}' THEN 1 ELSE 0 END) AS completed,
+            SUM(CASE WHEN st.name IN('${Status.IN_PROGRESS}','${Status.IN_REVIEW}') THEN 1 ELSE 0 END) AS in_progress,
             SUM(
                 CASE 
-                    WHEN t.due_date IS NOT NULL AND t.due_date < NOW()
+                    WHEN t.due_date IS NOT NULL AND t.due_date < CURRENT_DATE
                     AND st.name  !='${Status.COMPLETED}'
                 THEN 1 ELSE 0 END
             ) AS overdue             
@@ -648,7 +661,7 @@ export class DashboardDbService {
         LEFT JOIN tbl_status st ON t.statusId = st.id
         WHERE s.is_active = TRUE AND s.is_deleted = FALSE
             ${division ? `AND s.divisionId = ?` : ''}
-            ${startDate && endDate ? `AND s.created_at BETWEEN ? AND ?` : ''}
+            ${startDate && endDate ? `AND t.created_at BETWEEN ? AND ?` : ''}
         GROUP BY s.id, s.step_name
         ORDER BY s.step_name ASC
         LIMIT ? OFFSET ?
