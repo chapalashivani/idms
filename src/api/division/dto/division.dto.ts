@@ -87,3 +87,21 @@ export class DivisionActiveOrInactveDto {
   division_id: string;
 
 }
+
+export class CheckUserDTO {
+  @IsOptional()
+  @IsString()
+  division: string;
+
+  @IsOptional()
+  @IsString()
+  step: string;
+
+  @IsNotEmpty()
+  @IsString()
+  user: string;
+
+  @IsNotEmpty()
+  @IsString()
+  type: string;
+}

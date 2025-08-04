@@ -48,7 +48,7 @@ export class AuditService implements OnModuleInit {
       });
       await this.auditDbService.save(audit);
     } catch (error) {
-      console.log("can not create audit trail", error);
+      // console.log("can not create audit trail", error);
     }
   }
 
