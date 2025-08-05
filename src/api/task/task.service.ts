@@ -1786,7 +1786,7 @@ export class TaskService {
           const [mm, dd, yyyy,] = formatted.split(/[\s/]+/);
           return `${yyyy}-${mm}-${dd}`;
         }
-        if (body?.priority !== task.priority) {
+        if (body?.priority && body?.priority !== task.priority) {
           let audit_message = await this.i18n.handleAudit(
             {
               actions: "task_priority_updated",
