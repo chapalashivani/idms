@@ -115,7 +115,7 @@ export class CronService {
           action: "task_overdue_watcher",
           taskId: task.task_id,
           taskName: task.task_master?.task_name,
-          assigned_to: task.assigned_to.account_name,
+          assigned_to: task?.assigned_to?.account_name ? task?.assigned_to?.account_name : 'none',
           taskDbId:task.id
         });
       }
@@ -258,7 +258,7 @@ export class CronService {
           action: "task_duedate_assigned",
           taskId: task.task_id,
           taskName: task.task_master?.task_name,
-          assigned_to: task.assigned_to.account_name,
+          assigned_to: task?.assigned_to?.account_name,
           due_date:due_date,
           taskDbId:task.id
         });
@@ -301,7 +301,7 @@ export class CronService {
           action: "task_duedate_watcher",
           taskId: task.task_id,
           taskName: task.task_master?.task_name,
-          assigned_to: task.assigned_to.account_name,
+          assigned_to: task?.assigned_to?.account_name ? task?.assigned_to?.account_name : 'none',
           due_date:due_date,
           taskDbId:task.id
         });
