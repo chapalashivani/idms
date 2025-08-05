@@ -432,8 +432,7 @@ export class DashboardService {
         "Total Tasks",
         "Completed Tasks",
         "Inprogress",
-        "Overdue",
-        "Last Updated"
+        "Overdue"
       ];
 
       const stepWiseData = data.map((record) => [
@@ -441,8 +440,7 @@ export class DashboardService {
         record.total_tasks || "",
         record.completed || "",
         record.in_progress ||"",
-        record.overdue || "",
-        formatDate(record?.updated_at, user),
+        record.overdue || ""
       ]);
       const unixTime = Math.floor(new Date().getTime() / 1000);
       if (body.format === "csv") {

@@ -483,7 +483,7 @@ export class TaskService {
       const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.is_deleted = false;
-      filter_input.search_by = "file_number,task_master.task_name,task_master.task_description,task_id";
+      filter_input.search_by = "file_number,task_master.task_name,task_master.task_description,task_id,step.step_name";
 
       filter_input.assigned_to = { id: user?.id }
 
@@ -601,7 +601,7 @@ export class TaskService {
       const order = OrderMapper(param);
       const filter_input = body?.filter ? { ...body.filter } : {};
       filter_input.is_deleted = false;
-      filter_input.search_by = "task_master.task_name";
+      filter_input.search_by = "task_master.task_name,task_id,step.step_name";
       filter_input.assigned_to = { id: user?.id }
 
        //Date Filter
@@ -640,6 +640,7 @@ export class TaskService {
       const formatType = body.format?.toLowerCase() || "csv";
       const currentDate = new Date().toISOString().split("T")[0];
       const headerRow = [
+        "Task Id",
         "Task Name",
         "Step",
         "Assignee",
@@ -649,12 +650,13 @@ export class TaskService {
       ];
 
       const taskData = data.map((record) => [
+        record.task_id|| "-",
         record?.task_master?.task_name || "-",
         record?.step?.step_name || "-",
         record?.assigned_to?.user_name || "-",
         record?.status?.name || "-",
         record?.priority || "-",
-        formatDate(record?.due_date, user),
+        formatDueDate(record?.due_date, user),
       ]);
       
       const unixTime = Math.floor(new Date().getTime() / 1000);

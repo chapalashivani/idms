@@ -656,7 +656,7 @@ export class DashboardDbService {
             ${division ? `AND s.divisionId = ?` : ''}
             ${startDate && endDate ? `AND t.created_at BETWEEN ? AND ?` : ''}
         GROUP BY s.id, s.step_name
-        ORDER BY s.step_name ASC
+        ORDER BY s.step_name DESC
         LIMIT ? OFFSET ?
     `;
 
@@ -686,13 +686,12 @@ export class DashboardDbService {
       SELECT 
           s.id AS step_id,
           s.step_name,
-          s.updated_at AS updated_at,
           COUNT(t.id) AS total_tasks,
-          SUM(CASE WHEN st.name = '${Status.TODO}' THEN 1 ELSE 0 END) AS completed,
-          SUM(CASE WHEN st.name = '${Status.IN_PROGRESS}' THEN 1 ELSE 0 END) AS in_progress,
+          SUM(CASE WHEN st.name = '${Status.COMPLETED}' THEN 1 ELSE 0 END) AS completed,
+          SUM(CASE WHEN st.name IN ('${Status.IN_PROGRESS}',${Status.IN_REVIEW}') THEN 1 ELSE 0 END) AS in_progress,
           SUM(
               CASE 
-                  WHEN t.due_date IS NOT NULL AND t.due_date < NOW()
+                  WHEN t.due_date IS NOT NULL AND t.due_date < CURRENT_DATE
                   AND st.name  !='${Status.COMPLETED}'
               THEN 1 ELSE 0 END
           ) AS overdue
@@ -703,9 +702,9 @@ export class DashboardDbService {
       LEFT JOIN tbl_status st ON t.statusId = st.id
       WHERE s.is_active = TRUE AND s.is_deleted = FALSE
           ${division ? `AND s.divisionId = ?` : ''}
-          ${startDate && endDate ? `AND s.created_at BETWEEN ? AND ?` : ''}
+          ${startDate && endDate ? `AND t.created_at BETWEEN ? AND ?` : ''}
       GROUP BY s.id, s.step_name
-      ORDER BY s.step_name ASC
+      ORDER BY s.step_name DESC
   `;
 
    const params: any[] = [];
