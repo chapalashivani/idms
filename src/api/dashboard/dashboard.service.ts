@@ -210,6 +210,10 @@ export class DashboardService {
 
   async divisionWiseSummary(req, res, body: any,param): Promise<any> {
     const filter_input = body?.filter ? { ...body.filter } : {};
+    
+    const startDate = filter_input.start_date ? startOfDay(new Date(filter_input.start_date)) : null;
+    const endDate = filter_input.end_date ? endOfDay(new Date(filter_input.end_date)) : null;
+
     const page = parseInt(param?.page) || 1;
     const limit = parseInt(param?.limit) || 10;
     const offset = (page - 1) * limit;
@@ -217,7 +221,7 @@ export class DashboardService {
     try {
       const data = await this.dashboardDbService.divisionWiseSummary(
         filter_input,limit,
-        offset
+        offset,startDate,endDate
       );
   
       return res
