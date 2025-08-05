@@ -447,7 +447,7 @@ export class FolderService {
                 is_root: parent === null, // Root folder if no parent
                 created_by: created_by,
                 structure: new FolderStructure().bind({id:folderData?.id}),
-                division:findDivision?.id ? new Division().bind({ id: findDivision?.id}) : null
+                // division:findDivision?.id ? new Division().bind({ id: findDivision?.id}) : null
               });
 
               if(parent) {
@@ -4639,18 +4639,19 @@ export class FolderService {
         ],
       });
 
-      const tempFolder = await this.folderDbService.findOne({where: { folder_name: 'Temp' }})
+      // const tempFolder = await this.folderDbService.findOne({where: { folder_name: 'Temp' }})
 
       if (!rootFolder) {
         throw new CustomError({ code: 11002, source: "Root Folder" });
       }
 
-      let files
-      if (rootFolder.file_number) {
-        files = await this.folderDbService.find({where: {file_number: rootFolder.file_number, entity_type: EntityType.DOCUMENT, is_active: true, parent: {id: Not(tempFolder.id)}}, order: { created_at: 'DESC' }})
-      } else {
-        files = await this.folderDbService.find({where: {file_number: null, entity_type: EntityType.DOCUMENT}, order: { created_at: 'DESC' }})
-      }
+      
+      // if (rootFolder.file_number) {
+        const files = await this.folderDbService.find({where: {file_number: rootFolder.file_number, entity_type: EntityType.DOCUMENT, is_active: true}, order: { created_at: 'DESC' }})
+      // } 
+      // else {
+      //   files = await this.folderDbService.find({where: {file_number: null, entity_type: EntityType.DOCUMENT}, order: { created_at: 'DESC' }})
+      // }
 
       return res.status(200).send(
         this.i18n.handleSuccess(

@@ -375,7 +375,7 @@ export class TaskService {
       }
       const taskHistory = await this.taskHistoryService.create(taskHistoryDetails)
       return res.status(200).send(
-        this.i18n.handleSuccess({ actions: "create", source: "Task" }, "en", {
+        this.i18n.handleSuccess({ actions: "create", source: `Task ${fullTask?.task_id}` }, "en", {
           id: createTask?.id,
         })
       );
@@ -1136,6 +1136,7 @@ export class TaskService {
         relations: ["accounts", "accounts.account"]
       })
       let assigned_user;
+      let assigned_type;
       let task_reassign_count = existingData?.task_reassign_count
 
       // if (body.assigned_type === AssignedType.DEPARTMENT) {
@@ -1144,6 +1145,7 @@ export class TaskService {
       // }
      if (!body.assigned_type) {
         assigned_user = null;
+        assigned_type = null
       }
       if (!body?.task_master && body?.task_name && body.task_description) {
         const taskMasterBody = new TaskMasterTable().bind({
@@ -1178,6 +1180,7 @@ export class TaskService {
         }),
         task_reassign_count: task_reassign_count,
         assigned_to: body?.assigned_to ? body?.assigned_to : new Account().bind({ id: assigned_user }),
+        assigned_type:body?.assigned_type ? body?.assigned_type : assigned_type,
         linked_task: prevLinkedTasks && prevLinkedTasks.length ? prevLinkedTasks.map(id => new TaskTable().bind({ id })) : [],
       });
       

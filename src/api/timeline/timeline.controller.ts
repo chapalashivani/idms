@@ -28,12 +28,12 @@ export class TimelineController {
     return this.timelineService.listFolders(req, res);
   }
 
-  @Get("chronological-order/:id")
-  @UseGuards(AuthGuard)
-  async chronologicalOrder(
-    @Req() req: Request,
-    @Res() res: Response
-  ): Promise<any> {
-    return this.timelineService.chronologicalOrder(req, res);
-  }
+  // @Get("chronological-order/:id")
+  // @UseGuards(AuthGuard)
+  // async chronologicalOrder(
+  //   @Req() req: Request,
+  //   @Res() res: Response
+  // ): Promise<any> {
+  //   return this.timelineService.chronologicalOrder(req, res);
+  // }
 }
