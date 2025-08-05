@@ -369,17 +369,10 @@ export class DashboardDbService {
   }
 
   async divisionWiseSummary(filter_input: any, limit: number, offset: number,start_date,end_date): Promise<any> {
-    const startDate = start_date
-    const endDate =end_date
-    // const startDate = filter_input?.start_date || null;
-    // const endDate = filter_input?.end_date || null;
+    const finalStartDate = start_date || null;
+    const finalEndDate =end_date||null
     const division = filter_input?.division || null;
   
-    const today = new Date();
-    const todayStr = today.toISOString().split('T')[0] + ' 23:59:59';
-  
-    const finalStartDate = startDate || null;
-    const finalEndDate = endDate || (division ? todayStr : null);
   
     //  Count total unique divisions for pagination
     let countQuery = `
