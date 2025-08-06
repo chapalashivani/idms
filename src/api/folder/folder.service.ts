@@ -515,10 +515,10 @@ export class FolderService {
 
   async uploadFile(req, res): Promise<any> {
     try {
-      console.log("==================================")
-      console.log("req?.files",req?.files)
-      console.log("==================================")
-      console.log("req?.body",req?.body)
+      // console.log("==================================")
+      // console.log("req?.files",req?.files)
+      // console.log("==================================")
+      // console.log("req?.body",req?.body)
       const file = req?.files?.file?.[0];
       if (!file) {
         throw new CustomError({ code: 11002, source: "File" });
@@ -1306,12 +1306,12 @@ export class FolderService {
       if(body?.division) {
         findDivision = await this.divisionDbService.findOne({where:{division_code:body?.division}})
       }
-      console.log("==================================")
-      console.log("file",req?.files?.file?.[0])
-      console.log("==================================")
-      console.log("==================================")
-      console.log("redact",req?.files?.redact?.[0])
-      console.log("==================================")
+      // console.log("==================================")
+      // console.log("file",req?.files?.file?.[0])
+      // console.log("==================================")
+      // console.log("==================================")
+      // console.log("redact",req?.files?.redact?.[0])
+      // console.log("==================================")
       //For New mail Concept when file_number and file_name received after extraction
       if (body.file_number && body.file_name) {
         const tempEntity = await this.entitySettingsTableDbService.findOne({

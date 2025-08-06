@@ -144,11 +144,11 @@ export class MailService {
 
   async sendMailer(data:any) {
     try {
-      console.log('while mail send', `${this.configService.get<string>("FROM_EMAIL")}`)
-      console.log('while mail send', `${this.configService.get<string>("MAIL_ID")}`)
-      console.log('while mail send', `${this.configService.get<string>("MAIL_PASSWORD")}`)
-      console.log('while mail send', `${this.configService.get<string>("MAIL_HOST")}`)
-      console.log('while mail send', `${this.configService.get<string>("MAIL_PORT")}`)
+      // console.log('while mail send', `${this.configService.get<string>("FROM_EMAIL")}`)
+      // console.log('while mail send', `${this.configService.get<string>("MAIL_ID")}`)
+      // console.log('while mail send', `${this.configService.get<string>("MAIL_PASSWORD")}`)
+      // console.log('while mail send', `${this.configService.get<string>("MAIL_HOST")}`)
+      // console.log('while mail send', `${this.configService.get<string>("MAIL_PORT")}`)
 
       const transporter = nodemailer.createTransport({
         host: `${this.configService.get<string>("MAIL_HOST")}`,
