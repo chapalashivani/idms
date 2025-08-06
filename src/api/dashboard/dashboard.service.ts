@@ -225,7 +225,7 @@ export class DashboardService {
     const endDate = filter_input.end_date ? endOfDay(new Date(filter_input.end_date)) : null;
 
     const page = parseInt(param?.page) || 1;
-    const limit = parseInt(param?.limit) || 10;
+    const limit = parseInt(param?.per_page) || 10;
     const offset = (page - 1) * limit;
     
     try {
@@ -263,7 +263,7 @@ export class DashboardService {
 
       return res.status(200).send(
         this.i18n.handleSuccess(
-          { actions: 'retrieved', source: 'User Task Stats' },
+          { actions: 'retrived', source: 'User Task Stats' },
           'en',
           stats
         )
@@ -395,7 +395,7 @@ export class DashboardService {
   async stepWiseTaskStatus(req, res, body: any,param): Promise<any> {
     const filter_input = body?.filter ? { ...body.filter } : {};
     const page = parseInt(param?.page) || 1;
-    const limit = parseInt(param?.limit) || 10;
+    const limit = parseInt(param?.per_page) || 10;
     const offset = (page - 1) * limit;
     const startDate = filter_input.start_date ? startOfDay(new Date(filter_input.start_date)) : null;
     const endDate = filter_input.end_date ? endOfDay(new Date(filter_input.end_date)) : null;
