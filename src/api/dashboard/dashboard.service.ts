@@ -61,13 +61,25 @@ export class DashboardService {
         false
       );
 
+      const mailDocumentsProcessed = await this.dashboardDbService.getGroupedReportMail(
+        startDate,
+        endDate,
+        true
+      );
+
+      const mailDocumentsUploaded = await this.dashboardDbService.getGroupedReportMail(
+        startDate,
+        endDate,
+        false
+      )
+
       return res
         .status(200)
         .send(
           this.i18n.handleSuccess(
             { actions: "retrived", source: "Document Stats" },
             "en",
-            { documentsProcessed, documentsUploaded }
+            { documentsProcessed, documentsUploaded, mailDocumentsProcessed, mailDocumentsUploaded }
           )
         );
     } catch (e) {

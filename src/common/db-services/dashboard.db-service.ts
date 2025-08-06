@@ -76,7 +76,7 @@ export class DashboardDbService {
 
     return result;
   }
-
+/*
   async getGroupedReport(startDate: any, endDate: any, isCompleted?: boolean): Promise<any> {
     await this.dataSource.query(`SET @start_date = ?`, [startDate]);
     await this.dataSource.query(`SET @end_date = ?`, [endDate]);
@@ -163,6 +163,271 @@ export class DashboardDbService {
     return result;
   }
 
+  async getGroupedReportMail(startDate: any, endDate: any, isCompleted?: boolean): Promise<any> {
+  await this.dataSource.query(`SET @start_date = ?`, [startDate]);
+  await this.dataSource.query(`SET @end_date = ?`, [endDate]);
+  await this.dataSource.query(`SET @is_completed = ?`, [isCompleted]);
+
+  await this.dataSource.query(`
+    SELECT
+      CASE
+        WHEN TIMESTAMPDIFF(YEAR, @start_date, @end_date) >= 1 THEN 'YEAR'
+        WHEN DATEDIFF(@end_date, @start_date) <= 7 THEN 'DAY'
+        WHEN MONTH(@start_date) = MONTH(@end_date) AND YEAR(@start_date) = YEAR(@end_date) THEN 'WEEK'
+        ELSE 'MONTH'
+      END INTO @group_type;
+  `);
+
+  const result = await this.dataSource.query(`
+    WITH RECURSIVE expected_labels AS (
+      SELECT
+        CASE
+          WHEN @group_type = 'YEAR' THEN DATE_FORMAT(@start_date, '%Y')
+          WHEN @group_type = 'MONTH' THEN DATE_FORMAT(@start_date, '%M')
+          WHEN @group_type = 'WEEK' THEN 'Week 1'
+          WHEN @group_type = 'DAY' THEN DATE_FORMAT(@start_date, '%Y-%m-%d')
+        END AS label,
+        CASE
+          WHEN @group_type = 'WEEK' THEN DATE_FORMAT(@start_date, '%Y-%m-01')
+          ELSE @start_date
+        END AS dt
+
+      UNION ALL
+
+      SELECT
+        CASE
+          WHEN @group_type = 'YEAR' THEN DATE_FORMAT(DATE_ADD(dt, INTERVAL 1 YEAR), '%Y')
+          WHEN @group_type = 'MONTH' THEN DATE_FORMAT(DATE_ADD(dt, INTERVAL 1 MONTH), '%M')
+          WHEN @group_type = 'WEEK' THEN CONCAT('Week ', FLOOR((DAY(DATE_ADD(dt, INTERVAL 7 DAY)) - 1) / 7) + 1)
+          WHEN @group_type = 'DAY' THEN DATE_FORMAT(DATE_ADD(dt, INTERVAL 1 DAY), '%Y-%m-%d')
+        END,
+        CASE
+          WHEN @group_type = 'YEAR' THEN DATE_ADD(dt, INTERVAL 1 YEAR)
+          WHEN @group_type = 'MONTH' THEN DATE_ADD(dt, INTERVAL 1 MONTH)
+          WHEN @group_type = 'WEEK' THEN DATE_ADD(dt, INTERVAL 7 DAY)
+          WHEN @group_type = 'DAY' THEN DATE_ADD(dt, INTERVAL 1 DAY)
+        END
+      FROM expected_labels
+      WHERE
+        CASE
+          WHEN @group_type = 'YEAR' THEN DATE_ADD(dt, INTERVAL 1 YEAR)
+          WHEN @group_type = 'MONTH' THEN DATE_ADD(dt, INTERVAL 1 MONTH)
+          WHEN @group_type = 'WEEK' THEN DATE_ADD(dt, INTERVAL 7 DAY)
+          WHEN @group_type = 'DAY' THEN DATE_ADD(dt, INTERVAL 1 DAY)
+        END <= DATE_ADD(DATE(@end_date), INTERVAL 1 DAY) - INTERVAL 1 SECOND
+        AND (
+          @group_type != 'WEEK' OR
+          (MONTH(DATE_ADD(dt, INTERVAL 7 DAY)) = MONTH(@start_date) AND YEAR(DATE_ADD(dt, INTERVAL 7 DAY)) = YEAR(@start_date))
+        )
+    )
+
+    SELECT
+      el.label,
+      COUNT(m.created_at) AS value
+    FROM expected_labels el
+    LEFT JOIN (
+      SELECT *
+      FROM tbl_mail_file_processing_info
+      WHERE created_at BETWEEN DATE(@start_date) AND DATE_ADD(DATE(@end_date), INTERVAL 1 DAY) - INTERVAL 1 SECOND
+        AND is_active = true AND is_deleted = false
+        AND (@is_completed IS NULL OR is_completed = @is_completed)
+    ) m
+    ON (
+      (@group_type = 'YEAR' AND DATE_FORMAT(m.created_at, '%Y') = el.label)
+      OR (@group_type = 'MONTH' AND DATE_FORMAT(m.created_at, '%M') = el.label)
+      OR (@group_type = 'DAY' AND DATE_FORMAT(m.created_at, '%Y-%m-%d') = el.label)
+      OR (
+        @group_type = 'WEEK'
+        AND CONCAT('Week ', FLOOR((DAY(m.created_at) - 1) / 7) + 1) = el.label
+        AND MONTH(m.created_at) = MONTH(@start_date)
+        AND YEAR(m.created_at) = YEAR(@start_date)
+      )
+    )
+    GROUP BY el.label
+    ORDER BY MIN(el.dt);
+  `);
+
+  return result;
+}
+*/
+
+  async getGroupedReport(startDate: any, endDate: any, isCompleted?: boolean): Promise<any> {
+    await this.dataSource.query(`SET @start_date = ?`, [startDate]);
+    await this.dataSource.query(`SET @end_date = ?`, [endDate]);
+    await this.dataSource.query(`SET @is_completed = ?`, [isCompleted]);
+
+    await this.dataSource.query(`
+      SELECT
+        CASE
+          WHEN DATE(@start_date) = DATE(@end_date) THEN 'HOUR'
+          WHEN TIMESTAMPDIFF(YEAR, @start_date, @end_date) >= 1 THEN 'YEAR'
+          WHEN DATEDIFF(@end_date, @start_date) <= 7 THEN 'DAY'
+          WHEN MONTH(@start_date) = MONTH(@end_date) AND YEAR(@start_date) = YEAR(@end_date) THEN 'WEEK'
+          ELSE 'MONTH'
+        END INTO @group_type;
+    `);
+
+    const result = await this.dataSource.query(`
+      WITH RECURSIVE expected_labels AS (
+        SELECT
+          CASE
+            WHEN @group_type = 'HOUR' THEN DATE_FORMAT(@start_date, '%H:00')
+            WHEN @group_type = 'YEAR' THEN DATE_FORMAT(@start_date, '%Y')
+            WHEN @group_type = 'MONTH' THEN DATE_FORMAT(@start_date, '%M')
+            WHEN @group_type = 'WEEK' THEN 'Week 1'
+            WHEN @group_type = 'DAY' THEN DATE_FORMAT(@start_date, '%Y-%m-%d')
+          END AS label,
+          CASE
+            WHEN @group_type = 'WEEK' THEN DATE_FORMAT(@start_date, '%Y-%m-01')
+            ELSE @start_date
+          END AS dt
+
+        UNION ALL
+
+        SELECT
+          CASE
+            WHEN @group_type = 'HOUR' THEN DATE_FORMAT(DATE_ADD(dt, INTERVAL 1 HOUR), '%H:00')
+            WHEN @group_type = 'YEAR' THEN DATE_FORMAT(DATE_ADD(dt, INTERVAL 1 YEAR), '%Y')
+            WHEN @group_type = 'MONTH' THEN DATE_FORMAT(DATE_ADD(dt, INTERVAL 1 MONTH), '%M')
+            WHEN @group_type = 'WEEK' THEN CONCAT('Week ', FLOOR((DAY(DATE_ADD(dt, INTERVAL 7 DAY)) - 1) / 7) + 1)
+            WHEN @group_type = 'DAY' THEN DATE_FORMAT(DATE_ADD(dt, INTERVAL 1 DAY), '%Y-%m-%d')
+          END,
+          CASE
+            WHEN @group_type = 'HOUR' THEN DATE_ADD(dt, INTERVAL 1 HOUR)
+            WHEN @group_type = 'YEAR' THEN DATE_ADD(dt, INTERVAL 1 YEAR)
+            WHEN @group_type = 'MONTH' THEN DATE_ADD(dt, INTERVAL 1 MONTH)
+            WHEN @group_type = 'WEEK' THEN DATE_ADD(dt, INTERVAL 7 DAY)
+            WHEN @group_type = 'DAY' THEN DATE_ADD(dt, INTERVAL 1 DAY)
+          END
+        FROM expected_labels
+        WHERE
+          CASE
+            WHEN @group_type = 'HOUR' THEN DATE_ADD(dt, INTERVAL 1 HOUR)
+            WHEN @group_type = 'YEAR' THEN DATE_ADD(dt, INTERVAL 1 YEAR)
+            WHEN @group_type = 'MONTH' THEN DATE_ADD(dt, INTERVAL 1 MONTH)
+            WHEN @group_type = 'WEEK' THEN DATE_ADD(dt, INTERVAL 7 DAY)
+            WHEN @group_type = 'DAY' THEN DATE_ADD(dt, INTERVAL 1 DAY)
+          END <= DATE_ADD(DATE(@end_date), INTERVAL 1 DAY) - INTERVAL 1 SECOND
+          AND (
+            @group_type != 'WEEK' OR
+            (MONTH(DATE_ADD(dt, INTERVAL 7 DAY)) = MONTH(@start_date) AND YEAR(DATE_ADD(dt, INTERVAL 7 DAY)) = YEAR(@start_date))
+          )
+      )
+
+      SELECT
+        el.label,
+        COUNT(t.created_at) AS value
+      FROM expected_labels el
+      LEFT JOIN (
+        SELECT *
+        FROM tbl_file_processing_info
+        WHERE created_at BETWEEN @start_date AND @end_date
+          AND (@is_completed IS NULL OR is_completed = @is_completed)
+      ) t
+      ON (
+        (@group_type = 'HOUR' AND DATE_FORMAT(t.created_at, '%H:00') = el.label AND DATE(t.created_at) = DATE(@start_date))
+        OR (@group_type = 'YEAR' AND DATE_FORMAT(t.created_at, '%Y') = el.label)
+        OR (@group_type = 'MONTH' AND DATE_FORMAT(t.created_at, '%M') = el.label)
+        OR (@group_type = 'DAY' AND DATE_FORMAT(t.created_at, '%Y-%m-%d') = el.label)
+        OR (
+          @group_type = 'WEEK'
+          AND CONCAT('Week ', FLOOR((DAY(t.created_at) - 1) / 7) + 1) = el.label
+          AND MONTH(t.created_at) = MONTH(@start_date)
+          AND YEAR(t.created_at) = YEAR(@start_date)
+        )
+      )
+      GROUP BY el.label
+      ORDER BY MIN(el.dt);
+    `);
+
+    return result;
+  }
+
+  async getGroupedReportMail(startDate: any, endDate: any, isCompleted?: boolean): Promise<any> {
+    await this.dataSource.query(`SET @start_date = ?`, [startDate]);
+    await this.dataSource.query(`SET @end_date = ?`, [endDate]);
+    await this.dataSource.query(`SET @is_completed = ?`, [isCompleted]);
+
+    await this.dataSource.query(`
+        SELECT
+            CASE
+                WHEN DATE(@start_date) = DATE(@end_date) THEN 'HOUR'
+                WHEN TIMESTAMPDIFF(YEAR, @start_date, @end_date) >= 1 THEN 'YEAR'
+                WHEN DATEDIFF(@end_date, @start_date) <= 7 THEN 'DAY'
+                WHEN MONTH(@start_date) = MONTH(@end_date) AND YEAR(@start_date) = YEAR(@end_date) THEN 'WEEK'
+                ELSE 'MONTH'
+            END INTO @group_type;
+    `);
+
+    const result = await this.dataSource.query(`
+        WITH RECURSIVE expected_labels AS (
+            SELECT
+                CASE
+                    WHEN @group_type = 'YEAR' THEN DATE_FORMAT(@start_date, '%Y')
+                    WHEN @group_type = 'MONTH' THEN DATE_FORMAT(@start_date, '%M')
+                    WHEN @group_type = 'WEEK' THEN 'Week 1'
+                    WHEN @group_type = 'DAY' THEN DATE_FORMAT(@start_date, '%Y-%m-%d')
+                    WHEN @group_type = 'HOUR' THEN DATE_FORMAT(@start_date, '%H:00')
+                END AS label,
+                @start_date AS dt
+
+            UNION ALL
+
+            SELECT
+                CASE
+                    WHEN @group_type = 'YEAR' THEN DATE_FORMAT(DATE_ADD(dt, INTERVAL 1 YEAR), '%Y')
+                    WHEN @group_type = 'MONTH' THEN DATE_FORMAT(DATE_ADD(dt, INTERVAL 1 MONTH), '%M')
+                    WHEN @group_type = 'WEEK' THEN CONCAT('Week ', FLOOR((DAY(DATE_ADD(dt, INTERVAL 7 DAY)) - 1) / 7) + 1)
+                    WHEN @group_type = 'DAY' THEN DATE_FORMAT(DATE_ADD(dt, INTERVAL 1 DAY), '%Y-%m-%d')
+                    WHEN @group_type = 'HOUR' THEN DATE_FORMAT(DATE_ADD(dt, INTERVAL 1 HOUR), '%H:00')
+                END,
+                CASE
+                    WHEN @group_type = 'YEAR' THEN DATE_ADD(dt, INTERVAL 1 YEAR)
+                    WHEN @group_type = 'MONTH' THEN DATE_ADD(dt, INTERVAL 1 MONTH)
+                    WHEN @group_type = 'WEEK' THEN DATE_ADD(dt, INTERVAL 7 DAY)
+                    WHEN @group_type = 'DAY' THEN DATE_ADD(dt, INTERVAL 1 DAY)
+                    WHEN @group_type = 'HOUR' THEN DATE_ADD(dt, INTERVAL 1 HOUR)
+                END
+            FROM expected_labels
+            WHERE
+                CASE
+                    WHEN @group_type = 'YEAR' THEN DATE_ADD(dt, INTERVAL 1 YEAR)
+                    WHEN @group_type = 'MONTH' THEN DATE_ADD(dt, INTERVAL 1 MONTH)
+                    WHEN @group_type = 'WEEK' THEN DATE_ADD(dt, INTERVAL 7 DAY)
+                    WHEN @group_type = 'DAY' THEN DATE_ADD(dt, INTERVAL 1 DAY)
+                    WHEN @group_type = 'HOUR' THEN DATE_ADD(dt, INTERVAL 1 HOUR)
+                END <= DATE_ADD(DATE(@end_date), INTERVAL 1 DAY) - INTERVAL 1 SECOND
+        )
+
+        SELECT
+            el.label,
+            COUNT(m.created_at) AS value
+        FROM expected_labels el
+        LEFT JOIN (
+            SELECT *
+            FROM tbl_mail_file_processing_info
+            WHERE created_at BETWEEN @start_date AND DATE_ADD(@end_date, INTERVAL 1 SECOND)
+                AND is_active = true AND is_deleted = false
+                AND (@is_completed IS NULL OR is_completed = @is_completed)
+        ) m
+        ON (
+            (@group_type = 'YEAR' AND DATE_FORMAT(m.created_at, '%Y') = el.label)
+            OR (@group_type = 'MONTH' AND DATE_FORMAT(m.created_at, '%M') = el.label)
+            OR (@group_type = 'DAY' AND DATE_FORMAT(m.created_at, '%Y-%m-%d') = el.label)
+            OR (@group_type = 'HOUR' AND DATE_FORMAT(m.created_at, '%H:00') = el.label)
+            OR (
+                @group_type = 'WEEK'
+                AND CONCAT('Week ', FLOOR((DAY(m.created_at) - 1) / 7) + 1) = el.label
+                AND MONTH(m.created_at) = MONTH(@start_date)
+                AND YEAR(m.created_at) = YEAR(@start_date)
+            )
+        )
+        GROUP BY el.label
+        ORDER BY MIN(el.dt);
+    `);
+
+    return result;
+  }
 
   async getUserTaskStats(userId: string, startDate?: string, endDate?: string): Promise<any> {
     await this.dataSource.query(`SET @user_id = ?`, [userId]);
