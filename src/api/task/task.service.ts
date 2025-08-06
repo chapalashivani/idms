@@ -1732,6 +1732,7 @@ export class TaskService {
         // console.log('task: ', task)
         let task_reassign_count = task?.task_reassign_count
         let isAssignedChanged = false;
+        let old_assigned_to = task?.assigned_to?.id;
         if (body?.assigned_to && body?.assigned_to !== task.assigned_to?.id) {
           isAssignedChanged=true
           task_reassign_count += 1;
@@ -1942,12 +1943,10 @@ export class TaskService {
         }))
 
         const watcherIds = task?.watchers?.map(w => w.id) || [];
-        const notifyAssignedUserId = body?.assigned_to && (body?.assigned_to !== task.assigned_to?.id)
-          ? body?.assigned_to
-          : null;
-
-        console.log('wathcerIds: ', watcherIds)
-        console.log('notifyAssignedUserId: ',notifyAssignedUserId)
+        const notifyAssignedUserId = body?.assigned_to ? body?.assigned_to : old_assigned_to;
+        const editingUser = await this.accountDbService.findOne({
+          where: { id: req?.user?.id, is_active: true, is_deleted: false }
+        });
 
         if (watcherIds.length > 0) {
           await sendNotification({
@@ -1958,25 +1957,34 @@ export class TaskService {
             action: "task_edited",
             taskId: task?.task_id,
             taskName: task?.task_master?.task_name,
-            updated_by: req?.user?.user_name,
+            updated_by: editingUser?.account_name,
             taskDbId: task.id
           });
         }
 
-        if (notifyAssignedUserId) {
-          const assignedUser = await this.accountDbService.findOne({
-            where: { id: notifyAssignedUserId, is_active: true, is_deleted: false }
-          });
+        if (notifyAssignedUserId !== old_assigned_to) {
 
           await sendNotification({
             notifyService: this.notificationsService,
-            userIds: [assignedUser.id],
+            userIds: [notifyAssignedUserId],
             createdBy: req?.user?.id,
             i18nService: this.i18n,
             action: "task_assigned",
             taskId: task?.task_id,
             taskName: task?.task_master?.task_name,
             user: req?.user?.user_name,
+            taskDbId: task.id
+          });
+        } else {
+          await sendNotification({
+            notifyService: this.notificationsService,
+            userIds: [notifyAssignedUserId],
+            createdBy: req?.user?.id,
+            i18nService: this.i18n,
+            action: "task_edited",
+            taskId: task?.task_id,
+            taskName: task?.task_master?.task_name,
+            updated_by: editingUser?.account_name,
             taskDbId: task.id
           });
         }
