@@ -592,7 +592,16 @@ export class DashboardDbService {
 
       UNION ALL
 
-     SELECT 'reassigned_tasks' AS type, COUNT(*) AS count
+      SELECT 'reassigned_tasks' AS type, COUNT(*) AS count
+      FROM tbl_task task
+      WHERE task.task_reassign_count > 2
+     
+    `;
+    
+    /**
+     * Reassigned tasks - count for getTaskAnalysisReport old logic
+     * 
+     * SELECT 'reassigned_tasks' AS type, COUNT(*) AS count
      FROM tbl_task_history
      WHERE assignedFromId = CONVERT(@user_id USING utf8mb4)
         AND operation ='${Operation.REASSIGN}'
@@ -602,7 +611,7 @@ export class DashboardDbService {
           @start_date IS NULL OR @end_date IS NULL OR
           created_at BETWEEN DATE(@start_date) AND DATE(@end_date)
         );
-    `;
+     */
 
   
     const result = await this.dataSource.query(query);
