@@ -823,7 +823,7 @@ export class DashboardDbService {
 
     await this.dataSource.query(`SET @user_id = ?`, [userId]);
     await this.dataSource.query(`SET @start_date = ?`, [cleanStartDate]);
-    await this.dataSource.query(`SET @end_date = ?`, [cleanStartDate]);
+    await this.dataSource.query(`SET @end_date = ?`, [cleanEndDate]);
     await this.dataSource.query(`SET @priority = ?`, [cleanPriority]);
   
     const query = `
