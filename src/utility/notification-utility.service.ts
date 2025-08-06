@@ -18,7 +18,8 @@ export async function sendNotification(options: {
   due_date?:Date,
   taskDbId:string,
   note_id?:string,
-  mentioned_by?:string
+  mentioned_by?:string,
+  division_name?: string
 }) {
   const {
     type = notificationType.TASK,
@@ -35,7 +36,8 @@ export async function sendNotification(options: {
     due_date,
     taskDbId,
     note_id,
-    mentioned_by
+    mentioned_by,
+    division_name
 
   } = options;
 
@@ -49,7 +51,8 @@ export async function sendNotification(options: {
       updated_by:updated_by,
       assigned_to:assigned_to,
       due_date:due_date,
-      mentioned_by:mentioned_by
+      mentioned_by:mentioned_by,
+      division_name: division_name
 
     },
     "en"
