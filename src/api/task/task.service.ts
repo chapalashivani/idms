@@ -1921,6 +1921,44 @@ export class TaskService {
           file_type: rootFolder.folder_type?.name ? rootFolder.folder_type.name: null,
           file_name: rootFolder ? rootFolder.insured_name : null,
         }))
+
+        const watcherIds = task?.watchers?.map(w => w.id) || [];
+        const notifyAssignedUserId = body?.assigned_to && (body?.assigned_to !== task.assigned_to?.id)
+          ? body?.assigned_to
+          : null;
+
+        if (watcherIds.length > 0) {
+          await sendNotification({
+            notifyService: this.notificationsService,
+            userIds: watcherIds,
+            createdBy: req?.user?.id,
+            i18nService: this.i18n,
+            action: "task_edited",
+            taskId: task?.task_id,
+            taskName: task?.task_master?.task_name,
+            updated_by: req?.user?.user_name,
+            taskDbId: task.id
+          });
+        }
+
+        if (notifyAssignedUserId) {
+          const assignedUser = await this.accountDbService.findOne({
+            where: { id: notifyAssignedUserId, is_active: true, is_deleted: false }
+          });
+
+          await sendNotification({
+            notifyService: this.notificationsService,
+            userIds: [assignedUser.id],
+            createdBy: req?.user?.id,
+            i18nService: this.i18n,
+            action: "task_assigned",
+            taskId: task?.task_id,
+            taskName: task?.task_master?.task_name,
+            user: req?.user?.user_name,
+            taskDbId: task.id
+          });
+        }
+
       }
 
       const updatedTasks = await this.taskTableDbService.saveMultiple(updateTasks);
