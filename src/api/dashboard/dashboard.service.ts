@@ -58,7 +58,6 @@ export class DashboardService {
       const documentsUploaded = await this.dashboardDbService.getGroupedReport(
         startDate,
         endDate,
-        false
       );
 
       const mailDocumentsProcessed = await this.dashboardDbService.getGroupedReportMail(
@@ -70,7 +69,6 @@ export class DashboardService {
       const mailDocumentsUploaded = await this.dashboardDbService.getGroupedReportMail(
         startDate,
         endDate,
-        false
       )
 
       return res
