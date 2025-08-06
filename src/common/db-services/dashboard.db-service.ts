@@ -438,6 +438,7 @@ export class DashboardDbService {
   }
 
   async getTaskStatusBreakdown( userId: string, start_date?: string, end_date?: string ): Promise<any>{
+    
     await this.dataSource.query(`SET @user_id = ?`, [userId]);
     await this.dataSource.query(`SET @start_date = ?`, [start_date ?? null]);
     await this.dataSource.query(`SET @end_date = ?`, [end_date ?? null]);
@@ -501,7 +502,26 @@ export class DashboardDbService {
         )
           
       UNION ALL
-      
+
+      SELECT 'reassigned_tasks' AS type, COUNT(*) AS count
+        FROM (
+          SELECT DISTINCT th.taskId
+          FROM tbl_task_history th
+          WHERE th.assignedFromId = CONVERT(@user_id USING utf8mb4)
+            AND th.operation = '${Operation.REASSIGN}'
+            AND th.is_active = true
+            AND th.is_deleted = false
+        ) AS reassigned_tasks
+        JOIN tbl_task t ON t.id = reassigned_tasks.taskId
+        WHERE t.is_active = true
+          AND t.is_deleted = false
+          AND (
+            @start_date IS NULL OR @end_date IS NULL OR
+            t.created_at BETWEEN DATE(@start_date) AND DATE(@end_date)
+          );
+    `;
+
+    /*
       SELECT 'reassigned_tasks' AS type, COUNT(*) AS count
       FROM tbl_task_history
       WHERE assignedFromId = CONVERT(@user_id USING utf8mb4)
@@ -512,9 +532,7 @@ export class DashboardDbService {
           @start_date IS NULL OR @end_date IS NULL OR
           created_at BETWEEN DATE(@start_date) AND DATE(@end_date)
         );
-
-
-    `;
+    */
   
     const result = await this.dataSource.query(query);
   
@@ -597,7 +615,7 @@ export class DashboardDbService {
       WHERE task.task_reassign_count > 2
      
     `;
-    
+
     /**
      * Reassigned tasks - count for getTaskAnalysisReport old logic
      * 
