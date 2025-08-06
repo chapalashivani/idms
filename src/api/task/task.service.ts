@@ -1247,6 +1247,8 @@ export class TaskService {
         // }
     
         const watcherIds = fullTask?.watchers?.map(w => w.id) || [];
+        const oldAssignedId = existingData?.assigned_to?.id;
+        const newAssignedId = fullTask?.assigned_to?.id;
       
         if (watcherIds.length) {
           await sendNotification({
@@ -1262,19 +1264,36 @@ export class TaskService {
           });
         }
 
-        if(fullTask?.assigned_to){
-          await sendNotification({
-            notifyService: this.notificationsService,
-            userIds: [fullTask.assigned_to.id],
-            createdBy: req?.user?.id,
-            i18nService: this.i18n,
-            action: "task_assigned",
-            taskId: fullTask?.task_id,
-            taskName: fullTask?.task_master?.task_name,
-            user: req?.user?.user_name,
-            taskDbId: fullTask.id
-          })
+        // Notify assigned user if changed
+        if (oldAssignedId !== newAssignedId) {
+          // Notify new assigned user
+          if (newAssignedId) {
+            await sendNotification({
+              notifyService: this.notificationsService,
+              userIds: [newAssignedId],
+              createdBy: req?.user?.id,
+              i18nService: this.i18n,
+              action: "task_assigned",
+              taskId: fullTask?.task_id,
+              taskName: fullTask?.task_master?.task_name,
+              user: req?.user?.user_name,
+              taskDbId: fullTask.id
+            });
+          }
 
+        } else if (newAssignedId) {
+        // If assigned_to remains same, still notify them about the task edit
+        await sendNotification({
+        notifyService: this.notificationsService,
+        userIds: [newAssignedId],
+        createdBy: req?.user?.id,
+        i18nService: this.i18n,
+        action: "task_edited",
+        taskId: fullTask?.task_id,
+        taskName: fullTask?.task_master?.task_name,
+        updated_by: fullTask?.updated_by?.account_name,
+        taskDbId: fullTask.id
+        });
         }
         
       }
@@ -1926,6 +1945,9 @@ export class TaskService {
         const notifyAssignedUserId = body?.assigned_to && (body?.assigned_to !== task.assigned_to?.id)
           ? body?.assigned_to
           : null;
+
+        console.log('wathcerIds: ', watcherIds)
+        console.log('notifyAssignedUserId: ',notifyAssignedUserId)
 
         if (watcherIds.length > 0) {
           await sendNotification({
