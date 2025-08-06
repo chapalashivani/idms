@@ -444,7 +444,7 @@ export class DashboardDbService {
         AND task.assignedToId = CONVERT(@user_id USING utf8mb4)
         AND (
           @start_date IS NULL OR @end_date IS NULL OR
-          task.created_at BETWEEN DATE(@start_date) AND DATE(@end_date)
+          DATE(task.created_at) BETWEEN DATE(@start_date) AND DATE(@end_date)
         )
   
       UNION ALL
@@ -460,7 +460,7 @@ export class DashboardDbService {
         AND task.assignedToId = CONVERT(@user_id USING utf8mb4)
         AND (
           @start_date IS NULL OR @end_date IS NULL OR
-          task.created_at BETWEEN DATE(@start_date) AND DATE(@end_date)
+          DATE(task.created_at) BETWEEN DATE(@start_date) AND DATE(@end_date)
         )
   
       UNION ALL
@@ -474,7 +474,7 @@ export class DashboardDbService {
         AND task.assignedToId = CONVERT(@user_id USING utf8mb4)
         AND (
           @start_date IS NULL OR @end_date IS NULL OR
-          task.created_at BETWEEN DATE(@start_date) AND DATE(@end_date)
+          DATE(task.created_at) BETWEEN DATE(@start_date) AND DATE(@end_date)
         )
     `;
   
@@ -658,6 +658,7 @@ export class DashboardDbService {
   
     let query = `
       SELECT
+        t1.id AS division_id,
         t1.division_name,
         SUM(CASE WHEN (? IS NULL OR (t.created_at BETWEEN ? AND ?)) THEN 1 ELSE 0 END) AS total_tasks,
         SUM(CASE WHEN (? IS NULL OR (t.created_at BETWEEN ? AND ?)) AND t2.name = '${Status.COMPLETED}' THEN 1 ELSE 0 END) AS completed_tasks,
@@ -686,7 +687,7 @@ export class DashboardDbService {
       params.push(division);
     }
   
-    query += ` GROUP BY t1.division_name LIMIT ? OFFSET ? `;
+    query += ` GROUP BY t1.division_name,t1.id LIMIT ? OFFSET ? `;
     params.push(limit, offset);
   
     const result = await this.dataSource.query(query, params);
@@ -734,7 +735,7 @@ export class DashboardDbService {
         AND task.assignedToId = CONVERT(@user_id USING utf8mb4)
         AND (
           @start_date IS NULL OR @end_date IS NULL OR
-          task.created_at BETWEEN DATE(@start_date) AND DATE(@end_date)
+          DATE(task.created_at) BETWEEN DATE(@start_date) AND DATE(@end_date)
         )
   
       UNION ALL
@@ -748,7 +749,7 @@ export class DashboardDbService {
         AND task.assignedToId = CONVERT(@user_id USING utf8mb4)
         AND (
           @start_date IS NULL OR @end_date IS NULL OR
-          task.created_at BETWEEN DATE(@start_date) AND DATE(@end_date)
+          DATE(task.created_at) BETWEEN DATE(@start_date) AND DATE(@end_date)
         )
   
       UNION ALL
@@ -763,7 +764,7 @@ export class DashboardDbService {
         AND task.assignedToId = CONVERT(@user_id USING utf8mb4)
         AND (
           @start_date IS NULL OR @end_date IS NULL OR
-          task.created_at BETWEEN DATE(@start_date) AND DATE(@end_date)
+          DATE(task.created_at) BETWEEN DATE(@start_date) AND DATE(@end_date)
         )
           
       UNION ALL
@@ -795,7 +796,7 @@ export class DashboardDbService {
         AND is_deleted = false
         AND (
           @start_date IS NULL OR @end_date IS NULL OR
-          created_at BETWEEN DATE(@start_date) AND DATE(@end_date)
+          DATE(created_at) BETWEEN DATE(@start_date) AND DATE(@end_date)
         );
     */
   
@@ -818,11 +819,11 @@ export class DashboardDbService {
   ): Promise<any> {
     const cleanStartDate = start_date?.trim() === '' ? null : start_date?.trim() ?? null;
     const cleanEndDate = end_date?.trim() === '' ? null : end_date?.trim() ?? null;
-    const cleanPriority = priority?.trim() === '' ? null : priority?.trim() ?? null;
+    const cleanPriority = priority?.trim() === '' ? null : priority?.trim() ?? null;    
 
     await this.dataSource.query(`SET @user_id = ?`, [userId]);
     await this.dataSource.query(`SET @start_date = ?`, [cleanStartDate]);
-    await this.dataSource.query(`SET @end_date = ?`, [cleanEndDate]);
+    await this.dataSource.query(`SET @end_date = ?`, [cleanStartDate]);
     await this.dataSource.query(`SET @priority = ?`, [cleanPriority]);
   
     const query = `
@@ -838,7 +839,7 @@ export class DashboardDbService {
         AND (@priority IS NULL OR task.priority = CAST(@priority AS SIGNED))
         AND (
           @start_date IS NULL OR @end_date IS NULL OR
-          task.created_at BETWEEN DATE(@start_date) AND DATE(@end_date)
+          DATE(task.created_at) BETWEEN DATE(@start_date) AND DATE(@end_date)
         )
 
       UNION ALL
@@ -854,7 +855,7 @@ export class DashboardDbService {
         AND (@priority IS NULL OR task.priority = CAST(@priority AS SIGNED))
         AND (
           @start_date IS NULL OR @end_date IS NULL OR
-          task.created_at BETWEEN DATE(@start_date) AND DATE(@end_date)
+          DATE(task.created_at) BETWEEN DATE(@start_date) AND DATE(@end_date)
         )
 
       UNION ALL
@@ -870,7 +871,7 @@ export class DashboardDbService {
         AND task.assignedToId = CONVERT(@user_id USING utf8mb4)
         AND (
           @start_date IS NULL OR @end_date IS NULL OR
-          task.created_at BETWEEN DATE(@start_date) AND DATE(@end_date)
+          DATE(task.created_at) BETWEEN DATE(@start_date) AND DATE(@end_date)
         )
 
       UNION ALL
@@ -878,6 +879,8 @@ export class DashboardDbService {
       SELECT 'reassigned_tasks' AS type, COUNT(*) AS count
       FROM tbl_task task
       WHERE task.task_reassign_count > 2
+      AND is_active = true
+      AND is_deleted = false
      
     `;
 
@@ -892,7 +895,7 @@ export class DashboardDbService {
         AND is_deleted = false
         AND (
           @start_date IS NULL OR @end_date IS NULL OR
-          created_at BETWEEN DATE(@start_date) AND DATE(@end_date)
+          DATE(created_at) BETWEEN DATE(@start_date) AND DATE(@end_date)
         );
      */
 
@@ -980,7 +983,7 @@ export class DashboardDbService {
           s.step_name,
           COUNT(t.id) AS total_tasks,
           SUM(CASE WHEN st.name = '${Status.COMPLETED}' THEN 1 ELSE 0 END) AS completed,
-          SUM(CASE WHEN st.name IN ('${Status.IN_PROGRESS}',${Status.IN_REVIEW}') THEN 1 ELSE 0 END) AS in_progress,
+          SUM(CASE WHEN st.name IN ('${Status.IN_PROGRESS}','${Status.IN_REVIEW}') THEN 1 ELSE 0 END) AS in_progress,
           SUM(
               CASE 
                   WHEN t.due_date IS NOT NULL AND t.due_date < CURRENT_DATE
