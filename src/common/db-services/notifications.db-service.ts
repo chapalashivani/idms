@@ -64,11 +64,11 @@ export class NotificationsDbService {
     }
 
     async count(query: FindManyOptions<Notifications> | any): Promise<number> {
-    try {
-        return await this.notificationRepository.count(query);
-    } catch (err) {
-        throw new CustomError({code:11004,error:err?.message})
-    }
+        try {
+            return await this.notificationRepository.count(query);
+        } catch (err) {
+            throw new CustomError({code:11004,error:err?.message})
+        }
     }
 
 }
