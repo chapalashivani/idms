@@ -35,6 +35,7 @@ import { TaskMasterService } from "../task-master/task-master.service";
 import { TaskMasterTable } from "src/common/entities/task-master.entity";
 import { Division } from "src/common/entities/division.entity";
 import { sendNotification } from "../../utility/notification-utility.service";
+import { DivisionAccountsTableDbService } from "src/common/db-services/division-account.db-service";
 
 @Injectable()
 export class TaskService {
@@ -52,7 +53,8 @@ export class TaskService {
     private readonly notificationsService: NotificationsService,
     private readonly exceptionDbService: ExceptionDbService,
     private readonly divisionDbService: DivisionDbService,
-    private readonly taskMasterService: TaskMasterService
+    private readonly taskMasterService: TaskMasterService,
+    private readonly divisionAccountsService: DivisionAccountsTableDbService
 
   ) { }
 
@@ -260,7 +262,7 @@ export class TaskService {
       });
 
       //Watcher Notification
-      if (fullTask?.watchers) {
+      if (fullTask?.watchers && fullTask?.watchers.length) {
         
         await sendNotification({
           notifyService: this.notificationsService,
@@ -290,14 +292,17 @@ export class TaskService {
           taskDbId:fullTask.id
         });
 
-        const divisionData = await this.divisionDbService.findOne({
-          where: { id: fullTask?.division?.id },
-          relations: ["accounts", "accounts.account"]
+        const divisionData = await this.divisionAccountsService.find({
+          where: { 
+            is_admin:true,
+            division:{
+              id:fullTask?.division?.id
+            }  
+          },
+          relations: ["account"]
         });
 
-        const adminAccounts = divisionData?.accounts
-          ?.filter(acc => acc.is_admin && acc.is_active && !acc.is_deleted)
-          ?.map(acc => acc.account?.id)
+        const adminAccounts = divisionData?.map(acc => acc?.account?.id)
         
         const assignedToUser = await this.accountDbService.findOne({
           where: { id: fullTask?.assigned_to.id }
@@ -305,7 +310,7 @@ export class TaskService {
 
         await sendNotification({
           notifyService: this.notificationsService,
-          userIds: [adminAccounts],
+          userIds: adminAccounts,
           createdBy: req?.user?.id,
           i18nService: this.i18n,
           action: "task_assigned_to_division_admin",
