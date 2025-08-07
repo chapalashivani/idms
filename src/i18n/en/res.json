@@ -94,6 +94,10 @@
       "subject": "New Task Created: {task_id}-{task_name}",
       "message": "You're added as a watcher. Stay updated on task progress."
     },
+    "task_assigned_to_division_admin" : {
+      "subject": "Task Assigned: {task_id}-{task_name}",
+      "message" : "Task with department {division_name} where you are an admin is assigned to {assigned_to}"
+    },
     "task_assigned":{
       "subject":"Task Assigned: {task_id}-{task_name}",
       "message": "You've been assigned a new task by {user}."
