@@ -45,6 +45,6 @@ RUN npm run build
 
 # Expose the application port
 EXPOSE 8080
-
+ENV NODE_OPTIONS="--max-old-space-size=4096"
 # Define the command to run the application
 CMD ["npm", "run", "start"]
