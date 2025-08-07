@@ -720,7 +720,7 @@ export class DashboardDbService {
         AND DATE(task.due_date) > CURRENT_DATE
         AND (
           @start_date IS NULL OR @end_date IS NULL OR
-          task.created_at BETWEEN DATE(@start_date) AND DATE(@end_date)
+          DATE(task.created_at) BETWEEN DATE(@start_date) AND DATE(@end_date)
         )
   
       UNION ALL
@@ -783,7 +783,7 @@ export class DashboardDbService {
           AND t.is_deleted = false
           AND (
             @start_date IS NULL OR @end_date IS NULL OR
-            t.created_at BETWEEN DATE(@start_date) AND DATE(@end_date)
+            DATE(t.created_at) BETWEEN DATE(@start_date) AND DATE(@end_date)
           );
     `;
 
@@ -881,6 +881,10 @@ export class DashboardDbService {
       WHERE task.task_reassign_count > 2
       AND is_active = true
       AND is_deleted = false
+      AND (
+          @start_date IS NULL OR @end_date IS NULL OR
+          DATE(task.created_at) BETWEEN DATE(@start_date) AND DATE(@end_date)
+        );
      
     `;
 
