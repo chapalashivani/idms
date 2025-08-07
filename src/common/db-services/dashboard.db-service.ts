@@ -257,48 +257,47 @@ export class DashboardDbService {
     await this.dataSource.query(`SET @is_completed = ?`, [isCompleted]);
 
     await this.dataSource.query(`
-      SELECT
-        CASE
-          WHEN DATE(@start_date) = DATE(@end_date) THEN 'HOUR'
-          WHEN TIMESTAMPDIFF(YEAR, @start_date, @end_date) >= 1 THEN 'YEAR'
-          WHEN DATEDIFF(@end_date, @start_date) <= 7 THEN 'DAY'
-          WHEN MONTH(@start_date) = MONTH(@end_date) AND YEAR(@start_date) = YEAR(@end_date) THEN 'WEEK'
-          ELSE 'MONTH'
-        END INTO @group_type;
+     SELECT
+  CASE
+    WHEN DATE(@start_date) = DATE(@end_date) THEN 'HOUR'
+    WHEN DATEDIFF(@end_date, @start_date) <= 6 THEN 'DAY'
+    WHEN DATEDIFF(@end_date, @start_date) <= 30 THEN 'WEEK'
+    WHEN TIMESTAMPDIFF(MONTH, @start_date, @end_date) <= 12 THEN 'MONTH'
+    ELSE 'YEAR'
+  END INTO @group_type;
     `);
 
     const result = await this.dataSource.query(`
       WITH RECURSIVE expected_labels AS (
+        -- Initial row
         SELECT
           CASE
             WHEN @group_type = 'HOUR' THEN DATE_FORMAT(@start_date, '%H:00')
             WHEN @group_type = 'YEAR' THEN DATE_FORMAT(@start_date, '%Y')
-            WHEN @group_type = 'MONTH' THEN DATE_FORMAT(@start_date, '%M')
-            WHEN @group_type = 'WEEK' THEN 'Week 1'
+            WHEN @group_type = 'MONTH' THEN DATE_FORMAT(@start_date, '%b %Y')
+            WHEN @group_type = 'WEEK' THEN CONCAT('Week-', WEEK(@start_date), ' ', YEAR(@start_date))
             WHEN @group_type = 'DAY' THEN DATE_FORMAT(@start_date, '%Y-%m-%d')
           END AS label,
-          CASE
-            WHEN @group_type = 'WEEK' THEN DATE_FORMAT(@start_date, '%Y-%m-01')
-            ELSE @start_date
-          END AS dt
-
+          @start_date AS dt
+    
         UNION ALL
-
+    
+        -- Recursive part
         SELECT
           CASE
             WHEN @group_type = 'HOUR' THEN DATE_FORMAT(DATE_ADD(dt, INTERVAL 1 HOUR), '%H:00')
             WHEN @group_type = 'YEAR' THEN DATE_FORMAT(DATE_ADD(dt, INTERVAL 1 YEAR), '%Y')
-            WHEN @group_type = 'MONTH' THEN DATE_FORMAT(DATE_ADD(dt, INTERVAL 1 MONTH), '%M')
-            WHEN @group_type = 'WEEK' THEN CONCAT('Week ', FLOOR((DAY(DATE_ADD(dt, INTERVAL 7 DAY)) - 1) / 7) + 1)
+            WHEN @group_type = 'MONTH' THEN DATE_FORMAT(DATE_ADD(dt, INTERVAL 1 MONTH), '%b %Y')
+            WHEN @group_type = 'WEEK' THEN CONCAT('Week-', WEEK(DATE_ADD(dt, INTERVAL 7 DAY)), ' ', YEAR(DATE_ADD(dt, INTERVAL 7 DAY)))
             WHEN @group_type = 'DAY' THEN DATE_FORMAT(DATE_ADD(dt, INTERVAL 1 DAY), '%Y-%m-%d')
-          END,
+          END AS label,
           CASE
             WHEN @group_type = 'HOUR' THEN DATE_ADD(dt, INTERVAL 1 HOUR)
             WHEN @group_type = 'YEAR' THEN DATE_ADD(dt, INTERVAL 1 YEAR)
             WHEN @group_type = 'MONTH' THEN DATE_ADD(dt, INTERVAL 1 MONTH)
             WHEN @group_type = 'WEEK' THEN DATE_ADD(dt, INTERVAL 7 DAY)
             WHEN @group_type = 'DAY' THEN DATE_ADD(dt, INTERVAL 1 DAY)
-          END
+          END AS dt
         FROM expected_labels
         WHERE
           CASE
@@ -307,13 +306,10 @@ export class DashboardDbService {
             WHEN @group_type = 'MONTH' THEN DATE_ADD(dt, INTERVAL 1 MONTH)
             WHEN @group_type = 'WEEK' THEN DATE_ADD(dt, INTERVAL 7 DAY)
             WHEN @group_type = 'DAY' THEN DATE_ADD(dt, INTERVAL 1 DAY)
-          END <= DATE_ADD(DATE(@end_date), INTERVAL 1 DAY) - INTERVAL 1 SECOND
-          AND (
-            @group_type != 'WEEK' OR
-            (MONTH(DATE_ADD(dt, INTERVAL 7 DAY)) = MONTH(@start_date) AND YEAR(DATE_ADD(dt, INTERVAL 7 DAY)) = YEAR(@start_date))
-          )
+          END <= @end_date
       )
-
+    
+      -- Final output: Group by labels and count data
       SELECT
         el.label,
         COUNT(t.created_at) AS value
@@ -327,13 +323,11 @@ export class DashboardDbService {
       ON (
         (@group_type = 'HOUR' AND DATE_FORMAT(t.created_at, '%H:00') = el.label AND DATE(t.created_at) = DATE(@start_date))
         OR (@group_type = 'YEAR' AND DATE_FORMAT(t.created_at, '%Y') = el.label)
-        OR (@group_type = 'MONTH' AND DATE_FORMAT(t.created_at, '%M') = el.label)
+        OR (@group_type = 'MONTH' AND DATE_FORMAT(t.created_at, '%b %Y') = el.label)
         OR (@group_type = 'DAY' AND DATE_FORMAT(t.created_at, '%Y-%m-%d') = el.label)
         OR (
           @group_type = 'WEEK'
-          AND CONCAT('Week ', FLOOR((DAY(t.created_at) - 1) / 7) + 1) = el.label
-          AND MONTH(t.created_at) = MONTH(@start_date)
-          AND YEAR(t.created_at) = YEAR(@start_date)
+          AND CONCAT('Week-', WEEK(t.created_at), ' ', YEAR(t.created_at)) = el.label
         )
       )
       GROUP BY el.label
