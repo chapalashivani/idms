@@ -42,7 +42,7 @@ export const SHOW_TASK_STATUS = {
   "Unassigned": ["Unassigned","Todo"],
   "Todo": ["Todo","Inprogress", "Unassigned"],
   "Inprogress": ["Inprogress","Inreview","Todo"],
-  "Inreview": ["Todo","Inprogress","Inreview","Completed"],
+  "Inreview": ["Todo","Inreview","Completed"],
   "Completed": ["Completed"]
 };
 
