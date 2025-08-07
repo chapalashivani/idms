@@ -95,30 +95,62 @@ export class SocketGateway
     // this.server.emit('chatMessage', payload); // Broadcast the message to all connected clients
   }
 
-  async handleNotification(payload: any[]) {
-    // console.log("user:", payload);
-    // console.log("sessions:", sessions);
-    payload.map(async (data) => {
-      const socketSession = await this.socketService.getSessions({
-        user: { id:data?.user },
-      });
-      if (socketSession && socketSession.length) {
-        socketSession.map(async (session) => {
-          const unreadCount = await this.notificationsDbService.count({
-            where: {
-              user: { id: data?.user },
-              is_read: false,
-              is_deleted: false,
-            },
-          });
-          // console.log(unreadCount,"unreadCount")
-          await this.server.to(session.socket).emit("notification-count", { unreadCount });
-          await this.server.to(session.socket).emit(data?.type, payload);
-        });
-      }
-    })
+  // async handleNotification(payload: any[]) {
+  //   // console.log("user:", payload);
+  //   // console.log("sessions:", sessions);
+  //   payload.map(async (data) => {
+  //     const socketSession = await this.socketService.getSessions({
+  //       user: { id:data?.user },
+  //     });
+  //     if (socketSession && socketSession.length) {
+  //       socketSession.map(async (session) => {
+  //         const unreadCount = await this.notificationsDbService.count({
+  //           where: {
+  //             user: { id: data?.user },
+  //             is_read: false,
+  //             is_deleted: false,
+  //           },
+  //         });
+  //         // console.log(unreadCount,"unreadCount")
+  //         await this.server.to(session.socket).emit("notification-count", { unreadCount });
+  //         await this.server.to(session.socket).emit(data?.type, payload);
+  //       });
+  //     }
+  //   })
     
-    // this.server.emit('chatMessage', payload); // Broadcast the message to all connected clients
+  //   // this.server.emit('chatMessage', payload); // Broadcast the message to all connected clients
+  // }
+
+  async handleNotification(payload: any[]) {
+    for (const data of payload) {
+      try {
+        const socketSession = await this.socketService.getSessions({
+          user: { id: data?.user },
+        });
+  
+        if (socketSession?.length) {
+          for (const session of socketSession) {
+            const unreadCount = await this.notificationsDbService.count({
+              where: {
+                user: { id: data?.user },
+                is_read: false,
+                is_deleted: false,
+              },
+            });
+  
+            await this.server.to(session.socket).emit("notification-count", { unreadCount });
+            await this.server.to(session.socket).emit(data?.type, payload);
+          }
+        }
+      } catch (err) {
+        if (err instanceof CustomError) {
+          console.error("Handled CustomError:", err.message);
+        } else {
+          console.error("Unexpected error:", err);
+        }
+      }
+    }
   }
+  
 
 }

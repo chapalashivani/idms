@@ -60,7 +60,7 @@ export class EntitySettingService {
       });
   
       if (checkNameExist) {
-        throw new CustomError({ code: "110029", Source:"Entity" });
+        throw new CustomError({ code: "110029", source:"Entity" });
       }
       if(body?.entity_type == EntityType?.FOLDER) {
          //Check Structure exist

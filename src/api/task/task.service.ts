@@ -2356,7 +2356,7 @@ export class TaskService {
       });
 
       if (!fetchedTask) {
-        throw new CustomError({ code: 110002, message: 'Task not found' });
+        throw new CustomError({ code: 110002, source: 'Task not found' });
       }
 
       const isCurrentlyLocked = fetchedTask.is_locked;

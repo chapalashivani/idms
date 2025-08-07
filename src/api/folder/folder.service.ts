@@ -2390,7 +2390,7 @@ export class FolderService {
       });
 
       if (!folderRecord) {
-        throw new CustomError({ code: 11002, Source: 'Folder' });
+        throw new CustomError({ code: 11002, source: 'Folder' });
       }
 
       if(folderRecord && folderRecord.is_freezed){
@@ -2468,7 +2468,7 @@ export class FolderService {
       });
 
       if (!folderRecord) {
-        throw new CustomError({ code: 11002, Source: 'Folder' });
+        throw new CustomError({ code: 11002, source: 'Folder' });
       }
 
       if(folderRecord && folderRecord.is_freezed){
@@ -2618,7 +2618,7 @@ export class FolderService {
         if (!parentFolder) {
           throw new CustomError({
             code: 11002,
-            message: "Folder"
+            source: "Folder"
           });
         }
       }
@@ -3064,7 +3064,7 @@ export class FolderService {
         if (!findFolder) {
           throw new CustomError({
             code: 11002,
-            message: "Folder"
+            source: "Folder"
           });
         }
       }
@@ -3624,7 +3624,7 @@ export class FolderService {
         if (!findFolder) {
           throw new CustomError({
             code: 11002,
-            message: "Folder"
+            source: "Folder"
           });
         }
       }
@@ -4174,7 +4174,7 @@ export class FolderService {
 
         // Validate folderIds
         if (!folderIds || folderIds.length === 0) {
-            throw new CustomError({ code: 11001, Source: "Folder", message: "No folder IDs provided." });
+            throw new CustomError({ code: 11001, source: "Folder"});
         }
 
         // Fetch matching folders from the database
