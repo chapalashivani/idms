@@ -630,21 +630,28 @@ export class DashboardDbService {
     return result;
   }
 
-  async divisionWiseSummary(filter_input: any, limit: number, offset: number,start_date,end_date): Promise<any> {
+  async divisionWiseSummary(filter_input: any, limit: number, offset: number, start_date, end_date): Promise<any> {
     const finalStartDate = start_date || null;
     const finalEndDate =end_date||null
     const division = filter_input?.division || null;
   
+    const countParams = [];
+    if (finalStartDate && finalEndDate) {
+      countParams.push(finalStartDate, finalEndDate);
+    }
   
     //  Count total unique divisions for pagination
     let countQuery = `
       SELECT COUNT(DISTINCT t1.division_name) AS total
       FROM tbl_task t
-      LEFT JOIN tbl_division t1 ON t1.id = t.divisionId
+      INNER JOIN tbl_division t1 ON t1.id = t.divisionId
       WHERE t.is_active = TRUE AND t.is_deleted = FALSE
     `;
-
-    const countParams = [];
+  
+    if (finalStartDate && finalEndDate) {
+      countQuery += ` AND t.created_at BETWEEN ? AND ? `;
+    }
+  
     if (division) {
       countQuery += ` AND t1.id = ? `;
       countParams.push(division);
@@ -657,28 +664,26 @@ export class DashboardDbService {
       SELECT
         t1.id AS division_id,
         t1.division_name,
-        SUM(CASE WHEN (? IS NULL OR (t.created_at BETWEEN ? AND ?)) THEN 1 ELSE 0 END) AS total_tasks,
-        SUM(CASE WHEN (? IS NULL OR (t.created_at BETWEEN ? AND ?)) AND t2.name = '${Status.COMPLETED}' THEN 1 ELSE 0 END) AS completed_tasks,
-        SUM(CASE WHEN (? IS NULL OR (t.created_at BETWEEN ? AND ?)) AND t2.name IN ('${Status.IN_PROGRESS}','${Status.IN_REVIEW}') THEN 1 ELSE 0 END) AS in_progress_tasks,
-        SUM(CASE 
-        WHEN (? IS NULL OR (t.created_at BETWEEN ? AND ?)) 
-          AND t2.name != '${Status.COMPLETED}'
-          AND DATE(t.due_date) < CURRENT_DATE() 
-        THEN 1 ELSE 0 
-      END) AS overdue_tasks
+        COUNT(*) AS total_tasks,
+        SUM(CASE WHEN t2.name = '${Status.COMPLETED}' THEN 1 ELSE 0 END) AS completed_tasks,
+        SUM(CASE WHEN t2.name IN ('${Status.IN_PROGRESS}', '${Status.IN_REVIEW}') THEN 1 ELSE 0 END) AS in_progress_tasks,
+        SUM(CASE
+          WHEN t2.name != '${Status.COMPLETED}' AND DATE(t.due_date) < CURRENT_DATE()
+          THEN 1 ELSE 0
+        END) AS overdue_tasks
       FROM tbl_task t
-      LEFT JOIN tbl_division t1 ON t1.id = t.divisionId
+      INNER JOIN tbl_division t1 ON t1.id = t.divisionId
       LEFT JOIN tbl_status t2 ON t2.id = t.statusId
       LEFT JOIN tbl_department t3 ON t3.id = t.departmentId
       WHERE t.is_active = TRUE AND t.is_deleted = FALSE
     `;
   
-    const params = [
-      finalStartDate, finalStartDate, finalEndDate,
-      finalStartDate, finalStartDate, finalEndDate,
-      finalStartDate, finalStartDate, finalEndDate,
-      finalStartDate, finalStartDate, finalEndDate
-    ];
+    const params = [];
+    if (finalStartDate && finalEndDate) {
+      query += ` AND t.created_at BETWEEN ? AND ? `;
+      params.push(finalStartDate, finalEndDate);
+    }
+  
     if (division) {
       query += ` AND t1.id = ? `;
       params.push(division);
