@@ -488,26 +488,44 @@ export class DivisionService {
             filter_input.is_deleted = false;
             filter_input.search_by = "division_name";
 
-            const adminDivisions = await this.divisionDbService.findOne({
+            const commonDivisions = await this.divisionDbService.findOne({
                 where: {
                     accounts: {
                         account: {
                             id: req?.user?.id
-                        },
-                        is_admin: true
+                        }
                     },
+                    is_common:true,
                     is_active: true,
                     is_deleted: false
                 },
                 relations: ["accounts"],
             });
-            if (!adminDivisions) {
-                filter_input.accounts = {
-                    account: {
-                        id: req?.user?.id
+            if(!commonDivisions) {
+                const adminDivisions = await this.divisionDbService.findOne({
+                    where: {
+                        accounts: {
+                            account: {
+                                id: req?.user?.id
+                            },
+                            is_admin: true
+                        },
+                        is_active: true,
+                        is_deleted: false
+                    },
+                    relations: ["accounts"],
+                });
+
+                if (!adminDivisions) {
+                    filter_input.accounts = {
+                        account: {
+                            id: req?.user?.id
+                        }
                     }
                 }
             }
+            
+            
             if (filter_input?.department) {
                 filter_input.department = {
                     id: filter_input?.department

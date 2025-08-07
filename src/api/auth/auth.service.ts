@@ -58,7 +58,7 @@ export class AuthService {
     client: string
   ): Promise<any> {
     try {
-      console.log("Body",userName,password,client)
+      // console.log("Body",userName,password,client)
     const findClient = await this.clientDbService.findOne({
       where: { client_name: client, is_active: true, is_deleted: false },
     });
@@ -71,13 +71,13 @@ export class AuthService {
       password,
       findClient?.client_name
     );
-    console.log("After Ldap",user)
-    console.log("After Ldap",user)
+    // console.log("After Ldap",user)
+    // console.log("After Ldap",user)
     const userData: Account =
       await this.accountDbService.findOne({
         where: { email: mail },
       });
-      console.log("After Ldap",userData)
+      // console.log("After Ldap",userData)
       const generateOtp = await this.generateOtp(userData);
       if (!userData) {
         let payload = new Account().bind({
@@ -90,7 +90,7 @@ export class AuthService {
           otp_expired_at: generateOtp?.expiresAt,
           is_first_login:true
         });
-        console.log("if not exist payload",payload)
+        // console.log("if not exist payload",payload)
         const createdUserData = await this.accountDbService.save(payload);
 
         let findUniversalGroup = await this.groupDbService.findOne({where:{is_universal:true},relations:['users']})
@@ -127,7 +127,7 @@ export class AuthService {
         if(process.env.USER_MAIL_ID == userData?.email) {
           userData['email'] = process.env.UAT_MAIL_ID;
         }
-        console.log('before mail send',userData, generateOtp?.otp,generateOtp?.expireMin)
+        // console.log('before mail send',userData, generateOtp?.otp,generateOtp?.expireMin)
         this.mailService.sendOtp(userData, generateOtp?.otp,generateOtp?.expireMin);
       }
 
@@ -152,20 +152,20 @@ export class AuthService {
       let ldap_pwd = ldap.ldap_password;
       let ldapAdmin = ldap.ldapAdmin;
       let ldapBase = ldap.ldapBase;
-      console.log("LDAP Credentials ldap_Server",ldap_Server)
-      console.log("LDAP Credentials ldap_pwd",ldap_pwd)
-      console.log("LDAP Credentials ldapAdmin",ldapAdmin)
-      console.log("LDAP Credentials ldapBase",ldapBase)
+      // console.log("LDAP Credentials ldap_Server",ldap_Server)
+      // console.log("LDAP Credentials ldap_pwd",ldap_pwd)
+      // console.log("LDAP Credentials ldapAdmin",ldapAdmin)
+      // console.log("LDAP Credentials ldapBase",ldapBase)
       const { stdout } = await execPromise(
         `/usr/bin/ldapsearch -x -H ldap://${ldap_Server} -D "${ldapAdmin}" -w "${ldap_pwd}" -b "${ldapBase}" -s sub "(sAMAccountName=${userName})" -LLL`
       );
-      console.log("stdout==========", stdout);
+      // console.log("stdout==========", stdout);
       let match = stdout.match(/^dn:\s*(.+(?:\n\s+.+)*)/m);
-      console.log("match++++++++++", match);
+      // console.log("match++++++++++", match);
       let user_name = stdout.match(/cn:\s*(.+(?:\n\s+.+)*)/m);
-      console.log("user_name____++++_____", user_name);
+      // console.log("user_name____++++_____", user_name);
       let mail = stdout.match(/^mail:\s*(.+(?:\n\s+.+)*)/m);
-      console.log("mail____+++++____------", mail);
+      // console.log("mail____+++++____------", mail);
       if (!mail) {
         console.log("mail not found");
       }
@@ -174,21 +174,21 @@ export class AuthService {
       }
   
       let userDN = match[1].replace(/\n\s+/g, "").trim();
-      console.log("userDN",userDN);
+      // console.log("userDN",userDN);
       let userMail = mail[1].replace(/\n\s+/g, "").trim();
-      console.log("userMail",userMail);
+      // console.log("userMail",userMail);
       let name = user_name[1].replace(/\n\s+/g, "").trim();
-      console.log("name",name);
+      // console.log("name",name);
       if (userDN.includes("#")) {
         userDN = userDN.substring(0, userDN.indexOf("#")).trim();
-        console.log("if include # userDN",userDN);
+        // console.log("if include # userDN",userDN);
       }
-      console.log("dn", userDN);
+      // console.log("dn", userDN);
   
       await execPromise(
         `/usr/bin/ldapwhoami -x -D "${userDN}" -w "${password}" -H ldap://${ldap_Server}`
       );
-      console.log("return to API",name,'+++++',userMail);
+      // console.log("return to API",name,'+++++',userMail);
       return { user: name, mail: userMail };
     } catch (error) {
       console.error("LDAP authentication error:", error);
@@ -276,8 +276,8 @@ export class AuthService {
     // const otp = Math.floor(100000 + Math.random() * 900000).toString(); // 6-character OTP
     // const otp = "123456"
     let otp;
-    console.log(mailIds)
-    console.log(userData?.email)
+    // console.log(mailIds)
+    // console.log(userData?.email)
 
     if(env == 'dev') {
       otp ="123456"
@@ -293,7 +293,7 @@ export class AuthService {
       }
     }
     
-    console.log('otp',otp);
+    // console.log('otp',otp);
     const expireMin = parseInt(min || '2', 10);
     const expiresAt = new Date(Date.now() + expireMin * 60 * 1000);
     return { otp,expiresAt,expireMin};
@@ -426,7 +426,7 @@ export class AuthService {
 
   async logout(res,req) {
     try {
-      console.log(req?.user)
+      // console.log(req?.user)
       let audit_message = await this.i18n.handleAudit(
         {
           actions: "user_logged_out",
