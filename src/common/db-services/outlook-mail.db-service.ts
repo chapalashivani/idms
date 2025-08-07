@@ -41,7 +41,7 @@ export class OutLookMailDbService {
             try {
                 return await this.outlookMailDbService.find(query);
             } catch (err) {
-                throw new CustomError({code:11004})
+                throw new CustomError({code:11004,error:err?.message})
             }
         }
 }
