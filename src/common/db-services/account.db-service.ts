@@ -16,7 +16,7 @@ export class AccountDbService {
         try {
             return await this.accountRepository.save(payload);
         } catch (err) {
-            throw new CustomError({code:11004})
+            throw new CustomError({code:11004,error:err?.message})
         }
     }
 
@@ -32,7 +32,7 @@ export class AccountDbService {
         try {
             return await this.accountRepository.find(query);
         } catch (err) {
-            throw new CustomError({code:11004})
+            throw new CustomError({code:11004,error:err?.message})
         }
     }
 

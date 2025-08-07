@@ -18,7 +18,7 @@ export class NotificationsDbService {
             return await this.notificationRepository.save(payload);
         } catch (err) {
             // console.log(err)
-            throw new CustomError({code:11004})
+            throw new CustomError({code:11004,error:err?.message})
         }
     }
 
@@ -35,7 +35,7 @@ export class NotificationsDbService {
         try {
             return await this.notificationRepository.update(filter,body);
         } catch (err) {
-            throw new CustomError({code:11004})
+            throw new CustomError({code:11004,error:err?.message})
         }
     }
   
@@ -43,7 +43,7 @@ export class NotificationsDbService {
         try {
             return await this.notificationRepository.findOne(query);
         } catch (err) {
-            throw new CustomError({code:11004})
+            throw new CustomError({code:11004,error:err?.message})
         }
     }
   
@@ -51,7 +51,7 @@ export class NotificationsDbService {
         try {
             return await this.notificationRepository.find(query);
         } catch (err) {
-            throw new CustomError({code:11004})
+            throw new CustomError({code:11004,error:err?.message})
         }
     }
   
@@ -59,7 +59,7 @@ export class NotificationsDbService {
         try {
             return await this.notificationRepository.findAndCount(query);
         } catch (err) {
-            throw new Error(err?.driverError?.sqlMessage)
+            throw new CustomError({code:11004})
         }
     }
 
@@ -67,7 +67,7 @@ export class NotificationsDbService {
     try {
         return await this.notificationRepository.count(query);
     } catch (err) {
-        throw new CustomError({ code: 11004 });
+        throw new CustomError({code:11004,error:err?.message})
     }
     }
 
