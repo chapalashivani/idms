@@ -299,7 +299,7 @@ export class TaskService {
               id:fullTask?.division?.id
             }  
           },
-          relations: ["account"]
+          relations: ["account", "division"]
         });
  
         const adminAccounts = divisionData?.map(acc => acc?.account?.id)
@@ -319,7 +319,7 @@ export class TaskService {
           user:req?.user.user_name,
           taskDbId:fullTask.id,
           assigned_to: assignedToUser?.account_name,
-          division_name: divisionData?.division_name
+          division_name: divisionData[0]?.division?.division_name
         })
 
         
@@ -1322,7 +1322,7 @@ export class TaskService {
                   id:fullTask?.division?.id
                 }  
               },
-              relations: ["account"]
+              relations: ["account","division"]
             });
     
             const adminAccounts = divisionData?.map(acc => acc?.account?.id)
@@ -1342,7 +1342,7 @@ export class TaskService {
               user:req?.user.user_name,
               taskDbId:fullTask.id,
               assigned_to: assignedToUser?.account_name,
-              division_name: divisionData?.division_name
+              division_name: divisionData[0]?.division?.division_name
             })
           }
 
@@ -2048,7 +2048,7 @@ export class TaskService {
                 id:task?.division?.id
               }  
             },
-            relations: ["account"]
+            relations: ["account","division"]
           });
  
           const adminAccounts = divisionData?.map(acc => acc?.account?.id)
@@ -2068,7 +2068,7 @@ export class TaskService {
             user:req?.user.user_name,
             taskDbId: task?.id,
             assigned_to: assignedToUser?.account_name,
-            division_name: divisionData?.division_name
+            division_name: divisionData[0]?.division?.division_name
           })
         } else {
           await sendNotification({
