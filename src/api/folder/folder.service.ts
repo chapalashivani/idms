@@ -1905,6 +1905,8 @@ export class FolderService {
         }
       });
       findFolder['marked_page'] = markedPages.length;
+      findFolder['duplicate_folder_count'] = findFolder?.duplicate_folder?.length || 0;
+      findFolder['tasks_count'] = findFolder?.task_details?.length || 0;
       return res
         .status(200)
         .send(
@@ -1978,6 +1980,8 @@ export class FolderService {
         }
       });
       findFolder['marked_page'] = markedPages.length;
+      findFolder['duplicate_folder_count'] = findFolder?.duplicate_folder?.length || 0;
+      findFolder['tasks_count'] = findFolder?.task_details?.length || 0;
       let findFolders;
       if(body.division) {
         findFolders = await this.filterFoldersRecursive(findFolder, body.division);
@@ -2051,6 +2055,7 @@ export class FolderService {
           "sub_folder.sub_folder.entity_setting",
           "sub_folder.sub_folder.entity_setting.permissions",
           "duplicate_files",
+          "task_details",
           "created_by", 
           "folder_type", 
           "department",
@@ -2076,6 +2081,8 @@ export class FolderService {
           });
       
           element["marked_page"] = findMarkedPages.length || 0;
+          element['duplicate_folder_count'] = element?.duplicate_folder?.length || 0;
+          element['tasks_count'] = element?.task_details?.length || 0;
           return element;
         })
       );
