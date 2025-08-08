@@ -1,6 +1,6 @@
 import { BadGatewayException, Injectable } from "@nestjs/common";
 import { InjectConnection, InjectRepository } from "@nestjs/typeorm";
-import { Connection, FindManyOptions, FindOneOptions, In, Repository } from "typeorm";
+import { Connection, DataSource, FindManyOptions, FindOneOptions, In, Repository } from "typeorm";
 import { CustomError, I18nIdmsService } from "src/api/i18n/i18nIdms.service";
 import { Folder } from "../entities/folder.entity";
 import { TreeRepository } from 'typeorm';
@@ -12,7 +12,8 @@ export class FolderDbService {
         private readonly i18n: I18nIdmsService,
         @InjectRepository(Folder)
         private readonly FolderRepository: TreeRepository<Folder>,
-        @InjectConnection() private readonly connection: Connection
+        @InjectConnection() private readonly connection: Connection,
+        private readonly dataSource: DataSource,
     ) { }
    
 
@@ -88,6 +89,112 @@ export class FolderDbService {
             throw new CustomError({code:11004,error:err?.message})
         }
     }
+
+    async findAndCountWithoutTemp(filters: any, limit: number, offset: number): Promise<any> {
+        try {
+            // Build dynamic WHERE clauses and params
+            const whereClauses: string[] = [];
+            const params: any[] = [];
+
+            // always apply these base filters (same intent as your old FilterMapper defaults)
+            whereClauses.push(`f.is_active = TRUE`);
+            whereClauses.push(`f.is_deleted = FALSE`);
+            whereClauses.push(`f.is_root = TRUE`);
+
+            // join folder_type as ft and ensure folder_type.name is not 'Temp' (case-insensitive)
+            // allow NULL folder_type too (so folders without type are allowed)
+            whereClauses.push(`(ft.name IS NULL OR LOWER(ft.name) != 'temp')`);
+
+            // exclude specific ids if provided (parent + linked)
+            if (filters.exclude_ids && Array.isArray(filters.exclude_ids) && filters.exclude_ids.length > 0) {
+            const placeholders = filters.exclude_ids.map(() => '?').join(',');
+            whereClauses.push(`f.id NOT IN (${placeholders})`);
+            params.push(...filters.exclude_ids);
+            }
+
+            if (filters.folder_type) {
+            whereClauses.push(`f.folderTypeId = ?`);
+            params.push(filters.folder_type);
+            }
+
+            if (filters.file_number) {
+            // exact match like original
+            whereClauses.push(`f.file_number = ?`);
+            params.push(filters.file_number);
+            }
+
+            if (filters.department) {
+            whereClauses.push(`f.departmentId = ?`);
+            params.push(filters.department);
+            }
+
+            if (filters.folder_name) {
+            whereClauses.push(`f.folder_name LIKE ?`);
+            params.push(`%${filters.folder_name}%`);
+            }
+
+            if (filters.created_at_gte) {
+            whereClauses.push(`f.created_at >= ?`);
+            params.push(filters.created_at_gte);
+            }
+            if (filters.created_at_lt) {
+            whereClauses.push(`f.created_at < ?`);
+            params.push(filters.created_at_lt);
+            }
+
+            // Assemble WHERE
+            const whereSql = whereClauses.length ? `WHERE ${whereClauses.join(' AND ')}` : '';
+
+            // Count query
+            const countQuery = `
+            SELECT COUNT(*) AS total
+            FROM tbl_folder f
+            LEFT JOIN tbl_folder_type ft ON f.folderTypeId = ft.id
+            LEFT JOIN tbl_department d ON f.departmentId = d.id
+            ${whereSql}
+            `;
+            const countParams = [...params]; // copy
+            const totalResult: any[] = await this.dataSource.query(countQuery, countParams);
+            const total = Number(totalResult?.[0]?.total || 0);
+
+            // Main paginated query - select basic folder fields + folder_type, department name (if you need more fields add them)
+            const mainQuery = `
+                SELECT 
+                    f.*,
+                    JSON_OBJECT(
+                    'id', ft.id,
+                    'name', ft.name,
+                    'is_active', ft.is_active,
+                    'is_deleted', ft.is_deleted,
+                    'created_at', ft.created_at,
+                    'updated_at', ft.updated_at
+                    ) AS folder_type,
+                    JSON_OBJECT(
+                    'id', d.id,
+                    'department_name', d.department_name,
+                    'is_active', d.is_active,
+                    'is_deleted', d.is_deleted,
+                    'created_at', d.created_at,
+                    'updated_at', d.updated_at
+                    ) AS department
+                FROM tbl_folder f
+                LEFT JOIN tbl_folder_type ft ON f.folderTypeId = ft.id
+                LEFT JOIN tbl_department d ON f.departmentId = d.id
+                ${whereSql}
+                ORDER BY f.created_at DESC
+                LIMIT ? OFFSET ?
+            `;
+
+            const mainParams = [...params, limit, offset];
+            const rows: any[] = await this.dataSource.query(mainQuery, mainParams);
+
+            return [rows, total];
+        } catch (err) {
+            // keep your existing error pattern
+            throw new CustomError({ code: 11004, error: err?.message });
+        }
+    }
+
 
     async sortTreeByCreatedAtDESC(folder: any[]): Promise<any[]> {
         if (!Array.isArray(folder)) return []; // Ensure folder is an array
