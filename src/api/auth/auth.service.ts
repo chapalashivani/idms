@@ -379,7 +379,7 @@ export class AuthService {
 
   async getProfile(req,res) {
     try {
-      const account = await this.accountDbService.findOne({
+      let account = await this.accountDbService.findOne({
         where: { 
           email: req?.user?.email,
           groups:{
@@ -392,6 +392,31 @@ export class AuthService {
         },
         relations:['groups',"groups.roles","groups.roles.permissions",'steps']
       });
+     
+      if(account) {
+        if (!account.is_active) {
+         throw new CustomError({code:11008})
+        }
+        
+      } else {
+        account = await this.accountDbService.findOne({
+          where: { 
+            email: req?.user?.email
+          },
+          relations:['groups',"groups.roles","groups.roles.permissions",'steps']
+        });
+        if (!account.is_active) {
+          throw new CustomError({code:11008})
+        }
+      }
+      const unreadCount = await this.notificationsDbService.count({
+        where: {
+          user: { id: account.id },
+          is_read: false,
+          is_deleted: false,
+        },
+      });
+      const final_data = {...account,groups_list:account?.groups,unread_notification_count: unreadCount}
       // const groups_list = await this.groupDbService.find({
       //   where: {
       //     users: { id: account?.id },
@@ -403,17 +428,7 @@ export class AuthService {
       //   },
       //   relations: ["roles","roles.permissions"]
       // });
-      const unreadCount = await this.notificationsDbService.count({
-        where: {
-          user: { id: account.id },
-          is_read: false,
-          is_deleted: false,
-        },
-      });
-      if (!account.is_active) {
-       throw new CustomError({code:11008})
-      }
-      const final_data = {...account,groups_list:account?.groups,unread_notification_count: unreadCount}
+      
       return res
       .status(200)
       .send(
