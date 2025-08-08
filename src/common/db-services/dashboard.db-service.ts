@@ -917,23 +917,29 @@ export class DashboardDbService {
 
   }
 
-  async stepWiseTaskStatus(startDate: any, endDate: any, division: any, limit: number, offset: number): Promise<any> {
+  async stepWiseTaskStatus(startDate: any,endDate: any,division,limit: number,offset: number): Promise<any> {
     // Count total steps (for pagination)
     let countQuery = `
-        SELECT COUNT(DISTINCT s.id) AS total
-        FROM tbl_steps s
-        WHERE s.is_active = TRUE AND s.is_deleted = FALSE
-        ${division ? `AND s.divisionId = ?` : ''}
-        ${startDate && endDate ? `AND s.created_at BETWEEN ? AND ?` : ''}
+        SELECT COUNT(*) AS total
+        FROM (
+            SELECT s.id
+            FROM tbl_steps s
+            JOIN tbl_task t ON t.stepId = s.id 
+                AND t.is_active = TRUE AND t.is_deleted = FALSE
+                ${division ? `AND t.divisionId = ?` : ''}
+                ${startDate && endDate ? `AND t.created_at BETWEEN ? AND ?` : ''}
+            WHERE s.is_active = TRUE AND s.is_deleted = FALSE
+                ${division ? `AND s.divisionId = ?` : ''}
+            GROUP BY s.id
+        ) AS steps_with_tasks
     `;
-    
+
     const countParams: any[] = [];
     if (division) countParams.push(division);
     if (startDate && endDate) countParams.push(startDate, endDate);
-
+    if (division) countParams.push(division);
     const totalResult = await this.dataSource.query(countQuery, countParams);
     const total = totalResult[0]?.total || 0;
-
     // Main query for step-wise breakdown
     let query = `
         SELECT 
@@ -947,37 +953,36 @@ export class DashboardDbService {
                     WHEN t.due_date IS NOT NULL AND t.due_date < CURRENT_DATE
                     AND st.name  !='${Status.COMPLETED}'
                 THEN 1 ELSE 0 END
-            ) AS overdue             
+            ) AS overdue
         FROM tbl_steps s
-        LEFT JOIN tbl_task t ON t.stepId = s.id 
+        JOIN tbl_task t ON t.stepId = s.id
             AND t.is_active = TRUE AND t.is_deleted = FALSE
             ${division ? `AND t.divisionId = ?` : ''}
+            ${startDate && endDate ? `AND t.created_at BETWEEN ? AND ?` : ''}
         LEFT JOIN tbl_status st ON t.statusId = st.id
         WHERE s.is_active = TRUE AND s.is_deleted = FALSE
             ${division ? `AND s.divisionId = ?` : ''}
-            ${startDate && endDate ? `AND t.created_at BETWEEN ? AND ?` : ''}
         GROUP BY s.id, s.step_name
+        HAVING COUNT(t.id) > 0
         ORDER BY s.step_name DESC
         LIMIT ? OFFSET ?
     `;
-
-      const params: any[] = [];
-      if (division) params.push(division); 
-      if (division) params.push(division); 
-      if (startDate && endDate) params.push(startDate, endDate);
-      params.push(limit, offset);
-
-      const result = await this.dataSource.query(query, params);
-
-      return {
-          results: result,
-          pagination: {
-              page: offset / limit + 1,
-              per_page: limit,
-              found: result.length,
-              total: Number(total),
-          },
-      };
+  
+const params: any[] = [];
+    if (division) params.push(division);
+    if (startDate && endDate) params.push(startDate, endDate);
+    if (division) params.push(division);
+    params.push(limit, offset);
+    const result = await this.dataSource.query(query, params);
+    return {
+        results: result,
+        pagination: {
+            page: offset / limit + 1,
+            per_page: limit,
+            found: result.length,
+            total: Number(total),
+        },
+    };
   }
 
 
