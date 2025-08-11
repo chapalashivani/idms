@@ -1351,6 +1351,12 @@ export class FolderService {
           await fs.writeFileSync(`${redactFullPath}/${date}-${redact?.originalname}`, Buffer.from(redact?.buffer));
         }
         const folderPath = path.join(existingTempFolder?.folder_path, `${date}-${file?.originalname}`);
+        let  findDocumentByTempId
+        if (body?.dup_files && body?.dup_files.length) {
+         findDocumentByTempId = await this.folderDbService.find({
+            where: { temp_id: In(body?.dup_files) }
+          });
+        }
 
         const folder  = new Folder().bind({
           display_folder_name:`${file?.originalname.replace(/_/g, ' ')}`,
@@ -1376,7 +1382,11 @@ export class FolderService {
             document_type: tempEntity?.name,
             document_description: tempEntity?.description
           },
-        })
+          duplicate_files: findDocumentByTempId && findDocumentByTempId.length ? findDocumentByTempId.map((d) => 
+            {
+           return new Folder().bind(
+            { id: d?.id })}) : null 
+          })
 
         const saveFolder = await this.folderDbService.save(folder);
         let audit_message = await this.i18n.handleAudit(
@@ -1659,6 +1669,12 @@ export class FolderService {
             }
             await fs.writeFileSync(`${redactFullPath}/${date}-${redact?.originalname}`, Buffer.from(redact?.buffer));
           }
+          let  findDocumentByTempId
+          if (body?.dup_files && body?.dup_files.length) {
+           findDocumentByTempId = await this.folderDbService.find({
+              where: { temp_id: In(body?.dup_files) }
+            });
+          }
           const docPath = path.join(folderPath, `${date}-${file?.originalname}`);
           const folder = new Folder().bind({
             display_folder_name:`${file?.originalname.replace(/_/g, ' ')}`,
@@ -1692,8 +1708,12 @@ export class FolderService {
               service_provider: value ? value[ENTITY_FIELD_LIST?.SERVICE_PROVIDER] : null,
               file_type: body?.file_type || null
             },
-            division:findDivision?.id ? new Division().bind({ id: findDivision?.id}) : null
-          })
+            division:findDivision?.id ? new Division().bind({ id: findDivision?.id}) : null,
+            duplicate_files: findDocumentByTempId && findDocumentByTempId.length ? findDocumentByTempId.map((d) => 
+              {
+             return new Folder().bind(
+              { id: d?.id })}) : null 
+            })
         const saveFolder = await this.folderDbService.save(folder);
         const updateParentCount = new Folder().bind({
           id: parentFolder?.id,
@@ -1789,9 +1809,11 @@ export class FolderService {
       }
       let ids=[]
       for (let i=0; i < body?.tempIds?.length; i++) {
+        const dup_files=body?.dup_files.length ? body?.dup_files[i]: []
         const data = {
           ...body,
           temp_id: body?.tempIds[i],
+          dup_files: dup_files,
           files: {
             file: fileList[i],
             redact: redactList[i]
