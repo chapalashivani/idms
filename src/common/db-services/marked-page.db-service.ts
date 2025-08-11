@@ -61,4 +61,12 @@ export class MarkedPageDbService {
             throw new CustomError({code:11004,error:err?.message})
         }
     }
+
+    async count(query: FindManyOptions<MarkedPage> | any): Promise<number> {
+        try {
+            return await this.MarkedPageRepository.count(query);
+        } catch (err) {
+            throw new CustomError({code:11004,error:err?.message})
+        }
+    }
 }

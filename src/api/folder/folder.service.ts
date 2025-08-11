@@ -2056,7 +2056,6 @@ export class FolderService {
           "sub_folder.sub_folder.entity_setting.permissions",
           "duplicate_files",
           "duplicate_folder",
-          "task_details",
           "linked_files",
           "created_by", 
           "folder_type", 
@@ -2069,7 +2068,7 @@ export class FolderService {
       const [data, total] =await this.folderDbService.findAndCount(searchFilter);
       const updatedData = await Promise.all(
         data.map(async element => {
-          const findMarkedPages = await this.markedPageDbService.find({
+          element["marked_page"] = await this.markedPageDbService.count({
             where: {
               root_folder: {
                 id: element.id
@@ -2080,15 +2079,24 @@ export class FolderService {
             order: {
               page_number: "asc"
             }
-          });
+          }) || 0;
       
-          element["marked_page"] = findMarkedPages.length || 0;
-          element['duplicate_folder_count'] = element?.duplicate_folder?.length || 0;
-          element['tasks_count'] = element?.task_details?.length || 0;
+          element['tasks_count'] = await this.taskTableDbService.count({
+            where: {
+              root_id:{
+                id:element.id
+              },
+              is_active: true,
+              is_deleted: false,
+            },
+          }) || 0;
+          // element["marked_page"] = findMarkedPages || 0;
+          // element['duplicate_folder_count'] = element?.duplicate_folder?.length || 0;
+          // element['tasks_count'] = element?.task_details?.length || 0;
           return element;
         })
       );
-      const send_data = { data: data, total, pagination };
+      const send_data = { data: updatedData, total, pagination };
       return res
         .status(200)
         .send(
