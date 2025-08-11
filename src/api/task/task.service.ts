@@ -258,7 +258,7 @@ export class TaskService {
 
       const fullTask = await this.taskTableDbService.findOne({
         where: { id: createTask?.id },
-        relations: ["assigned_to", "watchers", "step", "folder", "created_by", "task_master", "division"]
+        relations: ["assigned_to", "watchers", "step", "folder", "created_by", "task_master", "division","status"]
       });
 
       //Watcher Notification
@@ -358,7 +358,7 @@ export class TaskService {
           return new TaskTable().bind({
             id: i,
             linked_task: prevLinkedTasks.map((d) => {
-              return new Folder().bind({ id: d });
+              return new TaskTable().bind({ id: d });
             }),
           })
         }))
@@ -812,8 +812,6 @@ export class TaskService {
       const { skip, take } = pagination;
       const searchFilter: any = {
         where: filters,
-        skip,
-        take,
         order,
         relations: [ "step", "assigned_to", "department", "status", "task_master","created_by","department","locked_by","watchers"],
       };
@@ -969,8 +967,6 @@ export class TaskService {
       const { skip, take } = pagination;
       const searchFilter: any = {
         where: filters,
-        skip,
-        take,
         order,
         relations: ["step", "assigned_to", "department", "status", "task_master","created_by","department","locked_by","watchers"],
       };
@@ -1162,7 +1158,7 @@ export class TaskService {
 
       let prevLinkedTasks;
       if (existingData?.linked_task.length) {
-        prevLinkedTasks = [...existingData?.linked_task.map(i => i.id), ...body?.linked_task_ids]
+        prevLinkedTasks = ( body?.linked_task_ids.length > 0) ?  body.linked_task_ids : existingData?.linked_task.map(i => i.id) || [];
       } else {
         prevLinkedTasks = body?.linked_task_ids
       }
@@ -1385,7 +1381,7 @@ export class TaskService {
           return new TaskTable().bind({
             id: i,
             linked_task: prevLinkedTasks.map((d) => {
-              return new Folder().bind({ id: d });
+              return new TaskTable().bind({ id: d });
             }),
           })
         }))
@@ -1492,7 +1488,7 @@ export class TaskService {
         let audit_message = await this.i18n.handleAudit(
           {
             actions: "task_due_date_updated",
-            due_date:body?.due_date
+            due_date:formatDueDate(body?.due_date,req?.user)
           }, "en"
         )
         this.eventEmitter.emit("event.data.task_audit", {

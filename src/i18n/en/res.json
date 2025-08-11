@@ -397,7 +397,7 @@
       "color_code":"neutral"
     },
     "task_created_unassigned" : {
-      "message":"Task is created",
+      "message":"Task is created and its status set to 'Unassigned'.",
       "color_code":"neutral"
     },
     "task_locked_unlocked":{
