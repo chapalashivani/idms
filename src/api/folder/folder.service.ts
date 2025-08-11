@@ -2055,7 +2055,8 @@ export class FolderService {
           "sub_folder.sub_folder.entity_setting",
           "sub_folder.sub_folder.entity_setting.permissions",
           "duplicate_files",
-          "task_details",
+          "duplicate_folder",
+          "linked_files",
           "created_by", 
           "folder_type", 
           "department",
@@ -2067,7 +2068,7 @@ export class FolderService {
       const [data, total] =await this.folderDbService.findAndCount(searchFilter);
       const updatedData = await Promise.all(
         data.map(async element => {
-          const findMarkedPages = await this.markedPageDbService.find({
+          element["marked_page"] = await this.markedPageDbService.count({
             where: {
               root_folder: {
                 id: element.id
@@ -2078,15 +2079,24 @@ export class FolderService {
             order: {
               page_number: "asc"
             }
-          });
+          }) || 0;
       
-          element["marked_page"] = findMarkedPages.length || 0;
-          element['duplicate_folder_count'] = element?.duplicate_folder?.length || 0;
-          element['tasks_count'] = element?.task_details?.length || 0;
+          element['tasks_count'] = await this.taskTableDbService.count({
+            where: {
+              root_id:{
+                id:element.id
+              },
+              is_active: true,
+              is_deleted: false,
+            },
+          }) || 0;
+          // element["marked_page"] = findMarkedPages || 0;
+          // element['duplicate_folder_count'] = element?.duplicate_folder?.length || 0;
+          // element['tasks_count'] = element?.task_details?.length || 0;
           return element;
         })
       );
-      const send_data = { data: data, total, pagination };
+      const send_data = { data: updatedData, total, pagination };
       return res
         .status(200)
         .send(
@@ -2101,74 +2111,147 @@ export class FolderService {
     }
   }
 
-  async linkedFolderLists(req, res) {
+  async linkedFolderLists(req, res, param: any, body: any): Promise<any> {
     try {
-      const { query, body } = req;
-      const pagination = PaginationMapper(query);
-      const order = OrderMapper(query);
+      const page = parseInt(param?.page) || 1;
+      const limit = parseInt(param?.per_page) || 10;
+      const offset = (page - 1) * limit;
+
       const filter_input = body?.filter ? { ...body.filter } : {};
+      // defaults from your old implementation
       filter_input.search_by = "file_number";
-      filter_input.is_root = true
-      filter_input.is_deleted = false
+      filter_input.is_root = true;
+      filter_input.is_deleted = false;
 
-
+      // handle start_date similar to old implementation
       if (filter_input.start_date) {
-        if (filter_input.start_date_type == 'one_or_more') {
-          filter_input.created_at = MoreThan(startOfDay(new Date(filter_input.start_date))) || Equal(startOfDay(new Date(filter_input.start_date)));
-        } else if (filter_input.start_date_type == 'before') {
-          filter_input.created_at = LessThan(startOfDay(new Date(filter_input.start_date)))
+        if (filter_input.start_date_type === 'one_or_more') {
+          filter_input.created_at_gte = startOfDay(new Date(filter_input.start_date));
+        } else if (filter_input.start_date_type === 'before') {
+          // before => less than that day
+          filter_input.created_at_lt = startOfDay(new Date(filter_input.start_date));
         }
         delete filter_input.start_date;
         delete filter_input.start_date_type;
       }
 
+      // keep direct scalar values (folder_type, file_number, department, folder_name)
       if (filter_input.folder_type) {
-        filter_input.folder_type = {
-          id: filter_input.folder_type
-        }
+        // we leave it as id (folder_type id)
+        filter_input.folder_type = filter_input.folder_type;
       }
-
       if (filter_input.file_number) {
-        filter_input.file_number = filter_input.file_number
+        filter_input.file_number = filter_input.file_number;
       }
-
       if (filter_input.department) {
-        filter_input.department = {
-          id: filter_input.department
-        }
+        filter_input.department = filter_input.department;
+      }
+      if (filter_input.folder_name) {
+        filter_input.folder_name = filter_input.folder_name;
       }
 
-      if (filter_input.folder_name) {
-        filter_input.folder_name = Like(`%${filter_input.folder_name}%`)
-      }
-      let tempFolder = await this.folderDbService.findOne({where: { folder_name: "Temp",is_root:1,is_manual:false }})
-      
-      if(filter_input.parent_id) {
+      // if parent_id present -> exclude parent + its linked files
+      if (filter_input.parent_id) {
         const findFolder = await this.folderDbService.findOne({
           where: { id: filter_input.parent_id, is_active: true, is_deleted: false },
-          relations: ['linked_files']
+          relations: ['linked_files'],
         });
-        filter_input.id = Not(In([...findFolder?.linked_files.map(i => i.id),filter_input.parent_id,tempFolder?.id]));
+
+        const linkedIds = findFolder?.linked_files?.map(i => i.id) || [];
+        // exclude both parent and linked files
+        filter_input.exclude_ids = Array.from(new Set([filter_input.parent_id, ...linkedIds]));
         delete filter_input.parent_id;
       }
-      
-      const filters = FilterMapper(filter_input, query);
-      const { skip, take } = pagination;
-      const searchFilter: any = {
-        where: filters,
-        skip,
-        take,
-        order,
-        relations: ["created_by", "sub_folder.sub_folder", "linked_files.folder_type", "linked_files.department","folder_type", "department"],
-      };
-      const [data, total] = await this.folderDbService.findAndCount(searchFilter);
 
-      const send_data = { data: data, total, pagination };
+      // call the raw SQL pagination helper
+      const [data, total] = await this.folderDbService.findAndCountWithoutTemp(
+        filter_input,
+        limit,
+        offset
+      );
+
+      const send_data = { data, total, pagination: { page, per_page: limit, found: data.length } };
+
       return res
         .status(200)
         .send(
           this.i18n.handleSuccess(
-            { actions: "retrived", source: "Folder" },
+            { actions: "retrived", source: "Linked Folder List" },
+            "en",
+            PaginationResponse(send_data)
+          )
+        );
+    } catch (e) {
+      return res.status(400).send(this.i18n.handleError(e?.message, "en"));
+    }
+  }
+
+   async duplicateFolderToLinkLists(req, res, param: any, body: any): Promise<any> {
+    try {
+      const page = parseInt(param?.page) || 1;
+      const limit = parseInt(param?.per_page) || 10;
+      const offset = (page - 1) * limit;
+
+      const filter_input = body?.filter ? { ...body.filter } : {};
+      // defaults from your old implementation
+      filter_input.search_by = "file_number";
+      filter_input.is_root = true;
+      filter_input.is_deleted = false;
+
+      // handle start_date similar to old implementation
+      if (filter_input.start_date) {
+        if (filter_input.start_date_type === 'one_or_more') {
+          filter_input.created_at_gte = startOfDay(new Date(filter_input.start_date));
+        } else if (filter_input.start_date_type === 'before') {
+          // before => less than that day
+          filter_input.created_at_lt = startOfDay(new Date(filter_input.start_date));
+        }
+        delete filter_input.start_date;
+        delete filter_input.start_date_type;
+      }
+
+      // keep direct scalar values (folder_type, file_number, department, folder_name)
+      if (filter_input.folder_type) {
+        // we leave it as id (folder_type id)
+        filter_input.folder_type = filter_input.folder_type;
+      }
+      if (filter_input.file_number) {
+        filter_input.file_number = filter_input.file_number;
+      }
+      if (filter_input.department) {
+        filter_input.department = filter_input.department;
+      }
+      if (filter_input.folder_name) {
+        filter_input.folder_name = filter_input.folder_name;
+      }
+
+      // if parent_id present -> exclude parent + its duplicate_files files
+      if (filter_input.parent_id) {
+        const findFolder = await this.folderDbService.findOne({
+          where: { id: filter_input.parent_id, is_active: true, is_deleted: false },
+          relations: ['duplicate_folder'],
+        });
+
+        const linkedIds = findFolder?.duplicate_folder?.map(i => i.id) || [];
+        // exclude both parent and linked files
+        filter_input.exclude_ids = Array.from(new Set([filter_input.parent_id, ...linkedIds]));
+        delete filter_input.parent_id;
+      }
+
+      // call the raw SQL pagination helper
+      const [data, total] = await this.folderDbService.findAndCountWithoutTemp(
+        filter_input,
+        limit,
+        offset
+      );
+
+      const send_data = { data, total, pagination: { page, per_page: limit, found: data.length } };
+
+      return res
+        .status(200)
+        .send(
+          this.i18n.handleSuccess(
+            { actions: "retrived", source: "Duplicate Folder List" },
             "en",
             PaginationResponse(send_data)
           )

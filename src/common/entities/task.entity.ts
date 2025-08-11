@@ -52,11 +52,11 @@ export class TaskTable {
   @Column({ type: "varchar", nullable: true})
   task_id: string;
 
-  @ManyToOne(() => Folder, { onDelete: "SET NULL" })
+  @ManyToOne(() => Folder, (folder) => folder.task_details,{ onDelete: "SET NULL" })
   folder: Folder;
 
-  @Column({ nullable: false })
-  root_id: string;
+  @ManyToOne(() => Folder,{ onDelete: "SET NULL" })
+  root_id: Folder;
 
   @Column({ nullable: true })
   file_number: string;

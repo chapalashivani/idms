@@ -199,7 +199,6 @@ export class FolderController {
     return this.folderService.listFolders(req, res);
   }
 
-
   @Post("linked-folder/list")
   @UseGuards(AuthGuard)
   async linkedFolderList(
@@ -208,7 +207,18 @@ export class FolderController {
     @Query() param: SearchInputDto,
     @Body() body: any
   ) {
-    return this.folderService.linkedFolderLists(req, res);
+    return this.folderService.linkedFolderLists(req, res, param, body);
+  }
+
+  @Post("duplicate-folder-link/list")
+  @UseGuards(AuthGuard)
+  async duplicateFolderToLinkLists(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Query() param: SearchInputDto,
+    @Body() body: any
+  ){
+    return this.folderService.duplicateFolderToLinkLists(req, res, param, body);
   }
 
   @Post("advance-search/list")

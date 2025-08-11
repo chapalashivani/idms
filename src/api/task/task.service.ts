@@ -483,6 +483,12 @@ export class TaskService {
         };
       }
 
+      if (filter_input.root_id) {
+        filter_input["root_id"] = {
+          id: filter_input.root_id,
+        };
+      }
+
       const filters = FilterMapper(filter_input, param);
       const { skip, take } = pagination;
       const searchFilter: any = {
@@ -604,7 +610,7 @@ export class TaskService {
         skip,
         take,
         order,
-        relations: ["folder", "file_type", "folder.folder_type", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', 'task_master','locked_by',"division","released_by"],
+        relations: ["folder", "file_type", "folder.folder_type", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', 'task_master','locked_by',"division","released_by","root_id"],
       };
       const [data, total] =
         await this.taskTableDbService.findAndCount(searchFilter);
@@ -2216,7 +2222,7 @@ export class TaskService {
         skip,
         take,
         order,
-        relations: ["folder", "file_type", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', "task_master", "watchers", "linked_task", "locked_by", "released_by"],
+        relations: ["folder", "file_type", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', "task_master", "watchers", "linked_task", "locked_by", "released_by", "root_id"],
       };
       const [data, total] =
         await this.taskTableDbService.findAndCount(searchFilter);
