@@ -806,8 +806,6 @@ export class TaskService {
       const { skip, take } = pagination;
       const searchFilter: any = {
         where: filters,
-        skip,
-        take,
         order,
         relations: [ "step", "assigned_to", "department", "status", "task_master","created_by","department","locked_by","watchers"],
       };
@@ -963,8 +961,6 @@ export class TaskService {
       const { skip, take } = pagination;
       const searchFilter: any = {
         where: filters,
-        skip,
-        take,
         order,
         relations: ["step", "assigned_to", "department", "status", "task_master","created_by","department","locked_by","watchers"],
       };
