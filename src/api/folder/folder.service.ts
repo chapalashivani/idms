@@ -1812,7 +1812,7 @@ export class FolderService {
         const data = {
           ...body,
           temp_id: body?.tempIds[i],
-          dup_files: body?.dup_files.length ? JSON.parse(body.dup_files[i].replace(/'/g, '"')) : [],
+          dup_files: body?.dup_files?.length ? JSON.parse(body.dup_files[i].replace(/'/g, '"')) : [],
           files: {
             file: fileList[i],
             redact: redactList[i]
