@@ -341,6 +341,10 @@ import { EntityType } from "src/common/entities/entity-settings.entity";
     @IsArray()
     @IsOptional()
     tempIds: string[];
+
+    @IsArray()
+    @IsOptional()
+    dup_files: string[];
   }
 
   // export class SubClaimantListDto {
