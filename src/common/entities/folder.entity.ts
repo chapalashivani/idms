@@ -260,6 +260,8 @@ export class Folder {
     if (obj.is_duplicate_file !== undefined) this.is_duplicate_file = obj.is_duplicate_file;
     if (obj.duplicate_folder !== undefined) this.duplicate_folder = obj.duplicate_folder;
     if (obj.released_by !== undefined) this.released_by = obj.released_by;
+    if (obj.locked_by !== undefined) this.locked_by = obj.locked_by;
+    if (obj.is_locked !== undefined) this.is_locked = obj.is_locked;
     return this;
   }
 }

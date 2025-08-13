@@ -389,7 +389,7 @@
       "color_code":"info"
     },
     "task_assigned":{
-      "message":"Task assigned to <b>{user_name}</b>",
+      "message":"Task assigned to <b>{new_user}</b>",
       "color_code":"neutral"
     },
     "task_created_and_assigned":{

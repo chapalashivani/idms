@@ -327,11 +327,13 @@ export class DivisionService {
             const [data, total] =
                 await this.divisionDbService.findAndCount(searchFilter);
 
-            const transformedData = data.map(division => ({
-                ...plainToInstance(DivisionListResponseDto, division, { excludeExtraneousValues: true }),
-                team_count: division.teams ? division.teams.length : 0  // Count teams for each division
-            }));
-
+            // const transformedData = data.map(division => ({
+            //     ...plainToInstance(DivisionListResponseDto, division, { excludeExtraneousValues: true }),
+            //     team_count: division.teams ? division.teams.length : 0  // Count teams for each division
+            // }));
+            const transformedData = plainToInstance(DivisionListResponseDto, data, {
+                excludeExtraneousValues: true,
+              });
             const send_data = { data: transformedData, total, pagination };
             return res
                 .status(200)
@@ -389,11 +391,13 @@ export class DivisionService {
             const [data, total] =
                 await this.divisionDbService.findAndCount(searchFilter);
 
-            const transformedData = data.map(division => ({
-                ...plainToInstance(DivisionListResponseDto, division, { excludeExtraneousValues: true }),
-                team_count: division.teams ? division.teams.length : 0  // Count teams for each division
-            }));
-
+            // const transformedData = data.map(division => ({
+            //     ...plainToInstance(DivisionListResponseDto, division, { excludeExtraneousValues: true }),
+            //     team_count: division.teams ? division.teams.length : 0  // Count teams for each division
+            // }));
+            const transformedData = plainToInstance(DivisionListResponseDto, data, {
+                excludeExtraneousValues: true,
+              });
             const send_data = { data: transformedData, total, pagination };
             return res
                 .status(200)
@@ -560,11 +564,13 @@ export class DivisionService {
             const [data, total] =
                 await this.divisionDbService.findAndCount(searchFilter);
 
-            const transformedData = data.map(division => ({
-                ...plainToInstance(DivisionListResponseDto, division, { excludeExtraneousValues: true }),
-                team_count: division.teams ? division.teams.length : 0  // Count teams for each division
-            }));
-
+            // const transformedData = data.map(division => ({
+            //     ...plainToInstance(DivisionListResponseDto, division, { excludeExtraneousValues: true }),
+            //     team_count: division.teams ? division.teams.length : 0  // Count teams for each division
+            // }));
+            const transformedData = plainToInstance(DivisionListResponseDto, data, {
+                excludeExtraneousValues: true,
+              });
             const send_data = { data: transformedData, total, pagination };
             return res
                 .status(200)

@@ -121,7 +121,7 @@ export class StepsService {
         skip,
         take,
         order,
-        relations: ["department","division"],
+        relations: ["department","division","created_by"],
       };
       const [data, total] =
         await this.stepsTableDbService.findAndCount(searchFilter);

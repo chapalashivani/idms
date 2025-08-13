@@ -1974,6 +1974,7 @@ export class FolderService {
           "created_by",
           "folder_type",
           "entity_setting",
+          "entity_setting.permissions",
           "entity_setting.folder_properties",
           "linked_files",
           "linked_files.folder_type",

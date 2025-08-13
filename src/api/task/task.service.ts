@@ -1097,29 +1097,97 @@ export class TaskService {
       //     id: In(filter_input.status),
       //   };
       // }
-      if (filter_input.division) {
-        filter_input.division = [filter_input.division]
-      } else {
-        //If the user has access to all tasks, the task list should display only those tasks that belong to departments where the user is an admin.
-        const division = await this.divisionDbService.find({
-          where: { 
-            accounts:{
-              account:{
-                id: user?.id
+      // if (filter_input.division) {
+      //   filter_input.division = [filter_input.division]
+      // } else {
+      //   //If the user has access to all tasks, the task list should display only those tasks that belong to departments where the user is an admin.
+      //   const division = await this.divisionDbService.find({
+      //     where: { 
+      //       accounts:{
+      //         account:{
+      //           id: user?.id
+      //         },
+      //         is_admin:true
+      //       }, 
+      //       is_active: true, 
+      //       is_deleted: false
+      //     },
+      //     relations: ["accounts", "accounts.account"]
+      //   })
+      //   if(division.length) {
+      //     filter_input["division"] = division.map(i=>i.id);
+      //   }
+      // }
+      if(param.type == 'all_task') {
+        const commonDivisions = await this.divisionDbService.findOne({
+          where: {
+              accounts: {
+                  account: {id: req?.user?.id}
               },
-              is_admin:true
-            }, 
-            is_active: true, 
-            is_deleted: false
+              is_common:true,
+              is_active: true,
+              is_deleted: false
           },
-          relations: ["accounts", "accounts.account"]
-        })
-        if(division.length) {
-          filter_input["division"] = division.map(i=>i.id);
+          relations: ["accounts"],
+        });
+        if(!commonDivisions) {
+          const adminDivisions = await this.divisionDbService.find({
+            where: { 
+              accounts: {
+                account: { id: user?.id },
+                is_admin: true
+              }, 
+              is_active: true, 
+              is_deleted: false
+            },
+            relations: ["accounts", "accounts.account"]
+          });
+  
+          if (filter_input.division) {
+            const allowedDivisionIds = adminDivisions.map(d => d.id);
+            if (allowedDivisionIds.includes(filter_input.division)) {
+              filter_input["division"] =[filter_input.division];
+            } else {
+              filter_input["division"] =[];
+            }
+          } else {
+            if (adminDivisions.length) {
+              filter_input["division"] = adminDivisions.map(d => d.id);
+            } else {
+              filter_input["division"] = [];
+            }
+          }
+        } else {
+          
+          const allDivisions = await this.divisionDbService.find({
+            where: {
+              is_active: true, 
+              is_deleted: false
+            },
+            relations: ["accounts", "accounts.account"]
+          });
+          if (filter_input.division) {
+            const allowedDivisionIds = allDivisions.map(d => d.id);
+            if (allowedDivisionIds.includes(filter_input.division)) {
+              filter_input["division"] =[filter_input.division];
+            } else {
+              filter_input["division"] =[];
+            }
+          } else {
+            if (allDivisions.length) {
+              filter_input["division"] = allDivisions.map(d => d.id);
+            } else {
+              filter_input["division"] = [];
+            }
+          }
+        }
+      } else {
+        if (filter_input.division) {
+          filter_input.division = [filter_input.division]
         }
       }
 
-      const data = await this.taskTableDbService.getFilteredStatusCounts(filter_input);
+      const data = await this.taskTableDbService.getFilteredStatusCounts(filter_input,param);
 
       return res
         .status(200)
@@ -1488,15 +1556,15 @@ export class TaskService {
         let audit_message = await this.i18n.handleAudit(
           {
             actions: "task_due_date_updated",
-            due_date:formatDueDate(body?.due_date,req?.user)
+            due_date:formatDueDate(body?.due_date,req?.user?.time_zone)
           }, "en"
         )
         this.eventEmitter.emit("event.data.task_audit", {
           action: audit_message["message"],
           created_by: req?.user?.id,
           task: updatedTask.id,
-          old_value: formatToLocalDateString(existingData.due_date, req?.user?.time_zone),
-          new_value: formatToLocalDateString(body?.due_date, req?.user?.time_zone),
+          old_value: formatDueDate(existingData.due_date, req?.user?.time_zone),
+          new_value: formatDueDate(body?.due_date, req?.user?.time_zone),
           color_code:audit_message["color_code"]
         });
       }
@@ -1509,7 +1577,7 @@ export class TaskService {
         });
         let audit_message = await this.i18n.handleAudit(
           {
-            actions: "task_reassigned",
+            actions: existingData.assigned_to?.user_name ? "task_reassigned" : "task_assigned",
             old_user: existingData.assigned_to?.user_name,
             new_user: assignedUser?.user_name,
           }, "en"
@@ -1716,7 +1784,7 @@ export class TaskService {
           is_active: true, 
           is_deleted: false,
         },
-        relations: ["folder", "step", "user", "assigned_to", "task_history", "department", "division", "file_type", "status", "task_master", "watchers", "linked_task"],
+        relations: ["folder", "step", "user", "assigned_to", "task_history", "department", "division.accounts.account", "file_type", "status", "task_master", "watchers", "linked_task"],
       });
       if(!findTask) {
         throw new CustomError({ code: 11002, source: "Task" });
@@ -1934,15 +2002,15 @@ export class TaskService {
           let audit_message = await this.i18n.handleAudit(
             {
               actions: "task_due_date_updated",
-              due_date:body?.due_date
+              due_date:formatDueDate(body?.due_date,req?.user?.time_zone)
             }, "en"
           )
           this.eventEmitter.emit("event.data.task_audit", {
             action: audit_message["message"],
             created_by: req?.user?.id,
             task: task.id,
-            old_value: formatToLocalDateString(task.due_date, req?.user?.time_zone),
-            new_value: formatToLocalDateString(body?.due_date, req?.user?.time_zone),
+            old_value: formatDueDate(task.due_date, req?.user?.time_zone),
+            new_value: formatDueDate(body?.due_date, req?.user?.time_zone),
             color_code:audit_message["color_code"]
           });
         }
@@ -2159,31 +2227,80 @@ export class TaskService {
         };
       }
 
-      if (filter_input.division) {
-        filter_input["division"] = {
-          id: filter_input.division,
-        };
-      } else {
-        //If the user has access to all tasks, the task list should display only those tasks that belong to departments where the user is an admin.
-        const division = await this.divisionDbService.find({
+      // if (filter_input.division) {
+      //   filter_input["division"] = {
+      //     id: filter_input.division,
+      //   };
+      // } else {
+      //   //If the user has access to all tasks, the task list should display only those tasks that belong to departments where the user is an admin.
+      //   const division = await this.divisionDbService.find({
+      //     where: { 
+      //       accounts:{
+      //         account:{
+      //           id: user?.id
+      //         },
+      //         is_admin:true
+      //       }, 
+      //       is_active: true, 
+      //       is_deleted: false
+      //     },
+      //     relations: ["accounts", "accounts.account"]
+      //   })
+      //   if(division.length) {
+      //     filter_input["division"] = {
+      //       id: In(division.map(i=>i.id)),
+      //     };
+      //   }
+      // }
+      const commonDivisions = await this.divisionDbService.findOne({
+        where: {
+            accounts: {
+                account: {id: req?.user?.id},
+                // is_admin: true
+            },
+            is_common:true,
+            is_active: true,
+            is_deleted: false
+        },
+        relations: ["accounts"],
+      });
+      if(!commonDivisions) {
+        const adminDivisions = await this.divisionDbService.find({
           where: { 
-            accounts:{
-              account:{
-                id: user?.id
-              },
-              is_admin:true
+            accounts: {
+              account: { id: user?.id },
+              is_admin: true
             }, 
             is_active: true, 
             is_deleted: false
           },
           relations: ["accounts", "accounts.account"]
-        })
-        if(division.length) {
-          filter_input["division"] = {
-            id: In(division.map(i=>i.id)),
-          };
+        });
+
+        if (filter_input.division) {
+          const allowedDivisionIds = adminDivisions.map(d => d.id);
+          if (allowedDivisionIds.includes(filter_input.division)) {
+            filter_input["division"] = { id: filter_input.division };
+          } else {
+            filter_input["division"] = { id: In([]) };
+          }
+        } else {
+          if (adminDivisions.length) {
+            filter_input["division"] = {
+              id: In(adminDivisions.map(d => d.id)),
+            };
+          } else {
+            filter_input["division"] = { id: In([]) };
+          }
+        }
+      } else {
+        if (filter_input.division) {
+          filter_input["division"] = { id: filter_input.division };
         }
       }
+      
+      
+      
 
       if (filter_input.file_number) {
         filter_input["file_number"] = filter_input.file_number;
