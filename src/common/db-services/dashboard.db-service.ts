@@ -21,14 +21,14 @@ export class DashboardDbService {
   async documentStatus(startDate: Date, endDate: Date): Promise<any> {
     const result = await this.dataSource.query(
       `
-				SELECT 'document_under_process' AS type, COUNT(*) AS count
+				SELECT 'mail_document_under_process' AS type, COUNT(*) AS count
 				FROM tbl_file_processing_info
 				WHERE is_completed = false
 					AND created_at BETWEEN ? AND ?
 
 				UNION ALL
 
-        SELECT 'mail_document_under_process' AS type, COUNT(*) AS count
+        SELECT 'e-mail_document_under_process' AS type, COUNT(*) AS count
 				FROM tbl_mail_file_processing_info
 				WHERE is_completed = false
 					AND created_at BETWEEN ? AND ?

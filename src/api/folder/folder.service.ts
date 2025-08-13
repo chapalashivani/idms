@@ -1352,7 +1352,7 @@ export class FolderService {
         }
         const folderPath = path.join(existingTempFolder?.folder_path, `${date}-${file?.originalname}`);
         let  findDocumentByTempId
-        if (body?.dup_files && body?.dup_files.length) {
+        if (body?.dup_files && body?.dup_files?.length) {
          findDocumentByTempId = await this.folderDbService.find({
             where: { temp_id: In(body?.dup_files) }
           });
@@ -1670,7 +1670,7 @@ export class FolderService {
             await fs.writeFileSync(`${redactFullPath}/${date}-${redact?.originalname}`, Buffer.from(redact?.buffer));
           }
           let  findDocumentByTempId
-          if (body?.dup_files && body?.dup_files.length) {
+          if (body?.dup_files && body?.dup_files?.length) {
            findDocumentByTempId = await this.folderDbService.find({
               where: { temp_id: In(body?.dup_files) }
             });
@@ -1809,11 +1809,10 @@ export class FolderService {
       }
       let ids=[]
       for (let i=0; i < body?.tempIds?.length; i++) {
-        const dup_files=body?.dup_files.length ? body?.dup_files[i]: []
         const data = {
           ...body,
           temp_id: body?.tempIds[i],
-          dup_files: dup_files,
+          dup_files: body?.dup_files?.length ? JSON.parse(body.dup_files[i].replace(/'/g, '"')) : [],
           files: {
             file: fileList[i],
             redact: redactList[i]
@@ -1848,7 +1847,6 @@ export class FolderService {
       return res.status(400).send(this.i18n.handleError(error?.message, "en"));
     }
   }
-  
 
   async getFolderInfo(req, res): Promise<any> {
     try {
