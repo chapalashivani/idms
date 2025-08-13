@@ -79,7 +79,7 @@ export class TaskNotesService {
                   action: "task_note_mentioned",
                   taskId: task.task_id,
                   taskName: task.task_master?.task_name,
-                  assigned_to: task.assigned_to.account_name,
+                  assigned_to: task.assigned_to?.account_name,
                   taskDbId:task.id,
                   note_id: createTaskNotes?.id,
                   mentioned_by: req?.user?.account_name
@@ -114,7 +114,7 @@ export class TaskNotesService {
         // await this.notificationsService.createNotificationTrigger([notification]);
         await sendNotification({
           notifyService: this.notificationsService,
-          userIds:[task.assigned_to.id],
+          userIds:[task.assigned_to?.id],
           createdBy: req?.user?.id,
           i18nService: this.i18n,
           action: "task_note_created_assigned",
@@ -251,6 +251,8 @@ export class TaskNotesService {
     const previousMentionedIds = findTaskNotes.mentioned_users?.map(u => u.id) || [];
     const currentMentionedIds = (body?.mentioned_users ?? []);
     const newlyMentionedIds = currentMentionedIds.filter(id => !previousMentionedIds.includes(id));
+    console.log("newlyMentionedIds",newlyMentionedIds);
+    
 
     let TaskNotesBind = await new TaskNotes().bind({
       ...body,

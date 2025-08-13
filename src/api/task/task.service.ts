@@ -277,12 +277,10 @@ export class TaskService {
         
       }
 
-      //Assigned Notification
-      if (fullTask?.assigned_to) {
-        
+      if(fullTask?.assigned_to){
         await sendNotification({
           notifyService: this.notificationsService,
-          userIds: [fullTask?.assigned_to.id],
+          userIds: [fullTask?.assigned_to?.id],
           createdBy: req?.user?.id,
           i18nService: this.i18n,
           action: "task_assigned",
@@ -291,7 +289,10 @@ export class TaskService {
           user:req?.user.user_name,
           taskDbId:fullTask.id
         });
+      }
 
+      //Assigned and un assigned Notification
+      if (fullTask?.assigned_to || fullTask?.assigned_to===null) {
         const divisionData = await this.divisionAccountsService.find({
           where: {
             is_admin:true,
@@ -304,16 +305,18 @@ export class TaskService {
  
         const adminAccounts = divisionData?.map(acc => acc?.account?.id)
         
-        const assignedToUser = await this.accountDbService.findOne({
-          where: { id: fullTask?.assigned_to.id }
+        let assignedToUser
+        if(fullTask.assigned_to){
+        assignedToUser = await this.accountDbService.findOne({
+          where: { id: fullTask?.assigned_to?.id }
         });
-
+      }
         await sendNotification({
           notifyService: this.notificationsService,
           userIds: adminAccounts,
           createdBy: req?.user?.id,
           i18nService: this.i18n,
-          action: "task_assigned_to_division_admin",
+          action: fullTask.assigned_to ? "task_assigned_to_division_admin":"task_unassigned_division_admin",
           taskId: fullTask?.task_id,
           taskName: fullTask?.task_master?.task_name,
           user:req?.user.user_name,
@@ -321,7 +324,6 @@ export class TaskService {
           assigned_to: assignedToUser?.account_name,
           division_name: divisionData[0]?.division?.division_name
         })
-
         
       }
 
@@ -1569,6 +1571,13 @@ export class TaskService {
         const updatedUsernames = watchers.map((user) => user.user_name);
 
         const currentUsernames = existingData.watchers.map((user) => user.user_name);
+        
+        const updatedWatchers=watchers.map((user) => user.id);
+
+        const currentWatchers = existingData.watchers.map((user) => user.id);
+
+        const watchersAddedids=updatedWatchers.filter(id => !currentWatchers.includes(id))
+        const watchersRemovedids=currentWatchers.filter(id => !updatedWatchers.includes(id))
 
         const usersAdded = updatedUsernames.filter(username => !currentUsernames.includes(username));
         const usersRemoved = currentUsernames.filter(username => !updatedUsernames.includes(username));
@@ -1600,6 +1609,33 @@ export class TaskService {
             created_by: req?.user?.id,
             task: updatedTask.id,
             color_code:audit_message["color_code"]
+          });
+        }
+        if (watchersAddedids.length > 0) {
+          await sendNotification({
+            notifyService: this.notificationsService,
+            userIds: watchersAddedids,
+            createdBy: req?.user?.id,
+            i18nService: this.i18n,
+            action: "task_watcher_added",
+            taskId: fullTask?.task_id,
+            taskName: fullTask?.task_master?.task_name,
+            updated_by: fullTask?.updated_by?.account_name,
+            taskDbId: fullTask.id
+          });
+        }
+        
+        if (watchersRemovedids.length > 0) {
+          await sendNotification({
+            notifyService: this.notificationsService,
+            userIds: watchersRemovedids,
+            createdBy: req?.user?.id,
+            i18nService: this.i18n,
+            action: "task_watcher_removed",
+            taskId: fullTask?.task_id,
+            taskName: fullTask?.task_master?.task_name,
+            updated_by: fullTask?.updated_by?.account_name,
+            taskDbId: fullTask.id
           });
         }
 
