@@ -96,7 +96,11 @@
     },
     "task_assigned_to_division_admin" : {
       "subject": "Task Assigned: {task_id}-{task_name}",
-      "message" : "Task with department {division_name} where you are an admin is assigned to {assigned_to}"
+      "message" : "A Task in the {division_name} department where you are an Admin, has been assigned to {assigned_to}"
+    },
+    "task_unassigned_division_admin" : {
+      "subject": "Task created: {task_id}-{task_name}",
+      "message" : "Task {task_id}-{task_name} created in {division_name} department.(Status: Unassigned)"
     },
     "task_assigned":{
       "subject":"Task Assigned: {task_id}-{task_name}",
@@ -145,6 +149,14 @@
     "task_deleted":{
       "subject": "Task deleted: {task_id}-{task_name}",
       "message": "Task {task_id} -{task_name} has been deleted by admin {user}"
+    },
+    "task_watcher_added":{
+      "subject": "Watcher Added:{task_id}-{task_name}",
+      "message": "You have been added as a watcher for task {task_id} - {task_name} by {updated_by} "
+    },
+    "task_watcher_removed":{
+      "subject": "Watcher Removed:{task_id}-{task_name}",
+      "message": "You have been removed as a watcher for task {task_id} - {task_name} by {updated_by}."
     }
   },
   "audit":{

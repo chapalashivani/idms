@@ -319,7 +319,7 @@ export class DashboardService {
       const formatType = body.format?.toLowerCase() || "csv";
       const currentDate = new Date().toISOString().split("T")[0];
       const headerRow = [
-        "Task Id",
+        "Exception Id",
         "Document Name",
         "Assigned To",
         "Issue Type",
@@ -330,12 +330,16 @@ export class DashboardService {
 
       const exceptionData = data.map((record) => [
         (record.type === ExceptionType.TASK ? record.task_id : record.doc_id) || "",
-        record.document_name || "",
-        record.assigned_to || "",
-        record.issue_type || "",
+        record.document_name || "-",
+        record.assigned_to || "-",
+        (record.issue_type 
+          ? record.issue_type
+              .replace(/_/g, " ")
+              .replace(/\b\w/g, char => char.toUpperCase())
+          : "-"),
         record.is_deadline_missed ? "Yes" : "No",
-        record.status || "",
-        record.duration || "",
+        record.status || "-",
+        record.duration || "-",
       ]);
       const unixTime = Math.floor(new Date().getTime() / 1000);
       if (body.format === "csv") {

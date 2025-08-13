@@ -835,9 +835,7 @@ export class DashboardDbService {
       WHERE task.is_deleted = false
         AND task.is_active = true
         AND status.name = '${Status.TODO}'
-        AND task.due_date > CURRENT_DATE
-        AND DATEDIFF(CURRENT_DATE, task.created_at) > 1
-        AND task.assignedToId = CONVERT(@user_id USING utf8mb4)
+        AND TIMESTAMPDIFF(HOUR, task.created_at, NOW()) > 8
         AND (@priority IS NULL OR task.priority = CAST(@priority AS SIGNED))
         AND (
           @start_date IS NULL OR @end_date IS NULL OR
@@ -869,8 +867,6 @@ export class DashboardDbService {
         AND task.is_active = true
         AND task.priority = 1
         AND (status.name IS NULL OR status.name != '${Status.COMPLETED}')
-        AND task.due_date < CURRENT_DATE
-        AND task.assignedToId = CONVERT(@user_id USING utf8mb4)
         AND (
           @start_date IS NULL OR @end_date IS NULL OR
           DATE(task.created_at) BETWEEN DATE(@start_date) AND DATE(@end_date)
