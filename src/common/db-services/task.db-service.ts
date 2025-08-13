@@ -81,7 +81,7 @@ export class TaskTableDbService {
       }
     }
 
-    async getFilteredStatusCounts(filter_input: any): Promise<any> {
+    async getFilteredStatusCounts(filter_input: any,param): Promise<any> {
         try {
           const query = this.taskRepository
             .createQueryBuilder("task")
@@ -102,8 +102,21 @@ export class TaskTableDbService {
             query.andWhere("task.department = :department", { department: filter_input.department });
           }
 
-          if (filter_input?.division) {
-            query.andWhere("task.division IN (:division)", { division: filter_input.division });
+          // if (filter_input?.division) {
+          //   query.andWhere("task.division IN (:...division)", { division: filter_input.division });
+          // }
+
+          // if (filter_input.division) {
+          //   query.andWhere("task.divisionId IN (:...division)", { division: filter_input.division });
+          // }
+          if (Array.isArray(filter_input.division) && filter_input.division.length > 0) {
+            query.andWhere("task.divisionId IN (:...division)", { division: filter_input.division });
+          } else {
+            if(param.type == 'all_task') {
+              // Empty array means no division matches — force empty result
+              query.andWhere("task.divisionId IS NULL AND task.divisionId IS NOT NULL");
+            }
+
           }
 
           // if (filter_input?.status) {

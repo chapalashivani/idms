@@ -46,4 +46,8 @@ export class SearchInputDto {
   @IsOptional()
   @IsString()
   end_date: string;
+
+  @IsOptional()
+  @IsString()
+  type: string;
 }
