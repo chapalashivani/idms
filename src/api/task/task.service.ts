@@ -1315,7 +1315,7 @@ export class TaskService {
         task_reassign_count: task_reassign_count,
         assigned_to: body?.assigned_to ? body?.assigned_to : new Account().bind({ id: assigned_user }),
         assigned_type:body?.assigned_type ? body?.assigned_type : assigned_type,
-        linked_task: prevLinkedTasks && prevLinkedTasks.length ? prevLinkedTasks.map(id => new TaskTable().bind({ id })) : [],
+        linked_task: body?.linked_task_ids?  body?.linked_task_ids.map(id => new TaskTable().bind({ id })) : [],
       });
       
       const updateTask = await this.taskTableDbService.save(taskBind);
