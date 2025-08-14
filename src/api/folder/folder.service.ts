@@ -2101,6 +2101,32 @@ export class FolderService {
               page_number: "asc"
             }
           }) || 0;
+
+          const userDivisions = await this.divisionDbService.find({
+            where: [
+              {
+                accounts: { account: { id: req?.user?.id } },
+                is_common: true,
+                is_active: true,
+                is_deleted: false
+              },
+              {
+                accounts: { account: { id: req?.user?.id }, is_admin: true },
+                is_active: true,
+                is_deleted: false
+              },
+              {
+                accounts: { account: { id: req?.user?.id }},
+                is_active: true,
+                is_deleted: false
+              }
+            ],
+            relations: ["accounts", "accounts.account"],
+          });
+          
+          const commonDivision = userDivisions.find(d => d.is_common);
+          const allowedDivisionIds = userDivisions.map(d => d.id);
+          
       
           element['tasks_count'] = await this.taskTableDbService.count({
             where: {
@@ -2109,6 +2135,7 @@ export class FolderService {
               },
               is_active: true,
               is_deleted: false,
+              ...(commonDivision ? {} : { division: { id: In(allowedDivisionIds) } })
             },
           }) || 0;
           // element["marked_page"] = findMarkedPages || 0;
@@ -5779,8 +5806,33 @@ export class FolderService {
       if (!folder) {
         throw new CustomError({ code: 11002, source: "Document" });
       }
+
+      const userDivisions = await this.divisionDbService.find({
+        where: [
+          {
+            accounts: { account: { id: req?.user?.id } },
+            is_common: true,
+            is_active: true,
+            is_deleted: false
+          },
+          {
+            accounts: { account: { id: req?.user?.id }, is_admin: true },
+            is_active: true,
+            is_deleted: false
+          },
+          {
+            accounts: { account: { id: req?.user?.id }},
+            is_active: true,
+            is_deleted: false
+          }
+        ],
+        relations: ["accounts", "accounts.account"],
+      });
+      
+      const commonDivision = userDivisions.find(d => d.is_common);
+      const allowedDivisionIds = userDivisions.map(d => d.id);
       const tasksList = await this.taskTableDbService.find({
-        where: { folder: { id: folderId }, is_active: true },
+        where: { folder: { id: folderId }, is_active: true,...(commonDivision ? {} : { division: { id: In(allowedDivisionIds) } }) },
         relations: ["folder", "file_type", "step", "user", "assigned_to", "task_notes", "task_history", "department", "status", 'division', "task_master", "watchers", "linked_task", "locked_by", "released_by"]
       })
       return res.status(200).send(
