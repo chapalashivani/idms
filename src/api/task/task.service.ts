@@ -463,6 +463,33 @@ export class TaskService {
         filter_input["division"] = {
           id: filter_input.division,
         };
+      } 
+      if(param?.type == "task_panel") {
+        const userDivisions = await this.divisionDbService.find({
+          where: [
+            {
+              accounts: { account: { id: req?.user?.id } },
+              is_common: true,
+              is_active: true,
+              is_deleted: false
+            },
+            {
+              accounts: { account: { id: req?.user?.id }, is_admin: true },
+              is_active: true,
+              is_deleted: false
+            },
+            {
+              accounts: { account: { id: req?.user?.id }},
+              is_active: true,
+              is_deleted: false
+            }
+          ],
+          relations: ["accounts", "accounts.account"],
+        });
+        
+        const commonDivision = userDivisions.find(d => d.is_common);
+        const allowedDivisionIds = userDivisions.map(d => d.id);
+        filter_input["division"] = commonDivision ? {} : { id: In(allowedDivisionIds) };
       }
 
       if (filter_input.step) {
