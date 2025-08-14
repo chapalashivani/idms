@@ -261,7 +261,7 @@
       "color_code":"success"
     },
     "page_marked":{
-      "message":"Page <b>${page_number}</b> in the <b>${folder_name}</b> document is marked as <b>{marker_label}</b>",
+      "message":"Page <b>{page_number}</b> in the <b>${folder_name}</b> document is marked as <b>{marker_label}</b>",
       "color_code":"info"
     },
     "task_note_created":{

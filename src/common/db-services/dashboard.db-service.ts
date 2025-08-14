@@ -851,7 +851,6 @@ export class DashboardDbService {
         AND task.is_active = true
         AND status.name IN ('${Status.IN_PROGRESS}', '${Status.IN_REVIEW}')
         AND DATEDIFF(CURRENT_DATE, task.created_at) > 7
-        AND task.assignedToId = CONVERT(@user_id USING utf8mb4)
         AND (@priority IS NULL OR task.priority = CAST(@priority AS SIGNED))
         AND (
           @start_date IS NULL OR @end_date IS NULL OR
